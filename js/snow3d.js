@@ -48,7 +48,8 @@ const KOTA={x:-52.5,z:-74,R:4.1},SNOWMAN={x:-54,z:86}/* 28/11: hội chợ mở 
 // vòng trong bán kính 22 m, vòng ngoài 38 m đặt đúng khe giữa hai nhà vòng trong để có đường đi thẳng từ quảng trường ra.
 // 28/11 (người dùng dặn): nhà chính đổi chỗ với nhà chữ A (nhà chính sang -29°, nhà chữ A về chính bắc); cửa hàng lưu niệm lùi xa về sau (29 → 47 m) cho quảng trường thoáng. Cửa hàng lưu niệm kéo lại gần cây thông một chút (47 → 38 m, -62°), vẫn cách vòng ngựa gỗ. Sau cùng (người dùng chốt): nhà chính kéo lại gần cây thông trung tâm (-25°, 36 m), nhà chữ A dời sang phải (15°, 40 m) để không bị che.
 // [góc (0 = bắc, dương = đông), bán kính, rộng, sâu, cao, màu, loại]
-const VH=[[-25,36,9,19.8,4.4,'#c99d70','main'],[-62,38,8,7,3.8,'#b8906a','shop'],[58,29,8.5,8,3.6,'#c99d70','cafe'],[118,29,7,7.5,3.4,'#b8906a','chalet'],
+// 28/11 khuya (người dùng dặn): bỏ cửa hàng lưu niệm gần cây thông, sau vòng ngựa gỗ; lối đi, đèn, trang trí, va chạm của nó đi theo VH nên cũng mất.
+const VH=[[-25,36,9,19.8,4.4,'#c99d70','main'],[58,29,8.5,8,3.6,'#c99d70','cafe'],[118,29,7,7.5,3.4,'#b8906a','chalet'],
   [15,40,7,8,3.3,'#a8805c','aframe'],[29,43,7,7.5,3.4,'#b8906a','chalet']].map(([b,r,w,d,h,col,k])=>{const a=b*Math.PI/180,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-3-x,TREE.z+5-z);return {a,r,x,z,ry,w,d,h,col,k}});
 const CHIMNEYS=[];/* miệng ống khói 5 nhà trên tuyến xe trao Yên */
 const VRING=19,VPATH=[Array.from({length:49},(_,i)=>[TREE.x+Math.cos(i/48*Math.PI*2)*VRING,TREE.z+Math.sin(i/48*Math.PI*2)*VRING]),
