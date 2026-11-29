@@ -6,7 +6,7 @@
 
 alter table public.anyen_sponsors add column if not exists booth text;
 alter table public.anyen_sponsors drop constraint if exists anyen_sponsors_booth;
-alter table public.anyen_sponsors add constraint anyen_sponsors_booth check (booth is null or booth in ('candle','rice','ocdao'));
+alter table public.anyen_sponsors add constraint anyen_sponsors_booth check (booth is null or booth in ('candle','rice','ocdao','pines','pottery'));
 
 create table if not exists public.anyen_gift_stock (
   id uuid primary key default gen_random_uuid(),
@@ -94,8 +94,10 @@ create table if not exists public.anyen_booth_visits (
   user_id uuid not null references auth.users(id) on delete cascade,
   at timestamptz not null default now(),
   primary key (booth, user_id),
-  constraint anyen_booth_visits_booth check (booth in ('candle','rice','ocdao'))
+  constraint anyen_booth_visits_booth check (booth in ('candle','rice','ocdao','pines','pottery'))
 );
+alter table public.anyen_booth_visits drop constraint if exists anyen_booth_visits_booth;
+alter table public.anyen_booth_visits add constraint anyen_booth_visits_booth check (booth in ('candle','rice','ocdao','pines','pottery'));
 
 alter table public.anyen_gift_stock enable row level security;
 alter table public.anyen_gift_codes enable row level security;
@@ -216,7 +218,7 @@ create or replace function public.anyen_booth_visit(p_booth text) returns boolea
 as $$
 begin
  if auth.uid() is null or public.anyen_my_email() is null then return false; end if;
- if p_booth not in ('candle','rice','ocdao') then return false; end if;
+ if p_booth not in ('candle','rice','ocdao','pines','pottery') then return false; end if;
  insert into public.anyen_booth_visits(booth,user_id) values (p_booth, auth.uid()) on conflict do nothing;
  return true;
 end $$;
@@ -305,7 +307,7 @@ grant execute on function public.anyen_my_wish(), public.anyen_save_wish(text,te
  public.anyen_sponsor_list_visitors(), public.anyen_award_gift(uuid,uuid,text), public.anyen_my_gifts(), public.anyen_gift_mark_shown(uuid),
  public.anyen_open_gift(uuid), public.anyen_return_gift(uuid), public.anyen_xmas_wish_open(), public.anyen_xmas_gift_open(), public.anyen_my_email(), public.anyen_my_sponsor_id() to authenticated;
 
--- admin gắn gian hàng cho nhà tài trợ (candle: Ann Candle, rice: MsSlim, ocdao: Ốc đảo cảm xúc)
+-- admin gắn gian hàng cho nhà tài trợ (candle: Ann Candle, rice: MsSlim, ocdao: Ốc đảo cảm xúc, pines: PINES, pottery: Halan Cham)
 create or replace function public.anyen_admin_set_sponsor_booth(p_user uuid, p_booth text) returns void language plpgsql security definer set search_path to ''
 as $$
 begin
