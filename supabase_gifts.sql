@@ -393,12 +393,17 @@ end $$;
 -- nếu email chưa giữ món quà nào (mỗi email một món, dù từ nhà tài trợ hay Làng Yên).
 create or replace function public.anyen_booth_complete(p_booth text) returns jsonb language plpgsql security definer set search_path to ''
 as $$
-declare v_uid uuid := auth.uid(); v_email text := public.anyen_my_email(); v_sp public.anyen_sponsors; s public.anyen_gift_stock; v_code text; v_cid uuid; v_aid uuid;
+declare v_uid uuid := auth.uid(); v_email text := public.anyen_my_email(); v_sp public.anyen_sponsors; s public.anyen_gift_stock; v_code text; v_cid uuid; v_aid uuid; v_n int;
 begin
  if coalesce(p_booth,'') !~ '^[a-z]{2,20}$' then return jsonb_build_object('status','no_booth'); end if;
  if v_uid is null or v_email is null then return jsonb_build_object('status','login'); end if;
  begin insert into public.anyen_booth_visits(booth,user_id) values (p_booth, v_uid) on conflict do nothing;
  exception when check_violation then return jsonb_build_object('status','no_booth'); end;
+ -- gian PINES: viết đủ 3 chiếc lá mới có quà (bảng câu trả lời ở supabase_booth_answers.sql)
+ if p_booth = 'pines' and to_regclass('public.anyen_booth_answers') is not null then
+  execute 'select count(*) from public.anyen_booth_answers where booth = $1 and user_id = $2' into v_n using p_booth, v_uid;
+  if v_n < 3 then return jsonb_build_object('status','need_more','count',v_n); end if;
+ end if;
  if not public.anyen_xmas_gift_open() then return jsonb_build_object('status','closed'); end if;
  select * into v_sp from public.anyen_sponsors where booth = p_booth and status = 'approved' limit 1;
  if v_sp.user_id is null then return jsonb_build_object('status','no_stock'); end if;
