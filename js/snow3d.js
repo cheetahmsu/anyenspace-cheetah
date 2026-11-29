@@ -2285,8 +2285,8 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const ocOpen=i=>{const C=OCDAO5[i];baShow('<b>'+C[1]+' '+C[0]+'</b>'+ocCardH(C)+'<input maxlength="120" placeholder="Vài chữ của bạn (không bắt buộc)"><div class="rw"><button type="button" class="go" data-oc="'+i+'">Ghi vào Nhật ký</button></div>')};
   const ocDone=(i,t)=>{const C=OCDAO5[i],seen=ocSeen();if(!seen.includes(i))seen.push(i);try{localStorage.setItem('xuyen-ocdao',JSON.stringify(seen))}catch(e){}
     if(window.__xuyenJournal)window.__xuyenJournal('Lá thẻ '+C[3]+' ('+C[0]+') ở gian Ốc đảo cảm xúc, Hội Chợ Giáng Sinh Xứ Yên: '+C[5]+(t?' Lời của bạn: '+t:''),C[1]+' Ốc đảo cảm xúc · '+C[3]);
-    if(window.anyenGifts)window.anyenGifts.boothVisit('ocdao');
-    baShow('<b>'+C[1]+' '+C[3]+' · đã vào Nhật ký</b><p class="bp"><b>'+C[0]+':</b> '+C[2]+'</p><p class="bp">Mang lá thẻ này về đời thực, bắt đầu ngay hôm nay. Bạn đã ghé '+Math.min(5,seen.length)+'/5 phần của Ốc đảo.</p><p class="bp" style="font-size:12px;opacity:.8">Khi bạn đăng nhập bằng email, gian hàng có thể gửi bạn một món quà cảm ơn vào Túi An Yên.</p><div class="rw"><button type="button" class="go" data-oco>Rút phần khác</button><button type="button" data-bax>Về hội chợ</button></div>')};
+    
+    baShow('<b>'+C[1]+' '+C[3]+' · đã vào Nhật ký</b><p class="bp"><b>'+C[0]+':</b> '+C[2]+'</p><p class="bp">Mang lá thẻ này về đời thực, bắt đầu ngay hôm nay. Bạn đã ghé '+Math.min(5,seen.length)+'/5 phần của Ốc đảo.</p><p class="bp ba-gift" style="font-size:13px"></p><div class="rw"><button type="button" class="go" data-oco>Rút phần khác</button><button type="button" data-bax>Về hội chợ</button></div>');baGift('ocdao')};
   /* 29/11 (người dùng dặn): tới trước cửa gian hàng nhà tài trợ thì đọc giới thiệu sản phẩm trước, rồi mới tham gia hoạt động. Nội dung chỉ lấy từ những gì gian hàng đang bày; nhà tài trợ gửi lời giới thiệu chính thức thì thay vào đây */
   const BINTRO={
     candle:{name:'Ann Candle',logo:'<span>ANN CANDLE</span>',p:'Những ngọn nến tạo hình hoa: hoa cúc, mẫu đơn, nến bánh kem, và nến bơ hoa sen đặt trong bát sen màu pastel, như trên kệ của gian hàng.',a:'<em>Thắp một ngọn nến bình an</em>Chọn một ngọn nến hoa sen, thắp lên, nhìn lửa qua ba hơi thở rồi gửi một lời nguyện. Khoảng một phút.',go:'Thắp nến'},
@@ -2311,8 +2311,16 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const THANKS=['Cảm ơn người nông dân đã trồng lúa','Cảm ơn người đã nấu bữa ăn này','Cảm ơn cơ thể mình','Cảm ơn bữa ăn hôm nay'];
   const riceThanks=()=>{baClear();baShow('<b>🍚 Một lời cảm ơn bữa ăn</b><div class="wr">'+THANKS.map(t=>'<button type="button" data-bp="'+baEsc(t)+'">'+t+'</button>').join('')+'</div><input maxlength="120" placeholder="Hoặc viết lời cảm ơn của bạn"><div class="rw"><button type="button" class="go" data-btok>Gửi lời cảm ơn</button></div>')};
   /* th: gian của nhà tài trợ (candle, rice). Người đăng nhập email được ghi nhận đã tham gia, để nhà tài trợ gửi quà cảm ơn vào Túi An Yên (js/qua-giang-sinh.js) */
-  const baDone=(title,line,quote,th)=>{if(window.__xuyenJournal)window.__xuyenJournal(quote,title);if(th&&window.anyenGifts)window.anyenGifts.boothVisit(th);baShow('<b>'+title+'</b><p class="bp">'+line+'</p>'+(th?'<p class="bp" style="font-size:12px;opacity:.8">Khi bạn đăng nhập bằng email, gian hàng có thể gửi bạn một món quà cảm ơn vào Túi An Yên.</p>':'')+'<div class="rw"><button type="button" class="go" data-bax>Về hội chợ</button></div>')};
+  /* làm trọn hoạt động ở gian nhà tài trợ: máy chủ ghi nhận và tự trao một món còn trong kho của gian đó vào Túi An Yên, nếu email chưa giữ món quà nào (js/qua-giang-sinh.js, supabase_gifts.sql) */
+  const baGift=th=>{const put=h=>{const n=baEl.querySelector('.ba-gift');if(n)n.innerHTML=h};
+    if(!window.anyenGifts){return}
+    window.anyenGifts.boothComplete(th).then(r=>{const st=r&&r.status;
+      if(st==='awarded'){put('🎁 <b>'+baEsc(r.giver)+'</b> gửi bạn <b>'+baEsc((r.emoji||'')+' '+r.name)+'</b>. Quà đã nằm trong Túi An Yên.<br><button type="button" class="go" data-bgift style="margin-top:8px">Nhận quà</button>')}
+      else if(st==='login')put('<span style="opacity:.85">Đăng nhập bằng email để nhận quà cảm ơn từ gian hàng vào Túi An Yên.</span>');
+    },()=>{})};
+  const baDone=(title,line,quote,th)=>{if(window.__xuyenJournal)window.__xuyenJournal(quote,title);baShow('<b>'+title+'</b><p class="bp">'+line+'</p>'+(th?'<p class="bp ba-gift" style="font-size:13px"></p>':'')+'<div class="rw"><button type="button" class="go" data-bax>Về hội chợ</button></div>');if(th)baGift(th)};
   baEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.bgift!=null){if(window.anyenGifts)window.anyenGifts.showPending();return}
     if(d.bax!=null){baClear();baEl.hidden=true;if(boothView)boothView.keep=0;boothView=null;return}
     if(d.pl!=null){const inp=baEl.querySelector('input'),t=d.plq!=null?'':(inp&&inp.value.trim()||'').slice(0,120);pinesDone(+d.pl,t);return}
     if(d.oc!=null){const inp=baEl.querySelector('input'),t=(inp&&inp.value.trim()||'').slice(0,120);ocDone(+d.oc,t);return}

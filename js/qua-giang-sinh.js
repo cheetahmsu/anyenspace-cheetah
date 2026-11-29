@@ -76,24 +76,24 @@
     top.append(t);d.append(top);
     if(g.message)d.append(el('p','margin:8px 0 0;font-size:13px;font-style:italic;color:#ecdcbc','“'+g.message+'”'));
     if(g.description)d.append(el('p','margin:6px 0 0;font-size:13px;color:#e2cda0',g.description));
-    const note=el('p','margin:8px 0 0;font-size:12px;color:#d9c39a','Mở quà là chốt quà này: mã và cách nhận quà sẽ gửi về email của bạn, quà rời khỏi túi và được ghi vào Nhật ký. Nếu chưa muốn nhận, bạn có thể trả lại để nhận một món khác.');
+    const note=el('p','margin:8px 0 0;font-size:12px;color:#d9c39a','Nhận quà là chốt quà này: thông tin món quà và cách nhận được gửi về email của bạn, quà rời khỏi túi và được ghi vào Nhật ký. '+(g.giver===SANTA?'':g.giver+' chỉ thấy tên hiển thị của bạn, không thấy email. ')+'Nếu chưa muốn nhận, bạn có thể trả lại để nhận một món khác.');
     const row=el('div','display:flex;gap:8px;flex-wrap:wrap;margin-top:10px');
-    const open=el('button',btnMain,'🎁 Mở quà');open.type='button';
+    const open=el('button',btnMain,'🎁 Nhận quà');open.type='button';
     const back=el('button',btnCss,'Trả lại quà');back.type='button';
     const msg=el('p','margin:8px 0 0;font-size:12px;color:#f3d38a');msg.setAttribute('role','status');
     row.append(open,back);d.append(note,row,msg);
     let armed=null;
     open.onclick=async()=>{
       if(busy)return;
-      if(armed!=='open'){armed='open';open.textContent='Chạm lần nữa để mở và chốt quà';msg.textContent='Mở quà là chốt quà này. Chạm lần nữa nếu bạn chắc chắn.';return}
-      busy=true;open.disabled=back.disabled=true;msg.textContent='Đang mở quà…';
+      if(armed!=='open'){armed='open';open.textContent='Chạm lần nữa để nhận và chốt quà';msg.textContent='Nhận quà là chốt quà này. Chạm lần nữa nếu bạn chắc chắn.';return}
+      busy=true;open.disabled=back.disabled=true;msg.textContent='Đang nhận quà…';
       const {error}=await client.rpc('anyen_open_gift',{p_id:g.id});
       if(error){busy=false;open.disabled=back.disabled=false;msg.textContent='Chưa mở được quà, bạn thử lại sau nhé.';return}
       const sent=await sendEmail(g.id);
       busy=false;await load();
-      const t=sent?'🎁 Quà đã mở. Mã và cách nhận quà đã gửi về email của bạn, và được ghi trong Nhật ký, mục Quà đã nhận.':'🎁 Quà đã mở và được ghi trong Nhật ký. Email chưa gửi được, bạn bấm “Gửi lại email” trong Nhật ký nhé.';
+      const t=sent?'🎁 Bạn đã nhận quà. Thông tin món quà và cách nhận đã gửi về email của bạn (xem cả mục Quảng cáo hoặc Spam), và được ghi trong Nhật ký, mục Quà đã nhận.':'🎁 Quà đã mở và được ghi trong Nhật ký. Email chưa gửi được, bạn bấm “Gửi lại email” trong Nhật ký nhé.';
       if(inScene)sceneDone(t,true);
-      journalNote(sent?'🎁 Quà đã mở. Mã và cách nhận quà đã gửi về email của bạn, và được ghi trong Nhật ký, mục Quà đã nhận.':'🎁 Quà đã mở và được ghi trong Nhật ký. Email chưa gửi được, bạn bấm “Gửi lại email” trong Nhật ký nhé.');
+      journalNote(sent?'🎁 Bạn đã nhận quà. Thông tin món quà và cách nhận đã gửi về email của bạn (xem cả mục Quảng cáo hoặc Spam), và được ghi trong Nhật ký, mục Quà đã nhận.':'🎁 Quà đã mở và được ghi trong Nhật ký. Email chưa gửi được, bạn bấm “Gửi lại email” trong Nhật ký nhé.');
     };
     back.onclick=async()=>{
       if(busy)return;
@@ -162,6 +162,12 @@
   window.anyenGifts={
     refresh:load,
     // ghi nhận đã tham gia hoạt động ở gian (để nhà tài trợ gửi quà cảm ơn); chỉ khi đăng nhập email
+    // làm trọn hoạt động ở gian: ghi nhận và tự trao quà của nhà tài trợ gắn với gian (nếu email chưa giữ quà nào)
+    async boothComplete(booth){const u=await emailUser();if(!u)return{status:'login'};
+      try{let {data,error}=await client.rpc('anyen_booth_complete',{p_booth:booth});
+        if(error&&/does not exist|Could not find/i.test(error.message||'')){const r2=await client.rpc('anyen_booth_visit',{p_booth:booth});return{status:r2.error?'error':'visited'}}
+        if(error)return{status:'error'};if(data&&data.status==='awarded')load();return data||{status:'error'}}catch(e){return{status:'error'}}},
+    async showPending(){await load();const g=gifts.find(x=>x.status==='pending');if(g){const w=document.getElementById('qgsScene');if(w)w.remove();scene(g)}},
     async boothVisit(booth){const u=await emailUser();if(!u)return false;try{const {data,error}=await client.rpc('anyen_booth_visit',{p_booth:booth});return !error&&data===true}catch(e){return false}},
     async loggedIn(){return !!(await emailUser())}
   };
