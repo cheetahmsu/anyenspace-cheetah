@@ -82,6 +82,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 <button data-t="sponsors" role="tab">Nhà tài trợ</button>
 <button data-t="greets" role="tab">Lời chúc</button>
 <button data-t="wishes" role="tab">Ước nguyện</button>
+<button data-t="gifts" role="tab">Kho quà</button>
 <button data-t="admins" role="tab">Admin</button>
 <button data-t="log" role="tab">Nhật ký</button>
 </div>
@@ -104,12 +105,13 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
+<script src="js/qua-quan-ly.js"></script>
 <script>
 (function(){
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-var cfg=window.ANYEN_CONFIG||{},client=null,cur='pending',me=null,gStar=false;
+var cfg=window.ANYEN_CONFIG||{},client=null,cur='pending',me=null,gStar=false,booths=null;
 function show(id){$$('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+id)})}
 function msg(type,text){var el=$('#aMsg');el.className='msg'+(type?' '+type:'');el.textContent=text||''}
 function err(e){return (e&&e.message)||String(e||'Có lỗi xảy ra')}
@@ -164,6 +166,10 @@ function sponsorCard(p){
  if(st!=='approved')a.appendChild(btn(st==='suspended'?'Mở lại':'Duyệt nhà tài trợ','pri',set('approved','Đã duyệt.')));
  if(st==='pending')a.appendChild(btn('Từ chối','dan',set('rejected','Đã từ chối.','Lý do từ chối (người đó sẽ thấy):')));
  if(st==='approved')a.appendChild(btn('Tạm khoá','dan',set('suspended','Đã tạm khoá.','Lý do tạm khoá:')));
+ if(st==='approved'&&booths){/* gắn gian hàng ở Hội Chợ Xứ Yên: nhà tài trợ thấy người đã tham gia hoạt động ở gian đó để gửi quà cảm ơn */
+  var sel=el('select');sel.setAttribute('aria-label','Gian hàng');sel.style.cssText='min-height:36px;border-radius:999px;padding:0 10px;background:transparent;color:inherit;border:1px solid var(--line)';
+  [['','Chưa gắn gian hàng'],['candle','Gian Ann Candle'],['rice','Gian MsSlim']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];op.style.color='#111';sel.appendChild(op)});
+  sel.value=booths[id]||'';sel.onchange=function(){act(function(){return rpc('anyen_admin_set_sponsor_booth',{p_user:id,p_booth:sel.value})},'Đã gắn gian hàng.')};a.appendChild(sel)}
  d.appendChild(a);return d;
 }
 function emptyMsg(t){$('#list').appendChild(el('div','empty',t))}
@@ -179,6 +185,7 @@ async function load(){
   if(cur==='sponsors'){
    var sp=await rpc('anyen_admin_list_sponsors',{p_filter:'all'});
    if(!sp.length)return emptyMsg('Chưa có nhà tài trợ nào.');
+   try{booths=await rpc('anyen_admin_sponsor_booths')||{}}catch(e){booths=null}
    sp.forEach(function(p){L.appendChild(sponsorCard(p))});return;
   }
   if(cur==='greets'){/* Cây thông lời chúc ở Xứ Yên: lời chúc người chơi gửi người thương. Đánh dấu để chọn trao quà sau mùa lễ hội (người chơi không được báo trước) */
@@ -199,7 +206,14 @@ async function load(){
    L.appendChild(el('p','note',ws.length+' ước nguyện. Mỗi tài khoản giữ một ước nguyện mới nhất.'));
    ws.forEach(function(w){var d=el('div','row');d.appendChild(el('h3','',w.wish));d.appendChild(el('div','em',(w.display_name||'(chưa đặt tên)')+' · '+(w.email||'')));
     var b=el('div');b.appendChild(el('span','bd'+(w.status==='approved'?' g':w.status==='declined'?' r':''),WS[w.status]||w.status));if(w.holding)b.appendChild(el('span','bd g',w.holding.gift+' · '+w.holding.giver));d.appendChild(b);
-    d.appendChild(el('div','em','Cập nhật: '+fmt(w.updated_at)));L.appendChild(d)});return;
+    d.appendChild(el('div','em','Cập nhật: '+fmt(w.updated_at)));
+    var slot=el('div'),ac=el('div','acts');
+    if(!w.holding)ac.appendChild(btn('🎁 Trao quà','pri',function(){window.anyenGiftUI.award(slot,client,w.user_id,{admin:true,onDone:load})}));
+    if(w.status==='pending')ac.appendChild(btn('Không tặng','',function(){act(function(){return rpc('anyen_admin_decline_wish',{p_user:w.user_id})},'Đã ghi là không tặng.')}));
+    d.appendChild(ac);d.appendChild(slot);L.appendChild(d)});return;
+  }
+  if(cur==='gifts'){/* Kho quà chung: admin nhập quà, số lượng, mã e-voucher. Nhà tài trợ quản lý kho riêng ở trang cá nhân */
+   await window.anyenGiftUI.stock(L,client,{admin:true});return;
   }
   if(cur==='log'){
    var lg=await rpc('anyen_admin_list_log',{p_limit:80});

@@ -290,3 +290,13 @@ begin
 end $$;
 revoke execute on function public.anyen_admin_set_sponsor_booth(uuid,text) from public, anon;
 grant execute on function public.anyen_admin_set_sponsor_booth(uuid,text) to authenticated;
+
+-- admin xem gian hàng đã gắn cho từng nhà tài trợ: { user_id: booth }
+create or replace function public.anyen_admin_sponsor_booths() returns jsonb language plpgsql stable security definer set search_path to ''
+as $$
+begin
+ if not public.anyen_is_admin() then raise exception 'Không có quyền'; end if;
+ return coalesce((select jsonb_object_agg(user_id, booth) from public.anyen_sponsors where booth is not null),'{}'::jsonb);
+end $$;
+revoke execute on function public.anyen_admin_sponsor_booths() from public, anon;
+grant execute on function public.anyen_admin_sponsor_booths() to authenticated;
