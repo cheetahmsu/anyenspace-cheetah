@@ -168,7 +168,7 @@ function sponsorCard(p){
  if(st==='approved')a.appendChild(btn('Tạm khoá','dan',set('suspended','Đã tạm khoá.','Lý do tạm khoá:')));
  if(st==='approved'&&booths){/* gắn gian hàng ở Hội Chợ Xứ Yên: nhà tài trợ thấy người đã tham gia hoạt động ở gian đó để gửi quà cảm ơn */
   var sel=el('select');sel.setAttribute('aria-label','Gian hàng');sel.style.cssText='min-height:36px;border-radius:999px;padding:0 10px;background:transparent;color:inherit;border:1px solid var(--line)';
-  [['','Chưa gắn gian hàng'],['candle','Gian Ann Candle'],['rice','Gian MsSlim']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];op.style.color='#111';sel.appendChild(op)});
+  [['','Chưa gắn gian hàng'],['candle','Gian Ann Candle'],['rice','Gian MsSlim'],['ocdao','Gian Ốc đảo cảm xúc']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];op.style.color='#111';sel.appendChild(op)});
   sel.value=booths[id]||'';sel.onchange=function(){act(function(){return rpc('anyen_admin_set_sponsor_booth',{p_user:id,p_booth:sel.value})},'Đã gắn gian hàng.')};a.appendChild(sel)}
  d.appendChild(a);return d;
 }
