@@ -12,6 +12,12 @@
 3. **Giữ nguyên** `config.js`, SQL Supabase, hai mã QR và các file khác.
 4. Commit và đợi Netlify triển khai, sau đó thử trên iPhone (Safari) và laptop.
 
+## Tải nhanh trang chính (29/11)
+- Trang chính không tải 3D: three.js, `world3d.js`, `snow3d.js`, `bay3d.js`, `rooms3d.js` chỉ tải khi bấm vào Rừng Yên, Vịnh Yên hoặc Xứ Yên (rê chuột hoặc chạm vào ô thì tải trước thư viện 3D, chưa dựng cảnh).
+- Dùng `vendor/three.module.min.js` (bản nén r170, nhẹ gần một nửa). `vendor/three.module.js` giữ lại chỉ để tham khảo, không trang nào tải.
+- `vendor/supabase.js` nạp `defer` để không chặn trang. Logo Bạn đồng hành ở trang chính dùng `img/dong-hanh/nho/*.webp` (bản nhỏ), trong Xứ Yên dùng `img/dong-hanh/vua/*.webp`; ảnh PNG gốc giữ nguyên để làm lại khi cần.
+- Lần đầu tải 3D lâu hơn 0,3 giây thì hiện màn chờ thở (`#anyenVeil`, gọi `anyenVeil.show(chữ)` / `anyenVeil.hide()`).
+
 ## Tính năng
 - Thanh công cụ iPhone chỉ có: **Ngồi thiền · Thiền hành · Gõ chuông · Menu**.
 - Menu mở các tương tác và đường dẫn chọn phòng. Các bảng khác được ẩn trong chế độ 3D trên mobile.
