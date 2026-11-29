@@ -145,7 +145,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const cv=box.querySelector('#snowCanvas'),capEl=box.querySelector('.sn-cap'),actBtn=box.querySelector('.sn-act'),stopBtn=box.querySelector('.sn-stop'),tripBtn=box.querySelector('.sn-trip'),farBtn=box.querySelector('.sn-far'),breathEl=box.querySelector('.sn-breath'),mapEl=box.querySelector('.sn-map');
   const snowCleanup=[];
   /* 28/11: đi xe husky, xe trượt như du thuyền ở Vịnh Yên: camera sau lưng xe; nút 🔭 để ngắm xe từ xa, bấm lại về sau lưng */
-  let farView=false;farBtn.addEventListener('click',e=>{e.stopPropagation();farView=!farView;farBtn.textContent=farView?'🎥 Về sau lưng':'🔭 Ngắm xe từ xa'});
+  let farView=false;farBtn.addEventListener('click',e=>{e.stopPropagation();farView=!farView;farBtn.textContent=P.mode==='gondola'?(farView?'🪟 Nhìn từ trong cabin':'🔭 Ngắm cabin từ xa'):farView?'🎥 Về sau lưng':'🔭 Ngắm xe từ xa';if(P.mode==='gondola'){me.visible=farView;first=true}});
   let capT=0;const caption=(t,ms)=>{capEl.textContent=t;capEl.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>capEl.classList.remove('on'),ms||5000)};
 
   // ---------- renderer, cảnh ----------
@@ -1147,14 +1147,18 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       S.reset();L.reset();XL.reset();blockBox(cx,cz,ryB,w/2+.5,d/2+.5)}
     // ga trên: bệ đá nhỏ cạnh Nhà Ấm, ghế băng chờ
     {const y=H(bx,bz);S.add(G.cyl12,'#9a958e',MX(bx,y+.15,bz,3.2,.5,3.2));S.b(SNOW,bx,y+.42,bz,5.6,.04,5.6,ry);block(bx,bz,2.2)}
-    // 6 cabin dùng chung hình: thân dưới đỏ có bông tuyết trắng, trên kính sáng ấm, mái xám, tay móc lên dây cáp
-    {const BB=new Batch(),GB=new Batch(),CRD='#b8262c',FR='#3a3d42';BB.b(CRD,0,-2.45,0,1.25,.72,1.35);BB.b('#8e1c20',0,-2.84,0,1.15,.08,1.25);BB.b(FR,0,-1.62,0,1.3,.16,1.4);BB.b('#d9d4ca',0,-1.52,0,1.0,.06,1.1);
-      for(const sx of [-1,1])for(const sz of [-1,1])BB.b(FR,sx*.6,-1.88,sz*.65,.06,.5,.06);
-      for(const sx of [-1,1])for(let k=0;k<3;k++){BB.add(G.box,'#f6efe2',MX(sx*.63,-2.45,0,.02,.44,.06,k*Math.PI/3,0,0));}for(const sz of [-1,1])for(let k=0;k<3;k++)BB.add(G.box,'#f6efe2',MX(0,-2.45,sz*.68,.06,.44,.02,0,0,k*Math.PI/3));
-      BB.b(FR,0,-.85,0,.07,1.4,.07);BB.b(FR,0,-.12,.18,.07,.07,.42);BB.b(FR,0,0,.36,.12,.16,.22);
-      GB.b('#ffd79a',0,-1.88,0,1.18,.5,1.28);
+    // 29/11 (người dùng dặn): 6 cabin tròn vách kính trong suốt bao quanh như lều kính ven hồ, khung mảnh, ngồi trong nhìn ra được mọi phía.
+    // Sàn gỗ tròn, viền chân đỏ thấp (dưới tầm mắt khi ngồi), 6 nan khung mảnh, vòng đèn ấm dưới mái (bật theo chế độ Giáng sinh), mái tròn đỏ nhỏ, tay móc lên dây cáp.
+    {const BB=new Batch(),GB=new Batch(),CRD='#b8262c',FR='#3a3d42',R0=.9,Y0=-2.8,Y1=-1.42;
+      BB.add(G.cyl12,'#6b4a32',MX(0,Y0,0,R0-.08,.06,R0-.08));BB.add(new THREE.CylinderGeometry(R0,R0+.02,.16,24,1,true).toNonIndexed(),CRD,MX(0,Y0+.1,0,1));
+      for(let k=0;k<4;k++){const a=k/4*Math.PI*2+Math.PI/4;BB.b('#9aa1a8',Math.sin(a)*(R0-.02),(Y0+.18+Y1-.06)/2,Math.cos(a)*(R0-.02),.02,Y1-.06-Y0-.18,.02,a)}/* 4 nan khung mảnh màu bạc, chéo góc, không chắn hướng nhìn lên núi hay xuống làng */
+      BB.add(new THREE.TorusGeometry(R0-.01,.025,6,32).rotateX(Math.PI/2).toNonIndexed(),FR,MX(0,Y0+.18,0,1));BB.add(new THREE.TorusGeometry(R0-.04,.025,6,32).rotateX(Math.PI/2).toNonIndexed(),FR,MX(0,Y1-.06,0,1));
+      BB.add(new THREE.SphereGeometry(R0+.02,24,8,0,Math.PI*2,0,Math.PI/2).toNonIndexed(),CRD,MX(0,Y1-.04,0,1,.34,1));BB.add(G.sph,'#f6efe2',MX(0,Y1+.3,0,.09));
+      BB.b(FR,0,(Y1+.3)/2,0,.07,-Y1-.3,.07);BB.b(FR,0,-.12,.18,.07,.07,.42);BB.b(FR,0,0,.36,.12,.16,.22);
+      GB.add(new THREE.TorusGeometry(R0-.1,.03,6,32).rotateX(Math.PI/2).toNonIndexed(),'#ffd79a',MX(0,Y1-.14,0,1));
       const bg=BB.geo(),gg=GB.geo();GOND.glass=[];GOND.cabs=[];
-      for(let i=0;i<6;i++){const g=new THREE.Group(),bm=new THREE.Mesh(bg,LAM),gm=new THREE.Mesh(gg,GLOW);g.add(bm,gm);GOND.glass.push(gm);g.rotation.y=ry;sc.add(g);GOND.cabs.push(g)}}
+      const glassG=new THREE.CylinderGeometry(R0-.03,R0-.03,Y1-.06-Y0-.18,32,1,true),glassM=new THREE.MeshPhongMaterial({color:'#dff2ff',transparent:true,opacity:.16,shininess:90,specular:'#ffffff',side:THREE.DoubleSide,depthWrite:false});
+      for(let i=0;i<6;i++){const g=new THREE.Group(),bm=new THREE.Mesh(bg,LAM),gm=new THREE.Mesh(gg,GLOW),gl=new THREE.Mesh(glassG,glassM);gl.position.y=(Y0+.18+Y1-.06)/2;gl.renderOrder=2;g.add(bm,gm,gl);GOND.glass.push(gm);g.rotation.y=ry;sc.add(g);GOND.cabs.push(g)}}
     GOND.place=()=>{for(let i=0;i<6;i++){const u=((GOND.off+i/3)%2+2)%2,up=u<1,p=up?GOND.at(u,1):GOND.at(2-u,-1);GOND.cabs[i].position.set(p[0],p[1],p[2]);GOND.cabs[i].rotation.y=up?ry:ry+Math.PI}};GOND.place();
   }
   {const walk=(pts)=>{for(let k=0;k+1<pts.length;k++){const [x0,z0]=pts[k],[x1,z1]=pts[k+1],ln=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(-(z1-z0),x1-x0),n=Math.max(1,Math.ceil(ln/1.1));
@@ -2253,7 +2257,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     else if(s.id==='tree'){P.dest=null;P.x=TREE_SPOT[0];P.z=TREE_SPOT[1];P.a=Math.atan2(TREE.x-P.x,TREE.z-P.z);P.yaw=P.a+Math.PI;P.camAim=null;treeView='greet';actBtn.hidden=true;wishOpen('greet');wishEl.classList.add('tv');return}
     else if(s.id==='wtree'){P.dest=null;P.x=WT_SPOT[0];P.z=WT_SPOT[1];P.a=Math.atan2(SNOWMAN.x-P.x,SNOWMAN.z-P.z);P.yaw=P.a+Math.PI;P.camAim=null;treeView='wish';actBtn.hidden=true;wishOpen('wish');wishEl.classList.add('tv');return}/* Cây thông ước nguyện: đứng trước cây phía cổng chào, camera lùi về sau cổng nhìn trọn cây *//* treo điều ước: đứng ở góc trước cây, camera lùi xa nhìn trọn cây từ gốc tới ngôi sao */
     else if(s.id==='skate'){P.mode='skate';SK.vx=SK.vz=0;const GA=Math.atan2(s.z-RINK.z,s.x-RINK.x);P.x=RINK.x+Math.cos(GA)*(RINK.rx-2);P.z=RINK.z+Math.sin(GA)*(RINK.rz-2);{const f=CUNG.freeSpot(P.x,P.z);P.x=f[0];P.z=f[1]}P.yaw=Math.atan2(Math.cos(GA),Math.sin(GA));P.a=P.yaw+Math.PI;first=true;caption('⛸ Chạm vào mặt băng để lướt tới. Lướt dài, thở dài, để cơ thể tự cân bằng.',7000)}
-    else if(s.id==='gondola'||s.id==='gondola_dn'){const up=s.id==='gondola';if(up)tripStart();const uk=k=>((GOND.off+k/3)%2+2)%2,dk=k=>{const u=uk(k);return up?Math.min(u,2-u):Math.abs(u-1)},i=[0,1,2,3,4,5].sort((p2,q2)=>dk(p2)-dk(q2))[0];GOND.ride={i,up,t:0,T:56,o0:GOND.off};P.mode='gondola';P.ride=0;setSit(true);WV.fov=cam.fov;WV.zoom=camZoom;WV.lift=camLift;P.yaw=up?GOND.ry+Math.PI:GOND.ry;camLift=1.1;camZoom=1.6;camZoomS=1.6;me.visible=false;caption(up?'🚡 Bạn đã vào khu trượt tuyết. Cabin đỏ rời ga, lên núi thật chậm. Kéo ngang để nhìn quanh Xứ Yên, kéo dọc để ngước lên hay nhìn xuống. Tới đỉnh, bạn tự bước ra. Muốn về lúc nào cũng được: bấm Rời khu trượt tuyết.':'🚡 Cabin xuống núi thong thả. Nhìn Xứ Yên lớn dần dưới chân. Tới ga dưới, bạn tự bước ra.',9000)}
+    else if(s.id==='gondola'||s.id==='gondola_dn'){const up=s.id==='gondola';if(up)tripStart();const uk=k=>((GOND.off+k/3)%2+2)%2,dk=k=>{const u=uk(k);return up?Math.min(u,2-u):Math.abs(u-1)},i=[0,1,2,3,4,5].sort((p2,q2)=>dk(p2)-dk(q2))[0];GOND.ride={i,up,t:0,T:56,o0:GOND.off};P.mode='gondola';P.ride=0;setSit(true);WV.fov=cam.fov;WV.zoom=camZoom;WV.lift=camLift;P.yaw=(up?GOND.ry+Math.PI:GOND.ry)+.45;camLift=1.1;camZoom=1.6;camZoomS=1.6;farView=true;farBtn.textContent='🪟 Nhìn từ trong cabin';if(window.YenInfo)YenInfo.hint(null);farBtn.hidden=false;first=true;me.visible=true;caption(up?'🚡 Cabin kính lên núi thật chậm. Kéo ngang để nhìn quanh.':'🚡 Cabin kính xuống núi thong thả.',5000)}
     else if(s.id==='ski'){tripStart();P.mode='skirun';SKR.s=0;SKR.v=0;me.add(SKR.g);SKR.g.visible=true;P.dest=null;first=true;caption('⛷ Hai ván trượt dưới chân. Thả lỏng đầu gối, để dốc tuyết đưa mình xuống thật êm. Thở ra mỗi khúc cua.',8000)}
     else if(s.id==='wheel'){P.mode='wheel';P.ride=0;setSit(true);WV.fov=cam.fov;WV.zoom=camZoom;WV.lift=camLift;P.yaw=.55;camLift=1.1;camZoom=1.6;camZoomS=1.6;me.visible=false;caption('🎡 Vòng quay lên rất chậm. Kéo ngang để quay nhìn mọi hướng, kéo dọc để ngước lên hay nhìn xuống làng, chụm hai ngón hoặc lăn chuột để phóng to',9000)}
     actBtn.hidden=true;stopBtn.hidden=false;stopBtn.textContent=P.mode==='kota'?'🚪 Ra cửa':P.mode==='stars'?'↩ Ngồi dậy':P.mode==='skate'?'⛸ Rời sân băng':P.mode==='build'?'↩ Dừng đắp':P.mode==='gondola'?'⏩ Tới ga luôn':P.mode==='skirun'?'⏩ Tới chân núi':['husky','sled','carousel','wheel','santa'].includes(P.mode)?'⏹ Xuống xe':'↩ Đứng dậy'}
@@ -2369,6 +2373,8 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   // Trên sân mỗi người tự lướt tránh nhau (lực đẩy êm khi lại gần dưới 1,7 m, trượt vòng sang bên), không chặn cứng nên không giật.
   // Trượt tuyết lần lượt: ở cổng xuất phát, ai chờ trước trượt trước; đường trượt chỉ có một người, người trượt làm cảnh cũng nhường đường.
   // Chưa đăng nhập thành viên hoặc chưa chạy SQL: vẫn trượt riêng như trước, không báo lỗi.
+  // 29/11 (người dùng dặn): tạm thời lên cabin và trượt tuyết là trải nghiệm riêng từng người. Đổi thành true để bật lại 6 khách thấy nhau, chờ ở ga dưới, trượt lần lượt.
+  const SKI_SHARED=false;
   const CUNG=(()=>{
     const VEN={san_bang:{cap:9},dinh_tuyet:{cap:6}},VOF={skate:'san_bang',gondola:'dinh_tuyet',ski:'dinh_tuyet'};
     const S={v:null,st:'off',me:null,people:[],remote:new Map(),watch:null,pollT:0,cb:null,station:null,bypass:false,lastSend:0,lastKey:'',px:0,pz:0,pt:0,outKey:'',outT:0,skiQ:0,skiRun:0,skiReady:0,greeted:false,noted:{},busy:false};
@@ -2436,7 +2442,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     function stopWatch(){const w=S.watch;S.watch=null;if(w){try{w.c.removeChannel(w.ch)}catch(e){}}}
 
     // ---- cổng: act() gọi trước khi bắt đầu trượt băng, lên cáp treo, trượt tuyết
-    function gate(s){const v=VOF[s.id];if(!v)return false;if(S.bypass){S.bypass=false;return false}
+    function gate(s){const v=VOF[s.id];if(!v||(v==='dinh_tuyet'&&!SKI_SHARED))return false;if(S.bypass){S.bypass=false;return false}
       if(S.v===v&&(S.st==='in'||S.st==='solo'))return s.id==='ski'&&S.st==='in'?skiGate(s):false;
       if(S.v===v&&S.st==='wait')return true;
       S.station=s;request(v,()=>{if(P.mode!=='walk'||Math.hypot(P.x-s.x,P.z-s.z)>6)return;near=s;act()});return true}
@@ -2498,7 +2504,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     const clean=n=>String(n||'Khách Làng Yên').replace(/[<>]/g,'').slice(0,24)||'Khách Làng Yên';
     const myName=()=>{try{return clean((JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}')||{}).name)}catch(e){return 'Khách Làng Yên'}};
     const outfit=()=>{try{const o=JSON.parse(localStorage.getItem('xuyen-outfit')||'{}');return {sty:WEAR_STYLES.some(w=>w[0]===o.style)?o.style:'robe',col:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#687b48'}}catch(e){return {sty:'robe',col:'#687b48'}}};
-    const isAway=()=>P.mode!=='walk'||CUNG.inVenue();
+    const isAway=()=>P.mode!=='walk'||CUNG.inVenue()||(TRIP.on&&!SKI_SHARED)/* hành trình trượt tuyết đang là hoạt động riêng */;
     const num=(v,a,b)=>{v=Number(v);return Number.isFinite(v)&&v>=a&&v<=b?v:null};
     function payload(){const o=outfit();return {name:myName(),col:o.col,sty:o.sty,away:isAway()?1:0,x:+P.x.toFixed(1),z:+P.z.toFixed(1),a:+me.rotation.y.toFixed(2)}}
     function track(){if(!S.ch||!S.joined)return;const p=payload();S.away=!!p.away;S.outKey=p.sty+p.col+p.name;S.beat=performance.now();S.ch.track(p).catch(()=>{})}
@@ -2544,7 +2550,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     join();
     return {tick,leave,state:()=>({joined:S.joined,me:S.me,away:S.away,peers:S.peers.size,drawn:[...S.peers.values()].filter(r=>r.g&&r.g.visible).length})};
   })();
-  snowCleanup.push(()=>XUYEN.leave());window.__xuyen=XUYEN.state;
+  snowCleanup.push(()=>XUYEN.leave());window.__xuyen=XUYEN.state;window.__snowMode=()=>P.mode;snowCleanup.push(()=>{window.__snowMode=null});
   const loop=()=>{if(!run)return;requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-tl)/1000);tl=now;const t=now/1000;U.time.value=t;U.camP.value.copy(cam.position);
     // đàn husky và xe trượt chạy vòng (kể cả khi không ngồi trên xe)
     if(P.mode==='husky'||HK.run){HK.d+=dt*6.5;if(HK.d>=HK.len){HK.d=0;HK.run=false;if(P.mode==='husky'){stand(true)}}}const [hx,hz,hr]=along(HL,false,HK.d/HK.len);huskyG.position.set(hx,H(hx,hz),hz);{let dr=hr-huskyG.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));huskyG.rotation.y+=dr*Math.min(1,dt*3)}/* xe chạy hết vòng thì về trại; khách xuống giữa đường thì đàn chó tự chạy tiếp về trại */
@@ -2569,7 +2575,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     else if(P.mode==='carousel'){P.ride+=dt;const a=-carousel.rotation.y;const h0=horses[1];me.position.set(CAR.x+Math.cos(a+h0.userData.q-.26)*h0.userData.r,carousel.position.y+h0.position.y+.1,CAR.z+Math.sin(a+h0.userData.q-.26)*h0.userData.r);me.rotation.set(0,-a+Math.PI,0);tgt.set(CAR.x,carousel.position.y+2,CAR.z);if(P.ride>50)stand()}
     else if(P.mode==='bridge'){const B=BRG,end=B.dir>0?B.len+1.2:-.9;P.bq+=B.dir*2.4*dt;const q=Math.max(0,Math.min(B.len,P.bq));P.x=B.ax+B.dx*P.bq;P.z=B.az+B.dz*P.bq;const gy=P.bq<0||P.bq>B.len?groundY(P.x,P.z):B.yAt(q)+.1;me.position.set(P.x,Math.max(gy,groundY(P.x,P.z))+Math.abs(Math.sin(t*8))*.04,P.z);let da=P.a-me.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));me.rotation.y+=da*Math.min(1,dt*10);tgt.set(P.x,me.position.y+1.5,P.z);if(B.dir*(P.bq-end)>=0){P.mode='walk';P.dest=null}}/* đi bộ trên mặt cầu theo độ cong vòm */
     else if(P.mode==='skirun'){const vm=4.2,left=SKIL-SKR.s;SKR.v=Math.min(vm,SKR.v+dt*1.1);if(left<10)SKR.v=Math.max(.8,Math.min(SKR.v,left*.42));SKR.s+=SKR.v*dt;const [x,z,a]=skiAt(SKR.s),[,,a2]=skiAt(SKR.s+3),k=Math.atan2(Math.sin(a2-a),Math.cos(a2-a)),lat=Math.sin(SKR.s*.17)*1.4;P.x=x+Math.cos(a)*lat;P.z=z-Math.sin(a)*lat;P.a=a;me.position.set(P.x,H(P.x,P.z)+.08,P.z);me.rotation.set(-.06,a,Math.max(-.22,Math.min(.22,-k*.8)));tgt.set(P.x,me.position.y+1.4,P.z);follow(a,dt,2);if(SKR.s>=SKIL-.3)stand()}/* trượt tuyết: êm, tối đa 4,2 m/s, chậm dần cuối dốc, tới chân núi tự dừng */
-    else if(P.mode==='gondola'){const r=GOND.ride;if(r){r.t+=dt;const k=Math.min(1,r.t/r.T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;GOND.off=r.o0+e;GOND.place();const c=GOND.cabs[r.i];me.position.set(c.position.x,c.position.y-3.3,c.position.z);me.rotation.set(0,c.rotation.y,0);tgt.set(me.position.x,me.position.y+1.2,me.position.z);P.x=c.position.x;P.z=c.position.z;if(k>=1)stand()}}/* đi cáp treo: cáp chỉ chạy khi có khách, tới ga tự bước ra */
+    else if(P.mode==='gondola'){const r=GOND.ride;if(r){r.t+=dt;const k=Math.min(1,r.t/r.T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;GOND.off=r.o0+e;GOND.place();const c=GOND.cabs[r.i];me.position.set(c.position.x,c.position.y-2.75,c.position.z);me.rotation.set(0,c.rotation.y,0);me.visible=farView;tgt.set(me.position.x,me.position.y+.8,me.position.z);P.x=c.position.x;P.z=c.position.z;if(k>=1)stand()}}/* đi cáp treo: cáp chỉ chạy khi có khách, tới ga tự bước ra */
     else if(P.mode==='wheel'){P.ride+=dt;const a=gondolas[0].userData.a+wheel.rotation.z;me.position.set(WHEEL.x+Math.cos(a)*WR,wheel.position.y+Math.sin(a)*WR-1.05,WHEEL.z);me.rotation.set(0,0,0);tgt.set(me.position.x,me.position.y+1.2,me.position.z);if(P.ride>78)stand()}/* ngồi cabin: tự do kéo xoay nhìn mọi hướng, không kéo camera về */
     else if(P.mode==='kota')kotaTick(dt,t);
     else if(P.mode==='skate')skateTick(dt,t);
@@ -2577,7 +2583,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     else if(P.mode==='build'){buildTick(dt);if(P.mode==='build'){me.position.set(P.x,groundY(P.x,P.z)-Math.abs(Math.sin(t*3))*.12,P.z);me.rotation.set(0,P.a,0);if(P.camAim!=null){follow(P.camAim,dt,3)}tgt.set(P.x,me.position.y+1.5,P.z)}}
     else if(P.mode==='sit'){const s=P.sitAt;if(s.cup){cup.position.set(s.x+Math.sin(s.a)*.32,s.y+.62,s.z+Math.cos(s.a)*.32);cup.rotation.y=s.a}follow(s.a,dt);me.position.set(s.x,s.y,s.z);me.rotation.set(0,s.a,0);tgt.set(s.x,me.position.y+1.2,s.z)}
     // camera
-    {const rf=P.mode==='husky'||P.mode==='santa'||P.mode==='sled'&&!!mySled;if(farBtn.hidden===rf)farBtn.hidden=!rf;if(!rf&&farView){farView=false;farBtn.textContent='🔭 Ngắm xe từ xa'}}
+    {const rf=P.mode==='husky'||P.mode==='santa'||P.mode==='sled'&&!!mySled||P.mode==='gondola';if(farBtn.hidden===rf)farBtn.hidden=!rf;if(!rf&&farView){farView=false;farBtn.textContent='🔭 Ngắm xe từ xa'}}
     if(boothView&&(P.mode!=='walk'||P.dest||keys.size||baEl.hidden&&!boothView.keep))boothView=null;if(me.visible===!!boothView&&P.mode==='walk')me.visible=!boothView;/* đứng ở gian: ẩn nhân vật cho khỏi che quầy */
     if(treeView&&(wishEl.hidden&&performance.now()>treeHold||P.mode!=='walk'||P.dest||keys.size)){treeView=false;wishEl.hidden=true;wishEl.classList.remove('tv')}
     U.fadeR.value=0;if(camFix){cam.position.set(...camFix[0]);cam.lookAt(...camFix[1])}
@@ -2588,7 +2594,10 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     else if(P.mode==='stars'){const s2=STATIONS.find(o=>o.id==='stars'),y=groundY(s2.x,s2.z)+.6;cam.position.set(s2.x,y,s2.z-.2);cam.lookAt(s2.x+Math.sin(P.ride*.04)*6,y+12,s2.z-9+Math.cos(P.ride*.05)*2)}
     else if(P.mode==='build'&&myMan){const m=myMan,k=Math.max(1,Math.pow(.75/cam.aspect,.7)),D=9.5*k,lx=m.sp.x+m.dx*2.2,lz=m.sp.z+m.dz*2.2,gy=H(m.sp.x,m.sp.z);cpos.set(m.sp.x+m.dx*D,gy+4.2*k,m.sp.z+m.dz*D);if(first){cam.position.copy(cpos);first=false}else cam.position.lerp(cpos,1-Math.exp(-dt*4));cam.lookAt(lx,gy+1.1,lz);U.meP.value.set(m.sp.x,gy+1.4,m.sp.z);U.fadeR.value=3.2}/* đắp người tuyết: nhìn từ phía bãi trống, thấy người tuyết phía sau và đồ bày trên tuyết phía trước để chạm chọn */
     else if(P.mode==='aurora'){P.ride+=dt;camZoomS+=(camZoom-camZoomS)*Math.min(1,dt*7);const pit=.12+(camLift-.35)/2.25*1.38,fv=25+(camZoomS-.45)/2.55*55;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}cam.position.copy(AUR.pos);cam.lookAt(AUR.pos.x+Math.sin(P.yaw)*Math.cos(pit)*10,AUR.pos.y+Math.sin(pit)*10,AUR.pos.z+Math.cos(P.yaw)*Math.cos(pit)*10)}/* nằm trên giường lều kính: kéo ngang xoay nhìn quanh, kéo dọc ngước lên, chụm hoặc lăn chuột đổi góc nhìn rộng hẹp */
-    else if(P.mode==='wheel'||P.mode==='gondola'){camZoomS+=(camZoom-camZoomS)*Math.min(1,dt*7);const pit=-.55+(camLift-.35)/2.25*1.45,fv=25+(camZoomS-.45)/2.55*55;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}cam.position.set(me.position.x+Math.sin(P.yaw)*.25,me.position.y+1.3,me.position.z+Math.cos(P.yaw)*.25);cam.lookAt(cam.position.x+Math.sin(P.yaw)*Math.cos(pit)*10,cam.position.y+Math.sin(pit)*10,cam.position.z+Math.cos(P.yaw)*Math.cos(pit)*10);U.fadeR.value=0}/* ngồi trong cabin đu quay: nhìn từ chỗ ngồi, kéo ngang quay mọi hướng, kéo dọc ngước lên hay nhìn xuống, chụm hoặc lăn chuột phóng to */
+    else if(P.mode==='gondola'&&farView){/* 29/11: ngắm cabin từ xa (mặc định khi đi cáp treo): camera ngang tầm cabin, lùi chếch một bên ~13–30 m, cao hơn cabin vừa phải; kéo ngang để vòng quanh, chụm để lại gần */
+      camZoomS+=(camZoom-camZoomS)*Math.min(1,dt*7);if(Math.abs(cam.fov-WV.fov)>.01){cam.fov=WV.fov;cam.updateProjectionMatrix()}const c=GOND.cabs[GOND.ride?GOND.ride.i:0],cy=c.position.y-2.1,k=Math.max(.5,Math.min(2,camZoomS/1.6)),D=12*k,cx=c.position.x+Math.sin(P.yaw)*D,ccz=c.position.z+Math.cos(P.yaw)*D;
+      cpos.set(cx,Math.max(groundY(cx,ccz)+3,cy+2.6*k),ccz);if(first){cam.position.copy(cpos);first=false}else cam.position.lerp(cpos,1-Math.exp(-dt*4));cam.lookAt(c.position.x,cy,c.position.z);U.meP.value.set(c.position.x,cy,c.position.z);U.fadeR.value=4}
+    else if(P.mode==='wheel'||P.mode==='gondola'){camZoomS+=(camZoom-camZoomS)*Math.min(1,dt*7);const pit=-.55+(camLift-.35)/2.25*1.45,fv=25+(camZoomS-.45)/2.55*55;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}cam.position.set(me.position.x+Math.sin(P.yaw)*.25,me.position.y+(P.mode==='gondola'?.75:1.3),me.position.z+Math.cos(P.yaw)*.25);cam.lookAt(cam.position.x+Math.sin(P.yaw)*Math.cos(pit)*10,cam.position.y+Math.sin(pit)*10,cam.position.z+Math.cos(P.yaw)*Math.cos(pit)*10);U.fadeR.value=0}/* ngồi trong cabin đu quay: nhìn từ chỗ ngồi, kéo ngang quay mọi hướng, kéo dọc ngước lên hay nhìn xuống, chụm hoặc lăn chuột phóng to */
     else if(farView){camZoomS+=(camZoom-camZoomS)*Math.min(1,dt*7);const k=Math.max(.6,Math.min(2.2,camZoomS)),a=P.yaw+.7,d=34*k,cx=tgt.x+Math.sin(a)*d,ccz=tgt.z+Math.cos(a)*d;/* ngắm xe từ xa: lùi xa, lên cao, chếch một bên, như góc Toàn cảnh của du thuyền */cpos.set(cx,Math.max(groundY(cx,ccz)+4,tgt.y+20*k),ccz);cam.position.lerp(cpos,1-Math.exp(-dt*2.5));U.meP.value.set(tgt.x,tgt.y,tgt.z);U.fadeR.value=6;/* cây, nhà giữa camera và xe tự mờ đi */cam.lookAt(tgt.x,tgt.y-.6,tgt.z)}
     else{camZoomS+=(camZoom-camZoomS)*Math.min(1,dt*7);const cz=camZoomS,ride=!['walk','skate','build','bridge'].includes(P.mode),gy=P.mode==='bridge'?me.position.y:ride?tgt.y-1.05:groundY(P.x,P.z),behind=(ride?(P.mode==='sit'?.55:.7):1)*14*cz,cx=tgt.x+Math.sin(P.yaw)*behind,ccz=tgt.z+Math.cos(P.yaw)*behind;
       const cy=Math.max(5.6*cz*camLift*(ride?.7:1)+Math.max(0,cz-1.5)*7+gy,groundY(cx,ccz)+2.2);/* như Rừng Yên: thu nhỏ quá 1,5 thì camera lên cao dần để thấy toàn cảnh */
