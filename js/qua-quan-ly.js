@@ -46,24 +46,34 @@
     const reload=t=>stock(host,c,opt).then(()=>{if(t){const x=host.querySelector('.qg-top-msg');if(x)x.textContent=t}});
     let list;try{list=await call(c,'anyen_gift_stock_list')}catch(e){box.append(el('p','qg-msg',errText(e)));return}
     m.className='qg-msg qg-top-msg';box.append(m);
-    box.append(el('p','qg-mut',opt.admin?'Kho quà chung của Làng Yên. Quà admin nhập đứng tên Ông già Noel, dùng để trao theo ước nguyện. Mùa quà kết thúc ngày 6/1/2027.':'Kho quà của bạn. Bạn trao quà cảm ơn cho người đã tham gia hoạt động ở gian hàng của bạn. Mùa quà kết thúc ngày 6/1/2027.'));
+    box.append(el('p','qg-mut',opt.admin?'Quà admin nhập vào Kho quà Làng Yên, đứng tên Ông già Noel, dùng để trao theo ước nguyện. Bên dưới là kho của từng nhà tài trợ để bạn theo dõi. Mùa quà kết thúc ngày 6/1/2027.':'Kho quà của bạn. Bạn trao quà cảm ơn cho người đã tham gia hoạt động ở gian hàng của bạn. Mùa quà kết thúc ngày 6/1/2027.'));
     if(!list.length)box.append(el('p','qg-mut','Kho đang trống.'));
-    list.forEach(g=>{
-      const d=el('div','qg-row');d.append(el('h4','',g.emoji+' '+g.name));
-      d.append(el('div','qg-mut',(opt.admin?g.giver+' · ':'')+'Còn '+g.remaining+'/'+g.quantity+(g.codes_free?' · '+g.codes_free+' mã chưa dùng':'')));
+    const n=x=>+x||0,given=g=>n(g.pending)+n(g.opened);
+    const groups=[];list.forEach(g=>{const k=g.sponsor?g.giver:'Làng Yên';let G=groups.find(x=>x.k===k);if(!G){G={k,items:[]};groups.push(G)}G.items.push(g)});
+    const sum=(G)=>{const live=G.items.filter(g=>g.active!==false);const t={q:0,r:0,p:0,o:0};G.items.forEach(g=>{t.p+=n(g.pending);t.o+=n(g.opened)});live.forEach(g=>{t.q+=n(g.quantity);t.r+=n(g.remaining)});return t};
+    groups.forEach(G=>{
+      const t=sum(G);const h=el('div','qg-row');h.style.background='rgba(216,181,107,.12)';
+      h.append(el('h4','',(G.k==='Làng Yên'?'🎄 Kho quà Làng Yên (Ông già Noel)':'🤝 Kho quà '+G.k)));
+      h.append(el('div','','Còn '+t.r+' món · Đã tặng '+(t.p+t.o)+' món ('+t.o+' đã mở, '+t.p+' chờ mở)'));
+      box.append(h);
+      G.items.forEach(g=>{
+      const d=el('div','qg-row');d.append(el('h4','',g.emoji+' '+g.name+(g.active===false?' · đã ẩn':'')));
+      d.append(el('div','','Còn '+n(g.remaining)+'/'+n(g.quantity)+' · Đã tặng '+given(g)+' ('+n(g.opened)+' đã mở, '+n(g.pending)+' chờ mở)'));
+      d.append(el('div','qg-mut',(n(g.returned)?n(g.returned)+' lượt được trả lại và đã về kho':'')+(g.codes_free?(n(g.returned)?' · ':'')+g.codes_free+' mã chưa dùng':'')));
       if(g.description)d.append(el('p','',g.description));
       if(g.redeem)d.append(el('p','qg-mut','Cách nhận: '+g.redeem));
       const a=el('div','qg-acts');
-      if(g.mine||opt.admin){a.append(b('Sửa','',()=>{d.replaceWith(stockForm(c,g,reload))}));
+      if(g.active!==false&&(g.mine||opt.admin)){a.append(b('Sửa','',()=>{d.replaceWith(stockForm(c,g,reload))}));
         a.append(b('Ẩn khỏi kho','d',async()=>{if(!confirm('Ẩn "'+g.name+'" khỏi kho? Quà đã trao vẫn giữ nguyên.'))return;try{await call(c,'anyen_gift_stock_hide',{p_id:g.id});reload('Đã ẩn món quà.')}catch(e){m.textContent=errText(e)}}))}
       d.append(a);box.append(d);
+      });
     });
-    box.append(stockForm(c,null,reload));
+    const nf=stockForm(c,null,reload);if(opt.admin)nf.firstChild.textContent='Thêm món quà vào Kho quà Làng Yên';box.append(nf);
   }
   // nút trao quà cho một người
   async function award(host,c,userId,opt){
     style();opt=opt||{};host.replaceChildren();
-    let list;try{list=(await call(c,'anyen_gift_stock_list')).filter(g=>g.remaining>0&&(opt.admin||g.mine))}catch(e){host.append(el('p','qg-msg',errText(e)));return}
+    let list;try{list=(await call(c,'anyen_gift_stock_list')).filter(g=>g.active!==false&&g.remaining>0&&(opt.admin?!g.sponsor:g.mine))}catch(e){host.append(el('p','qg-msg',errText(e)));return}
     if(!list.length){host.append(el('p','qg-mut','Kho chưa có món quà nào còn số lượng.'));return}
     const sel=el('select','qg-sel');list.forEach(g=>{const o=el('option','',g.emoji+' '+g.name+' (còn '+g.remaining+')');o.value=g.id;sel.append(o)});
     const msg=el('input');msg.maxLength=300;msg.placeholder=opt.admin?'Lời nhắn của Ông già Noel (tuỳ chọn)':'Lời cảm ơn (tuỳ chọn)';
