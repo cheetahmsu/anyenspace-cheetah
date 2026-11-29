@@ -49,8 +49,8 @@ const KOTA={x:-52.5,z:-74,R:4.1},SNOWMAN={x:-54,z:86}/* 28/11: hội chợ mở 
 // 28/11 (người dùng dặn): nhà chính đổi chỗ với nhà chữ A (nhà chính sang -29°, nhà chữ A về chính bắc); cửa hàng lưu niệm lùi xa về sau (29 → 47 m) cho quảng trường thoáng. Cửa hàng lưu niệm kéo lại gần cây thông một chút (47 → 38 m, -62°), vẫn cách vòng ngựa gỗ. Sau cùng (người dùng chốt): nhà chính kéo lại gần cây thông trung tâm (-25°, 36 m), nhà chữ A dời sang phải (15°, 40 m) để không bị che.
 // [góc (0 = bắc, dương = đông), bán kính, rộng, sâu, cao, màu, loại]
 // 28/11 khuya (người dùng dặn): bỏ cửa hàng lưu niệm gần cây thông, sau vòng ngựa gỗ; lối đi, đèn, trang trí, va chạm của nó đi theo VH nên cũng mất.
-const VH=[[-25,36,9,19.8,4.4,'#c99d70','main'],[58,29,8.5,8,3.6,'#c99d70','cafe'],[118,29,7,7.5,3.4,'#b8906a','chalet'],
-  [15,40,7,8,3.3,'#a8805c','aframe'],[29,43,7,7.5,3.4,'#b8906a','chalet']].map(([b,r,w,d,h,col,k])=>{const a=b*Math.PI/180,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-3-x,TREE.z+5-z);return {a,r,x,z,ry,w,d,h,col,k}});
+const VH=[[-25,36,9,19.8,4.4,'#c99d70','main'],[58,29,8.5,8,3.6,'#c99d70','bakery'],[118,29,7.5,7.5,3.4,'#b8906a','fire'],
+  [15,40,7,8,3.3,'#a8805c','aframe'],[29,43,8,7.5,3.4,'#b8906a','workshop']].map(([b,r,w,d,h,col,k])=>{const a=b*Math.PI/180,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-3-x,TREE.z+5-z);return {a,r,x,z,ry,w,d,h,col,k}});
 const CHIMNEYS=[];/* miệng ống khói 5 nhà trên tuyến xe trao Yên */
 const VRING=19,VPATH=[Array.from({length:49},(_,i)=>[TREE.x+Math.cos(i/48*Math.PI*2)*VRING,TREE.z+Math.sin(i/48*Math.PI*2)*VRING]),
   ...VH.map(v=>{const dx=Math.sin(v.ry)*(v.d/2+.6),dz=Math.cos(v.ry)*(v.d/2+.6);return [[v.x+dx,v.z+dz],[TREE.x+Math.sin(v.a)*VRING,TREE.z-Math.cos(v.a)*VRING]]})];
@@ -452,6 +452,66 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     for(const sd of [-1,1]){S.b(rim,cx,y1+.13,cz+sd*.8,1.95,.28,.36);S.b(rim,cx+sd*.8,y1+.13,cz,.36,.28,1.25);S.b(SNOW,cx,y1+.31,cz+sd*.8,1.9,.09,.32);S.b(SNOW,cx+sd*.8,y1+.31,cz,.32,.09,1.25)}
     S.b('#1b1816',cx,y1+.05,cz,1.26,.06,1.26);XL.T=S.T;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;XL.add(G.sphLo,'#ffd08a',MX(cx+Math.cos(a)*1.05,y1+.42,cz+Math.sin(a)*1.05,.075))}XL.reset();
     _lv.set(cx,y1+.3,cz).applyMatrix4(S.T);CHIMNEYS.push({x:_lv.x,y:_lv.y,z:_lv.z})}
+  // 29/11 thiết kế lại 3 nhà quanh cây thông theo bảng mẫu (người dùng dặn): Nhà Gỗ Lò Sưởi (fire), Nhà Tiệm Bánh (bakery), Nhà Xưởng Quà Tặng (workshop).
+  // Nhà một tầng rưỡi mái dốc phủ tuyết, dải đèn liền mảnh viền mái + dây lá thông (roofLine), ống khói vẫn nằm trên tuyến xe trao Yên.
+  // Cửa sổ (L) và đèn (XL) chỉ sáng ở cảnh đêm Giáng sinh; biển hiệu, mái bạt, củi, quà, xe trượt (S) luôn thấy.
+  function houseSign(T,x,y,z,ry,W,Hh,txt,icon,bg,fg){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*Hh/W);const g=c.getContext('2d'),ch=c.height;
+    g.fillStyle=bg;g.beginPath();g.roundRect(6,6,500,ch-12,26);g.fill();g.strokeStyle=fg;g.lineWidth=7;g.beginPath();g.roundRect(18,18,476,ch-36,18);g.stroke();
+    g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';const lines=txt.split('\n'),fs=Math.min(96,(ch-60)/lines.length*.78);g.font=`600 ${fs}px Georgia, serif`;const ox=icon?60:0;
+    const mw=Math.max(...lines.map(t=>g.measureText(t).width)),fs2=Math.min(fs,fs*(440-ox*2)/mw);g.font=`600 ${fs2}px Georgia, serif`;lines.forEach((t,i)=>g.fillText(t,256+ox,ch/2+(i-(lines.length-1)/2)*fs2*1.12));
+    if(icon==='cup'){const cx=92,cy=ch/2;g.fillStyle='#e9a3b4';g.beginPath();g.arc(cx,cy-8,34,Math.PI,0);g.fill();g.fillStyle='#c8323a';g.beginPath();g.arc(cx,cy-46,9,0,7);g.fill();g.fillStyle='#d9b77e';g.beginPath();g.moveTo(cx-34,cy-4);g.lineTo(cx+34,cy-4);g.lineTo(cx+24,cy+40);g.lineTo(cx-24,cy+40);g.fill()}
+    if(icon==='gift'){const cx=92,cy=ch/2+6;g.fillStyle='#c8323a';g.fillRect(cx-34,cy-24,68,58);g.fillStyle='#e8c46a';g.fillRect(cx-6,cy-24,12,58);g.fillRect(cx-40,cy-34,80,14);g.beginPath();g.ellipse(cx-14,cy-42,14,9,.4,0,7);g.ellipse(cx+14,cy-42,14,9,-.4,0,7);g.fill()}
+    const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),new THREE.MeshLambertMaterial({map:tx,transparent:true}));
+    const p=new THREE.Vector3(x,y,z).applyMatrix4(T),q=new THREE.Quaternion().setFromRotationMatrix(T);m.position.copy(p);m.quaternion.copy(q);m.rotateY(ry||0);sc.add(m)}
+  function giftBox(x,y,z,s,col,rib,ry){S.b(col,x,y+s/2,z,s,s*.9,s,ry);S.b(rib,x,y+s/2,z,s*1.02,s*.92,s*.16,ry);S.b(rib,x,y+s/2,z,s*.16,s*.92,s*1.02,ry);S.b(rib,x,y+s*.95,z,s*.3,s*.12,s*.3,ry+.6)}
+  function wallLamp(x,y,z){XL.T=S.T;S.b('#2c2620',x,y+.05,z+.12,.26,.34,.22);S.b('#2c2620',x,y+.27,z+.12,.32,.06,.28);S.b('#2c2620',x,y-.05,z+.03,.06,.06,.2);XL.add(G.sph,'#ffd08a',MX(x,y+.04,z+.13,.11))}
+  function snowmanS(x,z){for(const [r,yy] of [[.42,.4],[.3,1.02],[.22,1.48]])S.add(G.sph,SNOW,MX(x,yy,z,r));S.add(G.cyl12,'#1d1d22',MX(x,1.72,z,.16,.26,.16));S.add(G.cyl12,'#1d1d22',MX(x,1.6,z,.25,.04,.25));
+    S.add(G.cyl12,'#c8323a',MX(x,1.27,z,.24,.08,.24));S.b('#c8323a',x+.12,1.1,z+.2,.08,.3,.05);S.add(G.cone12,'#e8862a',MX(x,1.48,z+.27,.035,.16,.035,Math.PI/2,0,0));for(const sx of [-.07,.07])S.add(G.sphLo,'#1d1d22',MX(x+sx,1.55,z+.19,.025))}
+  function styledHouse(v){const y=H(v.x,v.z),k=v.k,w=v.w,d=v.d,h=3.7,rh=w*.62,y1=.9+h,dz=d/2+.06,K=LOW?1.4:1;S.at(v.x,y,v.z,v.ry);L.at(v.x,y,v.z,v.ry);XL.T=S.T;
+    S.b(STONE,0,.45,0,w+.4,.9,d+.4);for(let i=0;i<3;i++)S.b('#a9b0b9',0,.6-i*.2,d/2+.42+i*.42,2,.2,.42);
+    const PL=k==='workshop'?'#2f5a40':k==='bakery'?'#a97b52':null;
+    if(PL){S.b(PL,0,.9+h/2,0,w,h,d);const BT=k==='workshop'?'#24483a':'#8f653f';for(let xx=-w/2+.35;xx<w/2-.1;xx+=.5)for(const sz of [-1,1])S.b(BT,xx,.9+h/2,sz*(d/2+.02),.07,h,.04);for(let zz=-d/2+.35;zz<d/2-.1;zz+=.5)for(const sx of [-1,1])S.b(BT,sx*(w/2+.02),.9+h/2,zz,.04,h,.07);
+      for(const sx of [-1,1])for(const sz of [-1,1])S.b('#efe6d0',sx*(w/2+.03),.9+h/2,sz*(d/2+.03),.2,h,.2)}else logWall(0,.9,0,w,h,d);
+    if(k==='workshop'){S.add(G.prism,PL,MX(0,y1,0,w,rh,d));snowRoof(0,y1,0,w,rh,d,0);
+      L.add(G.prism,'#ffd9a0',MX(0,y1+.15,d/2+.61,w*.62,rh*.62,.05));S.b('#efe6d0',0,y1+.08,d/2+.65,w*.66,.16,.1);S.b('#efe6d0',0,y1+rh*.33,d/2+.66,.14,rh*.62,.1);for(const sd of [-1,1]){const a=Math.atan2(rh*.62,w*.31);S.b('#efe6d0',sd*w*.155,y1+rh*.32,d/2+.66,Math.hypot(w*.31,rh*.62),.14,.1,0,0,-sd*a);S.b('#efe6d0',sd*w*.12,y1+rh*.2,d/2+.66,.08,rh*.36,.08)}S.b('#efe6d0',0,y1+rh*.25,d/2+.66,w*.4,.08,.08)}
+    else{snowRoof(0,y1,0,w,rh,d,0);gableTimber(w,y1,rh,d/2+.62)}
+    {const GC=k==='workshop'?'#2f5a40':k==='bakery'?'#a97b52':'#8a5a36';S.add(G.prism,GC,MX(0,y1-.05,d/2+.57,w+.5,rh+.05,.04))}/* mặt đầu hồi gỗ (che mặt tuyết của khối mái) */
+    chimney(w*.3,-d*.15,y1,y1+rh*.4+(k==='fire'?2.4:1.8));
+    if(k==='fire'){/* Nhà Gỗ Lò Sưởi: cửa kính thấy lửa lò sưởi, đèn tường, mái hiên nhỏ, chái củi bên phải, thông nhỏ và hộp quà */
+      win(0,y1+rh*.26,d/2+.64,0,.9,.95);S.add(WREATH,'#2f5a4a',MX(0,y1+rh*.6,d/2+.72,.62,.62,1));redBow(0,y1+rh*.6-.3,d/2+.78);
+      S.b('#4a3424',0,2.05,dz,1.5,2.4,.12);L.b('#ffb35c',0,2.15,dz+.05,1.05,1.9,.04);S.b('#4a3424',0,2.15,dz+.09,.07,1.9,.04);S.b('#4a3424',0,2.4,dz+.09,1.05,.07,.04);S.b('#3a2a20',0,1.45,dz+.08,.8,.5,.03);XL.add(G.ico,'#ff9a3a',MX(0,1.5,dz+.12,.13));
+      for(const sx of [-1,1]){win(sx*w*.31,2.15,dz,0,1.3,1.25);wallLamp(sx*1.05,2.75,dz)}
+      for(const sz of [-.22,.22])win(-(w/2+.06),2.15,sz*d,-Math.PI/2,.95,1.05);win(w/2+.06,2.15,-d*.28,Math.PI/2,.95,1.05);
+      {const pz=dz+.55;S.add(G.prism,'#6e4a30',MX(0,3.35,pz-.05,2.3,.62,1.2));S.add(G.prism,SNOW,MX(0,3.42,pz-.05,2.5,.7,1.35));for(const sx of [-1,1])S.b('#6e4a30',sx*1,3,pz+.5,.12,.6,.12);roofLine(S.T,1.25,3.38,4.1,dz-.05,pz+.62)}
+      {const sx0=w/2,sw=2.1,sd=d*.8;for(const zz of [-sd/2+.15,sd/2-.15])S.b('#6e4a30',sx0+sw-.1,1.6,zz,.16,3.2,.16);const a=Math.atan2(.7,sw);S.b('#6e4a30',sx0+sw/2,3.25,0,Math.hypot(sw,.7)+.3,.14,sd+.3,0,0,-a);S.b(SNOW,sx0+sw/2,3.36,0,Math.hypot(sw,.7)+.3,.1,sd+.35,0,0,-a);
+        for(let r=0;r<(LOW?3:4);r++)for(let c=0;c<4;c++)for(const zs of [-1,1])S.add(G.cyl,(r+c)%2?'#8a5a34':'#7a4c2c',MX(sx0+.4+c*.4+(r%2)*.15,.2+r*.36,zs*sd/4,.18,sd/2-.08,.18,Math.PI/2,0,0))}
+      potPine(-w/2+.5,d/2+1.1);giftBox(1.6,0,d/2+.95,.45,'#b3262a','#e8c46a',.3);giftBox(2.15,0,d/2+.8,.35,'#2f6a45','#e8c46a',-.2);giftBox(1.9,.41,d/2+.9,.28,'#e8c46a','#b3262a',.5);potPine(w/2+1.6,d/2+1.4)}
+    if(k==='bakery'){/* Nhà Tiệm Bánh: cửa sổ mái, biển hiệu cupcake, mái bạt sọc đỏ trắng, tủ kính bày bánh, bảng đen, người tuyết, bồn hoa */
+      houseSign(S.T,0,y1+rh*.36,d/2+.74,0,2.6,1.05,'Tiệm Bánh','cup','#5a3b26','#f4e3c0');
+      {const dx=w*.25,sy=y1+rh*(1-2*(dx+1)/w)-.1;S.b(PL,dx+.3,sy+.75,d*.12,1.4,1.5,1.5);S.add(G.prism,'#6e4a30',MX(dx+.3,sy+1.45,d*.12,1.5,.7,1.7,0,0,0));S.add(G.prism,SNOW,MX(dx+.3,sy+1.52,d*.12,1.7,.78,1.9));win(dx+.3,sy+.8,d*.12+.76,0,.7,.75)}
+      const winX=-w*.22,doorX=w*.26;win(winX,1.95,dz,0,2.6,1.7);S.b('#5a3b26',winX,1.0,dz+.18,2.9,.12,.32);
+      const CK=['#f2c7d1','#fbe7c6','#e07a8a','#d9b77e','#fff4e0','#c8323a'];for(let r=0;r<2;r++)for(let i=0;i<(LOW?4:6);i++){const xx=winX-1.05+i*2.1/((LOW?4:6)-1),yy=1.45+r*.62;S.add(G.cyl12,'#ffffff',MX(xx,yy,dz+.1,.18,.02,.18));S.add(r?G.sphLo:G.cyl12,CK[(i+r*2)%6],MX(xx,yy+.11,dz+.12,.14,.18,.14));if(!r&&i%2)S.add(G.sphLo,'#c8323a',MX(xx,yy+.24,dz+.14,.04))}
+      S.b('#4a3424',doorX,2.05,dz,1.2,2.3,.12);L.b('#ffd08a',doorX,2.55,dz+.05,.8,.9,.04);S.b('#e8c46a',doorX+.42,1.95,dz+.1,.06,.06,.08);wallLamp(doorX+.95,2.85,dz);
+      for(const [cx,aw] of [[winX,3.1],[doorX,1.7]]){const n=Math.round(aw/.3),sw2=aw/n;for(let i=0;i<n;i++){const col=i%2?'#f4ece0':'#c8323a',xx=cx-aw/2+sw2*(i+.5);S.b(col,xx,3.35,dz+.5,sw2,.05,1.05,0,.55);S.b(col,xx,2.98,dz+.95,sw2,.2,.04)}}
+      {const XT=XL.T;XL.T=S.T;stripLine([winX-1.55,3.62,dz+.1],[doorX+.85,3.62,dz+.1],.08);XL.T=XT}
+      S.b('#6e4a30',winX,.98,dz+.42,2.6,.32,.42);for(let i=0;i<9;i++)S.add(G.sphLo,i%3?'#2f6a45':'#c8323a',MX(winX-1.15+i*.29,1.2,dz+.42+(i%2)*.08,.14));
+      {const bx=doorX+.6,bz=d/2+2.3;for(const sd of [-1,1]){S.b('#6e4a30',bx,.5,bz+sd*.2,.8,1.0,.06,0,sd*.2);S.b('#1d2420',bx,.52,bz+sd*.23,.66,.82,.03,0,sd*.2)}S.b('#d6c08c',bx,.67,bz+.26,.3,.05,.01,0,.2)}
+      snowmanS(w/2+1.2,d/2+1.6);potPine(-w/2-.9,d/2+.4);for(const zz of [-.25,.25])win(w/2+.06,2.1,zz*d,Math.PI/2,.9,1);win(-(w/2+.06),2.1,0,-Math.PI/2,1,1);giftBox(-w/2+.6,0,d/2+.9,.4,'#b3262a','#e8c46a',.4)}
+    if(k==='workshop'){/* Nhà Xưởng Quà Tặng: cửa kho hai cánh thanh chéo, ô kính tam giác đầu hồi, biển gỗ, chái bên trái, thùng gỗ, chồng quà, xe trượt đỏ */
+      const DW=2.6,DH=2.7;S.b('#efe6d0',0,.9+DH/2+.05,dz,DW+.3,DH+.2,.1);for(const sd of [-1,1]){const cx=sd*DW/4;S.b('#9a6438',cx,.9+DH/2,dz+.06,DW/2-.06,DH,.06);S.b('#efe6d0',cx,.9+DH/2,dz+.1,DW/2-.2,.1,.03);
+        const a=Math.atan2(DH/2-.2,DW/2-.25);for(const hh of [-1,1])S.b('#efe6d0',cx,.9+DH/2+hh*DH/4,dz+.11,Math.hypot(DW/2-.25,DH/2-.2),.1,.03,0,0,sd*hh*a)}
+      S.add(WREATH,'#2f5a4a',MX(0,.9+DH+.45,dz+.12,.55,.55,1));redBow(0,.9+DH+.2,dz+.16);wallLamp(-DW/2-.35,3.05,dz);
+      win(-w*.33,2.15,dz,0,1.15,1.3);houseSign(S.T,w*.33,2.5,dz+.1,0,1.9,1.15,'Xưởng\nQuà Tặng','gift','#6b4a30','#f4e3c0');
+      for(const zz of [-.22,.22])win(w/2+.06,2.15,zz*d,Math.PI/2,.95,1.05);
+      {const lx=-w/2,lw=1.9,ld=d*.55,lz=-d*.1;S.b(PL,lx-lw/2,1.65,lz,lw,3.3,ld);for(let zz=lz-ld/2+.3;zz<lz+ld/2;zz+=.5)S.b('#24483a',lx-lw-.02,1.65,zz,.04,3.3,.07);const a=Math.atan2(.6,lw);S.b('#6e4a30',lx-lw/2,3.55,lz,Math.hypot(lw,.6)+.4,.14,ld+.4,0,0,a);S.b(SNOW,lx-lw/2,3.66,lz,Math.hypot(lw,.6)+.4,.1,ld+.45,0,0,a);win(lx-lw/2,2.1,lz+ld/2+.05,0,.8,.85)}
+      for(const [bx,bz] of [[-w/2-.2,d/2+.9],[-w/2+.55,d/2+1.25]]){S.add(G.cyl12,'#8a5a34',MX(bx,.45,bz,.36,.9,.36));for(const hy of [.18,.72])S.add(G.cyl12,'#3a3530',MX(bx,hy,bz,.38,.06,.38));S.add(G.cyl12,SNOW,MX(bx,.92,bz,.34,.05,.34))}
+      giftBox(-2.1,0,d/2+1.1,.55,'#b3262a','#e8c46a',.2);giftBox(-2.1,.5,d/2+1.1,.4,'#2f6a45','#e8c46a',-.3);giftBox(-1.5,0,d/2+1.3,.38,'#e8c46a','#b3262a',.6);
+      {const sx=2.6,sz=d/2+1.8;for(const sd of [-1,1]){S.b('#d6b056',sx,.08,sz+sd*.38,1.7,.06,.07);S.b('#d6b056',sx+.9,.25,sz+sd*.38,.07,.4,.07,0,0,.5);for(const px of [-.5,.4])S.b('#d6b056',sx+px,.2,sz+sd*.38,.05,.26,.05)}
+        S.b('#b3262a',sx,.55,sz,1.5,.5,.85);S.b('#b3262a',sx-.65,.95,sz,.25,.6,.85);for(const sd of [-1,1])S.b('#e8c46a',sx,.8,sz+sd*.43,1.52,.06,.04);giftBox(sx+.2,.8,sz-.05,.42,'#2f6a45','#e8c46a',.4);giftBox(sx+.25,1.22,sz,.3,'#f4ece0','#b3262a',-.2)}
+      potPine(w/2+1,d/2+.2)}
+    roofLine(S.T,(w+1.3)/2+.02,y1+.06,y1+rh+.5,-(d+1.1)/2-.02,(d+1.1)/2+.02);
+    S.reset();L.reset();XL.reset();block(v.x,v.z,Math.max(w,d)*.55);blockBox(v.x,v.z,v.ry,w/2+.25,d/2+.25);
+    if(k==='fire')blockBox(v.x,v.z,v.ry,1.1,d*.42,w/2+1.05,0);if(k==='workshop')blockBox(v.x,v.z,v.ry,1,d*.3,-w/2-.95,-d*.1)}
   function logHouse(v){const y=H(v.x,v.z),k=v.k||'cottage',w=v.w,d=v.d,two=k==='cafe'||k==='chalet',h=two?5.4:v.h;S.at(v.x,y,v.z,v.ry);L.at(v.x,y,v.z,v.ry);
     if(k==='aframe'){const H0=7.6;S.b(STONE,0,.3,0,w+.6,.6,d+.6);S.add(G.prism,OAK,MX(0,.55,0,w+.5,H0+.2,d+.6));S.add(G.prism,SNOW,MX(0,.7,0,w+.9,H0+.35,d+.4));/* nhà ngắm cảnh chữ A */
       L.add(G.prism,'#ffd9a0',MX(0,.65,d/2+.33,w*.88,H0*.88,.05));const a=Math.atan2(H0,w/2),L0=Math.hypot(w/2,H0);for(const sd of [-1,1])S.b(FRAME,sd*w/4,.6+H0/2,d/2+.38,L0,.2,.14,0,0,-sd*a);
@@ -474,7 +534,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     wallLine(S.T,0,0,w/2,d/2,.92,.9+h-.05);
     roofLine(S.T,(w+1.3)/2+.02,.9+h+.06,.9+h+rh+.5,-(d+1.1)/2-.02,(d+1.1)/2+.02);{const pz=d/2+1.1;roofLine(S.T,1.67,2.78,3.78,pz-1.3,pz+1.1)}/* dây đèn viền kín mái, đầu hồi hai đầu, sống mái, mái hiên */
     S.reset();L.reset();block(v.x,v.z,Math.max(w,d)*.55);blockBox(v.x,v.z,v.ry,w/2+.25,d/2+.25);for(const sx of [-1.2,1.2])blockBox(v.x,v.z,v.ry,.2,.2,sx,d/2+1.5)}
-  for(const v of VH){const sn=Math.sin(v.ry),cs=Math.cos(v.ry);if(v.k==='main')mainHall(v);else logHouse(v);
+  for(const v of VH){const sn=Math.sin(v.ry),cs=Math.cos(v.ry);if(v.k==='main')mainHall(v);else if(v.k==='fire'||v.k==='bakery'||v.k==='workshop')styledHouse(v);else logHouse(v);
     if(v.k==='cafe')for(const k of [-1.8,1.8]){const bx=v.x+cs*k+sn*(v.d/2+3.2),bz=v.z-sn*k+cs*(v.d/2+3.2),by=H(bx,bz);S.add(G.cyl12,'#a07a56',MX(bx,by+.45,bz,.5,.06,.5));S.b('#a07a56',bx,by+.22,bz,.1,.45,.1);S.b('#c5a36f',bx,by+1.6,bz,1.4,.06,1.4)}}
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.13;/* ghế gỗ quanh gốc cây thông */
     if(i%3===1){const bx=TREE.x+Math.cos(a+.26)*11,bz=TREE.z+Math.sin(a+.26)*11,by=H(bx,bz),br=-a-.26+Math.PI/2;S.b('#a07a56',bx,by+.45,bz,1.8,.1,.5,br);S.b(SNOW,bx,by+.53,bz,1.7,.05,.45,br);S.b('#a07a56',bx,by+.8,bz,1.8,.5,.08,br)}}
