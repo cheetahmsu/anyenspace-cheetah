@@ -221,32 +221,66 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   // mỗi khung hình vài mili giây, khu đã xa thì ẩn. Mã dựng công trình giữ nguyên: sáu lớp cảnh chung (S, L, LA, T, XS, XL) không gộp hình ngay
   // mà ghi lại từng mảnh (hình mẫu, màu, ma trận) vào ô lưới 60 m theo gốc của công trình; tới gần mới gộp thành lưới của ô đó.
   // Núi nền vòng ngoài (xa hơn 330 m) luôn dựng. Ô có công trình cao (cây thông lớn, chùa) được tải sớm hơn để không hiện ra trước mắt.
-  const GRID={C:60,LOAD:LOW?190:230,DROP:LOW?250:300,NEAR:60,FAR:330,BUD:LOW?4:6,cells:new Map(),todo:null,scanT:0,rec:true,on:false,lx:1e9,lz:1e9,cx:1e9,cz:1e9,winMs:[]};
+  const GRID={LOD:LOW?100:130,pine:false,C:60,LOAD:LOW?190:230,DROP:LOW?250:300,NEAR:60,FAR:330,BUD:LOW?4:6,cells:new Map(),todo:null,scanT:0,rec:true,on:false,lx:1e9,lz:1e9,cx:1e9,cz:1e9,winMs:[]};
+  const GLO=new Map([[G.cone,new THREE.ConeGeometry(1,1,4,1,true).toNonIndexed()],[G.ico,new THREE.OctahedronGeometry(1,0)]]);/* cây thông ở xa: nón 4 mặt thay nón 7 mặt, khối 8 mặt thay khối 20 mặt */
   const GSH=new Set(Object.values(G)),_gm=new THREE.Matrix4(),_gn=new THREE.Matrix3();
   function gridRec(B,geo,col,m){const M=_m.multiplyMatrices(B.T,m).elements,t=B.T.elements;let x=t[12],z=t[14];if(!x&&!z&&!t[13]){x=M[12];z=M[14]}/* cả công trình theo gốc của nó (S.at), mảnh vẽ toạ độ tuyệt đối theo chính nó */
     const far=Math.hypot(x,z)>GRID.FAR,i=Math.floor(x/GRID.C),j=Math.floor(z/GRID.C),key=far?'far':i+','+j;let c=GRID.cells.get(key);
-    if(!c){c={far,i,j,q:[[],[],[],[],[],[]],nv:[0,0,0,0,0,0],top:0,g:null,xg:null,out:null,k:0,p:0};GRID.cells.set(key,c)}
-    if(!GSH.has(geo))geo=geo.clone();_c.set(col);const q=c.q[B.k];q.push(geo,_c.r,_c.g,_c.b);for(let n=0;n<16;n++)q.push(M[n]);
-    c.nv[B.k]+=geo.attributes.position.count;const up=x===t[12]&&z===t[14]?M[13]-t[13]:0;if(up>c.top)c.top=up;return B}/* độ cao công trình tính từ gốc của nó (không tính độ cao núi) */
+    if(!c){c={far,i,j,q:[[],[],[],[],[],[],[],[]],nv:[0,0,0,0,0,0,0,0],top:0,g:null,xg:null,out:null,k:0,p:0};GRID.cells.set(key,c)}
+    if(!GSH.has(geo))geo=geo.clone();_c.set(col);const k=GRID.pine&&B.k===3?6:B.k,q=c.q[k];q.push(geo,_c.r,_c.g,_c.b);for(let n=0;n<16;n++)q.push(M[n]);
+    c.nv[k]+=geo.attributes.position.count;
+    if(k===6){const lo=GLO.get(geo);if(lo){const q7=c.q[7];q7.push(lo,_c.r,_c.g,_c.b);for(let n=0;n<16;n++)q7.push(M[n]);c.nv[7]+=lo.attributes.position.count}}/* bản nhẹ: cùng chỗ, cùng màu, ít mặt hơn; thân cây bỏ */const up=x===t[12]&&z===t[14]?M[13]-t[13]:0;if(up>c.top)c.top=up;return B}/* độ cao công trình tính từ gốc của nó (không tính độ cao núi) */
   function cellStep(c,dl){/* dựng dần một ô; hết thời gian của khung hình thì dừng, khung sau làm tiếp */
     if(!c.out)c.out=c.nv.map(n=>n?{p:new Float32Array(n*3),n:new Float32Array(n*3),c:new Float32Array(n*3),o:0}:null);
-    for(;c.k<6;c.k++,c.p=0){const q=c.q[c.k],O=c.out[c.k];
+    for(;c.k<8;c.k++,c.p=0){const q=c.q[c.k],O=c.out[c.k];
       while(c.p<q.length){const P=q[c.p].attributes.position.array,N=q[c.p].attributes.normal.array,r=q[c.p+1],g=q[c.p+2],b=q[c.p+3];_gm.fromArray(q,c.p+4);_gn.getNormalMatrix(_gm);const e=_gm.elements,f=f0=>_gn.elements[f0],n0=f(0),n1=f(1),n2=f(2),n3=f(3),n4=f(4),n5=f(5),n6=f(6),n7=f(7),n8=f(8),A=O.p,B=O.n,C=O.c;let o=O.o;
         for(let v=0;v<P.length;v+=3){const x=P[v],y=P[v+1],z=P[v+2],a=N[v],bb=N[v+1],cc=N[v+2];A[o]=e[0]*x+e[4]*y+e[8]*z+e[12];A[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13];A[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
           const nx=n0*a+n3*bb+n6*cc,ny=n1*a+n4*bb+n7*cc,nz=n2*a+n5*bb+n8*cc,l=Math.hypot(nx,ny,nz)||1;B[o]=nx/l;B[o+1]=ny/l;B[o+2]=nz/l;C[o]=r;C[o+1]=g;C[o+2]=b;o+=3}
         O.o=o;c.p+=20;if(!(c.p%640)&&performance.now()>dl)return false}}
     const mk=(k,mat)=>{const O=c.out[k];if(!O)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(O.p,3));g.setAttribute('normal',new THREE.BufferAttribute(O.n,3));g.setAttribute('color',new THREE.BufferAttribute(O.c,3));g.computeBoundingSphere();return new THREE.Mesh(g,mat)};
-    c.g=new THREE.Group();c.xg=new THREE.Group();const w=mk(1,GRID.win);if(w)GRID.winMs.push(w);for(const m of [mk(0,LAM),w,mk(2,GLOW),mk(3,LAM)])if(m)c.g.add(m);for(const m of [mk(4,LAM),mk(5,GLOW)])if(m)c.xg.add(m);
-    sc.add(c.g);GRID.xg.add(c.xg);c.q=null;c.out=null;return true}
+    c.g=new THREE.Group();c.xg=new THREE.Group();const w=mk(1,GRID.win);if(w)GRID.winMs.push(w);for(const m of [mk(0,LAM),w,mk(2,GLOW),mk(3,LAM)])if(m)c.g.add(m);c.hi=mk(6,LAM);c.lo=mk(7,LAM);if(c.hi)c.g.add(c.hi);if(c.lo){c.lo.visible=false;c.g.add(c.lo)}for(const m of [mk(4,LAM),mk(5,GLOW)])if(m)c.xg.add(m);
+    c.g.userData.cell=1;sc.add(c.g);GRID.xg.add(c.xg);c.q=null;c.out=null;return true}
   const cellD=(c,x,z)=>{const C=GRID.C,x0=c.i*C,z0=c.j*C;return Math.hypot(Math.max(x0-x,0,x-x0-C),Math.max(z0-z,0,z-z0-C))};
   function gridUpdate(dt,px,pz){if(!GRID.on)return;const cx=cam.position.x,cz=cam.position.z;
     if(Math.hypot(px-GRID.lx,pz-GRID.lz)>40||Math.hypot(cx-GRID.cx,cz-GRID.cz)>60)dt=0;/* vừa đi nhanh tới khu khác (Bản đồ, Hội chợ, Hoạt động, ra khỏi nhà): dựng ngay khu ở đó trước khi vẽ */
     GRID.lx=px;GRID.lz=pz;GRID.cx=cx;GRID.cz=cz;GRID.scanT-=dt;
-    if(dt===0||GRID.scanT<=0||!GRID.todo){GRID.scanT=.35;const todo=[];
-      for(const c of GRID.cells.values()){const d=c.far?0:Math.max(0,Math.min(cellD(c,px,pz),cellD(c,cx,cz))-(c.top>8?c.top*1.5:0));if(c.g){const v=d<GRID.DROP;c.g.visible=v;c.xg.visible=v}else if(d<GRID.LOAD)todo.push([d,c])}
+    if(dt===0||GRID.scanT<=0||!GRID.todo){GRID.scanT=.35;const todo=[];cullScan();
+      const zk=Math.max(1,.601/Math.tan(cam.fov*Math.PI/360));for(const c of GRID.cells.values()){const d=c.far?0:Math.max(0,Math.min(cellD(c,px,pz),cellD(c,cx,cz))-(c.top>8?c.top*1.5:0));if(c.g){const v=d<GRID.DROP;c.g.visible=v;c.xg.visible=v;if(v&&c.lo){const far=Math.min(cellD(c,px,pz),cellD(c,cx,cz))>GRID.LOD*zk;c.lo.visible=far;if(c.hi)c.hi.visible=!far}}else if(d<GRID.LOAD)todo.push([d,c])}
       todo.sort((a,b)=>a[0]-b[0]);GRID.todo=todo}
     const dl=performance.now()+(dt===0?(LOW?20:40):GRID.BUD);
     while(GRID.todo.length){const [d,c]=GRID.todo[0];if(c.g){GRID.todo.shift();continue}const must=d<=GRID.NEAR;if(!must&&performance.now()>dl)break;if(cellStep(c,must?Infinity:dl))GRID.todo.shift();else break}}
+  // 29/11 (người dùng hỏi "đi đến đâu vẽ đến đó"): ngoài các ô lưới, cảnh còn hơn 300 vật riêng (tượng Phật, đồ chơi, gian hàng, xe, thú) luôn được vẽ dù ở rất xa.
+  // flat(g): gộp một nhóm tĩnh nhiều mảnh (tượng Phật ~250 mảnh) thành vài lưới theo vật liệu, dáng giữ y nguyên, ít lệnh vẽ hơn hẳn.
+  // CULL: vật riêng ở xa và nhỏ trên màn hình thì tạm không vẽ (chỉ đổi lớp hiển thị, không đụng .visible của trò chơi; chạm từ xa vẫn như cũ),
+  // ngưỡng theo cỡ vật: vật càng nhỏ càng ẩn sớm, chỉ ẩn khi vật còn chưa tới vài điểm ảnh và đã chìm trong sương; lại gần thì hiện lại.
+  function flat(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),keep=[];
+    g.traverse(o=>{if(o===g)return;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.visible||Array.isArray(o.material)||o.children.length||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender){if(o.isMesh||o.isSprite||o.isPoints)keep.push(o);return}
+      let p=o.parent,ok=true;for(;p&&p!==g;p=p.parent)if(!p.visible)ok=false;if(!ok){keep.push(o);return}const k=o.material.id+'|'+o.renderOrder;if(!by.has(k))by.set(k,[]);by.get(k).push(o)});
+    if(keep.length)return g;/* nhóm có mảnh động hoặc ẩn: để nguyên cho an toàn */
+    const out=[],nm=new THREE.Matrix3(),mm=new THREE.Matrix4();
+    for(const ms of by.values()){if(ms.length<2){out.push(ms);continue}const uv=ms.every(o=>o.geometry.attributes.uv)&&!!ms[0].material.map;let nv=0,ni=0;
+      for(const o of ms){const gg=o.geometry;nv+=gg.attributes.position.count;ni+=gg.index?gg.index.count:gg.attributes.position.count}
+      const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=uv?new Float32Array(nv*2):null,I=new (nv>65535?Uint32Array:Uint16Array)(ni);let v0=0,i0=0;
+      for(const o of ms){const gg=o.geometry,pa=gg.attributes.position,na=gg.attributes.normal,n=pa.count;mm.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(mm);const e=mm.elements,f=nm.elements,flip=mm.determinant()<0;
+        for(let v=0;v<n;v++){const x=pa.getX(v),y=pa.getY(v),z=pa.getZ(v),q=(v0+v)*3;P[q]=e[0]*x+e[4]*y+e[8]*z+e[12];P[q+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[q+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+          if(na){const a=na.getX(v),b=na.getY(v),c=na.getZ(v),nx=f[0]*a+f[3]*b+f[6]*c,ny=f[1]*a+f[4]*b+f[7]*c,nz=f[2]*a+f[5]*b+f[8]*c,l=Math.hypot(nx,ny,nz)||1;N[q]=nx/l;N[q+1]=ny/l;N[q+2]=nz/l}
+          if(U){U[(v0+v)*2]=gg.attributes.uv.getX(v);U[(v0+v)*2+1]=gg.attributes.uv.getY(v)}}
+        const ix=gg.index;const cnt=ix?ix.count:n;for(let t=0;t<cnt;t+=3){const a=ix?ix.getX(t):t,b=ix?ix.getX(t+1):t+1,c=ix?ix.getX(t+2):t+2;I[i0+t]=v0+a;I[i0+t+1]=v0+(flip?c:b);I[i0+t+2]=v0+(flip?b:c)}
+        v0+=n;i0+=cnt}
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));if(U)geo.setAttribute('uv',new THREE.BufferAttribute(U,2));geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();
+      const m=new THREE.Mesh(geo,ms[0].material);m.renderOrder=ms[0].renderOrder;out.push([m]);for(const o of ms){o.parent.remove(o);o.geometry.dispose()}}
+    for(const c of [...g.children])g.remove(c);for(const ms of out)for(const o of ms){if(o.parent===null||o.parent!==g){/* mảnh đơn: đặt lại theo toạ độ của nhóm */if(o.parent&&o.parent!==g){mm.multiplyMatrices(inv,o.matrixWorld);o.parent.remove(o);mm.decompose(o.position,o.quaternion,o.scale)}g.add(o)}}
+    return g}
+  const CULL={on:false,L:[],SZ:LOW?120:150,_v:new THREE.Vector3(),_m:new THREE.Matrix4(),_s:new THREE.Sphere()};
+  function cullCollect(){sc.updateMatrixWorld(true);const skip=new Set([GRID.xg]);CULL.L=[];
+    for(const o of sc.children){if(skip.has(o)||o.userData.cell||o.isLight||o.isPoints||o.name==='ground')continue;const ms=[],inv=CULL._m.copy(o.matrixWorld).invert(),sph=[];
+      o.traverse(q=>{if(!(q.isMesh||q.isSprite||q.isLine))return;ms.push(q);const g=q.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingSphere)g.computeBoundingSphere();const s=g.boundingSphere.clone().applyMatrix4(q.matrixWorld).applyMatrix4(inv);if(isFinite(s.radius))sph.push(s)});
+      if(!ms.length||!sph.length)continue;const c=new THREE.Vector3();for(const s of sph)c.add(s.center);c.divideScalar(sph.length);let r=0;for(const s of sph)r=Math.max(r,c.distanceTo(s.center)+s.radius);
+      if(r>60)continue;/* núi, trời, mặt hồ: luôn vẽ */CULL.L.push({o,c,r:r+.3,ms,hid:false})}
+    CULL.on=true}
+  function cullScan(){if(!CULL.on)return;const cp=cam.position,v=CULL._v,zk=Math.max(1,.601/Math.tan(cam.fov*Math.PI/360));/* thu hẹp góc nhìn (ngắm cực quang, cabin) thì vật trông to hơn: hiện xa hơn */
+    for(const e of CULL.L){v.copy(e.c).applyMatrix4(e.o.matrixWorld);const r=e.r*e.o.matrixWorld.getMaxScaleOnAxis(),lim=Math.min(GRID.DROP*zk,Math.max(GRID.NEAR,r*CULL.SZ*zk)),d=v.distanceTo(cp)-r;
+      const h=e.hid?d>lim*.9:d>lim;if(h!==e.hid){e.hid=h;for(const q of e.ms)if(h)q.layers.set(5);else q.layers.set(0)}}}
   const S=new Batch(),L=new Batch(),LA=new Batch(),T=new Batch(),XS=new Batch(),XL=new Batch();[S,L,LA,T,XS,XL].forEach((b,k)=>{b.k=k});/* L: cửa sổ, đèn nhà, chỉ sáng ở bản Giáng sinh · LA: luôn sáng (chùa, đèn đá, lửa, lều) *//* XS, XL: trang trí Giáng sinh, chỉ hiện ở phiên bản Giáng sinh */
   {const _xa=XL.add.bind(XL),_sc=new THREE.Vector3(),_wc=new THREE.Color('#ffb030'),_bc=new THREE.Color();XL.add=function(geo,col,m){if(geo===G.sphLo||geo===G.ico){_sc.setFromMatrixScale(m);if(_sc.x<.16){m=m.clone().scale(_sc.set(1.25,1.25,1.25));col=_bc.set(col).lerp(_wc,.5).getHex()}}return _xa(geo,col,m)}}/* 28/11: bóng đèn trang trí to hơn chút (người dùng dặn tăng độ sáng), sau đó ngả vàng óng ấm kiểu đèn Giáng sinh (người dùng dặn tăng màu vàng) */
   const LIT=()=>true;const I4=new THREE.Matrix4(),bulb=(x,y,z,c)=>{const t0=XL.T;XL.T=I4;XL.add(G.sphLo,c||'#ffd896',MX(x,y,z,.075));XL.T=t0};
@@ -312,7 +346,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:SKYFN+`varying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=d.y<0.?vec3(.3,.42,.6)*mix(1.,.32,night):skyCol(d);gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
-      }`}));sky.frustumCulled=false;sky.renderOrder=-10;sc.add(sky);
+      }`}));sky.frustumCulled=false;sky.renderOrder=1e6;sc.add(sky);/* 29/11: vẽ trời sau cùng trong nhóm vật đặc: chỗ đã có núi, cây, nhà che thì card đồ hoạ bỏ qua, không tính cực quang cho cả màn hình */
 
   // ---------- mặt đất tuyết (vẽ đường đi lên vân) ----------
   const W=900,TX=LOW?1024:2048,tcv=document.createElement('canvas');tcv.width=tcv.height=TX;{const c=tcv.getContext('2d'),k=TX/W,P=(x,z)=>[(x+W/2)*k,(z+W/2)*k];
@@ -356,7 +390,8 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const SNOW='#f4f7fc',IVORY='#f1eee5',WREATH=new THREE.TorusGeometry(.42,.13,5,14).toNonIndexed();
   // cây thông theo dáng Rừng Yên (thông cao thân trần tán bẹt, thông vừa tầng nón, thông non), phủ tuyết, cao thấp tự nhiên
   const NEEDLE=['#2b4c3f','#335a48','#264438','#3d6450'],BARK='#6e4632',hsh=(x,z,k)=>{const v=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};
-  function pine(B,x,z,h,y0){if(B===T){const k=((x/8)|0)+','+((z/8)|0);(TG[k]||(TG[k]=[])).push([x,z,.75])}/* thân cây là vật cản */const y=y0==null?H(x,z):y0,r=hsh(x,z,1),r2=hsh(x,z,2),r3=hsh(x,z,3),ry=r2*6.28;h*=.8+.45*r3;
+  function pine(B,x,z,h,y0){GRID.pine=true;try{pine0(B,x,z,h,y0)}finally{GRID.pine=false}}
+  function pine0(B,x,z,h,y0){if(B===T){const k=((x/8)|0)+','+((z/8)|0);(TG[k]||(TG[k]=[])).push([x,z,.75])}/* thân cây là vật cản */const y=y0==null?H(x,z):y0,r=hsh(x,z,1),r2=hsh(x,z,2),r3=hsh(x,z,3),ry=r2*6.28;h*=.8+.45*r3;
     const kind=h<4.6?'young':r<.3?'tall':r<.8?'mid':'young';
     if(kind==='tall'){const Ht=h*1.5,k=Ht/16;B.add(G.cyl,BARK,MX(x,y+Ht*.4,z,.16*k+.05,Ht*.8,.16*k+.05));
       const tiers=[[0,1,0,1.4,.8,1.4],[.9,.93,.4,2.1,.7,1.8],[-1.1,.87,-.3,2.2,.62,1.9],[.5,.81,-1,1.9,.58,1.7],[-.5,.75,1,1.8,.55,1.6],[1.3,.7,.2,1.3,.5,1.2]];
@@ -1628,14 +1663,14 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     S.add(C40,'#a2a8af',MX(SBX,.32,SBZ,2.05,.64,2.05));S.add(C40,SNOW,MX(SBX,.65,SBZ,1.98,.03,1.98));for(let k=0;k<16;k++){const a=k/16*Math.PI*2;S.b('#8a9098',SBX+Math.sin(a)*2.06,.32,SBZ+Math.cos(a)*2.06,.05,.6,.04,a)}
     S.reset();L.reset();LA.reset();XL.reset();warmH(...tw(0,6).slice(0,1),y+3.4,tw(0,6)[1],16,18);
     {const p=tw(0,CZ0+1.4);warm(p[0],y+y0+2.3,p[1],5,5)}/* ánh vàng bên trong cửa chiếu lên tượng Phật ngồi (luôn sáng) */
-    {const b=seatedBuddha(bMats(GOLDB)),c=tw(0,CZ0-2.5);b.scale.set(-.62,.62,.62);b.position.set(c[0],y+y0+.43,c[1]);b.rotation.y=TRY;sc.add(b)}
+    {const b=seatedBuddha(bMats(GOLDB)),c=tw(0,CZ0-2.5);b.scale.set(-.62,.62,.62);b.position.set(c[0],y+y0+.43,c[1]);b.rotation.y=TRY;sc.add(b);flat(b)}
     {const g=new THREE.Group(),m=bMats({w:'#f3efe8',w2:'#ebe5db',gd:'#d9b45c'}),A=(geo,mt,x,yy,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,yy,z);o.scale.set(sx,sy,sz);g.add(o);return o};
       A(new THREE.CylinderGeometry(1.5,1.55,.18,40),m.w,0,.09,0);A(new THREE.TorusGeometry(1.5,.025,6,64),m.gd,0,.18,0).rotation.x=Math.PI/2;A(new THREE.CylinderGeometry(1.25,1.3,.12,40),m.w2,0,.24,0);
       A(new THREE.CylinderGeometry(.95,.75,.55,32),m.w,0,.55,0);
       for(let r2=0;r2<2;r2++)for(let k=0;k<14;k++){const a=(k+r2*.5)/14*Math.PI*2,rr=r2?.82:1.08,p=A(new THREE.SphereGeometry(1,14,10),r2?m.w2:m.w,Math.sin(a)*rr,.6+r2*.2,Math.cos(a)*rr,.3,.36,.18);p.rotation.y=a;p.rotation.x=r2?-.25:-.5}
       A(new THREE.TorusGeometry(1.16,.022,6,64),m.gd,0,.78,0).rotation.x=Math.PI/2;A(new THREE.TorusGeometry(.9,.02,6,64),m.gd,0,1.0,0).rotation.x=Math.PI/2;A(new THREE.CylinderGeometry(.82,.86,.08,32),m.w,0,1.0,0);
       const f=standingBuddha();f.scale.set(-1.7,1.7,1.7);/* soi gương: tay phải tượng giơ ấn vô úy (bên trái người nhìn) */f.position.y=1.04;g.add(f);
-      const c=tw(SBX,SBZ);g.position.set(c[0],y+.66,c[1]);g.rotation.y=TRY;sc.add(g);
+      const c=tw(SBX,SBZ);g.position.set(c[0],y+.66,c[1]);g.rotation.y=TRY;sc.add(g);flat(g);
       const TB=MX(c[0],y+.66,c[1],1,1,1,0,TRY,0);XL.T=TB;XL.add(ring(1.17,.03),'#ffc760',MX(0,.78,0,1));XL.add(ring(.91,.026),'#ffe2a0',MX(0,1.0,0,1));XL.add(ring(1.52,.03),'#ffc760',MX(0,.19,0,1));XL.reset()}
     // cờ Phật giáo trắng thêu hoa sen vàng hai bên cửa
     {const bm=new THREE.MeshLambertMaterial({map:LOTUS_BANNER(),transparent:true,alphaTest:.5,side:THREE.DoubleSide});for(const s of [-1,1]){const a=s*Math.PI*2/N,m=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.85),bm),p=tw(Math.sin(a)*(R+.1),z0+Math.cos(a)*(R+.1));m.position.set(p[0],y+y0+2.0,p[1]);m.rotation.y=TRY+a;sc.add(m)}}
@@ -1779,7 +1814,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   let camZoom=1,camLift=1;try{const z=Number(localStorage.getItem('yen_cam_zoom'));if(z>=.45&&z<=3)camZoom=z;const v=Number(localStorage.getItem('yen_cam_lift'));if(v>=.35&&v<=2.6)camLift=Math.max(.8,v)}catch(e){}let camZoomS=camZoom;const LIFT_FREE=['aurora','wheel','gondola'];/* chỉ các chế độ ngồi ngắm này mới kéo dọc ngước nhìn trời được */
   const setZoom=z=>{camZoom=Math.max(.45,Math.min(3,z));try{localStorage.setItem('yen_cam_zoom',String(camZoom))}catch(e){}};
   const setCamLift=v=>{camLift=Math.max(LIFT_FREE.includes(P.mode)?.35:.8,Math.min(2.6,v));try{localStorage.setItem('yen_cam_lift',String(camLift))}catch(e){}};
-  const ray=new THREE.Raycaster(),pts=new Map();let drag=null,g2=null,pinch0=0,ang0=0,swipeAxis=null,swipeAcc=[0,0],swipeV=0,swipeT=0,inV=0,lastTap=null,dtIn=false;
+  const ray=new THREE.Raycaster(),pts=new Map();ray.layers.enableAll();let drag=null,g2=null,pinch0=0,ang0=0,swipeAxis=null,swipeAcc=[0,0],swipeV=0,swipeT=0,inV=0,lastTap=null,dtIn=false;
   const two=()=>{const [a,b]=[...pts.values()];return [Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),Math.atan2(b.y-a.y,b.x-a.x)]};
   cv.addEventListener('pointerdown',e=>{inV=0;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}swipeAxis=null;swipeAcc=[0,0];
     if(pts.size===1)drag={mv:0,x:e.clientX,y:e.clientY};else{if(drag)drag.mv=99;if(pts.size===2){[pinch0,ang0]=two();g2={mode:null,s:0,a:0}}}});
@@ -2892,7 +2927,8 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     sc.traverse(o=>{try{if(o.geometry)o.geometry.dispose();for(const m of [].concat(o.material||[])){if(m.map&&typeof m.map.dispose==='function')m.map.dispose();if(typeof m.dispose==='function')m.dispose()}}catch(e){}})/* 29/11: một vật liệu có map không phải texture làm close() dừng giữa chừng, bấm Trang chính không rời được Xứ Yên */;R.dispose();try{R.forceContextLoss()}catch(e){}
     snowCleanup.forEach(f=>{try{f()}catch(e){}});box.remove();css.remove();document.body.classList.remove('snow-open');window.__snowOpen=null;window.__snowCam=null;window.__snowGo=null;if(opts.onClose)opts.onClose()}
   // Chụp thử: __snowCam([x,y,z],[tx,ty,tz]) đặt camera cố định, __snowCam(null) để trả lại; __snowGo('leukinh') tới một khu; __snowAct('aurora') mở hoạt động
-  window.__snowStream=()=>{const cs=[...GRID.cells.values()];return {cells:cs.filter(c=>c.g).length,of:cs.length,shown:cs.filter(c=>c.g&&c.g.visible).length,pending:GRID.todo?GRID.todo.length:-1,calls:R.info.render.calls,tris:R.info.render.triangles}};
+  cullCollect();snowCleanup.push(()=>{for(const g of GLO.values())g.dispose()});
+  window.__snowStream=()=>{const cs=[...GRID.cells.values()];return {cells:cs.filter(c=>c.g).length,of:cs.length,shown:cs.filter(c=>c.g&&c.g.visible).length,pending:GRID.todo?GRID.todo.length:-1,culled:CULL.L.filter(e=>e.hid).length,tracked:CULL.L.length,calls:R.info.render.calls,tris:R.info.render.triangles}};
   window.__snowPos=(x,z,yaw)=>{P.x=x;P.z=z;P.dest=null;if(yaw!=null)P.yaw=yaw;first=true};window.__snowCam=(p,q)=>{camFix=p?[p,q]:null};window.__snowFog=d=>{sc.fog.density=d};window.__snowH=(x,z)=>groundY(x,z);window.__sleds=()=>sleds.map(o=>[o.st,o.rider,+o.s.toFixed(1),+o.v.toFixed(1)]);window.__sledLand=(x,z)=>sledLand(x,z);window.__snowMe=()=>{const p=me.position.clone().setY(groundY(P.x,P.z)+1.05).project(cam);return {x:+((p.x+1)/2).toFixed(3),y:+((1-p.y)/2).toFixed(3),px:+P.x.toFixed(1),pz:+P.z.toFixed(1),mode:P.mode,yaw:+P.yaw.toFixed(2),a:+P.a.toFixed(2),zoom:camZoom,lift:camLift}};window.__snowProject=v=>{const p=new THREE.Vector3(...v).project(cam);return [(p.x+1)/2,(1-p.y)/2]};window.__snowExp=e=>{R.toneMappingExposure=e};window.__snowFov=f=>{cam.fov=f;cam.updateProjectionMatrix();cam.fov0=f};window.__snowGo=id=>{const z=ZONES.find(z=>z.id===id);if(z)goZone(z)};
   window.__snowBuildT=x=>{if(myMan)myMan.t=x};window.__snowLP=(r,f)=>LP(r,f)/* thử: toạ độ khu đắp người tuyết */;window.__snowBuildPick=k=>buildPick(k);window.__snowFree=(x,z,r)=>colliders.filter(c=>c!==TGH.c&&Math.hypot(x-c[0],z-c[1])<r+c[2]).length;window.__lakeShore=(a,o)=>lakeShore(a,o);window.__snowAct=id=>{const s=STATIONS.find(s=>s.id===id);if(s){if(P.mode!=='walk')stand();P.x=s.x;P.z=s.z;near=s;act()}};window.__snowMap=()=>{drawMap();mapEl.hidden=false};window.__rideT=t=>{if(GOND.ride)GOND.ride.t=t;if(P.mode==='skirun')SKR.s=t};window.__circusSit=(i,t0)=>{const s=CI.seats[i||0];CI.seatTo=-1;CI.sit=i||0;setSit(true);CI.onSeat(i||0);if(t0)CI.show.t=t0;P.dest=null};/* thử: ngồi ghế i, tua tiết mục tới giây t0 */window.__snowMeP=()=>me.position.toArray();window.__snowStand=()=>{if(P.mode!=='walk')stand()};window.__snowBed=()=>{window.__snowAct('aurora');auroraStart()};window.__snowLook=(v,yaw)=>{camLift=v;if(yaw!=null)P.yaw=yaw};
   /* 29/11: bấm logo nhà tài trợ ở trang chính → mở Xứ Yên đứng ngay trước gian hàng đó (khu quanh đó được dựng ngay vì đứng gần), đọc giới thiệu rồi tham gia hoạt động */

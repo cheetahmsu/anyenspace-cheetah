@@ -19,6 +19,7 @@
 - **Bản nén cảnh 3D:** trang tải `js/min/world3d.js`, `js/min/snow3d.js` (và `js/min/bay3d.js`, `js/min/rooms3d.js` khi cần), nhẹ hơn khoảng 20%. Vẫn sửa trong `js/*.js` như cũ rồi chạy `python3 tools/bump_versions.py`: lệnh này tự nén lại vào `js/min/` (gọi `tools/nen_3d.py`, cần esbuild qua `npx`; thiếu esbuild thì chép bản gốc sang, trang vẫn đúng). Đừng sửa tay trong `js/min/`.
 - Logo Halan Cham, MsSlim, PINES ở trang chính và bảng gian hàng là SVG dò nét từ logo gốc (`img/dong-hanh/nho/*.svg`, mỗi tệp 1 đến 5 KB khi nén). Ann Candle nhiều chi tiết nên giữ WebP nhỏ; Ốc đảo cảm xúc là chữ.
 - Lần đầu tải 3D lâu hơn 0,3 giây thì hiện màn chờ thở (`#anyenVeil`, gọi `anyenVeil.show(chữ)` / `anyenVeil.hide()`).
+- **Xứ Yên vẽ nhẹ hơn (29/11, tối):** cảnh vẫn dựng theo ô 60 m quanh người chơi như trước; thêm: hai tượng Phật (khoảng 250 mảnh) gộp thành vài lưới bằng `flat(g)`; vật riêng ở xa và nhỏ trên màn hình tạm không vẽ (`CULL`, chỉ đổi lớp hiển thị, chạm từ xa vẫn được); cây thông ở ô xa hơn 130 m (điện thoại 100 m) dùng bản ít mặt cùng dáng, cùng màu; bầu trời cực quang vẽ sau cùng để chỗ bị núi, cây che không phải tính. Xem số liệu bằng `__snowStream()` (thêm `culled`, `tracked`). Đo trên máy không card đồ hoạ: lệnh vẽ ở cổng vào 603 → 366 (laptop), 384 → 135 (điện thoại); nhìn toàn cảnh 787 → 291.
 
 ## Tính năng
 - Thanh công cụ iPhone chỉ có: **Ngồi thiền · Thiền hành · Gõ chuông · Menu**.
