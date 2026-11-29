@@ -94,7 +94,7 @@ const STATIONS=[
 {const q=STATIONS.find(o=>o.id==='cocoa');q.x=WARM_BENCH.x+Math.sin(WARM_BENCH.a)*.95;q.z=WARM_BENCH.z+Math.cos(WARM_BENCH.a)*.95;q.a=WARM_BENCH.a}/* 29/11: đứng ngay trước ghế đá Nhà Ấm (chỗ ngồi là chính giữa ghế), nhìn xuống Xứ Yên */
 {const q=STATIONS.find(o=>o.id==='wheel');q.x=WHEEL.x;q.z=WHEEL.z+6.4}
 {const q=STATIONS.find(o=>o.id==='wtree');q.x=SNOWMAN.x+FD[0]*5.9;q.z=SNOWMAN.z+FD[1]*5.9}/* trước Cây thông ước nguyện giữa hội chợ, phía cổng chào */
-{const q=STATIONS.find(o=>o.id==='snowman'),[x,z]=LP(0,-3.4);q.x=x;q.z=z}/* đứng trước hàng khay, nhìn vào khu đắp */
+{const q=STATIONS.find(o=>o.id==='snowman'),[x,z]=LP(0,-3.4);q.x=x;q.z=z}/* đứng trước khu đắp, nhìn vào đống tuyết và kệ */
 {const q=STATIONS.find(o=>o.id==='carousel');q.x=CAR.x;q.z=CAR.z+7.6}
 {const q=STATIONS.find(o=>o.id==='stage'),c=Math.cos(STG.ry),sn=Math.sin(STG.ry);q.x=STG.x+sn*12.2;q.z=STG.z+c*12.2}/* sau hàng ghế cuối trước sân khấu */
 {const q=STATIONS.find(o=>o.id==='skate'),GA=Math.atan2(ARCH.z-RINK.z,ARCH.x-RINK.x);q.x=RINK.x+Math.cos(GA)*(RINK.rx+2.2);q.z=RINK.z+Math.sin(GA)*(RINK.rz+2.2)}
@@ -1816,7 +1816,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const BOBS=[[CAR.x,CAR.z,7.5],[WHEEL.x,WHEEL.z,5],[RH.x,RH.z,9.5]];/* vật lớn quanh bãi: tránh để chúng che camera lúc đắp */
   // 29/11 (người dùng dặn, theo ảnh mẫu): khu đắp người tuyết bày cố định quanh SMB, nhìn từ phía tây về Nhà Ông Già Noel.
   // Trái: người tuyết mẫu (to hơn mọi viên tuyết). Giữa: chỗ đắp của mình. Phải: kệ gỗ, tầng trên 3 nón, tầng dưới 3 khăn.
-  // Hàng trước trên tuyết: đống 6 viên tuyết nhiều cỡ, khay cành cây, khay cà rốt, khay nút áo. Chạm lần lượt: viên dưới, viên giữa, viên trên, nón, khăn, mũi, nút áo, hai tay.
+  // Trước kệ (29/11 xếp lại): đống 6 viên tuyết nhiều cỡ, quanh đống rải tròn cành cây, cà rốt, nút áo; vài vật trang trí nhỏ dưới đất. Chạm lần lượt: viên dưới, viên giữa, viên trên, nón, khăn, mũi, nút áo, hai tay.
   const BR=[.86,.75,.65,.56,.47,.38],SCOL=['#b8322c','#efe6d6','#25365f'],BCOL=['#1e1c1a','#a8692c','#c0392b'],NOSEL=[.22,.32,.46];
   const BSTEP=[['ball','viên tuyết dưới cùng'],['ball','viên tuyết ở giữa'],['ball','viên tuyết trên cùng'],['hat','nón'],['scarf','khăn'],['nose','mũi cà rốt'],['btn','nút áo'],['arms','hai tay cành cây']];
   const SMYAW=Math.atan2(SMF.dx,SMF.dz),bMesh=(q,geo,mat,x,y,z,sx,sy,sz,rx,ry,rz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx||0,ry||0,rz||0);q.add(o);return o};
@@ -1841,20 +1841,31 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       const sf=mkScarf(0,r2*.98);sf.position.y=y1+r1*.78;q.add(sf);const h=mkHat(0,r2/.45);h.position.y=y2+r2*.78;q.add(h);const a=mkArms(1,r1);a.position.y=y1+.1;a.scale.setScalar(1.25);q.add(a)});
       const [x,z]=LP(-2.75,1.7);colliders.push([x,z,1.2])}
     {const g=smPut(-4.2,.9,q=>{bMesh(q,boxG,lam('#b8322c'),0,.28,0,.56,.56,.56);bMesh(q,boxG,lam('#d6b04a'),0,.28,0,.58,.58,.1);bMesh(q,boxG,lam('#d6b04a'),0,.28,0,.1,.58,.58);bMesh(q,boxG,lam('#f2e7cf'),.62,.22,.25,.44,.44,.44,0,.4,0);bMesh(q,boxG,lam('#d6b04a'),.62,.22,.25,.46,.08,.46,0,.4,0)})}/* hộp quà cạnh người tuyết mẫu */
-    // đống 6 viên tuyết nhiều cỡ
-    const PO=[[-.55,.45],[.95,.35],[.1,-.6],[1.35,-.65],[-1.05,-.6],[.55,-1.25]];
-    BR.forEach((r,i)=>{SMK.src['ball:'+i]=smPut(-2.4+PO[i][0]*.8,-2.3+PO[i][1]*.85,q=>bMesh(q,gSph,snM,0,r*.9,0,r,r,r),'ball:'+i,r)});{const [x,z]=LP(-2.5,-2.5);colliders.push([x,z,1.3])}
+    // 29/11 (người dùng dặn, theo ảnh): đống 6 viên tuyết dời sang phía trước kệ khăn nón, xếp gọn; cành cây, cà rốt, nút áo rải thành vòng tròn trên tuyết quanh đống
+    const SP=[1.4,-1.15],PO=[[-.4,.42],[.5,.38],[.02,-.24],[.6,-.36],[-.55,-.3],[.02,.95]]/* viên lớn phía sau, viên nhỏ phía trước để không che nhau */;
+    BR.forEach((r,i)=>{SMK.src['ball:'+i]=smPut(SP[0]+PO[i][0],SP[1]+PO[i][1],q=>bMesh(q,gSph,snM,0,r*.9,0,r,r,r),'ball:'+i,r)});{const [x,z]=LP(SP[0],SP[1]+.1);colliders.push([x,z,1.1])}
     // kệ gỗ: tầng trên nón, tầng dưới khăn
     {const W=2.3;smPut(2.8,1.1,q=>{for(const sx of [-1,1])bMesh(q,boxG,woodM,sx*W/2,.95,0,.1,1.9,.55);bMesh(q,boxG,woodM,0,.08,0,W,.1,.55);bMesh(q,boxG,woodM,0,.95,0,W,.08,.55);bMesh(q,boxG,woodM,0,1.85,0,W+.2,.08,.6);bMesh(q,boxG,woodD,0,.95,-.26,W,1.85,.04);bMesh(q,boxG,snM,0,1.93,0,W+.24,.1,.64)});
       const [x,z]=LP(2.8,1.1);colliders.push([x,z,1.25]);
       for(let i=0;i<3;i++){SMK.src['hat:'+i]=smPut(2.8+(i-1)*.72,1.1,q=>{const h=mkHat(i,1.05);h.position.y=1.0;q.add(h)},'hat:'+i,.38);
         SMK.src['scarf:'+i]=smPut(2.8+(i-1)*.72,1.12,q=>{const m=lam(SCOL[i]);bMesh(q,boxG,m,0,.3,0,.5,.34,.4);for(const k of [-.15,0,.15])bMesh(q,boxG,m,k,.08,.18,.06,.14,.04);if(i!==1)bMesh(q,boxG,lam('#f4efe6'),0,.3,0,.51,.06,.41)},'scarf:'+i,.36)}}
-    // khay gỗ trên tuyết: cành cây, cà rốt, nút áo
-    const tray=(r,f)=>smPut(r,f,q=>{bMesh(q,boxG,woodM,0,.08,0,1.28,.14,.8);bMesh(q,boxG,woodD,0,.16,.41,1.28,.1,.04)});
-    tray(-.75,-1.9);tray(.6,-1.9);tray(1.95,-1.9);
-    for(let i=0;i<3;i++){SMK.src['arms:'+i]=smPut(-.75+(i-1)*.4,-1.9,q=>{const a=new THREE.Group();bMesh(a,gCyl,woodD,0,0,0,.03,.26,.03);if(i>=1)bMesh(a,gCyl,woodD,.06,.12,0,.02,.09,.02,0,0,-.7);if(i===2)for(const [x,y] of [[.1,.2],[-.06,.18],[.1,.08]])bMesh(a,gSph,lam('#c0392b'),x,y,0,.035,.035,.035);a.rotation.x=-Math.PI/2+.25;a.position.y=.2;q.add(a)},'arms:'+i,.24);
-      SMK.src['nose:'+i]=smPut(.6+(i-1)*.4,-1.9,q=>{const w=new THREE.Group();w.rotation.y=Math.PI/2+.25;w.position.y=.2;q.add(w);const n=mkNose(i);n.position.z=-NOSEL[i]/2;w.add(n);bMesh(w,gCone,lam('#4f8a3a'),0,0,-NOSEL[i]/2-.05,.05,.06,.05,-Math.PI/2,0,0)}/* cà rốt nằm ngang trên khay, lá xanh ở đuôi */,'nose:'+i,.24);
-      SMK.src['btn:'+i]=smPut(1.95+(i-1)*.4,-1.9,q=>{const m=lam(BCOL[i]);for(const [x,z] of [[-.08,-.08],[.08,-.05],[0,.09]])bMesh(q,gCyl,m,x,.16,z,.075,.025,.075)},'btn:'+i,.24)}
+    // vòng đồ quanh đống tuyết: 3 cành cây, 3 cà rốt, 3 nút áo, mỗi món nằm thẳng trên tuyết (không còn khay)
+    const RA=k=>Math.PI*(.8+k*.174)/* từ phía trái vòng ra trước rồi sang phải; phía sau đống bị đống che nên để trống */,rp=k=>[SP[0]+Math.cos(RA(k))*1.42,SP[1]+Math.sin(RA(k))*1.25];
+    for(let i=0;i<3;i++){{const [r,f]=rp(i);SMK.src['arms:'+i]=smPut(r,f,q=>{const a=new THREE.Group();bMesh(a,gCyl,woodD,0,0,0,.03,.26,.03);if(i>=1)bMesh(a,gCyl,woodD,.06,.12,0,.02,.09,.02,0,0,-.7);if(i===2)for(const [x,y] of [[.1,.2],[-.06,.18],[.1,.08]])bMesh(a,gSph,lam('#c0392b'),x,y,0,.035,.035,.035);a.rotation.set(-Math.PI/2+.08,0,.5-i*.45);a.position.y=.05;q.add(a)},'arms:'+i,.24)}
+      {const [r,f]=rp(3+i);SMK.src['nose:'+i]=smPut(r,f,q=>{const w=new THREE.Group();w.rotation.y=Math.PI/2+.6-i*.5;w.position.y=.07;q.add(w);const n=mkNose(i);n.position.z=-NOSEL[i]/2;w.add(n);bMesh(w,gCone,lam('#4f8a3a'),0,0,-NOSEL[i]/2-.05,.05,.06,.05,-Math.PI/2,0,0)}/* cà rốt nằm trên tuyết, lá xanh ở đuôi */,'nose:'+i,.24)}
+      {const [r,f]=rp(6+i);SMK.src['btn:'+i]=smPut(r,f,q=>{const m=lam(BCOL[i]);for(const [x,z] of [[-.08,-.08],[.08,-.05],[0,.09]])bMesh(q,gCyl,m,x,.02,z,.075,.025,.075)},'btn:'+i,.24)}}
+    // vài vật trang trí nhỏ dưới đất: gốc cây phủ tuyết có đèn lồng, cụm đá, nhánh thông quả đỏ, hộp quà nhỏ, dấu chân
+    {const stoneG=new THREE.DodecahedronGeometry(1,0),stM=new THREE.MeshLambertMaterial({color:'#8d939b',flatShading:true}),pineM=lam('#2f5d46'),berM=lam('#c0392b'),glowM=new THREE.MeshBasicMaterial({color:'#ffd58a'});
+      const sprig=(q,x,z,ry)=>{const g=new THREE.Group();g.position.set(x,.04,z);g.rotation.y=ry;q.add(g);bMesh(g,gCyl,woodD,0,0,0,.018,.5,.018,Math.PI/2,0,0);for(const t of [-.18,-.06,.06,.18])for(const sx of [-1,1])bMesh(g,gCone,pineM,sx*.06,0,t,.04,.16,.025,Math.PI/2,0,sx*1.1);for(const [x2,z2] of [[.03,.22],[-.03,.25],[.01,.28]])bMesh(g,gSph,berM,x2,.03,z2,.035,.035,.035)};
+      const stones=(q,L)=>{for(const [x,z,s,ry] of L){bMesh(q,stoneG,stM,x,s*.45,z,s,s*.7,s*.9,0,ry,0);bMesh(q,gSph,snM,x,s*.82,z,s*.8,s*.22,s*.7)}};
+      smPut(-2.45,-1.55,q=>{bMesh(q,gCyl,woodD,0,.22,0,.34,.44,.34);bMesh(q,gCyl,lam('#c9a77a'),0,.445,0,.3,.01,.3);bMesh(q,gSph,snM,0,.45,0,.34,.08,.34);
+        const l=new THREE.Group();l.position.set(.05,.5,0);q.add(l);bMesh(l,boxG,coalM,0,.02,0,.2,.04,.2);bMesh(l,boxG,glowM,0,.17,0,.15,.24,.15);for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])bMesh(l,boxG,coalM,x*.085,.17,z*.085,.025,.28,.025);bMesh(l,gCone,coalM,0,.37,0,.15,.14,.15,0,Math.PI/4,0);bMesh(l,gSph,snM,0,.42,0,.08,.03,.08)}/* gốc cây phủ tuyết, đèn lồng nhỏ sáng ấm */);
+      {const [x,z]=LP(-2.45,-1.55);colliders.push([x,z,.4])}
+      smPut(-3.55,-.55,q=>{stones(q,[[0,0,.3,.3],[.42,.12,.2,1.2],[.18,-.32,.15,2]]);sprig(q,-.35,.2,.6)});
+      smPut(3.75,-.05,q=>{stones(q,[[0,0,.22,.8],[-.3,.14,.14,2.1]]);sprig(q,.1,-.32,-.9)});
+      smPut(.05,-2.2,q=>sprig(q,0,0,1.75));
+      smPut(-1.25,1.55,q=>{bMesh(q,boxG,lam('#25365f'),0,.17,0,.34,.34,.34,0,.5,0);bMesh(q,boxG,lam('#d6b04a'),0,.17,0,.36,.06,.36,0,.5,0);bMesh(q,gSph,lam('#d6b04a'),0,.36,0,.06,.04,.06)}/* hộp quà nhỏ cạnh người tuyết mẫu */);
+      smPut(-.9,-2.4,q=>{const pM=lam('#dbe3ec');for(let k=0;k<5;k++){const sx=k%2?.11:-.11;bMesh(q,gCyl,pM,sx,.012,-k*.42,.08,.01,.12)}}/* dấu chân nhỏ in trên tuyết dẫn vào khu đắp */)}
     for(const k in SMK.src)if(/^(arms|nose|btn)/.test(k)){SMK.src[k].scale.setScalar(1.6)}}
   smKit();
   // ----- đắp -----
@@ -1887,7 +1898,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   function buildOk(){const m=myMan;if(!m||m.fin!=null||m.stack.length<3)return;for(const f of m.fly){f.o.position.copy(f.to)}m.fly=[];m.fin=0;bbarShow();caption('⛄ Người tuyết của bạn đã đứng vững trên tuyết rồi.',4000);
     if(window.__xuyenJournal)window.__xuyenJournal('Mình đã tự tay đắp một người tuyết, chọn từng viên tuyết, nón, khăn, mũi, nút áo và đôi tay.','⛄ Đắp người tuyết')}
   bBack.onclick=e=>{e.stopPropagation();buildBack()};bOk.onclick=e=>{e.stopPropagation();buildOk()};
-  // rời bãi đắp (Xong hay Dừng đắp): giữ phần đã đắp, đồ trên kệ và khay trở lại chỗ cũ
+  // rời bãi đắp (Xong hay Dừng đắp): giữ phần đã đắp, đồ trên kệ và quanh đống tuyết trở lại chỗ cũ
   function buildEnd(){const m=myMan;if(!m)return;for(const f of m.fly)f.o.position.copy(f.to);m.g.scale.set(1,1,1);if(m.stack.length){SMK.center=m.sp}else{sc.remove(m.g);const i=colliders.indexOf(m.sp.c);if(i>=0)colliders.splice(i,1)}
     for(const k in SMK.src)SMK.src[k].visible=true;myMan=null;bBack.hidden=bOk.hidden=true}
   function buildDoneOpen(){}
