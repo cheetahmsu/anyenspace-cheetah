@@ -20,6 +20,7 @@
 - Logo Halan Cham, MsSlim, PINES ở trang chính và bảng gian hàng là SVG dò nét từ logo gốc (`img/dong-hanh/nho/*.svg`, mỗi tệp 1 đến 5 KB khi nén). Ann Candle nhiều chi tiết nên giữ WebP nhỏ; Ốc đảo cảm xúc là chữ.
 - Lần đầu tải 3D lâu hơn 0,3 giây thì hiện màn chờ thở (`#anyenVeil`, gọi `anyenVeil.show(chữ)` / `anyenVeil.hide()`).
 - **Xứ Yên vẽ nhẹ hơn (29/11, tối):** cảnh vẫn dựng theo ô 60 m quanh người chơi như trước; thêm: hai tượng Phật (khoảng 250 mảnh) gộp thành vài lưới bằng `flat(g)`; vật riêng ở xa và nhỏ trên màn hình tạm không vẽ (`CULL`, chỉ đổi lớp hiển thị, chạm từ xa vẫn được); cây thông ở ô xa hơn 130 m (điện thoại 100 m) dùng bản ít mặt cùng dáng, cùng màu; bầu trời cực quang vẽ sau cùng để chỗ bị núi, cây che không phải tính. Xem số liệu bằng `__snowStream()` (thêm `culled`, `tracked`). Đo trên máy không card đồ hoạ: lệnh vẽ ở cổng vào 603 → 366 (laptop), 384 → 135 (điện thoại); nhìn toàn cảnh 787 → 291.
+- **Rừng Yên vẽ nhẹ hơn (29/11, tối):** 120 khóm sen (hơn 3000 mảnh) gộp theo ô 8 m thành vài lưới mỗi ô, ô trong vòng 10 m quanh người chơi khẽ nhấp nhô cả ô; 47 tọa cụ và tượng Phật gộp bằng `mergeStatic()` (bản gốc ẩn nhưng vẫn chạm được để ngồi). Lệnh vẽ lúc mới vào: laptop 2797 → 427, điện thoại giả lập 1272 → 346. Vịnh Yên đã dựng đảo theo khu, khoảng 67 lệnh vẽ, không đổi.
 
 ## Tính năng
 - Thanh công cụ iPhone chỉ có: **Ngồi thiền · Thiền hành · Gõ chuông · Menu**.
