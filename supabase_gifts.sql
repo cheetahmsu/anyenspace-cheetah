@@ -162,9 +162,12 @@ declare v_admin boolean := public.anyen_is_admin(); v_sp uuid := public.anyen_my
 begin
  if not v_admin and v_sp is null then raise exception 'Không có quyền'; end if;
  return coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'giver',s.giver,'name',s.name,'emoji',s.emoji,'description',s.description,'redeem',s.redeem,
-   'quantity',s.quantity,'remaining',s.remaining,'mine',s.created_by = auth.uid(),
-   'codes_free',(select count(*) from public.anyen_gift_codes c where c.stock_id = s.id and c.award_id is null)) order by s.created_at)
-  from public.anyen_gift_stock s where s.active and (v_admin or s.created_by = auth.uid())),'[]'::jsonb);
+   'quantity',s.quantity,'remaining',s.remaining,'mine',s.created_by = auth.uid(),'sponsor',s.sponsor_id is not null,'active',s.active,
+   'pending',(select count(*) from public.anyen_gift_awards a where a.stock_id = s.id and a.status = 'pending'),
+   'opened',(select count(*) from public.anyen_gift_awards a where a.stock_id = s.id and a.status = 'opened'),
+   'returned',(select count(*) from public.anyen_gift_awards a where a.stock_id = s.id and a.status = 'returned'),
+   'codes_free',(select count(*) from public.anyen_gift_codes c where c.stock_id = s.id and c.award_id is null)) order by (s.sponsor_id is not null), s.giver, s.created_at)
+  from public.anyen_gift_stock s where (s.active or exists(select 1 from public.anyen_gift_awards a where a.stock_id = s.id and a.status in ('pending','opened'))) and (v_admin or s.created_by = auth.uid())),'[]'::jsonb);
 end $$;
 
 -- ---------- admin: đọc điều ước ----------
