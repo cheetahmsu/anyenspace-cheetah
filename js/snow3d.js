@@ -18,7 +18,7 @@ const ZONES=[
   {id:'tuanloc',n:'6',name:'Trang Trại Tuần Lộc',icon:'🦌',x:92,z:118,cam:[1,0],note:'Gặp tuần lộc, cho ăn, tìm hiểu văn hoá Sámi.'},
   {id:'hobang',n:'7',name:'Hồ Băng Lớn',icon:'❄️',x:30,z:14,ml:[60,24],cam:[1,-.1],note:'Xe trượt lướt chậm trên mặt hồ soi bóng cực quang.'},
   {id:'dinh',n:'9',name:'Đỉnh Tuyết Yên',icon:'⛷️',x:100,z:-36,cam:[0,-1],note:'Khu trượt tuyết trên núi, ngắm toàn cảnh Xứ Yên.'},
-  {id:'chua',n:'8',name:'Chùa Tuyết Yên',icon:'🪷',x:-46,z:-76,cam:[-.6,-1],note:'Chánh điện gỗ sồi và tượng Phật ngoài trời giữa núi tuyết.'}];
+  {id:'chua',n:'8',name:'Chùa Tuyết Yên',icon:'🪷',x:-46,z:-76,cam:[-.6,-1],note:'Chùa tròn ba tầng mái tuyết, Phật ngồi vàng trong chánh điện, Phật đứng trắng ngoài trời.'}];
 const LAKE={x:108,z:46,rx:54,rz:24,rot:-.42},RINK={x:-17,z:90,rx:9.5,rz:9.5}/* 28/11: lùi sân trượt băng xa cổng đỏ cho quảng trường rộng (cũ: -12,83); sau đó thu nhỏ lại (bán kính 13 → 11 → 9,5 m) */,ICE_Y=-.12,HILL={x:-72,z:-112,r:40,h:16},STAIR={x:-48,z:-80};
 const RSH=a=>1;/* sân băng tròn đều như sân thật */
 const LSH=a=>1+.2*Math.sin(2*a+.7)+.15*Math.sin(3*a+2.1)+.09*Math.sin(5*a+1.3)+.07*Math.sin(4*a+.4);/* bờ hồ uốn lượn tự nhiên */
@@ -59,7 +59,7 @@ const STATIONS=[
   {id:'aurora',x:48,z:-49.6,label:'✨ Vào lều kính'},
   {id:'husky',x:12.5,z:-19,label:'🐕 Lên xe husky dạo rừng'},
   {id:'sled',x:0,z:0,label:'🛷 Lái xe trượt trên hồ băng'},
-  {id:'sit',x:0,z:-94.2,label:'🪷 Ngồi thiền trước Phật'},
+  {id:'sit',x:0,z:-94.2,label:'🪷 Vào Chánh điện ngồi thiền'},
   {id:'bell',x:9,z:-94,label:'🪷 Chiêm bái tượng Phật'},
   {id:'fire',x:25,z:79.6,label:'🔥 Ngồi sưởi bên bếp lửa'},
   {id:'deer',x:102.6,z:114,label:'🦌 Lấy rêu cho tuần lộc ăn',tapOnly:1},
@@ -169,6 +169,13 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const G={box:new THREE.BoxGeometry(1,1,1),cone:new THREE.ConeGeometry(1,1,7,1,true),cone12:new THREE.ConeGeometry(1,1,12),cyl:new THREE.CylinderGeometry(1,1,1,8),cyl12:new THREE.CylinderGeometry(1,1,1,14),sph:new THREE.SphereGeometry(1,10,8),sphLo:new THREE.SphereGeometry(1,6,5),
     prism:new THREE.CylinderGeometry(1,1,1,3).rotateX(-Math.PI/2).translate(0,.5,0).scale(1/1.732,1/1.5,1),pyr4:new THREE.CylinderGeometry(.0001,1,1,4,1).rotateY(Math.PI/4),frus:new THREE.CylinderGeometry(.62,1,1,4,1).rotateY(Math.PI/4),cyl6:new THREE.CylinderGeometry(1,1,1,6),ico:new THREE.IcosahedronGeometry(1,0)};
   for(const k in G)if(G[k].index)G[k]=G[k].toNonIndexed();
+  // 29/11 họa tiết Chùa Tuyết Yên: cờ trắng thêu hoa sen vàng (đáy nhọn), khung cửa sổ đêm nhìn ra rừng thông tuyết
+  const LOTUS_BANNER=(()=>{let t;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.fillStyle='#f6f0e2';x.beginPath();x.moveTo(6,0);x.lineTo(122,0);x.lineTo(122,222);x.lineTo(64,252);x.lineTo(6,222);x.closePath();x.fill();
+    x.strokeStyle='#c9a24e';x.lineWidth=4;x.stroke();x.lineWidth=3.5;for(const a of [-1.15,-.58,0,.58,1.15]){x.save();x.translate(64,150);x.rotate(a);x.beginPath();x.ellipse(0,-30,a?10:12,30,0,0,Math.PI*2);x.stroke();x.restore()}
+    x.beginPath();x.moveTo(28,158);x.quadraticCurveTo(64,180,100,158);x.stroke();t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}})();
+  const SNOW_WIN=(()=>{let t;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#24365a');gr.addColorStop(.7,'#4a6890');gr.addColorStop(1,'#c9d6e6');x.fillStyle=gr;x.fillRect(0,0,128,256);
+    x.fillStyle='#e8eef6';x.fillRect(0,214,128,42);for(const [px,h,w] of [[22,120,30],[70,150,38],[112,105,28],[46,80,20]]){x.fillStyle='#1e3a34';for(let i=0;i<4;i++){const y0=216-h+i*h/4.2;x.beginPath();x.moveTo(px,y0);x.lineTo(px-w*(.45+i*.18),y0+h/3);x.lineTo(px+w*(.45+i*.18),y0+h/3);x.fill();x.fillStyle='#eef3f8';x.beginPath();x.moveTo(px,y0);x.lineTo(px-w*(.25+i*.1),y0+h/7);x.lineTo(px+w*(.25+i*.1),y0+h/7);x.fill();x.fillStyle='#1e3a34'}}
+    x.fillStyle='#ffffff';for(let i=0;i<40;i++){x.globalAlpha=.6;x.fillRect((i*37)%128,(i*53)%210,2,2)}x.globalAlpha=1;t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}})();
   const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_c=new THREE.Color();
   const MX=(x,y,z,sx,sy,sz,rx,ry,rz)=>{_e.set(rx||0,ry||0,rz||0,'YXZ');_q.setFromEuler(_e);return new THREE.Matrix4().compose(_v.set(x,y,z),_q,_s.set(sx,sy==null?sx:sy,sz==null?sx:sz))};
   class Batch{constructor(){this.p=[];this.n=[];this.c=[];this.T=new THREE.Matrix4()}
@@ -1372,103 +1379,111 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       const ix=125,iz=80,iy=H(ix,iz);S.at(ix,iy,iz,-Math.PI/2);S.b('#b8906a',0,.6,0,.14,1.2,.14);S.b('#c99d70',0,1.25,0,1.4,.9,.1,0,-.35,0);S.b('#f1eee5',0,1.27,.05,1.1,.6,.02,0,-.35,0);S.reset();block(x,z,1.6);block(ix,iz,.9)}
   }
   // ---------- Chùa Tuyết Yên trên núi, góc trên bên trái bản đồ (tây bắc) ----------
+  // 29/11 vẽ lại theo ảnh mẫu người dùng gửi: chùa tròn ba tầng mái phủ tuyết, chóp đồng vàng, hoa sen vàng trên tầng hai, cửa mở thấy tượng Phật ngồi vàng bên trong;
+  // tượng Phật đứng màu trắng (ấn vô úy) trên đài sen viền vàng, bệ đá xám bên phải chùa. Không đèn lồng, không hồ nước (người dùng dặn). Chùa và tượng không trang trí Giáng sinh.
   const TP={x:HILL.x,z:HILL.z},TRY=Math.atan2(STAIR.x-HILL.x,STAIR.z-HILL.z),tw=(lx,lz)=>[TP.x+Math.cos(TRY)*lx+Math.sin(TRY)*lz,TP.z-Math.sin(TRY)*lx+Math.cos(TRY)*lz];
-  {const y=H(TP.x,TP.z);S.at(TP.x,y,TP.z,TRY);L.at(TP.x,y,TP.z,TRY);LA.at(TP.x,y,TP.z,TRY);
-    // Chánh điện kiểu Bắc Âu (tấm 08): nhà gỗ sồi một tầng, hai lớp mái dốc nhẹ phủ tuyết, lam gỗ dọc, cửa kính lớn sáng ấm, hoa sen phát sáng trên đầu hồi
-    const oak='#d2a676',dk='#a07a56',st='#9ca4ae',z0=-1.5,w=11,d=8,h=3.4,y0=.7;
-    S.b(st,0,.3,z0+.8,14,.8,12.5);for(let i=0;i<4;i++)S.b(i%2?'#aab2bc':st,0,.1+i*.17,z0+d/2+3.2-i*.45,7,.2,1);/* nền đá, bậc thềm rộng */
-    S.b(oak,0,y0+h/2,z0,w,h,d);for(let x=-w/2+.3;x<=w/2-.2;x+=.45)if(Math.abs(x)>2.5){S.b(dk,x,y0+h/2,z0+d/2+.03,.12,h,.06);S.b(dk,x,y0+h/2,z0-d/2-.03,.12,h,.06)}
-    for(let zz=-d/2+.3;zz<=d/2-.2;zz+=.45)for(const sx of [-1,1])S.b(dk,sx*(w/2+.03),y0+h/2,z0+zz,.06,h,.12);
-    L.b('#ffcf86',0,y0+1.4,z0+d/2+.04,4.6,2.7,.05);for(const x of [-2.35,-1.15,0,1.15,2.35])S.b('#4a3828',x,y0+1.4,z0+d/2+.08,.12,2.8,.08);S.b('#4a3828',0,y0+2.8,z0+d/2+.08,4.8,.14,.1);
-    for(const sx of [-1,1])L.b('#ffc977',sx*(w/2+.04),y0+1.8,z0,.05,1.4,3);
-    const roof=(yb,half,rise,len,col)=>{const a=Math.atan2(rise,half),Lr=Math.hypot(half,rise);for(const sd of [-1,1]){S.b(col,sd*half/2,yb+rise/2,z0,Lr,.26,len,0,0,-sd*a);S.b(SNOW,sd*(half/2-.06),yb+rise/2+.26,z0,Lr+.05,.32,len+.15,0,0,-sd*a)}S.b(SNOW,0,yb+rise+.2,z0,.6,.3,len+.15)};
-    S.add(G.prism,oak,MX(0,y0+h,z0,w,1.9,d));roof(y0+h-.15,w/2+1.1,2.3,d+1.8,'#a8805c');
-    S.b(oak,0,y0+h+2.1,z0,5.6,1.3,d-1.4);S.add(G.prism,oak,MX(0,y0+h+2.75,z0,5.6,1.2,d-1.4));roof(y0+h+2.6,3.4,1.45,d,'#a8805c');
-    S.add(G.cyl12,'#7a3a28',MX(0,.86,4.4,.45,.12,.45));/* toạ cụ trên thềm đá, nhìn vào chánh điện */
-    // Tượng Phật ngoài trời: cùng mẫu tượng Phật trên đồi Rừng Yên (kiết già, thiền định ấn), màu trắng, trên bệ đá tự nhiên bên phải chánh điện
-    {const bx=10.5,bz=1.5;for(const [rx,rz,rr,ry] of [[0,0,1.9,.7],[-1.2,.8,1.1,.5],[1.3,.6,1.2,.55],[.4,-1,1.3,.6],[-.9,-.7,1,.45]])S.add(G.sphLo,rx%2?'#8f8a84':'#a29d96',MX(bx+rx,ry,bz+rz,rr,ry+.35,rr));S.add(G.sphLo,SNOW,MX(bx,1.1,bz,1.6,.3,1.5));S.add(G.cyl12,'#a29d96',MX(bx,1.2,bz,1.5,.3,1.5))}
-    S.reset();L.reset();LA.reset();warmH(...tw(0,2).slice(0,1),y+3.2,tw(0,2)[1],16,18);
-    {  // 3.14: Seated Buddha in full lotus (kiết già), dhyana mudra: crossed shins with upturned soles, hands resting in the lap,
-  // robe over the left shoulder with the right shoulder bare, curled hair and ushnisha, long earlobes, eyes lowered.
-  const buddha=new THREE.Group();const bm=c=>new THREE.MeshLambertMaterial({color:c}),skin=bm('#f6f4ef'),robeGold=bm('#eeebe4'),robeFold=bm('#dedad2'),hairM=bm('#e6e2da'),lineM=bm('#b9b2a6'),gold=bm('#f2eee6');
-  const lotusBase=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.2,.28,24),gold);lotusBase.position.y=.14;buddha.add(lotusBase);
-  for(let ring=0;ring<2;ring++)for(let k=0;k<12;k++){const a=k*Math.PI/6+ring*Math.PI/12,r=ring?.95:1.12;const pet=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),ring?robeGold:gold);pet.scale.set(.55,.42,1.1);pet.position.set(Math.cos(a)*r,.34+ring*.1,Math.sin(a)*r);pet.rotation.y=-a+Math.PI/2;pet.rotation.x=ring?-.5:-.25;buddha.add(pet)}
-  const bAdd=(geo,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);buddha.add(o);return o};
-  const limb=(r,a,b,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),o=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.01,d.length()),5,12),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());buddha.add(o);return o};
-  // lap and crossed legs
-  bAdd(new THREE.SphereGeometry(1,24,14),robeGold,0,.6,.12,1.02,.27,.66);
-  limb(.19,[-.82,.62,.12],[.36,.66,.46],robeGold);limb(.19,[.82,.66,.18],[-.34,.74,.4],robeFold);
-  bAdd(new THREE.SphereGeometry(.22,14,10),robeGold,-.84,.6,.14);bAdd(new THREE.SphereGeometry(.22,14,10),robeFold,.84,.64,.18);
-  for(const [x,z,s] of [[.44,.44,1],[-.42,.38,-1]]){const sole=bAdd(new THREE.SphereGeometry(.14,12,8),skin,x,.82,z,1.5,.5,.85);sole.rotation.z=s*.35;for(let t=0;t<5;t++)bAdd(new THREE.SphereGeometry(.032,6,5),skin,x+s*.2,.86+t*.012,z-.09+t*.045)}
-  // robe hem pooling over the lotus
-  bAdd(new THREE.CylinderGeometry(1.02,1.08,.12,28),robeFold,0,.46,.1,1,1,.68);
-  // torso from a lathe profile, slightly flattened front to back
-  const torsoG=new THREE.LatheGeometry([[0,.82],[.44,.84],[.42,1.05],[.46,1.35],[.53,1.62],[.6,1.84],[.5,1.98],[.2,2.07],[0,2.08]].map(([r,y])=>new THREE.Vector2(r,y)),24);
-  bAdd(torsoG,robeGold,0,0,.02,1,1,.7);
-  // bare right shoulder and chest, robe edge falling diagonally from the left shoulder
-  bAdd(new THREE.SphereGeometry(.34,16,12),skin,.28,1.72,.06,1,.95,.72);bAdd(new THREE.SphereGeometry(.24,14,10),skin,.56,1.84,.0,1,.8,.85);
-  limb(.06,[-.42,1.98,.3],[.4,1.1,.34],robeFold);limb(.05,[-.5,1.95,-.05],[-.55,1.2,-.2],robeFold);
-  // arms: upper arms down the sides, forearms in toward the lap
-  limb(.15,[-.6,1.82,.02],[-.66,1.22,.12],robeGold);limb(.14,[.6,1.82,.02],[.66,1.22,.12],skin);
-  limb(.13,[-.66,1.22,.12],[-.22,.92,.48],robeGold);limb(.12,[.66,1.22,.12],[.22,.94,.5],skin);
-  bAdd(new THREE.SphereGeometry(.15,14,10),robeFold,-.66,1.22,.12);bAdd(new THREE.SphereGeometry(.14,14,10),skin,.66,1.22,.12);
-  // dhyana mudra: right hand resting on the left, palms up, thumb tips touching
-  bAdd(new THREE.SphereGeometry(.2,14,10),skin,0,.9,.5,1.25,.32,.78);bAdd(new THREE.SphereGeometry(.19,14,10),skin,0,.95,.52,1.2,.3,.74);
-  limb(.035,[-.13,.98,.6],[0,1.05,.6],skin);limb(.035,[.13,.98,.6],[0,1.05,.6],skin);
-  // neck with the three beauty folds
-  bAdd(new THREE.CylinderGeometry(.15,.18,.24,14),skin,0,2.14,0);for(const y of [2.08,2.14,2.2]){const f=bAdd(new THREE.TorusGeometry(.16,.008,4,20),lineM,0,y,0);f.rotation.x=Math.PI/2}
-  // head
-  const hy=2.48;bAdd(new THREE.SphereGeometry(.34,24,18),skin,0,hy,.02,1,1.14,1.02);
-  bAdd(new THREE.SphereGeometry(.355,24,14,0,Math.PI*2,0,Math.PI*.45),hairM,0,hy+.02,-.01,1,1.12,1.04);
-  bAdd(new THREE.SphereGeometry(.17,16,12),hairM,0,hy+.42,-.02,1,1.05,1);
-  for(let ring=0;ring<4;ring++){const n=[14,12,9,5][ring],el=.25+ring*.22;for(let k=0;k<n;k++){const a=k/n*Math.PI*2+ring*.2;const r=.36*Math.sin(Math.PI/2-el)*1.02;bAdd(new THREE.SphereGeometry(.04,6,5),hairM,Math.sin(a)*r,hy+.02+.38*Math.cos(Math.PI/2-el)*1.1,Math.cos(a)*r*1.02)}}
-  for(let k=0;k<7;k++){const a=k/7*Math.PI*2;bAdd(new THREE.SphereGeometry(.035,6,5),hairM,Math.sin(a)*.12,hy+.47,Math.cos(a)*.12-.02)}
-  for(const s of [-1,1]){bAdd(new THREE.CapsuleGeometry(.05,.3,3,8),skin,s*.34,hy-.1,0);
-    const lid=bAdd(new THREE.TorusGeometry(.065,.009,4,12,Math.PI),lineM,s*.12,hy+.02,.33);lid.rotation.z=Math.PI;
-    const brow=bAdd(new THREE.TorusGeometry(.1,.008,4,14,Math.PI*.8),lineM,s*.12,hy+.06,.32);brow.rotation.z=Math.PI*.1}
-  bAdd(new THREE.ConeGeometry(.035,.14,8),skin,0,hy-.06,.37).rotation.x=.2;bAdd(new THREE.SphereGeometry(.018,6,5),gold,0,hy+.1,.36);
-  const mouth=bAdd(new THREE.TorusGeometry(.05,.008,4,10,Math.PI),lineM,0,hy-.16,.33);mouth.rotation.z=Math.PI;
-  // halo behind the head and a soft aura behind the body
-  const glow=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.3,fog:false,side:THREE.DoubleSide,depthWrite:false});
-  bAdd(new THREE.RingGeometry(.55,.9,48),glow('#fff3d6'),0,hy+.04,-.36);bAdd(new THREE.RingGeometry(.92,.97,48),glow('#fff6e0'),0,hy+.04,-.37);
-  const aura=bAdd(new THREE.RingGeometry(1.25,1.33,56),glow('#fff0d0'),0,1.45,-.42,1,1.25,1);
-
-
-      const c=tw(10.5,1.5);buddha.scale.setScalar(1.45);buddha.position.set(c[0],y+1.36,c[1]);buddha.rotation.y=TRY;sc.add(buddha)}
-    {const c=tw(0,-1.5);block(c[0],c[1],7.8)}{const c=tw(10.5,1.5);block(c[0],c[1],5.5)}
-    for(const [lx,lz,h] of [[-10,-3,8],[-9,-9,9],[8,-8,7],[-12,4,6],[16,-4,8],[6,-6,6]]){const c=tw(lx,lz);pine(T,c[0],c[1],h)}}
+  const CZ0=-1.5,CR=4.6,CY0=.9,SBX=10.5,SBZ=2;/* tâm chánh điện (local z), bán kính vách, mặt nền đá; chỗ tượng Phật đứng */
+  // đầu tượng Phật: tóc xoắn ốc, nhục kế, dái tai dài, mắt khép hờ, nụ cười nhẹ, ba ngấn cổ; dùng chung cho tượng ngồi và tượng đứng
+  const buddhaHead=m=>{const h=new THREE.Group(),A=(geo,mt,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);o.scale.set(sx,sy,sz);h.add(o);return o};
+    A(new THREE.SphereGeometry(.34,24,18),m.skin,0,0,.02,1,1.14,1.02);A(new THREE.SphereGeometry(.355,24,14,0,Math.PI*2,0,Math.PI*.45),m.hair,0,.02,-.01,1,1.12,1.04);A(new THREE.SphereGeometry(.17,16,12),m.hair,0,.42,-.02,1,1.05,1);
+    for(let ring=0;ring<4;ring++){const n=[14,12,9,5][ring],el=.25+ring*.22;for(let k=0;k<n;k++){const a=k/n*Math.PI*2+ring*.2,r=.36*Math.sin(Math.PI/2-el)*1.02;A(new THREE.SphereGeometry(.04,6,5),m.hair,Math.sin(a)*r,.02+.38*Math.cos(Math.PI/2-el)*1.1,Math.cos(a)*r*1.02)}}
+    for(let k=0;k<7;k++){const a=k/7*Math.PI*2;A(new THREE.SphereGeometry(.035,6,5),m.hair,Math.sin(a)*.12,.47,Math.cos(a)*.12-.02)}
+    for(const s of [-1,1]){A(new THREE.CapsuleGeometry(.05,.3,3,8),m.skin,s*.34,-.1,0);A(new THREE.TorusGeometry(.065,.009,4,12,Math.PI),m.line,s*.12,.02,.33).rotation.z=Math.PI;A(new THREE.TorusGeometry(.1,.008,4,14,Math.PI*.8),m.line,s*.12,.06,.32).rotation.z=Math.PI*.1}
+    A(new THREE.ConeGeometry(.035,.14,8),m.skin,0,-.06,.37).rotation.x=.2;A(new THREE.SphereGeometry(.018,6,5),m.gold,0,.1,.36);A(new THREE.TorusGeometry(.05,.008,4,10,Math.PI),m.line,0,-.16,.33).rotation.z=Math.PI;return h};
+  const bMats=c=>{const o={};for(const k in c)o[k]=new THREE.MeshLambertMaterial({color:c[k]});return o};
+  // tượng Phật ngồi kiết già, thiền định ấn (hai bàn tay ngửa chồng trong lòng), y vắt vai trái; đài sen hai lớp cánh
+  function seatedBuddha(m){const g=new THREE.Group(),A=(geo,mt,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);o.scale.set(sx,sy,sz);g.add(o);return o};
+    const limb=(r,a,b,mt)=>{const P0=new THREE.Vector3(...a),P1=new THREE.Vector3(...b),d=P1.clone().sub(P0),o=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.01,d.length()),5,12),mt);o.position.copy(P0).add(P1).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o);return o};
+    A(new THREE.CylinderGeometry(1.05,1.2,.28,24),m.gold,0,.14,0);
+    for(let ring=0;ring<2;ring++)for(let k=0;k<12;k++){const a=k*Math.PI/6+ring*Math.PI/12,r=ring?.95:1.12,p=A(new THREE.SphereGeometry(.3,10,8),ring?m.robe:m.gold,Math.cos(a)*r,.34+ring*.1,Math.sin(a)*r,.55,.42,1.1);p.rotation.y=-a+Math.PI/2;p.rotation.x=ring?-.5:-.25}
+    A(new THREE.SphereGeometry(1,24,14),m.robe,0,.6,.12,1.02,.27,.66);
+    limb(.19,[-.82,.62,.12],[.36,.66,.46],m.robe);limb(.19,[.82,.66,.18],[-.34,.74,.4],m.fold);
+    A(new THREE.SphereGeometry(.22,14,10),m.robe,-.84,.6,.14);A(new THREE.SphereGeometry(.22,14,10),m.fold,.84,.64,.18);
+    for(const [x,z,s] of [[.44,.44,1],[-.42,.38,-1]]){A(new THREE.SphereGeometry(.14,12,8),m.skin,x,.82,z,1.5,.5,.85).rotation.z=s*.35;for(let t=0;t<5;t++)A(new THREE.SphereGeometry(.032,6,5),m.skin,x+s*.2,.86+t*.012,z-.09+t*.045)}
+    A(new THREE.CylinderGeometry(1.02,1.08,.12,28),m.fold,0,.46,.1,1,1,.68);
+    A(new THREE.LatheGeometry([[0,.82],[.44,.84],[.42,1.05],[.46,1.35],[.53,1.62],[.6,1.84],[.5,1.98],[.2,2.07],[0,2.08]].map(([r,y])=>new THREE.Vector2(r,y)),24),m.robe,0,0,.02,1,1,.7);
+    A(new THREE.SphereGeometry(.34,16,12),m.skin,.28,1.72,.06,1,.95,.72);A(new THREE.SphereGeometry(.24,14,10),m.skin,.56,1.84,0,1,.8,.85);
+    limb(.06,[-.42,1.98,.3],[.4,1.1,.34],m.fold);limb(.05,[-.5,1.95,-.05],[-.55,1.2,-.2],m.fold);
+    limb(.15,[-.6,1.82,.02],[-.66,1.22,.12],m.robe);limb(.14,[.6,1.82,.02],[.66,1.22,.12],m.skin);
+    limb(.13,[-.66,1.22,.12],[-.22,.92,.48],m.robe);limb(.12,[.66,1.22,.12],[.22,.94,.5],m.skin);
+    A(new THREE.SphereGeometry(.15,14,10),m.fold,-.66,1.22,.12);A(new THREE.SphereGeometry(.14,14,10),m.skin,.66,1.22,.12);
+    A(new THREE.SphereGeometry(.2,14,10),m.skin,0,.9,.5,1.25,.32,.78);A(new THREE.SphereGeometry(.19,14,10),m.skin,0,.95,.52,1.2,.3,.74);
+    limb(.035,[-.13,.98,.6],[0,1.05,.6],m.skin);limb(.035,[.13,.98,.6],[0,1.05,.6],m.skin);
+    A(new THREE.CylinderGeometry(.15,.18,.24,14),m.skin,0,2.14,0);for(const y of [2.08,2.14,2.2])A(new THREE.TorusGeometry(.16,.008,4,20),m.line,0,y,0).rotation.x=Math.PI/2;
+    const hd=buddhaHead(m);hd.position.y=2.48;g.add(hd);return g}
+  const GOLDB={skin:'#e2ac4c',robe:'#d9a040',fold:'#c48a2e',hair:'#b5822c',line:'#8f6420',gold:'#efc35e'};/* Phật ngồi vàng ánh đồng dịu trong chánh điện */
+  // tượng Phật đứng trắng theo bảng mẫu: ấn vô úy tay phải giơ trước ngực, tay trái buông thả lòng bàn tay mở; y phủ hai vai, nếp áo thanh thoát rủ xuống chân
+  function standingBuddha(){const m=bMats({skin:'#f4f1ea',robe:'#efebe3',fold:'#dcd6cb',hair:'#e7e2d9',line:'#b5ad9f',gold:'#e9d6a6'}),g=new THREE.Group(),A=(geo,mt,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);o.scale.set(sx,sy,sz);g.add(o);return o};
+    const limb=(r,a,b,mt)=>{const P0=new THREE.Vector3(...a),P1=new THREE.Vector3(...b),d=P1.clone().sub(P0),o=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.01,d.length()),5,12),mt);o.position.copy(P0).add(P1).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o);return o};
+    A(new THREE.LatheGeometry([[0,.07],[.37,.07],[.39,.13],[.35,.4],[.32,.8],[.31,1.2],[.32,1.5],[.35,1.8],[.37,1.95],[.3,2.05],[.14,2.12],[0,2.13]].map(([r,y])=>new THREE.Vector2(r,y)),28),m.robe,0,0,0,1,1,.66);
+    A(new THREE.CylinderGeometry(.36,.4,.1,24),m.fold,0,.1,0,1,1,.7);
+    for(const s of [-1,1])A(new THREE.SphereGeometry(1,12,8),m.skin,s*.1,.05,.22,.08,.05,.13);
+    for(const [y,r] of [[1.72,.13],[1.46,.17],[1.2,.19],[.94,.2],[.68,.21],[.42,.22]])A(new THREE.TorusGeometry(r,.013,4,18,Math.PI),m.fold,0,y,.215+(.24-r)*.15).rotation.z=Math.PI;/* nếp áo hình chữ U rủ trước ngực xuống chân */
+    limb(.012,[-.28,2.0,.16],[.24,1.25,.22],m.fold);
+    for(const s of [-1,1])A(new THREE.SphereGeometry(.15,14,10),m.robe,s*.3,1.97,0);
+    // tay phải ấn vô úy: cẳng tay dựng lên, lòng bàn tay mở hướng ra trước; ống tay áo rủ dài
+    limb(.1,[.33,1.96,0],[.4,1.56,.12],m.robe);limb(.085,[.4,1.56,.12],[.39,1.86,.3],m.robe);A(new THREE.SphereGeometry(1,14,10),m.fold,.45,1.22,.07,.08,.36,.15);
+    A(new THREE.SphereGeometry(1,12,10),m.skin,.4,2.0,.33,.072,.105,.03);for(let f=0;f<4;f++)limb(.017,[.36+f*.027,2.08,.33],[.36+f*.027,2.16-Math.abs(f-1.5)*.015,.33],m.skin);limb(.018,[.45,1.98,.33],[.48,2.05,.33],m.skin);
+    // tay trái buông, lòng bàn tay mở hướng ra trước; vạt tay áo dài bên trái
+    limb(.1,[-.33,1.96,0],[-.39,1.55,.05],m.robe);limb(.085,[-.39,1.55,.05],[-.35,1.27,.26],m.robe);A(new THREE.SphereGeometry(1,14,10),m.fold,-.44,1.02,.03,.08,.5,.16);
+    {const p=A(new THREE.SphereGeometry(1,12,10),m.skin,-.35,1.19,.3,.07,.1,.03);p.rotation.x=-.35;for(let f=0;f<4;f++)limb(.016,[-.39+f*.027,1.12,.31],[-.39+f*.027,1.04+Math.abs(f-1.5)*.012,.34],m.skin)}
+    A(new THREE.CylinderGeometry(.12,.15,.2,14),m.skin,0,2.18,0);for(const y of [2.13,2.18,2.23])A(new THREE.TorusGeometry(.13,.007,4,18),m.line,0,y,0).rotation.x=Math.PI/2;
+    const hd=buddhaHead(m);hd.position.y=2.42;hd.scale.setScalar(.78);g.add(hd);return g}
+  {const y=H(TP.x,TP.z),z0=CZ0,R=CR,y0=CY0,N=16,wH=3.5,yT=y0+wH,oak='#c8955e',dk='#7a5234',st='#a3a9b1',st2='#8f96a0',GD='#d6a243',GL='#ffc760',GL2='#ffe2a0';
+    S.at(TP.x,y,TP.z,TRY);L.at(TP.x,y,TP.z,TRY);LA.at(TP.x,y,TP.z,TRY);XL.T=MX(TP.x,y,TP.z,1,1,1,0,TRY,0);
+    const C40=new THREE.CylinderGeometry(1,1,1,40).toNonIndexed(),ring=(r,th)=>new THREE.TorusGeometry(r,th,6,80).rotateX(Math.PI/2).toNonIndexed(),
+      roofLathe=(Re,yb,Ri,yt)=>{const p=[[Re-.3,yb-.06],[Re+.08,yb+.02],[Re+.1,yb+.12],[Re+.02,yb+.22]];for(let i=1;i<=12;i++){const t=i/12;p.push([Re-(Re-Ri)*t,yb+.22+(yt-yb-.22)*(1-Math.pow(1-t,1.7))])}return new THREE.LatheGeometry(p.map(([r,yy])=>new THREE.Vector2(Math.max(.001,r),yy)),48).toNonIndexed()},
+      soffit=(r0,r1,yy)=>XL.add(new THREE.RingGeometry(r0,r1,48).rotateX(Math.PI/2).toNonIndexed(),'#e9b872',MX(0,yy,z0,1)),
+      tier=(Re,yb,Ri,yt,rIn)=>{S.add(C40,'#b98a58',MX(0,yb-.16,z0,Re-.04,.32,Re-.04));S.add(roofLathe(Re,yb,Ri,yt),SNOW,MX(0,0,z0,1));XL.add(ring(Re-.02,.035),GL,MX(0,yb-.34,z0,1));soffit(rIn,Re-.1,yb-.33)};/* một tầng mái: diềm gỗ, mái tuyết cong tròn, viền đèn vàng dưới mép, trần mái gỗ hắt sáng */
+    // nền đá tròn, bậc thềm đá phía trước
+    S.add(C40,st,MX(0,y0/2,z0,R+1.8,y0,R+1.8));S.add(C40,st2,MX(0,y0*.45,z0,R+1.83,.06,R+1.83));S.add(C40,SNOW,MX(0,y0+.01,z0,R+1.7,.02,R+1.7));
+    for(let k=0;k<28;k++){const a=k/28*Math.PI*2;S.b(st2,Math.sin(a)*(R+1.82),y0*(k%2?.24:.7),z0+Math.cos(a)*(R+1.82),.05,y0*.42,.04,a)}/* mạch đá */
+    for(let i=0;i<5;i++){const top=y0-i*.18,zc=z0+R+1.55+i*.42;S.b(i%2?'#aab0b8':st,0,top/2,zc,4.4,top,.46);XL.add(G.box,GL2,MX(0,top-.03,zc+.24,4.3,.04,.03))}
+    for(const sd of [-1,1])S.b(st2,sd*2.45,y0/2+.06,z0+R+2.35,.5,y0+.12,2.3);
+    // vách gỗ tròn 16 khoang: cột gỗ, chân vách gỗ, kính sáng ấm có song gỗ, lam gỗ trên; khoang trước là cửa mở
+    for(let k=0;k<N;k++){const a=k/N*Math.PI*2,pa=a+Math.PI/N;S.add(G.cyl12,dk,MX(Math.sin(pa)*R,y0+wH/2,z0+Math.cos(pa)*R,.16,wH,.16));
+      const cx=Math.sin(a)*R,cz=z0+Math.cos(a)*R,pw=2*R*Math.sin(Math.PI/N)-.18,ca=Math.cos(a),sa=Math.sin(a);
+      if(k===0){S.b(oak,cx,yT-.42,cz,pw,.84,.16,a);for(const f of [-.33,0,.33])S.b(dk,cx+ca*f*pw,yT-.42,cz-sa*f*pw,.05,.8,.18,a);continue}
+      S.b(oak,cx,y0+.3,cz,pw,.6,.14,a);L.b('#ffcf86',cx,y0+1.75,cz,pw-.04,2.3,.08,a);S.b(oak,cx,yT-.32,cz,pw,.64,.14,a);
+      for(const f of [-.33,0,.33])S.b(dk,cx+ca*f*pw,y0+1.75,cz-sa*f*pw,.05,2.3,.12,a);S.b(dk,cx,y0+2.35,cz,pw,.05,.12,a);for(const f of [-.25,0,.25])S.b(dk,cx+ca*f*pw,yT-.32,cz-sa*f*pw,.04,.56,.16,a)}
+    // trong cửa: sàn và vách gỗ ấm, bệ tròn, vầng hào quang trên vách sau; hai cánh cửa gỗ mở ra ngoài
+    LA.add(C40,'#d49a58',MX(0,y0+wH/2,z0,-(R-.22),wH,R-.22));LA.add(C40,'#e9cf9c',MX(0,y0+.03,z0,R-.3,.04,R-.3));
+    for(let i=-6;i<=6;i++)if(i)LA.b('#b67c42',i*.42,y0+1.8,z0-(R-.3)+Math.abs(i)*.06,.08,3.4,.04);
+    LA.add(new THREE.CircleGeometry(1.15,40).toNonIndexed(),'#f7dca2',MX(0,y0+1.75,z0-(R-.42),1));LA.add(new THREE.RingGeometry(1.15,1.24,48).toNonIndexed(),'#ffc760',MX(0,y0+1.75,z0-(R-.43),1));
+    S.add(C40,'#efe4cf',MX(0,y0+.12,z0-2.4,1.15,.24,1.15));S.add(C40,'#efe4cf',MX(0,y0+.33,z0-2.4,.9,.2,.9));
+    for(const s of [-1,1]){const hx=s*Math.sin(Math.PI/N)*R,hz=z0+Math.cos(Math.PI/N)*R,ry=s*.38,ex=hx+Math.sin(ry)*.44,ez=hz+Math.cos(ry)*.44;S.b(dk,ex,y0+1.35,ez,.07,2.62,.86,ry);L.b('#ffd9a0',ex+s*.04,y0+1.5,ez,.02,1.7,.6,ry)}
+    // tầng 1: mái lớn; tầng 2: trống gỗ có dải cửa sổ, hoa sen vàng phía trước; tầng 3: trống nhỏ; chóp đồng vàng nhiều tầng
+    S.add(C40,dk,MX(0,yT+.12,z0,R+.12,.24,R+.12));tier(6.7,yT+.6,R,6.2,R);
+    S.add(C40,oak,MX(0,6.75,z0,3.5,1.5,3.5));S.add(C40,dk,MX(0,7.55,z0,3.58,.16,3.58));
+    for(let k=0;k<12;k++){const a=k/12*Math.PI*2,pa=a+Math.PI/12;S.add(G.cyl12,dk,MX(Math.sin(pa)*3.52,6.75,z0+Math.cos(pa)*3.52,.1,1.5,.1));if(k)L.b('#ffcf86',Math.sin(a)*3.52,6.85,z0+Math.cos(a)*3.52,1.4,.78,.06,a)}
+    {const gy=6.75,gz=z0+3.56;for(const [a,s] of [[0,1],[-.5,.92],[.5,.92],[-1,.78],[1,.78],[-1.45,.6],[1.45,.6]]){S.add(G.sph,'#e3bf72',MX(Math.sin(a)*.3*s,gy+Math.cos(a)*.3*s,gz,.12*s,.38*s,.05,0,0,-a));XL.add(G.sph,'#ffe7b0',MX(Math.sin(a)*.3*s,gy+Math.cos(a)*.3*s,gz+.04,.1*s,.34*s,.03,0,0,-a))}S.b('#e3bf72',0,gy-.2,gz,1.1,.07,.05);XL.b(GL2,0,gy-.2,gz+.04,1.05,.05,.03)}
+    tier(4.9,8.0,3.5,8.9,3.5);
+    S.add(C40,oak,MX(0,9.3,z0,2.3,1.1,2.3));for(let k=0;k<8;k++){const a=k/8*Math.PI*2,pa=a+Math.PI/8;S.add(G.cyl12,dk,MX(Math.sin(pa)*2.32,9.3,z0+Math.cos(pa)*2.32,.08,1.1,.08));L.b('#ffcf86',Math.sin(a)*2.32,9.32,z0+Math.cos(a)*2.32,1.25,.55,.06,a)}
+    tier(3.4,10.25,2.3,11.55,2.3);
+    for(const [geo,r,h,yy] of [[C40,.55,.26,11.55],[C40,.72,.08,11.74],[G.sph,.38,.38,12.08],[C40,.46,.06,12.44],[G.sph,.26,.26,12.66],[C40,.3,.05,12.9],[G.cone12,.13,.72,13.26],[G.sph,.065,.065,13.66]])S.add(geo,GD,MX(0,yy,z0,r,h,r));
+    // tượng Phật đứng trắng bên phải chùa: bệ đá tự nhiên xám nhạt, mạch đá, tuyết trên mặt bệ
+    S.add(C40,'#a2a8af',MX(SBX,.32,SBZ,2.05,.64,2.05));S.add(C40,SNOW,MX(SBX,.65,SBZ,1.98,.03,1.98));for(let k=0;k<16;k++){const a=k/16*Math.PI*2;S.b('#8a9098',SBX+Math.sin(a)*2.06,.32,SBZ+Math.cos(a)*2.06,.05,.6,.04,a)}
+    S.reset();L.reset();LA.reset();XL.reset();warmH(...tw(0,6).slice(0,1),y+3.4,tw(0,6)[1],16,18);
+    {const p=tw(0,CZ0+1.4);warm(p[0],y+y0+2.3,p[1],5,5)}/* ánh vàng bên trong cửa chiếu lên tượng Phật ngồi (luôn sáng) */
+    {const b=seatedBuddha(bMats(GOLDB)),c=tw(0,CZ0-2.5);b.scale.set(-.62,.62,.62);b.position.set(c[0],y+y0+.43,c[1]);b.rotation.y=TRY;sc.add(b)}
+    {const g=new THREE.Group(),m=bMats({w:'#f3efe8',w2:'#ebe5db',gd:'#d9b45c'}),A=(geo,mt,x,yy,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,yy,z);o.scale.set(sx,sy,sz);g.add(o);return o};
+      A(new THREE.CylinderGeometry(1.5,1.55,.18,40),m.w,0,.09,0);A(new THREE.TorusGeometry(1.5,.025,6,64),m.gd,0,.18,0).rotation.x=Math.PI/2;A(new THREE.CylinderGeometry(1.25,1.3,.12,40),m.w2,0,.24,0);
+      A(new THREE.CylinderGeometry(.95,.75,.55,32),m.w,0,.55,0);
+      for(let r2=0;r2<2;r2++)for(let k=0;k<14;k++){const a=(k+r2*.5)/14*Math.PI*2,rr=r2?.82:1.08,p=A(new THREE.SphereGeometry(1,14,10),r2?m.w2:m.w,Math.sin(a)*rr,.6+r2*.2,Math.cos(a)*rr,.3,.36,.18);p.rotation.y=a;p.rotation.x=r2?-.25:-.5}
+      A(new THREE.TorusGeometry(1.16,.022,6,64),m.gd,0,.78,0).rotation.x=Math.PI/2;A(new THREE.TorusGeometry(.9,.02,6,64),m.gd,0,1.0,0).rotation.x=Math.PI/2;A(new THREE.CylinderGeometry(.82,.86,.08,32),m.w,0,1.0,0);
+      const f=standingBuddha();f.scale.set(-1.7,1.7,1.7);/* soi gương: tay phải tượng giơ ấn vô úy (bên trái người nhìn) */f.position.y=1.04;g.add(f);
+      const c=tw(SBX,SBZ);g.position.set(c[0],y+.66,c[1]);g.rotation.y=TRY;sc.add(g);
+      const TB=MX(c[0],y+.66,c[1],1,1,1,0,TRY,0);XL.T=TB;XL.add(ring(1.17,.03),'#ffc760',MX(0,.78,0,1));XL.add(ring(.91,.026),'#ffe2a0',MX(0,1.0,0,1));XL.add(ring(1.52,.03),'#ffc760',MX(0,.19,0,1));XL.reset()}
+    // cờ Phật giáo trắng thêu hoa sen vàng hai bên cửa
+    {const bm=new THREE.MeshLambertMaterial({map:LOTUS_BANNER(),transparent:true,alphaTest:.5,side:THREE.DoubleSide});for(const s of [-1,1]){const a=s*Math.PI*2/N,m=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.85),bm),p=tw(Math.sin(a)*(R+.1),z0+Math.cos(a)*(R+.1));m.position.set(p[0],y+y0+2.0,p[1]);m.rotation.y=TRY+a;sc.add(m)}}
+    for(let k=0;k<6;k++){const a=-.6+k*.35+(k>2?2.1:0),r=2.9+(k%2)*.35,p=tw(SBX+Math.sin(a)*r,SBZ+Math.cos(a)*r),py=H(p[0],p[1]),s=.38+(k%3)*.1;S.add(G.ico,'#2d5544',MX(p[0],py+s*.8,p[1],s,s*.9,s,0,k,0));S.add(G.ico,SNOW,MX(p[0],py+s*1.25,p[1],s*.8,s*.45,s*.8,0,k+.4,0))}/* bụi cây phủ tuyết quanh bệ tượng */
+    {const c=tw(0,CZ0);block(c[0],c[1],R+1.95)}{const c=tw(0,CZ0+R+2.6);block(c[0],c[1],1.5)}{const c=tw(SBX,SBZ);block(c[0],c[1],2.3)}
+    for(const [lx,lz,h] of [[-11,-3,8],[-9,-10,9],[9,-10,7],[-13,4,6],[16,-4,8],[4,-12,6]]){const c=tw(lx,lz);pine(T,c[0],c[1],h)}}
   // lối lên chùa lát đá nhỏ xám liền mạch, tuyết ở khe (theo ảnh mẫu đá lát); không có trụ hai bên
   {const a=tw(0,7.2),b=STAIR,len=Math.hypot(a[0]-b.x,a[1]-b.z),ang=Math.atan2(a[0]-b.x,a[1]-b.z),ux=(a[0]-b.x)/len,uz=(a[1]-b.z)/len,PV=['#9aa2ac','#a9b0b9','#8f98a3','#b4bbc4','#a3abb5'],W=3.4,R=.62;
     for(let r=0;r*R<=len;r++){const cx=b.x+ux*r*R,cz=b.z+uz*r*R,yc=H(cx,cz);S.b('#e6ebf2',cx,yc+.04,cz,W+.2,.08,R+.02,ang);const off=r%2?R/2:0;
       for(let c=-W/2+R/2+off;c<=W/2-R/3;c+=R){const px=cx+Math.cos(ang)*c,pz=cz-Math.sin(ang)*c,py=H(px,pz),k=(r*7+Math.round(c*10))%PV.length;S.b(PV[(k+PV.length)%PV.length],px,py+.1,pz,Math.min(R-.07,W/2-c+R/2-.07),.1,R-.07,ang+((r+k)%3-1)*.03)}}}
-  // 28/11 vẽ lại đèn chùa theo mẫu người dùng gửi: ấm, tinh tế, trang nghiêm, không đèn nháy. Dải đèn vàng ấm liền mảnh dọc mép hai tầng mái,
-  // hoa sen vàng kem trên đầu hồi tầng trên, đèn hắt nhỏ gắn tường hai bên cửa và hắt chân cột, dải đèn dưới mỗi bậc thềm, hai vòng hào quang sau đầu tượng Phật,
-  // đài sen viền vàng, vài bụi cây phủ tuyết quanh bệ. Tất cả vào XL nên ban ngày tắt, chỉ sáng ở cảnh đêm (nút Giáng sinh).
-  {const y=H(TP.x,TP.z),z0=-1.5,w=11,d=8,h=3.4,y0=.7,T0=MX(TP.x,y,TP.z,1,1,1,0,TRY,0),GL='#ffc760',GL2='#ffe2a0';
-    const strip=(x0,y1,za,x1,y2,zb,th,col)=>{const dx=x1-x0,dy=y2-y1,dz=zb-za,l=Math.hypot(dx,dy,dz);XL.add(G.box,col||GL,MX((x0+x1)/2,(y1+y2)/2,(za+zb)/2,th||.07,th||.07,l,-Math.asin(dy/l),Math.atan2(dx,dz),0))};/* dải đèn liền */
-    XL.T=T0;
-    // mái dưới: mép đầu hồi trước và sau, mép mái hai hông
-    {const ex=w/2+1.1,ey=y0+h-.36,top=ey+2.3,ez=z0+(d+1.8)/2+.04;for(const zz of [ez,z0*2-ez])for(const sd of [-1,1])strip(sd*ex,ey,zz,0,top,zz);for(const sd of [-1,1])strip(sd*(ex+.03),ey,z0-(d+1.8)/2,sd*(ex+.03),ey,z0+(d+1.8)/2)}
-    // mái trên: mép đầu hồi trước và sau, mép hai hông
-    {const ex=3.45,ey=y0+h+2.42,ez=z0+d/2+.04;for(const zz of [ez,z0*2-ez])for(const sd of [-1,1])strip(sd*ex,ey,zz,0,ey+1.45,zz);for(const sd of [-1,1])strip(sd*(ex+.03),ey,z0-d/2,sd*(ex+.03),ey,z0+d/2)}
-    // dải đèn hắt dưới mái trước, sát đỉnh tường
-    strip(-w/2,y0+h-.1,z0+d/2+.12,w/2,y0+h-.1,z0+d/2+.12,.05,GL2);
-    // hoa sen vàng kem trên đầu hồi tầng trên
-    {const gx=0,gy=y0+h+3.05,gz=z0+(d-1.4)/2+.1;for(const [a,s] of [[0,1],[-.5,.92],[.5,.92],[-1,.78],[1,.78],[-1.45,.6],[1.45,.6]]){S.add(G.sph,'#e9d6a6',MX(gx+Math.sin(a)*.34*s,gy+Math.cos(a)*.34*s,gz-.02,.13*s,.42*s,.04,0,0,-a));XL.add(G.sph,'#ffe7b0',MX(gx+Math.sin(a)*.34*s,gy+Math.cos(a)*.34*s,gz+.02,.11*s,.38*s,.03,0,0,-a))}
-      S.b('#e9d6a6',gx,gy-.2,gz-.02,1.1,.07,.04);XL.b(GL2,gx,gy-.2,gz+.02,1.05,.05,.03)}
-    // đèn hắt nhỏ gắn tường hai bên cửa, đèn hắt chân cột
-    for(const sx of [-1,1])for(const x of [2.9,4.6]){const zz=z0+d/2+.1;S.b('#3c2c20',sx*x,y0+2.25,zz,.18,.34,.14);XL.b(GL2,sx*x,y0+2.25,zz+.08,.1,.24,.02);XL.add(G.cone12,'#b98444',MX(sx*x,y0+2.68,zz+.04,.08,.45,.02));XL.add(G.cone12,'#b98444',MX(sx*x,y0+1.82,zz+.04,.08,.45,.02,Math.PI,0,0))}
-    for(const sx of [-1,1])for(const x of [2.55,3.75,4.95]){const zz=z0+d/2+.14;XL.b(GL,sx*x,y0+.08,zz,.16,.08,.1);XL.add(G.cone12,'#a8763c',MX(sx*x,y0+.5,zz,.07,.8,.02))}
-    // dải đèn dưới mép mỗi bậc thềm
-    for(let i=0;i<4;i++){const zf=z0+d/2+3.2-i*.45+.5,yt=.2+i*.17;strip(-3.45,yt-.05,zf+.02,3.45,yt-.05,zf+.02,.05,GL2)}
-    strip(-6.9,.72,z0+.8+6.27,6.9,.72,z0+.8+6.27,.05,GL);/* mép nền đá trước */
-    XL.reset()}
-  // tượng Phật: hai vòng hào quang sáng sau đầu, đài sen viền vàng; bụi cây phủ tuyết quanh bệ
-  {const y=H(TP.x,TP.z),c=tw(10.5,1.5),TB=MX(c[0],y+1.36,c[1],1.45,1.45,1.45,0,TRY,0);XL.T=TB;
-    XL.add(new THREE.TorusGeometry(.98,.03,6,64).toNonIndexed(),'#ffd27a',MX(0,2.52,-.44,1));XL.add(new THREE.TorusGeometry(1.22,.026,6,72).toNonIndexed(),'#ffc760',MX(0,2.52,-.46,1));
-    XL.add(new THREE.TorusGeometry(1.24,.03,6,72).rotateX(Math.PI/2).toNonIndexed(),'#ffc760',MX(0,.36,0,1));XL.add(new THREE.TorusGeometry(1.12,.025,6,64).rotateX(Math.PI/2).toNonIndexed(),'#ffe2a0',MX(0,.02,0,1));XL.reset();
-    for(let k=0;k<6;k++){const a=-.6+k*.35+(k>2?2.1:0),r=2.7+(k%2)*.35,p=tw(10.5+Math.sin(a)*r,1.5+Math.cos(a)*r),py=H(p[0],p[1]),s=.38+(k%3)*.1;S.add(G.ico,'#2d5544',MX(p[0],py+s*.8,p[1],s,s*.9,s,0,k,0));S.add(G.ico,SNOW,MX(p[0],py+s*1.25,p[1],s*.8,s*.45,s*.8,0,k+.4,0))}}
-  {const s=STATIONS.find(s=>s.id==='sit'),c=tw(0,5.8);s.x=c[0];s.z=c[1];const b=STATIONS.find(s=>s.id==='bell'),d=tw(10.5,5.6);b.x=d[0];b.z=d[1]}
+  {const s=STATIONS.find(s=>s.id==='sit'),c=tw(0,7.6);s.x=c[0];s.z=c[1];const b=STATIONS.find(s=>s.id==='bell'),d=tw(SBX,SBZ+3.2);b.x=d[0];b.z=d[1]}
 
   // ---------- trồng thông: dày ở rừng tây và dải sau lều kính, thưa quanh làng ----------
   const segD=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)};
@@ -1489,7 +1504,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const labels=[];
   function signTex(t1,t2){const c=document.createElement('canvas');c.width=512;c.height=180;const g=c.getContext('2d');g.fillStyle='rgba(14,22,36,.72)';g.beginPath();if(g.roundRect)g.roundRect(8,8,496,164,40);else g.rect(8,8,496,164);g.fill();g.strokeStyle='rgba(214,184,120,.7)';g.lineWidth=3;g.stroke();
     g.textAlign='center';g.fillStyle='#f1e2bf';g.font='600 50px Georgia,serif';g.fillText(t1,256,90,470);g.fillStyle='#cfd8e6';g.font='28px system-ui,sans-serif';g.fillText(t2,256,138,470);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx}
-  for(const zn of ZONES){if(zn.id==='don')continue;const p={rungkinh:[...IGLOOS[1],8],lang:[12,24,9.5],hobang:[LAKE.x,LAKE.z,4],rung:[12,-40,6],vuichoi:[-34,70,7],tuanloc:[FARM.x,FARM.z-12,5],dinh:[SKI.x,SKI.z-2,12],chua:[...tw(0,0),12]}[zn.id];if(!p)continue;
+  for(const zn of ZONES){if(zn.id==='don')continue;const p={rungkinh:[...IGLOOS[1],8],lang:[12,24,9.5],hobang:[LAKE.x,LAKE.z,4],rung:[12,-40,6],vuichoi:[-34,70,7],tuanloc:[FARM.x,FARM.z-12,5],dinh:[SKI.x,SKI.z-2,12],chua:[...tw(0,0),16.5]}[zn.id];if(!p)continue;
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(zn.name.toUpperCase(),zn.note.split('.')[0].slice(0,40)),transparent:true,fog:false,depthWrite:false}));s.scale.set(4.6,1.6,1);labels.push(s);s.position.set(p[0],H(p[0],p[1])+p[2],p[1]);sc.add(s)}
 
   // ---------- tuyết rơi ----------
@@ -1708,9 +1723,6 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const fxTick=dt=>{for(let i=FXS.length-1;i>=0;i--){const f=FXS[i];f.t+=dt;const k=f.t/f.life;f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.m.position.z+=f.vz*dt;f.m.scale.multiplyScalar(1+dt*(f.g-1));if(f.fade&&f.m.material.transparent)f.m.material.opacity=Math.max(0,.35*(1-k));if(k>=1){sc.remove(f.m);if(f.m.material!==sparkM)f.m.material.dispose();FXS.splice(i,1)}}};
   // ly ấm cầm tay và hương trầm: chỉ hiện khi đang làm hoạt động
   const cup=new THREE.Group();{const c=new THREE.Mesh(gCyl,lam('#efe6d6'));c.scale.set(.09,.16,.09);cup.add(c);const d=new THREE.Mesh(gCyl,lam('#6b3f26'));d.scale.set(.075,.01,.075);d.position.y=.075;cup.add(d);const h=new THREE.Mesh(new THREE.TorusGeometry(.05,.015,6,10),c.material);h.position.set(.1,0,0);cup.add(h)}cup.visible=false;sc.add(cup);
-  const insence=new THREE.Group();{const c=tw(0,3.3),y=H(TP.x,TP.z)+.9;insence.position.set(c[0],y,c[1]);const b=new THREE.Mesh(gCyl,lam('#8a7a62'));b.scale.set(.32,.32,.32);b.position.y=.16;insence.add(b);const sd=new THREE.Mesh(gCyl,lam('#d8cfbf'));sd.scale.set(.28,.02,.28);sd.position.y=.33;insence.add(sd);
-    for(const dx of [-.08,0,.08]){const st=new THREE.Mesh(gCyl,lam('#9a4a32'));st.scale.set(.012,.5,.012);st.position.set(dx,.58,0);insence.add(st);const tip=new THREE.Mesh(gSph,new THREE.MeshBasicMaterial({color:'#ff7a3a',fog:false}));tip.scale.setScalar(.022);tip.position.set(dx,.84,0);tip.visible=false;tip.userData.tip=1;insence.add(tip)}}sc.add(insence);block(insence.position.x,insence.position.z,.5);
-  const setIncense=on=>insence.children.forEach(o=>{if(o.userData.tip)o.visible=on});
   let fxClock=0;const FIRE=[25,77];
   // Buông bỏ bên đống lửa: viết điều muốn buông, mảnh giấy bay vào lửa, lửa bùng nhẹ, tàn lửa bay lên
   const LET=['Lo âu','Giận dữ','Mệt mỏi','Tiếc nuối','Sợ hãi'];let letPick=LET[0];
@@ -1898,6 +1910,59 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     g.add(B.mesh(LAM));g.add(C.mesh(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));g.add(GL.mesh(GLOW));
     {const l=new THREE.PointLight('#ffcf90',16,16,1.3);l.position.set(0,5,0);g.add(l);const l2=new THREE.PointLight('#ffd9a8',7,10,1.5);l2.position.set(0,3,-4.5);g.add(l2);const l3=new THREE.PointLight('#ffd9a8',5,10,1.5);l3.position.set(0,3,5);g.add(l3)}
     sc.add(g);CI.g=g}
+  // ---------- Chánh điện Chùa Tuyết Yên (29/11 theo bảng mẫu người dùng gửi): phòng tròn gỗ ấm, cột tròn chân đồng, cửa sổ nhìn rừng thông tuyết,
+  // trần gỗ toả tia có hoa sen sáng ở giữa, vách sau có vầng hào quang tròn, bệ ba bậc tròn, tượng Phật ngồi vàng trên đài sen, 6 bồ đoàn đỏ nâu xếp vòng cung,
+  // cờ trắng hoa sen, bình hoa trắng, lư hương nhỏ. Không đèn lồng (người dùng dặn). Ngồi lên bồ đoàn: nhịp thở hiện ra, một tiếng chuông, hương thắp lên. ----------
+  const TI={x:620,y:-80,z:420,g:null,floor:null,seats:[],fl:null,light:null,kettle:null,sit:-1,seatTo:-1,camY:2.6,li:0,kp:[0,0,0],RW:7,DZ:-3.4,yaw:0,
+    msg:'🪷 Chánh điện Chùa Tuyết Yên · chạm sàn để đi, chạm bồ đoàn để ngồi thiền · 🚪 Ra cửa để ra ngoài',sitMsg:'🪷 Ngồi xuống bồ đoàn trước Phật. Lưng thẳng, vai thả lỏng. Hít vào, biết mình đang hít vào. Thở ra, mỉm cười nhẹ.'};
+  TI.ent=[0,TI.RW-1.2,Math.PI];TI.build=()=>templeBuild();
+  TI.clamp=(lx,lz)=>{let r=Math.hypot(lx,lz);const mx=TI.RW-.7;if(r>mx){lx*=mx/r;lz*=mx/r}{const ax=lx,az=lz-TI.DZ,d=Math.hypot(ax,az),rr=3.3;if(d<rr){lx=ax/(d||1)*rr;lz=TI.DZ+az/(d||1)*rr}}
+    for(const [cx,cz,rr] of TI.obs||[]){const ax=lx-cx,az=lz-cz,d=Math.hypot(ax,az);if(d<rr){lx=cx+ax/(d||1)*rr;lz=cz+az/(d||1)*rr}}return [lx,lz]};
+  TI.camClamp=(cx,cz)=>{const rr=Math.hypot(cx,cz),mx=TI.RW-.5;return rr>mx?[cx/rr*mx,cz/rr*mx]:[cx,cz]};
+  TI.inc=on=>{TI.medit=on;breathEl.hidden=!on;if(TI.tips)TI.tips.forEach(t=>t.visible=on)};
+  TI.exit=()=>{TI.inc(false);const c=tw(0,8.2);P.x=c[0];P.z=c[1];P.a=TRY;P.yaw=TRY};
+  TI.onSeat=i=>{const s=TI.seats[i];P.yaw=s.a+Math.PI;TI.inc(true);bell();return false};
+  TI.tick=()=>{if(TI.sit<0&&TI.medit)TI.inc(false)};
+  function templeBuild(){if(TI.g)return;const g=new THREE.Group();g.position.set(TI.x,TI.y,TI.z);
+    const M=(geo,c,x,y,z,sx,sy,sz,rx,ry,rz,basic)=>{const m=new THREE.Mesh(geo,basic?new THREE.MeshBasicMaterial({color:c,fog:false,side:THREE.DoubleSide}):lam(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx||0,ry||0,rz||0);g.add(m);return m};
+    const box=new THREE.BoxGeometry(1,1,1),C48=new THREE.CylinderGeometry(1,1,1,48),RW=TI.RW,WH=5.2,DZ=TI.DZ,DK='#6e4a2e',WD='#c08a54',GD='#d6a243',IV='#efe5d2',N=20,wpos=(a,r)=>[Math.sin(a)*r,Math.cos(a)*r];
+    // sàn gỗ, vòng sàn đá ngà trước bệ
+    TI.floor=M(C48,'#c99a66',0,0,0,RW,.1,RW);for(let i=-8;i<=8;i++)M(box,'#b5864f',i*.85,.052,0,.02,.01,2*Math.sqrt(Math.max(0,RW*RW-(i*.85)**2))-.2);
+    M(C48,'#eadcc0',0,.065,-1,4.4,.02,4.4);M(new THREE.TorusGeometry(4.4,.03,6,96),'#d9b46a',0,.08,-1,1,1,1,Math.PI/2);
+    // vách gỗ tròn, trần gỗ dốc toả tia, ô hoa sen sáng giữa trần, dải sáng hắt quanh chân trần
+    {const w=new THREE.Mesh(new THREE.CylinderGeometry(RW,RW,WH,64,1,true),new THREE.MeshLambertMaterial({color:WD,side:THREE.BackSide}));w.position.y=WH/2;g.add(w)}
+    {const c=new THREE.Mesh(new THREE.CylinderGeometry(1.7,RW,1.3,64,1,true),new THREE.MeshLambertMaterial({color:'#d8aa72',side:THREE.BackSide}));c.position.y=WH+.65;g.add(c)}
+    for(let k=0;k<N;k++){const f=k/N*Math.PI*2,mr=(RW+1.7)/2,dr=RW-1.7,len=Math.hypot(dr,1.3);M(box,'#a8743f',Math.sin(f)*mr,WH+.6,Math.cos(f)*mr,.14,len,.12).rotation.set(-Math.atan2(dr,1.3),f,0,'YXZ')}
+    M(new THREE.CircleGeometry(1.7,48).rotateX(Math.PI/2),'#fbe9c4',0,WH+1.29,0,1,1,1,0,0,0,1);
+    for(let k=0;k<8;k++){const f=k/8*Math.PI*2;M(gSph,'#f2c46a',Math.sin(f)*.82,WH+1.26,Math.cos(f)*.82,.26,.02,.72,0,f,0,1)}M(gSph,'#ffd98a',0,WH+1.25,0,.32,.02,.32,0,0,0,1);
+    M(new THREE.TorusGeometry(RW-.25,.05,6,128),'#ffd9a0',0,WH-.08,0,1,1,1,Math.PI/2,0,0,1);M(new THREE.TorusGeometry(1.72,.04,6,64),'#ffd9a0',0,WH+1.28,0,1,1,1,Math.PI/2,0,0,1);
+    // vòng vách: cửa ra vào phía trước, cửa sổ hai bên nhìn ra rừng thông tuyết, 4 cột tròn chân đồng, lam gỗ dọc, vách sau có hào quang và cờ hoa sen
+    const winM=new THREE.MeshBasicMaterial({map:SNOW_WIN(),fog:false}),banM=new THREE.MeshLambertMaterial({map:LOTUS_BANNER(),transparent:true,alphaTest:.5,side:THREE.DoubleSide});TI.obs=[];
+    for(let k=0;k<N;k++){const a=k/N*Math.PI*2,[x,z]=wpos(a,RW-.06),ry=a+Math.PI;
+      if(k===0){M(box,'#2d4058',x,1.45,z,1.9,2.9,.04,0,ry,0,1);M(box,DK,x,2.98,z,2.2,.18,.2,0,ry);for(const s of [-1,1]){const [px,pz]=wpos(a+s*.15,RW-.08);M(box,DK,px,1.45,pz,.16,2.9,.2,0,ry)}continue}
+      if([4,8,12,16].includes(k)){const [px,pz]=wpos(a,RW-.6);M(gCyl,'#b07a44',px,WH/2,pz,.38,WH,.38);M(C48,GD,px,.14,pz,.47,.28,.47);M(C48,GD,px,WH-.18,pz,.46,.22,.46);TI.obs.push([px,pz,.75]);continue}
+      if([2,3,5,6,7,13,14,15,17,18].includes(k)){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.45,2.7),winM);m.position.set(x,2.35,z);m.rotation.y=ry;g.add(m);
+        const [fx,fz]=wpos(a,RW-.1);M(box,DK,fx,.95,fz,1.7,.12,.14,0,ry);M(box,DK,fx,3.75,fz,1.7,.12,.14,0,ry);M(box,DK,fx,2.35,fz,.06,2.7,.1,0,ry);M(box,DK,fx,3.05,fz,1.5,.05,.1,0,ry);
+        for(const s of [-1,1]){const [px,pz]=wpos(a+s*.115,RW-.1);M(box,DK,px,2.35,pz,.12,2.95,.14,0,ry)}M(box,'#d6a876',fx,4.4,fz,1.7,.9,.08,0,ry);continue}
+      if(k===10){const [px,pz]=wpos(a,RW-.1);M(box,'#d9b07a',px,WH/2,pz,4.4,WH,.06,0,ry);M(new THREE.CircleGeometry(1.95,64),'#f7dca2',0,3.05,-(RW-.62),1,1,1,0,0,0,1);M(new THREE.RingGeometry(1.95,2.08,72),'#ffc760',0,3.05,-(RW-.61),1,1,1,0,0,0,1);continue}
+      for(let i=-3;i<=3;i++){const [px,pz]=wpos(a+i*.042,RW-.12);M(box,DK,px,WH/2,pz,.09,WH-.3,.12,0,ry)}
+      if(k===9||k===11){const [px,pz]=wpos(a+(k===9?-.1:.1),RW-.22);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.3),banM);m.position.set(px,3.3,pz);m.rotation.y=ry;g.add(m);M(gCyl,GD,px,4.5,pz,.03,1.3,.03,0,ry,Math.PI/2)}}
+    // bệ ba bậc tròn, viền vàng mảnh; tượng Phật ngồi vàng trên đài sen
+    for(const [r,yy] of [[3.1,.125],[2.55,.375],[2.0,.625]]){M(C48,IV,0,yy,DZ,r,.25,r);M(new THREE.TorusGeometry(r+.005,.022,6,96),'#e8c070',0,yy+.12,DZ,1,1,1,Math.PI/2)}
+    {const b=seatedBuddha(bMats(GOLDB));b.scale.set(-1.32,1.32,1.32);/* soi gương: vai phải trần, y vắt vai trái */b.position.set(0,.75,DZ-.35);g.add(b)}
+    // bình hoa trắng hai bên bệ: bình gốm ngà, cành hoa trắng
+    for(const s of [-1,1]){const vx=s*3.55,vz=DZ-1.1;M(new THREE.LatheGeometry([[0,0],[.22,.02],[.34,.25],[.36,.45],[.26,.68],[.12,.8],[.14,.9],[0,.9]].map(([r,y])=>new THREE.Vector2(r,y)),24),'#eee4d0',vx,0,vz,1,1,1);
+      for(let b=0;b<6;b++){const a=b*1.05+s,t=.35+(b%3)*.12,x1=vx+Math.cos(a)*t*1.4,z1=vz+Math.sin(a)*t,y1=1.7+(b%2)*.35,len=Math.hypot(x1-vx,y1-.85,z1-vz),st=M(gCyl,'#5a4030',(vx+x1)/2,(y1+.85)/2,(vz+z1)/2,.018,len,.018);st.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x1-vx,y1-.85,z1-vz).normalize());
+        for(let j=0;j<7;j++){const q=.35+j*.1;M(gSph,j%3?'#fbf6ee':'#f4e6ec',vx+(x1-vx)*q+Math.sin(j*2.1)*.05,.85+(y1-.85)*q,vz+(z1-vz)*q+Math.cos(j*2.1)*.05,.055,.05,.055)}}TI.obs.push([vx,vz,.6])}
+    // lư hương nhỏ trên án gỗ thấp trước bệ; hương chỉ cháy khi đang ngồi thiền
+    {const tz=-.05;M(box,'#8a5a36',0,.16,tz,.55,.32,.4);M(box,'#6e4a2e',0,.33,tz,.62,.04,.46);M(gCyl,'#8a6a3e',0,.42,tz,.13,.14,.13);M(gCyl,'#d8cfbf',0,.495,tz,.11,.01,.11);
+      TI.tips=[];for(const dx of [-.04,0,.04]){M(gCyl,'#9a4a32',dx,.66,tz,.008,.34,.008);const t=M(gSph,'#ff7a3a',dx,.835,tz,.014,.014,.014,0,0,0,1);t.visible=false;TI.tips.push(t)}TI.obs.push([0,tz,.45])}
+    // 6 bồ đoàn đỏ nâu xếp vòng cung trước bệ, quay về tượng Phật
+    TI.seats=[7,-7,21,-21,35,-35].map(d=>{const a=d*Math.PI/180,x=Math.sin(a)*4.5,z=DZ+Math.cos(a)*4.5;M(C48,'#8a3e36',x,.11,z,.37,.2,.37);M(C48,'#9c4c42',x,.215,z,.3,.015,.3);
+      const hit=M(box,'#000',x,.4,z,.85,.8,.85);hit.material.visible=false;hit.userData.seat=1;const fa=Math.atan2(-x,DZ-.35-z),ax=x-Math.sin(fa)*.75,az=z-Math.cos(fa)*.75;return {x,z,px:x,pz:z,ax,az,a:fa,y:.2,hit}});
+    // ánh sáng ấm dịu: đèn trần và ánh hắt lên tượng
+    {const l1=new THREE.PointLight('#ffcf90',24,18,1.3);l1.position.set(0,4.4,-.5);g.add(l1);const l2=new THREE.PointLight('#ffe2b0',12,7,1.5);l2.position.set(0,2.8,DZ+2.3);g.add(l2)}
+    sc.add(g);TI.g=g}
   // ---------- Bên trong Lều Đồi Tuyết (lều kính có bậc đá): chạm lều để vào hẳn trong vòm kính, đi lại quanh giường, ghế bành;
   // chạm giường để nằm ngắm cực quang: kéo để nhìn quanh cả bầu trời, kéo dọc để ngước lên cao hay nhìn xuống mặt hồ, chụm hoặc lăn chuột để phóng to thu nhỏ ----------
   const mkGI=k=>{const [x,z]=IGLOOS[k],ry=Math.atan2(LAKE.x-x,LAKE.z-z),c=Math.cos(ry),s=Math.sin(ry),w=(lx,lz)=>[lx*c+lz*s,-lx*s+lz*c],lo=(dx,dz)=>[dx*c-dz*s,dx*s+dz*c];
@@ -2020,7 +2085,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     if(d.btok!=null){const t=(baEl.querySelector('input').value.trim()||THANKS[3]).slice(0,120);baDone('🍚 Một miếng cơm chánh niệm','Lời cảm ơn của bạn đã được ghi vào Nhật ký. Bữa ăn tới, thử nhai chậm thêm một chút nhé. Cảm ơn bạn đã ghé gian MsSlim.','Một miếng cơm chánh niệm ở gian MsSlim, Hội Chợ Giáng Sinh Xứ Yên: nhìn, thở, nhai chậm 30 nhịp. Lời cảm ơn: '+t);return}});
   const PROX=[],proxM=new THREE.MeshBasicMaterial({visible:false});
 
-  for(const [id,x,z,r,h,y0] of [['tree',TREE.x,TREE.z,6.5,27,1],['snowman',SMB.x-2.6,SMB.z-1.2,1.8,1.6,0],['wheel',WHEEL.x,WHEEL.z+3,WR,WY+WR,0],['carousel',CAR.x,CAR.z,6.4,8,0],['fire',25,77,1.6,2.4,0],['bell',...tw(10.5,1.5),2.6,6,1],['kota',KOTA.x,KOTA.z,KOTA.R+.6,6,0],['home',HOME.x,HOME.z,4.8,7,0],['gondola',LIFT[0][0],LIFT[0][1],4,6,0],['gondola_dn',LIFT[1][0],LIFT[1][1],3.4,7,0]]){const m=new THREE.Mesh(gCyl,proxM);m.scale.set(r,h,r);m.position.set(x,H(x,z)+y0+h/2,z);m.userData.st=id;sc.add(m);PROX.push(m)}
+  for(const [id,x,z,r,h,y0] of [['tree',TREE.x,TREE.z,6.5,27,1],['snowman',SMB.x-2.6,SMB.z-1.2,1.8,1.6,0],['wheel',WHEEL.x,WHEEL.z+3,WR,WY+WR,0],['carousel',CAR.x,CAR.z,6.4,8,0],['fire',25,77,1.6,2.4,0],['bell',...tw(SBX,SBZ),2.2,7.5,.6],['sit',...tw(0,CZ0),6.6,13,0],['kota',KOTA.x,KOTA.z,KOTA.R+.6,6,0],['home',HOME.x,HOME.z,4.8,7,0],['gondola',LIFT[0][0],LIFT[0][1],4,6,0],['gondola_dn',LIFT[1][0],LIFT[1][1],3.4,7,0]]){const m=new THREE.Mesh(gCyl,proxM);m.scale.set(r,h,r);m.position.set(x,H(x,z)+y0+h/2,z);m.userData.st=id;sc.add(m);PROX.push(m)}
   IGLOOS.forEach(([x,z],k)=>{const m=new THREE.Mesh(gCyl,proxM);m.scale.set(DR+2.2,6.5,DR+2.2);m.position.set(x,H(x,z)-.5+3.25,z);m.userData.st='aurora';m.userData.ig=k;sc.add(m);PROX.push(m)});/* 28/11: vùng chạm phủ cả vòm kính, sàn gỗ và bậc thềm của cả ba lều */
   {const a=Math.atan2(FIRE2.x-RH.x,FIRE2.z-RH.z),x=RH.x+Math.sin(a)*8.3,z=RH.z+Math.cos(a)*8.3,m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(2.6,3.2,1.4);m.position.set(x,H(x,z)+1.6,z);m.rotation.y=a;m.userData.st='circus';sc.add(m);PROX.push(m)}/* chạm cửa Rạp Xiếc để vào */
   {const a=WARM.ry,x=WARM.x+Math.sin(a)*8.3,z=WARM.z+Math.cos(a)*8.3,m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(2.6,3.2,2.4);m.position.set(x,H(x,z)+1.6,z);m.rotation.y=a;m.userData.st='cocoa';sc.add(m);PROX.push(m)}/* 29/11: chạm cửa Nhà Ấm trên đỉnh núi để ngồi uống ly ấm */
@@ -2039,7 +2104,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     else if(s.id==='gift'){if(SR.ret){caption('🎅 Xe tuần lộc đang bay về trại, đợi xe đỗ rồi lên nhé.',3500);return}santaStart()}
     else if(s.id==='husky'){if(HK.run){caption('🐕 Đàn husky đang chạy về trại, đợi chúng về rồi lên xe nhé.',3500);return}P.mode='husky';P.ride=0;HK.d=0;HK.run=true;caption('🐕 Đàn husky đưa bạn qua rừng thông, vòng quanh vùng núi đá quanh đồi chùa, ghé chân núi trượt tuyết rồi về trại. Muốn xuống ở đâu thì bấm Xuống xe.',7000)}
     else if(s.id==='sled'){const o=sleds.filter(q=>q.st==='park'&&!q.rider).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0];if(!o){caption('🛷 Cả 3 xe đang chạy, đợi một chút xe về bến nhé.',4000);return}sledBoard(o,true);return}
-    else if(s.id==='sit'){setSit(true);P.mode='sit';setIncense(true);{const c=tw(0,4.4);P.sitAt={x:c[0],z:c[1],y:H(TP.x,TP.z)+.92,a:TRY+Math.PI}}caption('🪷 Ngồi yên trước Phật. Mỗi hơi thở ra, thả lỏng đôi vai.',8000);breathEl.hidden=false;bell()}
+    else if(s.id==='sit'){roomEnter(TI);TI.sit=0;setSit(true);TI.onSeat(0);caption(TI.sitMsg,9000)}/* 29/11: vào Chánh điện, ngồi ngay lên bồ đoàn trước Phật */
     else if(s.id==='fire'){setSit(true);P.mode='sit';P.sitAt={x:25,z:79.1,y:H(25,79.1)+.5,a:Math.PI};P.yaw=.75;first=true;caption('🔥 Hơ tay bên lửa. Nếu muốn, viết ra một điều bạn muốn buông và thả vào lửa.',7000);setTimeout(()=>{if(P.mode==='sit'&&P.sitAt&&P.sitAt.z>70)letOpen()},1200)}
     else if(s.id==='circus'){roomEnter(CI)}
     else if(s.id==='cocoa'){setSit(true);P.mode='sit';P.sitAt={x:s.x,z:s.z,y:H(s.x,s.z)+.5,a:s.a,cup:1};P.yaw=s.a;first=true;cup.visible=true;caption('☕ Hai tay ôm ly cacao nóng trên đỉnh núi. Hít mùi thơm, thở ra làn hơi ấm, nhìn xuống cả Xứ Yên. Uống từng ngụm nhỏ.',8000)}/* 28/11 tối: Nhà Ấm tròn thành Rạp Xiếc; ly cacao ấm giữ lại, cầm khi ngồi xem trên khán đài */
@@ -2153,7 +2218,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     // đàn husky và xe trượt chạy vòng (kể cả khi không ngồi trên xe)
     if(P.mode==='husky'||HK.run){HK.d+=dt*6.5;if(HK.d>=HK.len){HK.d=0;HK.run=false;if(P.mode==='husky'){stand(true)}}}const [hx,hz,hr]=along(HL,false,HK.d/HK.len);huskyG.position.set(hx,H(hx,hz),hz);{let dr=hr-huskyG.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));huskyG.rotation.y+=dr*Math.min(1,dt*3)}/* xe chạy hết vòng thì về trại; khách xuống giữa đường thì đàn chó tự chạy tiếp về trại */
     dogs.forEach((d,i)=>{d.position.y=P.mode==='husky'?Math.abs(Math.sin(t*9+i))*.08:0});
-    sledTick(dt);santaTick(dt);skiTick(dt,t);if(santaGlow)santaGlow.visible=santaG.position.y-H(santaG.position.x,santaG.position.z)<.6;/* ánh ấm dưới xe chỉ khi xe đỗ trên tuyết */feedTick(dt);fxTick(dt);fxClock+=dt;if(fxClock>.22){fxClock=0;if(cup.visible)puff(cup.position.x+(Math.random()-.5)*.05,cup.position.y+.1,cup.position.z+(Math.random()-.5)*.05,{r:.05,vy:.3,life:2,g:1.7});if(insence.children.some(o=>o.userData.tip&&o.visible))puff(insence.position.x+(Math.random()-.5)*.12,insence.position.y+.88,insence.position.z,{r:.035,vy:.45,vx:Math.sin(t*.7)*.08,life:3.2,g:1.45})}
+    sledTick(dt);santaTick(dt);skiTick(dt,t);if(santaGlow)santaGlow.visible=santaG.position.y-H(santaG.position.x,santaG.position.z)<.6;/* ánh ấm dưới xe chỉ khi xe đỗ trên tuyết */feedTick(dt);fxTick(dt);fxClock+=dt;if(fxClock>.22){fxClock=0;if(cup.visible)puff(cup.position.x+(Math.random()-.5)*.05,cup.position.y+.1,cup.position.z+(Math.random()-.5)*.05,{r:.05,vy:.3,life:2,g:1.7});if(TI.medit&&P.mode==='kota'&&RM===TI)puff(TI.x+(Math.random()-.5)*.04,TI.y+.86,TI.z-.05,{r:.015,vy:.4,vx:Math.sin(t*.7)*.06,life:2.6,g:1.25})}
     carousel.rotation.y=t*.18;for(const h of horses)h.position.y=1.7+Math.sin(t*1.6+h.userData.ph)*.35;wheel.rotation.z=-t*.08;for(const g of gondolas){const a=g.userData.a;g.position.set(Math.cos(a)*WR,Math.sin(a)*WR,0);g.rotation.z=t*.08}if(fireFl){fireFl.scale.set(1+Math.sin(t*13)*.08,1+Math.sin(t*7.3)*.18,1+Math.cos(t*11)*.08);fireLight.intensity=12+Math.sin(t*9)*2+Math.sin(t*23)*1.2}
     if(P.mode==='walk'){let mvx=0,mvz=0;if(keys.size){const f=(keys.has('f')?1:0)-(keys.has('b')?1:0),s=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);mvx=-sy*f+cy*s;mvz=-cy*f-sy*s}
       else if(P.dest){const dx=P.dest.x-P.x,dz=P.dest.z-P.z,d=Math.hypot(dx,dz);if(d<.15)P.dest=null;else{mvx=dx/d;mvz=dz/d}}
