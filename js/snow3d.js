@@ -181,13 +181,43 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   class Batch{constructor(){this.p=[];this.n=[];this.c=[];this.T=new THREE.Matrix4()}
     at(x,y,z,ry,s){this.T=MX(x,y,z,s||1,s||1,s||1,0,ry||0,0);return this}
     reset(){this.T=new THREE.Matrix4();return this}
-    add(geo,col,m){const g=geo.clone();g.applyMatrix4(_m.multiplyMatrices(this.T,m));const P=g.attributes.position.array,N=g.attributes.normal.array;_c.set(col);
+    add(geo,col,m){if(this.k!==undefined&&GRID.rec)return gridRec(this,geo,col,m);const g=geo.clone();g.applyMatrix4(_m.multiplyMatrices(this.T,m));const P=g.attributes.position.array,N=g.attributes.normal.array;_c.set(col);
       for(let i=0;i<P.length;i++){this.p.push(P[i]);this.n.push(N[i])}for(let i=0;i<P.length/3;i++)this.c.push(_c.r,_c.g,_c.b);g.dispose();return this}
     b(col,x,y,z,sx,sy,sz,ry,rx,rz){return this.add(G.box,col,MX(x,y,z,sx,sy,sz,rx,ry,rz))}
     geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.computeBoundingSphere();return g}
     mesh(mat){const m=new THREE.Mesh(this.geo(),mat);return m}}
   const LAM=new THREE.MeshLambertMaterial({vertexColors:true}),GLOW=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false});
-  const S=new Batch(),L=new Batch(),LA=new Batch(),T=new Batch(),XS=new Batch(),XL=new Batch();/* L: cửa sổ, đèn nhà, chỉ sáng ở bản Giáng sinh · LA: luôn sáng (chùa, đèn đá, lửa, lều) *//* XS, XL: trang trí Giáng sinh, chỉ hiện ở phiên bản Giáng sinh */
+  // ---------- Tải bản đồ theo khu (29/11, như Vịnh Yên): lúc vào Xứ Yên chỉ dựng các khu quanh người chơi; đi tới đâu dựng tới đó,
+  // mỗi khung hình vài mili giây, khu đã xa thì ẩn. Mã dựng công trình giữ nguyên: sáu lớp cảnh chung (S, L, LA, T, XS, XL) không gộp hình ngay
+  // mà ghi lại từng mảnh (hình mẫu, màu, ma trận) vào ô lưới 60 m theo gốc của công trình; tới gần mới gộp thành lưới của ô đó.
+  // Núi nền vòng ngoài (xa hơn 330 m) luôn dựng. Ô có công trình cao (cây thông lớn, chùa) được tải sớm hơn để không hiện ra trước mắt.
+  const GRID={C:60,LOAD:LOW?190:230,DROP:LOW?250:300,NEAR:60,FAR:330,BUD:LOW?4:6,cells:new Map(),todo:null,scanT:0,rec:true,on:false,lx:1e9,lz:1e9,cx:1e9,cz:1e9,winMs:[]};
+  const GSH=new Set(Object.values(G)),_gm=new THREE.Matrix4(),_gn=new THREE.Matrix3();
+  function gridRec(B,geo,col,m){const M=_m.multiplyMatrices(B.T,m).elements,t=B.T.elements;let x=t[12],z=t[14];if(!x&&!z&&!t[13]){x=M[12];z=M[14]}/* cả công trình theo gốc của nó (S.at), mảnh vẽ toạ độ tuyệt đối theo chính nó */
+    const far=Math.hypot(x,z)>GRID.FAR,i=Math.floor(x/GRID.C),j=Math.floor(z/GRID.C),key=far?'far':i+','+j;let c=GRID.cells.get(key);
+    if(!c){c={far,i,j,q:[[],[],[],[],[],[]],nv:[0,0,0,0,0,0],top:0,g:null,xg:null,out:null,k:0,p:0};GRID.cells.set(key,c)}
+    if(!GSH.has(geo))geo=geo.clone();_c.set(col);const q=c.q[B.k];q.push(geo,_c.r,_c.g,_c.b);for(let n=0;n<16;n++)q.push(M[n]);
+    c.nv[B.k]+=geo.attributes.position.count;const up=x===t[12]&&z===t[14]?M[13]-t[13]:0;if(up>c.top)c.top=up;return B}/* độ cao công trình tính từ gốc của nó (không tính độ cao núi) */
+  function cellStep(c,dl){/* dựng dần một ô; hết thời gian của khung hình thì dừng, khung sau làm tiếp */
+    if(!c.out)c.out=c.nv.map(n=>n?{p:new Float32Array(n*3),n:new Float32Array(n*3),c:new Float32Array(n*3),o:0}:null);
+    for(;c.k<6;c.k++,c.p=0){const q=c.q[c.k],O=c.out[c.k];
+      while(c.p<q.length){const P=q[c.p].attributes.position.array,N=q[c.p].attributes.normal.array,r=q[c.p+1],g=q[c.p+2],b=q[c.p+3];_gm.fromArray(q,c.p+4);_gn.getNormalMatrix(_gm);const e=_gm.elements,f=f0=>_gn.elements[f0],n0=f(0),n1=f(1),n2=f(2),n3=f(3),n4=f(4),n5=f(5),n6=f(6),n7=f(7),n8=f(8),A=O.p,B=O.n,C=O.c;let o=O.o;
+        for(let v=0;v<P.length;v+=3){const x=P[v],y=P[v+1],z=P[v+2],a=N[v],bb=N[v+1],cc=N[v+2];A[o]=e[0]*x+e[4]*y+e[8]*z+e[12];A[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13];A[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+          const nx=n0*a+n3*bb+n6*cc,ny=n1*a+n4*bb+n7*cc,nz=n2*a+n5*bb+n8*cc,l=Math.hypot(nx,ny,nz)||1;B[o]=nx/l;B[o+1]=ny/l;B[o+2]=nz/l;C[o]=r;C[o+1]=g;C[o+2]=b;o+=3}
+        O.o=o;c.p+=20;if(!(c.p%640)&&performance.now()>dl)return false}}
+    const mk=(k,mat)=>{const O=c.out[k];if(!O)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(O.p,3));g.setAttribute('normal',new THREE.BufferAttribute(O.n,3));g.setAttribute('color',new THREE.BufferAttribute(O.c,3));g.computeBoundingSphere();return new THREE.Mesh(g,mat)};
+    c.g=new THREE.Group();c.xg=new THREE.Group();const w=mk(1,GRID.win);if(w)GRID.winMs.push(w);for(const m of [mk(0,LAM),w,mk(2,GLOW),mk(3,LAM)])if(m)c.g.add(m);for(const m of [mk(4,LAM),mk(5,GLOW)])if(m)c.xg.add(m);
+    sc.add(c.g);GRID.xg.add(c.xg);c.q=null;c.out=null;return true}
+  const cellD=(c,x,z)=>{const C=GRID.C,x0=c.i*C,z0=c.j*C;return Math.hypot(Math.max(x0-x,0,x-x0-C),Math.max(z0-z,0,z-z0-C))};
+  function gridUpdate(dt,px,pz){if(!GRID.on)return;const cx=cam.position.x,cz=cam.position.z;
+    if(Math.hypot(px-GRID.lx,pz-GRID.lz)>40||Math.hypot(cx-GRID.cx,cz-GRID.cz)>60)dt=0;/* vừa đi nhanh tới khu khác (Bản đồ, Hội chợ, Hoạt động, ra khỏi nhà): dựng ngay khu ở đó trước khi vẽ */
+    GRID.lx=px;GRID.lz=pz;GRID.cx=cx;GRID.cz=cz;GRID.scanT-=dt;
+    if(dt===0||GRID.scanT<=0||!GRID.todo){GRID.scanT=.35;const todo=[];
+      for(const c of GRID.cells.values()){const d=c.far?0:Math.max(0,Math.min(cellD(c,px,pz),cellD(c,cx,cz))-(c.top>8?c.top*1.5:0));if(c.g){const v=d<GRID.DROP;c.g.visible=v;c.xg.visible=v}else if(d<GRID.LOAD)todo.push([d,c])}
+      todo.sort((a,b)=>a[0]-b[0]);GRID.todo=todo}
+    const dl=performance.now()+(dt===0?(LOW?20:40):GRID.BUD);
+    while(GRID.todo.length){const [d,c]=GRID.todo[0];if(c.g){GRID.todo.shift();continue}const must=d<=GRID.NEAR;if(!must&&performance.now()>dl)break;if(cellStep(c,must?Infinity:dl))GRID.todo.shift();else break}}
+  const S=new Batch(),L=new Batch(),LA=new Batch(),T=new Batch(),XS=new Batch(),XL=new Batch();[S,L,LA,T,XS,XL].forEach((b,k)=>{b.k=k});/* L: cửa sổ, đèn nhà, chỉ sáng ở bản Giáng sinh · LA: luôn sáng (chùa, đèn đá, lửa, lều) *//* XS, XL: trang trí Giáng sinh, chỉ hiện ở phiên bản Giáng sinh */
   {const _xa=XL.add.bind(XL),_sc=new THREE.Vector3(),_wc=new THREE.Color('#ffb030'),_bc=new THREE.Color();XL.add=function(geo,col,m){if(geo===G.sphLo||geo===G.ico){_sc.setFromMatrixScale(m);if(_sc.x<.16){m=m.clone().scale(_sc.set(1.25,1.25,1.25));col=_bc.set(col).lerp(_wc,.5).getHex()}}return _xa(geo,col,m)}}/* 28/11: bóng đèn trang trí to hơn chút (người dùng dặn tăng độ sáng), sau đó ngả vàng óng ấm kiểu đèn Giáng sinh (người dùng dặn tăng màu vàng) */
   const LIT=()=>true;const I4=new THREE.Matrix4(),bulb=(x,y,z,c)=>{const t0=XL.T;XL.T=I4;XL.add(G.sphLo,c||'#ffd896',MX(x,y,z,.075));XL.T=t0};
   const stripLine=(a,b,th,col)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz);if(l<.01)return;XL.add(G.box,col||'#ffc35a',MX((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,th||.1,th||.1,l+(th||.1),-Math.asin(dy/l),Math.atan2(dx,dz),0))};/* 28/11 theo mẫu toàn khu: dải đèn vàng ấm liền mảnh thay dây bóng chấm (chỉ sáng ở cảnh đêm) */
@@ -1488,17 +1518,23 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   // ---------- trồng thông: dày ở rừng tây và dải sau lều kính, thưa quanh làng ----------
   const segD=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)};
   const stTop=tw(0,7.2);
+  /* 29/11: tra nhanh lối đi, đường husky, vật cản gần chỗ định trồng thông bằng lưới 10 m (cùng phép đo khoảng cách như cũ, cùng kết quả, rừng y như trước) */
+  const nearIdx=(segs,rad)=>{const M=new Map(),K=10;for(const s of segs){const r=rad(s);for(let i=Math.floor((Math.min(s[0],s[2])-r)/K);i<=Math.floor((Math.max(s[0],s[2])+r)/K);i++)for(let j=Math.floor((Math.min(s[1],s[3])-r)/K);j<=Math.floor((Math.max(s[1],s[3])+r)/K);j++){const k=i+','+j;(M.get(k)||M.set(k,[]).get(k)).push(s)}}
+    return t=>(x,z)=>{const L=M.get(Math.floor(x/K)+','+Math.floor(z/K));return !!L&&L.some(s=>t(s,x,z))}};
+  const segsOf=ls=>{const o=[];for(const p of ls)for(let i=0;i+1<p.length;i++)o.push([...p[i],...p[i+1]]);return o};
+  const nearPath=nearIdx(segsOf(PATHS),()=>4)((s,x,z)=>segD(x,z,...s)<4),nearTrail=nearIdx(segsOf(HTRAILS),()=>4)((s,x,z)=>segD(x,z,...s)<4);
+  let nearColl=nearIdx(colliders.map(c=>[c[0],c[1],c[0],c[1],c]),s=>s[4][2]+1.5)((s,x,z)=>Math.hypot(x-s[4][0],z-s[4][1])<s[4][2]+1.5);
   const keep=(x,z)=>{if(lakeE(x,z)<1.12)return false;
     if(Math.hypot(x-FARM.x,z-FARM.z)<FARM.r+6)return false;if(Math.hypot(x-TREE.x,z-TREE.z)<46||VH.some(v=>Math.hypot(x-v.x,z-v.z)<(v.k==='main'?15.5:Math.max(v.w,v.d)*.6+4))||/* chừa rừng quanh nhà làng đã lùi ra xa */Math.hypot(x-FUN.x,z-FUN.z)<24||Math.hypot(x-RH.x,z-RH.z)<18||Math.hypot(x-16,z+22)<13||Math.hypot(x-6,z+9)<7||Math.hypot(x-FIRE2.x,z-FIRE2.z)<6||Math.hypot(x-STG.x,z-STG.z-4)<15||segD(x,z,SNOWMAN.x+FD[0]*14.6,SNOWMAN.z+FD[1]*14.6,RINK.x,RINK.z)<6||/* lối từ cổng chào hội chợ lên hồ trượt băng */Math.hypot(x-KOTA.x,z-KOTA.z)<8||Math.hypot(x-SNOWMAN.x,z-SNOWMAN.z)<24||/* chừa lối đá vòng quanh người tuyết của hội chợ */homeClear(x,z)||Math.hypot(x-WHEEL.x,z-WHEEL.z)<15||Math.hypot(x-CAR.x,z-CAR.z)<10||Math.hypot(x-FARM.x-25,z-FARM.z)<14||Math.hypot(x-FARM.x+23,z-FARM.z-3)<7)return false;if(Math.hypot(x-TP.x,z-TP.z)<15)return false;if(segD(x,z,STAIR.x,STAIR.z,stTop[0],stTop[1])<5)return false;
     for(const [ix,iz] of IGLOOS){const [lx,lz]=toLake([ix,iz],16);if(Math.hypot(x-ix,z-iz)<8.5||segD(x,z,ix,iz,lx,lz)<4.5)return false}if(Math.abs(x)<9&&z>80&&z<104)return false;
-    for(const p of PATHS)for(let i=0;i+1<p.length;i++)if(segD(x,z,...p[i],...p[i+1])<4)return false;
-    for(const c of colliders)if(Math.hypot(x-c[0],z-c[1])<c[2]+1.5)return false;for(const q of PEAKS)if(Math.hypot(x-q.x,z-q.z)<q.R*1.25)return false;/* không trồng cây trên vách đá */for(const t of HTRAILS)for(let i=0;i+1<t.length;i++)if(segD(x,z,...t[i],...t[i+1])<4)return false;for(const r of SKIRUNS)for(let i=0;i+1<r.length;i++)if(segD(x,z,...r[i],...r[i+1])<7)return false;if(segD(x,z,...LIFT[0],...LIFT[1])<4||Math.hypot(x-SKI.x,z-SKI.z+2)<12)return false;if(Math.abs(x-SKI.x)<30&&z>SKI.z-4&&z<SKI.z+62&&rnd()<.85)return false;if(segD(x,z,PIER[0][0],PIER[0][1],PIER[0][0]-8,PIER[0][1])<4)return false;if(Math.hypot((x-RINK.x)/(RINK.rx+6),(z-RINK.z)/(RINK.rz+6))<1)return false;for(let i=0;i+1<HUSKY_TRAIL.length;i++)if(segD(x,z,...HUSKY_TRAIL[i],...HUSKY_TRAIL[i+1])<4)return false;
+    if(nearPath(x,z))return false;
+    if(nearColl?nearColl(x,z):colliders.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+1.5))return false;/* lưới tra nhanh chỉ dùng lúc trồng thông; sau đó (bản đồ) đo theo vật cản hiện có */for(const q of PEAKS)if(Math.hypot(x-q.x,z-q.z)<q.R*1.25)return false;/* không trồng cây trên vách đá */if(nearTrail(x,z))return false;for(const r of SKIRUNS)for(let i=0;i+1<r.length;i++)if(segD(x,z,...r[i],...r[i+1])<7)return false;if(segD(x,z,...LIFT[0],...LIFT[1])<4||Math.hypot(x-SKI.x,z-SKI.z+2)<12)return false;if(Math.abs(x-SKI.x)<30&&z>SKI.z-4&&z<SKI.z+62&&rnd()<.85)return false;if(segD(x,z,PIER[0][0],PIER[0][1],PIER[0][0]-8,PIER[0][1])<4)return false;if(Math.hypot((x-RINK.x)/(RINK.rx+6),(z-RINK.z)/(RINK.rz+6))<1)return false;for(let i=0;i+1<HUSKY_TRAIL.length;i++)if(segD(x,z,...HUSKY_TRAIL[i],...HUSKY_TRAIL[i+1])<4)return false;
     for(const zn of ZONES){const l=Math.hypot(zn.cam[0],zn.cam[1]);if(Math.hypot(x-zn.x,z-zn.z)<8||segD(x,z,zn.x,zn.z,zn.x-zn.cam[0]/l*18,zn.z-zn.cam[1]/l*18)<8)return false}return true};
   {const N=LOW?1500:4800;let n=0,tries=0;while(n<N&&tries<N*12){tries++;const x=(rnd()-.5)*560,z=(rnd()-.5)*560,r=Math.hypot(x,z);if(r>300)continue;
-    let p=.12;if(x<-40&&z<20&&z>-150)p=.92;else if(z<-20)p=.93;else if(x>30)p=.9;else if(z<20)p=.6;else if(z<-60)p=.5;else if(r>130)p=.55;if(rnd()>p||!keep(x,z))continue;pine(T,x,z,5+rnd()*7*(r>160?1.4:1));n++}}
+    let p=.12;if(x<-40&&z<20&&z>-150)p=.92;else if(z<-20)p=.93;else if(x>30)p=.9;else if(z<20)p=.6;else if(z<-60)p=.5;else if(r>130)p=.55;if(rnd()>p||!keep(x,z))continue;pine(T,x,z,5+rnd()*7*(r>160?1.4:1));n++}}nearColl=null;
 
   roofLine(MX(HOME.x,H(HOME.x,HOME.z)-.1,HOME.z,1,1,1,0,HOME.ry,0),3.98,3.12,7.12,-3.08,3.08);wallLine(MX(HOME.x,H(HOME.x,HOME.z)-.1,HOME.z,1,1,1,0,HOME.ry,0),0,0,3.6,2.6,.52,3.05);/* viền đèn mái cỏ Nhà Mái Cỏ Riêng (W 7.2, D 5.2 như TGH) */
-  const WINOFF=new THREE.MeshLambertMaterial({vertexColors:true,color:'#4f5c6c'}),winM=L.mesh(GLOW);/* bình thường: cửa kính tối màu lam xám, không phát sáng */sc.add(S.mesh(LAM));sc.add(winM);sc.add(LA.mesh(GLOW));sc.add(T.mesh(LAM));const xmasG=new THREE.Group();xmasG.add(XS.mesh(LAM),XL.mesh(GLOW));sc.add(xmasG);
+  const WINOFF=new THREE.MeshLambertMaterial({vertexColors:true,color:'#4f5c6c'}),winM={set material(m){GRID.win=m;for(const w of GRID.winMs)w.material=m}};/* bình thường: cửa kính tối màu lam xám, không phát sáng; áp cho cả các khu tải sau */GRID.win=WINOFF;const xmasG=new THREE.Group();sc.add(xmasG);GRID.xg=xmasG;GRID.rec=false;GRID.on=true;/* từ đây mới dựng theo khu, trong vòng lặp */
 
   // ---------- nhãn tên các khu ----------
   const labels=[];
@@ -2264,7 +2300,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       sc.fog.density=fogK/(1+Math.max(0,cz-1.2)*.7)}
     // tuyết bay quanh camera
     const A=snowG.attributes.position.array;for(let i=0;i<SNN;i++){let y=A[i*3+1]-dt*(.8+(i%7)*.12);A[i*3]+=Math.sin(t*.6+i)*dt*.25;if(y<0)y+=30;A[i*3+1]=y}snowG.attributes.position.needsUpdate=true;snow.position.set(cam.position.x,cam.position.y-12,cam.position.z);
-    if(PV.dirty)pvRender();R.render(sc,cam)};
+    gridUpdate(dt,P.x,P.z);if(PV.dirty)pvRender();R.render(sc,cam)};
   const _v2=new THREE.Vector3();let lastDrag=0;cv.addEventListener('pointermove',()=>{if(pts.size)lastDrag=performance.now()});
   /* 28/11 (2): mọi hoạt động di chuyển (đi bộ, trượt băng, xe husky, xe trượt, xe ông già Noel, đu quay): camera không tự xoay, chỉ đi theo giữ người ở giữa một phần ba dưới; muốn xoay thì kéo màn hình. Có nút ngắm xe từ xa */
   function follow(h,dt,k=3){if(pts.size||performance.now()-lastDrag<1200)return;let d=h+Math.PI-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*k)}/* camera về sau lưng, bám theo cả khi xe đổi hướng; vuốt xoay thì tạm dừng 1,2 giây */
@@ -2275,6 +2311,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;if(m.map)m.map.dispose();m.dispose()}});R.dispose();try{R.forceContextLoss()}catch(e){}
     snowCleanup.forEach(f=>{try{f()}catch(e){}});box.remove();css.remove();document.body.classList.remove('snow-open');window.__snowOpen=null;window.__snowCam=null;window.__snowGo=null;if(opts.onClose)opts.onClose()}
   // Chụp thử: __snowCam([x,y,z],[tx,ty,tz]) đặt camera cố định, __snowCam(null) để trả lại; __snowGo('leukinh') tới một khu; __snowAct('aurora') mở hoạt động
+  window.__snowStream=()=>{const cs=[...GRID.cells.values()];return {cells:cs.filter(c=>c.g).length,of:cs.length,shown:cs.filter(c=>c.g&&c.g.visible).length,pending:GRID.todo?GRID.todo.length:-1,calls:R.info.render.calls,tris:R.info.render.triangles}};
   window.__snowPos=(x,z,yaw)=>{P.x=x;P.z=z;P.dest=null;if(yaw!=null)P.yaw=yaw;first=true};window.__snowCam=(p,q)=>{camFix=p?[p,q]:null};window.__snowFog=d=>{sc.fog.density=d};window.__snowH=(x,z)=>groundY(x,z);window.__sleds=()=>sleds.map(o=>[o.st,o.rider,+o.s.toFixed(1),+o.v.toFixed(1)]);window.__sledLand=(x,z)=>sledLand(x,z);window.__snowMe=()=>{const p=me.position.clone().setY(groundY(P.x,P.z)+1.05).project(cam);return {x:+((p.x+1)/2).toFixed(3),y:+((1-p.y)/2).toFixed(3),px:+P.x.toFixed(1),pz:+P.z.toFixed(1),mode:P.mode,yaw:+P.yaw.toFixed(2),a:+P.a.toFixed(2),zoom:camZoom,lift:camLift}};window.__snowProject=v=>{const p=new THREE.Vector3(...v).project(cam);return [(p.x+1)/2,(1-p.y)/2]};window.__snowExp=e=>{R.toneMappingExposure=e};window.__snowFov=f=>{cam.fov=f;cam.updateProjectionMatrix();cam.fov0=f};window.__snowGo=id=>{const z=ZONES.find(z=>z.id===id);if(z)goZone(z)};
   window.__snowBuildT=x=>{if(myMan)myMan.t=x};window.__snowBuildPick=k=>buildPick(k);window.__snowFree=(x,z,r)=>colliders.filter(c=>c!==TGH.c&&Math.hypot(x-c[0],z-c[1])<r+c[2]).length;window.__lakeShore=(a,o)=>lakeShore(a,o);window.__snowAct=id=>{const s=STATIONS.find(s=>s.id===id);if(s){if(P.mode!=='walk')stand();P.x=s.x;P.z=s.z;near=s;act()}};window.__snowMap=()=>{drawMap();mapEl.hidden=false};window.__rideT=t=>{if(GOND.ride)GOND.ride.t=t;if(P.mode==='skirun')SKR.s=t};window.__circusSit=(i,t0)=>{const s=CI.seats[i||0];CI.seatTo=-1;CI.sit=i||0;setSit(true);CI.onSeat(i||0);if(t0)CI.show.t=t0;P.dest=null};/* thử: ngồi ghế i, tua tiết mục tới giây t0 */window.__snowStand=()=>{if(P.mode!=='walk')stand()};window.__snowBed=()=>{window.__snowAct('aurora');auroraStart()};window.__snowLook=(v,yaw)=>{camLift=v;if(yaw!=null)P.yaw=yaw};
   const api={close};window.__snowOpen=api;return api}
