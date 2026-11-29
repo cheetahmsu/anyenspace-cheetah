@@ -75,7 +75,7 @@ const STATIONS=[
   {id:'stars',x:24,z:93,label:'🌌 Nằm trên tuyết ngắm sao'}];
 {const q=STATIONS.find(o=>o.id==='kota');KOTA.ry=Math.atan2(STAIR.x-KOTA.x,STAIR.z-KOTA.z);KOTA.door=[KOTA.x+Math.sin(KOTA.ry)*(KOTA.R+1.4),KOTA.z+Math.cos(KOTA.ry)*(KOTA.R+1.4)];q.x=KOTA.door[0];q.z=KOTA.door[1]}
 {const q=STATIONS.find(o=>o.id==='home'),c=Math.cos(HOME.ry),sn=Math.sin(HOME.ry),lx=3.6+1.5,lz=1.2;q.x=HOME.x+lx*c+lz*sn;q.z=HOME.z-lx*sn+lz*c}/* trước bậc cửa mặt bên */
-{const q=STATIONS.find(o=>o.id==='cocoa'),a=Math.atan2(CAR.x-RH.x,CAR.z-RH.z);q.x=RH.x+Math.sin(a)*10.4;q.z=RH.z+Math.cos(a)*10.4;q.a=a}
+{const q=STATIONS.find(o=>o.id==='cocoa'),a=Math.atan2(FIRE2.x-RH.x,FIRE2.z-RH.z);q.x=RH.x+Math.sin(a)*10.4;q.z=RH.z+Math.cos(a)*10.4;q.a=a}
 {const q=STATIONS.find(o=>o.id==='wheel');q.x=WHEEL.x;q.z=WHEEL.z+6.4}
 {const q=STATIONS.find(o=>o.id==='snowman');q.x=SMB.x-2.6;q.z=SMB.z+1}
 {const q=STATIONS.find(o=>o.id==='skate'),GA=Math.atan2(ARCH.z-RINK.z,ARCH.x-RINK.x);q.x=RINK.x+Math.cos(GA)*(RINK.rx+2.2);q.z=RINK.z+Math.sin(GA)*(RINK.rz+2.2)}
@@ -843,7 +843,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     {const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(1,-.5);s.lineTo(0,-1);s.closePath();CIRC.tri=new THREE.ShapeGeometry(s).toNonIndexed();const d=new THREE.Shape();d.moveTo(-.5,0);d.lineTo(.5,0);d.lineTo(0,-1);d.closePath();CIRC.pen=new THREE.ShapeGeometry(d).toNonIndexed();
       const st=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,rr=i%2?.42:1;i?st.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):st.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}st.closePath();CIRC.starG=new THREE.ExtrudeGeometry(st,{depth:.25,bevelEnabled:false}).translate(0,0,-.125).toNonIndexed()}
   }
-  {const X=RH.x,Z=RH.z,y=H(X,Z),R0=8,N=12,ry0=Math.atan2(CAR.x-X,CAR.z-Z),CR='#b8262c',CRD='#8e1c20',CREAM='#f3e8d4',GOLD='#d9b26a';S.at(X,y,Z,ry0);L.at(X,y,Z,ry0);XS.at(X,y,Z,ry0);XL.at(X,y,Z,ry0);
+  {const X=RH.x,Z=RH.z,y=H(X,Z),R0=8,N=12,ry0=Math.atan2(FIRE2.x-X,FIRE2.z-Z)/* 29/11: cửa rạp xiếc quay về đống lửa phía trước như ảnh mẫu */,CR='#b8262c',CRD='#8e1c20',CREAM='#f3e8d4',GOLD='#d9b26a';S.at(X,y,Z,ry0);L.at(X,y,Z,ry0);XS.at(X,y,Z,ry0);XL.at(X,y,Z,ry0);
     S.add(new THREE.CylinderGeometry(R0+.35,R0+.5,.8,N).toNonIndexed(),STONE,MX(0,.4,0,1));
     const ap=R0*Math.cos(Math.PI/N);
     for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,am=(a0+a1)/2,cw=2*R0*Math.sin(Math.PI/N),px=Math.sin(am)*ap,pz=Math.cos(am)*ap,cs=Math.cos(am),sn=Math.sin(am);
@@ -1756,7 +1756,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   CI.clamp=(lx,lz)=>{let r=Math.hypot(lx,lz);const mx=CI.RW-.6;if(r>mx){lx*=mx/r;lz*=mx/r;r=mx}if(ciIn(lx,lz)){lx*=4.85/r;lz*=4.85/r;r=4.85}if(r<3.45){const k=3.45/(r||1);lx*=k;lz*=k}
     for(const [cx,cz,rr] of CI.obs||[]){const ax=lx-cx,az=lz-cz,d=Math.hypot(ax,az);if(d<rr){lx=cx+ax/(d||1)*rr;lz=cz+az/(d||1)*rr}}return [lx,lz]};
   CI.camClamp=(cx,cz)=>{const rr=Math.hypot(cx,cz),mx=CI.RW-.6;return rr>mx?[cx/rr*mx,cz/rr*mx]:[cx,cz]};
-  CI.exit=()=>{CI.showOff();const a=Math.atan2(CAR.x-RH.x,CAR.z-RH.z),dx=Math.sin(a),dz=Math.cos(a);P.x=RH.x+dx*10.6;P.z=RH.z+dz*10.6;P.a=a;P.yaw=a};
+  CI.exit=()=>{CI.showOff();const a=Math.atan2(FIRE2.x-RH.x,FIRE2.z-RH.z),dx=Math.sin(a),dz=Math.cos(a);P.x=RH.x+dx*10.6;P.z=RH.z+dz*10.6;P.a=a;P.yaw=a};
   CI.onSeat=i=>{const s=CI.seats[i];P.yaw=s.th;CI.show={t:0,n:0};cup.visible=true;return false};
   CI.showOff=()=>{CI.show=null;cup.visible=false;if(CI.balls)CI.balls.forEach(b=>b.visible=false);if(CI.beam)CI.beam.visible=false};
   CI.tick=(dt,t)=>{const R=CI;if(R.horse)R.horse.rotation.z=Math.sin(t*1.1)*.12;
@@ -1944,7 +1944,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
 
   for(const [id,x,z,r,h,y0] of [['tree',TREE.x,TREE.z,6.5,27,1],['snowman',SMB.x-2.6,SMB.z-1.2,1.8,1.6,0],['wheel',WHEEL.x,WHEEL.z+3,WR,WY+WR,0],['carousel',CAR.x,CAR.z,6.4,8,0],['fire',25,77,1.6,2.4,0],['bell',...tw(10.5,1.5),2.6,6,1],['kota',KOTA.x,KOTA.z,KOTA.R+.6,6,0],['home',HOME.x,HOME.z,4.8,7,0]]){const m=new THREE.Mesh(gCyl,proxM);m.scale.set(r,h,r);m.position.set(x,H(x,z)+y0+h/2,z);m.userData.st=id;sc.add(m);PROX.push(m)}
   IGLOOS.forEach(([x,z],k)=>{const m=new THREE.Mesh(gCyl,proxM);m.scale.set(DR+2.2,6.5,DR+2.2);m.position.set(x,H(x,z)-.5+3.25,z);m.userData.st='aurora';m.userData.ig=k;sc.add(m);PROX.push(m)});/* 28/11: vùng chạm phủ cả vòm kính, sàn gỗ và bậc thềm của cả ba lều */
-  {const a=Math.atan2(CAR.x-RH.x,CAR.z-RH.z),x=RH.x+Math.sin(a)*8.3,z=RH.z+Math.cos(a)*8.3,m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(2.6,3.2,1.4);m.position.set(x,H(x,z)+1.6,z);m.rotation.y=a;m.userData.st='cocoa';sc.add(m);PROX.push(m)}/* 28/11: chỉ chạm đúng cửa Nhà Ấm tròn mới vào uống ly ấm */
+  {const a=Math.atan2(FIRE2.x-RH.x,FIRE2.z-RH.z),x=RH.x+Math.sin(a)*8.3,z=RH.z+Math.cos(a)*8.3,m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(2.6,3.2,1.4);m.position.set(x,H(x,z)+1.6,z);m.rotation.y=a;m.userData.st='cocoa';sc.add(m);PROX.push(m)}/* 28/11: chỉ chạm đúng cửa Nhà Ấm tròn mới vào uống ly ấm */
   {const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(1.8,1.6,1.5);m.position.set(MOSSBIN.x,H(MOSSBIN.x,MOSSBIN.z)+.6,MOSSBIN.z);m.userData.st='deer';sc.add(m);PROX.push(m)}/* thùng rêu */
   const DEERHIT=DEERS.map((d,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(1.4,d.lie?1.3:2.2,2.4);m.position.set(d.x,H(d.x,d.z)+(d.lie?.6:1.1),d.z);m.rotation.y=d.ry;m.userData.deer=i;sc.add(m);return m});
   ISEATS.forEach((q,i)=>{const [x,y,z,sx,sy,sz,ry]=q.hit,m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.y=ry;m.userData.st='isle';m.userData.seat=i;sc.add(m);PROX.push(m)});
