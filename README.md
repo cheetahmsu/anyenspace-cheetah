@@ -1,7 +1,8 @@
-# LÀNG YÊN · bản 0.6
+# LÀNG YÊN · bản 0.9
 
 ## Các bản phát hành trên anyen.space
-- **0.6** (27/11/2026): bản hiện tại, ứng với commit `fb7d01e` trên repo cheetah. Góc trái dưới trang hiện `bản 0.6 · <mã bản>`.
+- **0.9** (29/11/2026): bản hiện tại, đưa lên anyen.space qua PR #19 của koikoi369/anyenspace (Xứ Yên, quà Giáng sinh, nhà tài trợ). Ứng với commit `b8095e1` trên repo cheetah. Góc trái dưới trang hiện `bản 0.9 · <mã bản>`.
+- **0.6** (27/11/2026): ứng với commit `fb7d01e` trên repo cheetah.
 - **0.3** (21/11/2026): bản đưa lên anyen.space qua PR #17 của koikoi369/anyenspace. Ứng với commit `9b22009` trên repo cheetah.
 
 ## Cập nhật GitHub → Netlify
