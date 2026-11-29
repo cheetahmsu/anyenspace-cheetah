@@ -6,6 +6,8 @@
 --   2. Hàng chờ công bằng (ai đến trước vào trước): anyen_queue_enter gọi lại vài giây một lần; có chỗ thì giữ chỗ luôn,
 --      chưa có thì trả về thứ tự chờ. Người chờ quá 20 giây không gọi lại (đóng trang, đi chỗ khác) tự rời hàng.
 --   3. Người đang chờ được NGHE (không được gửi) kênh của sân để đứng ở cổng ngắm mọi người trượt.
+--   4. Kênh chung cho cả Xứ Yên (anyen:room:xuyen): mọi người đang đi bộ trong Xứ Yên thấy nhau, kể cả khách chưa đăng nhập (phiên ẩn danh),
+--      giống Sảnh chung của Rừng Yên. Chỉ thêm chính sách mới, không sửa chính sách cũ.
 
 insert into public.anyen_venues(id,realm,kind,name,tier,capacity,schedulable,sort) values
   ('san_bang','rung_yen','culture','Sân trượt băng · Xứ Yên','community',9,false,30),
@@ -76,5 +78,13 @@ revoke all on function public.anyen_queue_enter(text,text) from public, anon;
 revoke all on function public.anyen_queue_leave() from public, anon;
 revoke all on function public.anyen_p1_queue_watch(text) from public, anon;
 grant execute on function public.anyen_queue_enter(text,text), public.anyen_queue_leave(), public.anyen_p1_queue_watch(text) to authenticated;
+
+-- 4. kênh chung Xứ Yên
+drop policy if exists anyen_xuyen_read on realtime.messages;
+drop policy if exists anyen_xuyen_write on realtime.messages;
+create policy anyen_xuyen_read on realtime.messages for select to authenticated
+  using (extension in ('presence','broadcast') and (select realtime.topic())='anyen:room:xuyen');
+create policy anyen_xuyen_write on realtime.messages for insert to authenticated
+  with check (extension in ('presence','broadcast') and (select realtime.topic())='anyen:room:xuyen');
 
 notify pgrst, 'reload schema';

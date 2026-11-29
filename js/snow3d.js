@@ -2468,15 +2468,62 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       // ai đó đang đi cáp treo mà mình không đi: cáp chạy theo cabin của họ, thấy họ ngồi đúng trong cabin
       if(gondFollow){GOND.off+=(gondFollow.o-GOND.off)*Math.min(1,dt*4);GOND.place()}}
     let decT=0;function decor(){const nw=performance.now(),dt=decT?Math.min(.5,(nw-decT)/1000):0;decT=nw;/* đo theo giờ thật để máy chậm vẫn mờ dần đúng 1–2 giây */const free=Math.max(0,SKATERS.length-realSkaters());SKATERS.forEach((g,i)=>fade(g,i<free?1:0,dt));const busy=slopeBusy();for(const g of SKIERS)fade(g,busy?0:1,dt)}
-    return {waiting:()=>S.st==='wait'||!!S.skiQ,gate,tick,avoid,freeSpot,decor,leave,state:()=>({v:S.v,st:S.st,me:S.me,people:S.people.length,remote:[...S.remote.keys()],skiQ:S.skiQ,skiRun:S.skiRun,decor:SKATERS.map(g=>+(g.userData.k??1).toFixed(2)),skiers:SKIERS.map(g=>+(g.userData.k??1).toFixed(2))})};
+    return {inVenue:()=>S.st==='in',remoteIds:()=>new Set(S.st==='in'||S.st==='wait'?S.remote.keys():[]),buildAvatar:build,waiting:()=>S.st==='wait'||!!S.skiQ,gate,tick,avoid,freeSpot,decor,leave,state:()=>({v:S.v,st:S.st,me:S.me,people:S.people.length,remote:[...S.remote.keys()],skiQ:S.skiQ,skiRun:S.skiRun,decor:SKATERS.map(g=>+(g.userData.k??1).toFixed(2)),skiers:SKIERS.map(g=>+(g.userData.k??1).toFixed(2))})};
   })();
   snowCleanup.push(()=>CUNG.leave(true));window.__cung=CUNG.state;
+  // ---------- 29/11 (người dùng dặn): Trong Xứ Yên mọi người đều nhìn thấy nhau, trừ khi đang tham gia hoạt động ----------
+  // Một kênh chung cho cả Xứ Yên (anyen:room:xuyen, Presence + Broadcast) như Sảnh chung của Rừng Yên; khách chưa đăng nhập cũng vào (phiên ẩn danh của multiplayer.js).
+  // Đang đi bộ thì hiện với mọi người và thấy mọi người. Vào một hoạt động (ngồi, đi xe, trượt, đắp người tuyết, vào nhà…) thì tạm vắng: không hiện với người
+  // đi bộ và không thấy họ; xong hoạt động thì hiện lại. Sân trượt băng và khu trượt tuyết giữ kênh riêng (9 người, 6 khách); ai đã ở đó thì không vẽ hai lần.
+  // Không giới hạn số người vào kênh, nhưng chỉ vẽ tối đa 24 người gần mình nhất trong bán kính 110 m (dựng dần từng người) để điện thoại yếu vẫn mượt.
+  // Nhân vật đặt thẳng vào cảnh, không thuộc ô bản đồ nào nên không ảnh hưởng cơ chế tải bản đồ theo từng khu. Chưa chạy SQL thì kênh chưa mở được: thử lại vài lần rồi thôi, không báo lỗi.
+  const XUYEN=(()=>{const TOPIC='anyen:room:xuyen',MAXDRAW=24,NEAR=110;
+    const S={c:null,ch:null,me:null,peers:new Map(),joined:false,fails:0,retry:0,lastSend:0,lastKey:'',px:0,pz:0,pt:0,away:null,outKey:'',beat:0,builds:0};
+    const clean=n=>String(n||'Khách Làng Yên').replace(/[<>]/g,'').slice(0,24)||'Khách Làng Yên';
+    const myName=()=>{try{return clean((JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}')||{}).name)}catch(e){return 'Khách Làng Yên'}};
+    const outfit=()=>{try{const o=JSON.parse(localStorage.getItem('xuyen-outfit')||'{}');return {sty:WEAR_STYLES.some(w=>w[0]===o.style)?o.style:'robe',col:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#687b48'}}catch(e){return {sty:'robe',col:'#687b48'}}};
+    const isAway=()=>P.mode!=='walk'||CUNG.inVenue();
+    const num=(v,a,b)=>{v=Number(v);return Number.isFinite(v)&&v>=a&&v<=b?v:null};
+    function payload(){const o=outfit();return {name:myName(),col:o.col,sty:o.sty,away:isAway()?1:0,x:+P.x.toFixed(1),z:+P.z.toFixed(1),a:+me.rotation.y.toFixed(2)}}
+    function track(){if(!S.ch||!S.joined)return;const p=payload();S.away=!!p.away;S.outKey=p.sty+p.col+p.name;S.beat=performance.now();S.ch.track(p).catch(()=>{})}
+    async function join(){if(S.ch||!run)return;let c=null;try{c=typeof window.anyenAuthClient==='function'?await window.anyenAuthClient():null}catch(e){}if(!c||!run||S.ch)return;
+      let uid=null;try{const {data}=await c.auth.getSession();uid=data&&data.session&&data.session.user&&data.session.user.id}catch(e){}if(!uid||!run||S.ch)return;
+      S.c=c;S.me=uid;const ch=c.channel(TOPIC,{config:{private:true,presence:{key:uid},broadcast:{self:false}}});S.ch=ch;
+      ch.on('presence',{event:'sync'},()=>{if(S.ch===ch)sync(ch.presenceState()||{})});
+      ch.on('broadcast',{event:'mv'},({payload:m})=>{if(S.ch===ch&&m)onMove(m)});
+      ch.subscribe(st=>{if(S.ch!==ch)return;if(st==='SUBSCRIBED'){S.joined=true;S.fails=0;track()}
+        else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){S.joined=false;if(++S.fails<=4){clearTimeout(S.retry);S.retry=setTimeout(()=>{leave();join()},4000*S.fails)}}})}
+    function leave(){clearTimeout(S.retry);const ch=S.ch,c=S.c;S.ch=null;S.joined=false;if(ch){try{ch.untrack()}catch(e){}try{c.removeChannel(ch)}catch(e){}}for(const id of [...S.peers.keys()])drop(id)}
+    function sync(st){const seen=new Set();for(const [k,arr] of Object.entries(st)){if(k===S.me)continue;const p=arr&&arr[0];if(!p)continue;seen.add(k);let r=S.peers.get(k);if(!r){r={x:NaN,tx:NaN,t:0,vx:0,vz:0};S.peers.set(k,r)}
+        r.p={id:k,name:clean(p.name),col:/^#[0-9a-f]{6}$/i.test(p.col||'')?p.col:'#687b48',sty:WEAR_STYLES.some(w=>w[0]===p.sty)?p.sty:'robe'};r.away=p.away===1;
+        const x=num(p.x,-260,260),z=num(p.z,-260,260);if(x!=null&&z!=null&&(!r.t||performance.now()-r.t>8000)){r.tx=x;r.tz=z;r.ta=num(p.a,-20,20)||0;r.vx=r.vz=0;r.t=performance.now()}}
+      for(const id of [...S.peers.keys()])if(!seen.has(id))drop(id)}
+    function onMove(m){const r=S.peers.get(String(m.id||''));if(!r)return;const x=num(m.x,-260,260),z=num(m.z,-260,260);if(x==null||z==null)return;r.tx=x;r.tz=z;r.ta=num(m.a,-20,20)||0;r.vx=num(m.vx,-12,12)||0;r.vz=num(m.vz,-12,12)||0;r.t=performance.now()}
+    function drop(id){const r=S.peers.get(id);S.peers.delete(id);if(r&&r.g){sc.remove(r.g);r.g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}}
+    function tick(dt,t){if(!S.ch)return;const now=performance.now(),away=isAway();
+      if(S.joined){const o=outfit();if(away!==S.away||o.sty+o.col+myName()!==S.outKey||now-S.beat>20000)track();
+        // đi bộ: gửi vị trí 4 lần/giây khi đang đi, 3 giây/lần khi đứng yên
+        if(!away){const key=P.x.toFixed(1)+P.z.toFixed(1)+me.rotation.y.toFixed(1);if(now-S.lastSend>(key!==S.lastKey?250:3000)){const sdt=Math.max(.05,(now-S.pt)/1000),vx=S.pt?(P.x-S.px)/sdt:0,vz=S.pt?(P.z-S.pz)/sdt:0;S.lastSend=now;S.lastKey=key;S.px=P.x;S.pz=P.z;S.pt=now;
+          S.ch.send({type:'broadcast',event:'mv',payload:{id:S.me,x:+P.x.toFixed(2),z:+P.z.toFixed(2),a:+me.rotation.y.toFixed(2),vx:+Math.max(-12,Math.min(12,vx)).toFixed(2),vz:+Math.max(-12,Math.min(12,vz)).toFixed(2)}}).catch(()=>{})}}}
+      // chọn người để vẽ: đang đi bộ, chưa có ở sân băng / khu trượt tuyết, gần nhất trong 110 m, tối đa 24
+      const skip=CUNG.remoteIds(),list=[];if(!away)for(const [id,r] of S.peers){if(r.away||skip.has(id)||!Number.isFinite(r.tx))continue;const d=Math.hypot(r.tx-P.x,r.tz-P.z);if(d<NEAR)list.push([d,id,r])}
+      list.sort((a,b)=>a[0]-b[0]);const show=new Set(list.slice(0,MAXDRAW).map(x=>x[1]));let built=0;
+      for(const [id,r] of S.peers){if(!show.has(id)){if(r.g)r.g.visible=false;continue}
+        if(!r.g||r.key!==r.p.sty+r.p.col+r.p.name){if(built>=1)continue;built++;CUNG.buildAvatar(r,r.p)}/* dựng mỗi khung một người cho khỏi khựng */
+        const age=Math.min(.5,(now-r.t)/1000),px=r.tx+r.vx*age,pz=r.tz+r.vz*age;if(!Number.isFinite(r.x)||Math.hypot(px-r.x,pz-r.z)>25){r.x=px;r.z=pz;r.a=r.ta}
+        const k=1-Math.exp(-dt*7);r.x+=(px-r.x)*k;r.z+=(pz-r.z)*k;let da=r.ta-r.a;da=Math.atan2(Math.sin(da),Math.cos(da));r.a+=da*Math.min(1,dt*6);
+        const sp=Math.hypot(r.vx,r.vz),mv=sp>.3&&now-r.t<1500;r.g.position.set(r.x,groundY(r.x,r.z)+(mv?Math.abs(Math.sin(t*8+r.tx))*.04:0),r.z);r.g.rotation.set(0,r.a,0);if(r.skis)r.skis.visible=false;r.g.visible=true}}
+    const onPause=()=>leave(),onResume=()=>{if(run)join()};window.addEventListener('anyen-lock-paused',onPause);window.addEventListener('anyen-lock-resumed',onResume);snowCleanup.push(()=>{window.removeEventListener('anyen-lock-paused',onPause);window.removeEventListener('anyen-lock-resumed',onResume)});
+    join();
+    return {tick,leave,state:()=>({joined:S.joined,me:S.me,away:S.away,peers:S.peers.size,drawn:[...S.peers.values()].filter(r=>r.g&&r.g.visible).length})};
+  })();
+  snowCleanup.push(()=>XUYEN.leave());window.__xuyen=XUYEN.state;
   const loop=()=>{if(!run)return;requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-tl)/1000);tl=now;const t=now/1000;U.time.value=t;U.camP.value.copy(cam.position);
     // đàn husky và xe trượt chạy vòng (kể cả khi không ngồi trên xe)
     if(P.mode==='husky'||HK.run){HK.d+=dt*6.5;if(HK.d>=HK.len){HK.d=0;HK.run=false;if(P.mode==='husky'){stand(true)}}}const [hx,hz,hr]=along(HL,false,HK.d/HK.len);huskyG.position.set(hx,H(hx,hz),hz);{let dr=hr-huskyG.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));huskyG.rotation.y+=dr*Math.min(1,dt*3)}/* xe chạy hết vòng thì về trại; khách xuống giữa đường thì đàn chó tự chạy tiếp về trại */
     dogs.forEach((d,i)=>{d.position.y=P.mode==='husky'?Math.abs(Math.sin(t*9+i))*.08:0});
     sledTick(dt);santaTick(dt);skiTick(dt,t);if(santaGlow)santaGlow.visible=santaG.position.y-H(santaG.position.x,santaG.position.z)<.6;/* ánh ấm dưới xe chỉ khi xe đỗ trên tuyết */feedTick(dt);fxTick(dt);fxClock+=dt;if(fxClock>.22){fxClock=0;if(cup.visible)puff(cup.position.x+(Math.random()-.5)*.05,cup.position.y+.1,cup.position.z+(Math.random()-.5)*.05,{r:.05,vy:.3,life:2,g:1.7});if(TI.medit&&P.mode==='kota'&&RM===TI)puff(TI.x+(Math.random()-.5)*.04,TI.y+.86,TI.z-.05,{r:.015,vy:.4,vx:Math.sin(t*.7)*.06,life:2.6,g:1.25})}
-    skatersTick(t);singerTick(t);tripTick();CUNG.tick(dt,t);CUNG.decor(dt);carousel.rotation.y=t*.18;for(const h of horses)h.position.y=1.7+Math.sin(t*1.6+h.userData.ph)*.35;wheel.rotation.z=-t*.08;for(const g of gondolas){const a=g.userData.a;g.position.set(Math.cos(a)*WR,Math.sin(a)*WR,0);g.rotation.z=t*.08}if(fireFl){fireFl.scale.set(1+Math.sin(t*13)*.08,1+Math.sin(t*7.3)*.18,1+Math.cos(t*11)*.08);fireLight.intensity=12+Math.sin(t*9)*2+Math.sin(t*23)*1.2}
+    skatersTick(t);singerTick(t);tripTick();CUNG.tick(dt,t);CUNG.decor(dt);XUYEN.tick(dt,t);carousel.rotation.y=t*.18;for(const h of horses)h.position.y=1.7+Math.sin(t*1.6+h.userData.ph)*.35;wheel.rotation.z=-t*.08;for(const g of gondolas){const a=g.userData.a;g.position.set(Math.cos(a)*WR,Math.sin(a)*WR,0);g.rotation.z=t*.08}if(fireFl){fireFl.scale.set(1+Math.sin(t*13)*.08,1+Math.sin(t*7.3)*.18,1+Math.cos(t*11)*.08);fireLight.intensity=12+Math.sin(t*9)*2+Math.sin(t*23)*1.2}
     if(P.mode==='walk'){let mvx=0,mvz=0;if(keys.size){const f=(keys.has('f')?1:0)-(keys.has('b')?1:0),s=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);mvx=-sy*f+cy*s;mvz=-cy*f-sy*s}
       else if(P.dest){const dx=P.dest.x-P.x,dz=P.dest.z-P.z,d=Math.hypot(dx,dz);if(d<.15)P.dest=null;else{mvx=dx/d;mvz=dz/d}}
       if(mvx||mvz){const l=Math.hypot(mvx,mvz),spd=(P.dest&&Math.hypot(P.dest.x-P.x,P.dest.z-P.z)>30?6:2.6)*dt;mvx/=l;mvz/=l;let nx=P.x+mvx*spd,nz=P.z+mvz*spd;
