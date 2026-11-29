@@ -92,10 +92,10 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 <p class="note">Người đó cần đăng ký và xác thực email này thì quyền mới có hiệu lực.</p>
 </form>
 <form class="card" id="addSponsor" hidden novalidate>
-<label class="f" style="margin-top:0">Cấp quyền nhà tài trợ cho email đã đăng ký<input type="email" id="spEmail" placeholder="email@vidu.com"></label>
+<label class="f" style="margin-top:0">Email nhà tài trợ<input type="email" id="spEmail" placeholder="email@vidu.com"></label>
 <label class="f">Tên đơn vị hoặc thương hiệu<input type="text" id="spOrgName" maxlength="80"></label>
-<button class="btn" type="submit">Cấp quyền nhà tài trợ</button>
-<p class="note">Admin và nhà trị liệu cũng có thể là nhà tài trợ. Link mời nhà tài trợ tự đăng ký: <a id="spLink" href="account.html?nha-tai-tro"></a></p>
+<button class="btn" type="submit">Tạo tài khoản nhà tài trợ</button>
+<p class="note">Email đã có tài khoản: thành nhà tài trợ ngay. Email chưa có: Làng Yên giữ lời mời, người đó đăng ký bằng đúng email này là xong. Admin và nhà trị liệu cũng có thể là nhà tài trợ. Link mời nhà tài trợ tự đăng ký: <a id="spLink" href="account.html?nha-tai-tro"></a></p>
 </form>
 </div>
 </div>
@@ -115,7 +115,7 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function fmt(d){try{return new Date(d).toLocaleString('vi-VN')}catch(_){return ''}}
 async function rpc(name,args){var r=await client.rpc(name,args||{});if(r.error)throw r.error;return r.data}
 var TS={none:'Thành viên',pending:'Chờ duyệt',approved:'Nhà trị liệu',rejected:'Chưa được duyệt',suspended:'Tạm khóa trị liệu'};
-async function act(fn,okText){msg();try{await fn();msg('ok',okText||'Đã cập nhật.');await load()}catch(e){msg('err',err(e))}}
+async function act(fn,okText){msg();try{await fn();msg('ok',(typeof okText==='function'?okText():okText)||'Đã cập nhật.');await load()}catch(e){msg('err',err(e))}}
 function ask(text){var r=window.prompt(text,'');return r===null?null:r.trim()}
 function btn(label,cls,fn){var b=el('button','sm '+(cls||''),label);b.type='button';b.onclick=fn;return b}
 
@@ -143,7 +143,7 @@ function card(p){
  }else a.appendChild(el('span','em','Tài khoản quản trị, không thể thay đổi tại đây.'));
  d.appendChild(a);return d;
 }
-var SS={pending:'Chờ duyệt nhà tài trợ',approved:'Nhà tài trợ',rejected:'Chưa được duyệt',suspended:'Tạm khoá nhà tài trợ'};
+var SS={invited:'Đã mời · chờ đăng ký',pending:'Chờ duyệt nhà tài trợ',approved:'Nhà tài trợ',rejected:'Chưa được duyệt',suspended:'Tạm khoá nhà tài trợ'};
 function sponsorCard(p){
  var d=el('div','row'),id=p.user_id,st=p.status;
  d.appendChild(el('h3','',p.org_name));
@@ -156,6 +156,8 @@ function sponsorCard(p){
  if(p.status_reason)d.appendChild(el('p','','Ghi chú: '+p.status_reason));
  d.appendChild(el('div','em','Đăng ký: '+fmt(p.created_at)));
  var a=el('div','acts');
+ if(st==='invited'){d.lastChild.textContent='Mời lúc: '+fmt(p.created_at);d.appendChild(el('p','','Người này đăng ký và xác thực đúng email trên là thành nhà tài trợ, không cần duyệt thêm.'));
+  a.appendChild(btn('Huỷ lời mời','dan',function(){if(!confirm('Huỷ lời mời '+p.email+'?'))return;act(function(){return rpc('anyen_admin_revoke_sponsor_invite',{p_email:p.email})},'Đã huỷ lời mời.')}));d.appendChild(a);return d}
  function set(s2,ok,q){return function(){var r=null;if(q){r=ask(q);if(r===null)return}act(function(){return rpc('anyen_admin_set_sponsor_status',{p_user:id,p_status:s2,p_reason:r||null})},ok)}}
  if(st!=='approved')a.appendChild(btn(st==='suspended'?'Mở lại':'Duyệt nhà tài trợ','pri',set('approved','Đã duyệt.')));
  if(st==='pending')a.appendChild(btn('Từ chối','dan',set('rejected','Đã từ chối.','Lý do từ chối (người đó sẽ thấy):')));
@@ -192,7 +194,7 @@ async function load(){
 $$('.tabs button').forEach(function(b){b.onclick=function(){$$('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});cur=b.dataset.t;msg();load()}});
 $('#qBtn').onclick=load;$('#q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();load()}};
 $('#addAdmin').onsubmit=function(e){e.preventDefault();var v=$('#newAdmin').value.trim();if(!v)return;act(function(){return rpc('anyen_admin_add_admin',{p_email:v}).then(function(){$('#newAdmin').value=''})},'Đã thêm admin.')};
-$('#addSponsor').onsubmit=function(e){e.preventDefault();var v=$('#spEmail').value.trim(),o=$('#spOrgName').value.trim();if(!v||!o)return msg('err','Hãy nhập email và tên đơn vị.');act(function(){return rpc('anyen_admin_grant_sponsor',{p_email:v,p_org:o}).then(function(){$('#spEmail').value='';$('#spOrgName').value=''})},'Đã cấp quyền nhà tài trợ.')};
+$('#addSponsor').onsubmit=function(e){e.preventDefault();var v=$('#spEmail').value.trim(),o=$('#spOrgName').value.trim();if(!v||!o)return msg('err','Hãy nhập email và tên đơn vị.');var done='Đã cấp quyền nhà tài trợ.';act(function(){return rpc('anyen_admin_grant_sponsor',{p_email:v,p_org:o}).then(function(r){if(r&&r.status==='invited')done='Đã tạo lời mời. Khi '+v+' đăng ký và xác thực email, tài khoản là nhà tài trợ ngay.';$('#spEmail').value='';$('#spOrgName').value=''})},function(){return done})};
 (function(){var u=new URL('account.html?nha-tai-tro',location.href).href;$('#spLink').textContent=u;$('#spLink').href=u})();
 (async function(){
  var create=window.supabase&&window.supabase.createClient;
