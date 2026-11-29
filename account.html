@@ -160,6 +160,14 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 <div class="msg" id="spMsg" role="alert"></div>
 <button class="btn" type="submit" id="spBtn">Đăng ký làm nhà tài trợ</button>
 </form>
+<div class="card" id="pGifts" hidden>
+<h2 style="font-size:20px;margin-top:0">🎁 Kho quà Giáng sinh</h2>
+<p class="sub">Thêm món quà, số lượng và mã e-voucher (nếu có). Mỗi người nhận một món, mở quà là mã gửi về email của họ.</p>
+<div id="gStock"></div>
+<h2 style="font-size:20px;margin-top:22px">Người đã tham gia hoạt động ở gian</h2>
+<p class="sub">Bạn thấy tên hiển thị, không thấy email. Chọn người để gửi quà cảm ơn từ kho của bạn.</p>
+<div id="gVisitors"></div>
+</div>
 <div class="card" id="pSoon">
 <h2 style="font-size:20px" id="pSoonTitle"></h2>
 <ul class="soon" id="pSoonList"></ul>
@@ -191,6 +199,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
+<script src="js/qua-quan-ly.js"></script>
 <script>
 (function(){
 'use strict';
@@ -334,7 +343,7 @@ $('#f-pass').addEventListener('submit',async function(e){e.preventDefault();
 });
 $('#applyBtn').onclick=async function(){busy(this,true);try{var r=await client.rpc('anyen_apply_therapist');if(r.error)throw r.error;await loadProfile()}catch(err){msg('#pMsg','err',vi(err))}finally{busy(this,false)}};
 /* ---- Nhà tài trợ: vai trò cộng thêm, thành viên, nhà trị liệu hay admin đều đăng ký được ---- */
-var sponsor=null,SPS={pending:['CHỜ DUYỆT NHÀ TÀI TRỢ','Cảm ơn bạn','Làng Yên đã nhận thông tin và sẽ liên hệ qua email để cùng bàn món quà. Bạn vẫn sửa được thông tin bên dưới.','Cập nhật thông tin'],approved:['NHÀ TÀI TRỢ','Bạn đồng hành của Làng Yên','Cảm ơn bạn đã đồng hành. Sắp có: kho quà và e-voucher, xem người chơi tham gia hoạt động của bạn, báo cáo tổng kết qua email.','Lưu thông tin'],rejected:['NHÀ TÀI TRỢ · CHƯA DUYỆT','Đơn nhà tài trợ chưa được duyệt','','Gửi lại đăng ký'],suspended:['NHÀ TÀI TRỢ · TẠM KHOÁ','Quyền nhà tài trợ đang tạm khoá','','']};
+var sponsor=null,SPS={pending:['CHỜ DUYỆT NHÀ TÀI TRỢ','Cảm ơn bạn','Làng Yên đã nhận thông tin và sẽ liên hệ qua email để cùng bàn món quà. Bạn vẫn sửa được thông tin bên dưới.','Cập nhật thông tin'],approved:['NHÀ TÀI TRỢ','Bạn đồng hành của Làng Yên','Cảm ơn bạn đã đồng hành. Kho quà và danh sách người tham gia hoạt động ở gian của bạn nằm ngay bên dưới. Báo cáo tổng kết sẽ gửi qua email sau mùa Giáng sinh.','Lưu thông tin'],rejected:['NHÀ TÀI TRỢ · CHƯA DUYỆT','Đơn nhà tài trợ chưa được duyệt','','Gửi lại đăng ký'],suspended:['NHÀ TÀI TRỢ · TẠM KHOÁ','Quyền nhà tài trợ đang tạm khoá','','']};
 async function loadSponsor(){
  var f=$('#pSponsor');if(!profile||profile.role==='guest'){f.hidden=true;return}
  try{var r=await client.rpc('anyen_get_my_sponsor');sponsor=r.error?null:r.data}catch(_){sponsor=null}
@@ -348,6 +357,7 @@ async function loadSponsor(){
  /* chưa đăng ký: thu gọn, bấm nút mới mở ô nhập; vào từ link nhà tài trợ thì mở sẵn */
  var open=!!sponsor||want;$('#spFields').hidden=$('#spFields').hidden||!open;f.dataset.open=open?'1':'';
  f.hidden=false;msg('#spMsg');
+ var g=$('#pGifts');g.hidden=st!=='approved';if(st==='approved'&&window.anyenGiftUI){window.anyenGiftUI.stock($('#gStock'),client,{admin:false});window.anyenGiftUI.visitors($('#gVisitors'),client)}
  if(want&&!sponsor)setTimeout(function(){f.scrollIntoView({behavior:'smooth',block:'start'})},200);
 }
 $('#pSponsor').addEventListener('submit',async function(e){e.preventDefault();
