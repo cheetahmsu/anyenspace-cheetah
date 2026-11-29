@@ -1070,7 +1070,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     L.add(G.sph,'#ffe2b0',MX(0,2.6,-.6,.16));
     S.reset();L.reset();
     glassB.T=MX(x,y+.06,z,1);glassB.add(geo,'#ffffff',new THREE.Matrix4());glowB.T=MX(x,y+.06,z,1);glowB.add(geo,'#ffffff',MX(0,0,0,.96));
-    if(idx===1){const [lx,lz]=toLake([x,z],1);const dx=lx-x,dz=lz-z;for(let k=0;k<12;k++){const sx=x+dx*(r+2.6+k*.85),sz=z+dz*(r+2.6+k*.85),sy=H(sx,sz);S.b('#9aa2ac',sx,sy+.12,sz,2.2,.3,1,Math.atan2(-dz,dx)+Math.PI/2);if(k%3===1){lantern(sx+dz*1.6,sz-dx*1.6,1.1);lantern(sx-dz*1.6,sz+dx*1.6,1.1)}}}/* bậc đá xuống đồi */
+    if(idx===1){const [lx,lz]=toLake([x,z],1);const dx=lx-x,dz=lz-z;for(let k=0;k<5;k++){/* 29/11: bậc đá dừng ở mép đường đá ven hồ */const sx=x+dx*(r+2.6+k*.85),sz=z+dz*(r+2.6+k*.85),sy=H(sx,sz);S.b('#9aa2ac',sx,sy+.12,sz,2.2,.3,1,Math.atan2(-dz,dx)+Math.PI/2);if(k%3===1){lantern(sx+dz*1.6,sz-dx*1.6,1.1);lantern(sx-dz*1.6,sz+dx*1.6,1.1)}}}/* bậc đá xuống đồi */
     for(let k=0;k<4;k++){const a=k*1.6+x,mx=x+Math.cos(a)*(r+3.2),mz=z+Math.sin(a)*(r+3.2);S.add(G.sph,SNOW,MX(mx,H(mx,mz)+.1,mz,1+k*.2,.5,.9))}
     {const la=Math.atan2(LAKE.z-z,LAKE.x-x),N=idx===0?11:idx===1?6:4;for(let k=0;k<N;k++){const a=la+Math.PI*.42+k*(Math.PI*1.16/(N-1)),rr=r+4.5+((k*7)%4)*1.6,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr;if(!homeClear(px,pz))pine(T,px,pz,6+((k*5)%4)*1.6)}}/* thông ôm sau lều */
     block(x,z,r+1.5)});
@@ -1206,10 +1206,36 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       for(let i=0;i<6;i++){const g=new THREE.Group(),bm=new THREE.Mesh(bg,LAM),gm=new THREE.Mesh(gg,GLOW),gl=new THREE.Mesh(glassG,glassM);gl.position.y=(Y0+.18+Y1-.06)/2;gl.renderOrder=2;g.add(bm,gm,gl);GOND.glass.push(gm);g.rotation.y=ry;sc.add(g);GOND.cabs.push(g)}}
     GOND.place=()=>{for(let i=0;i<6;i++){const u=((GOND.off+i/3)%2+2)%2,up=u<1,p=up?GOND.at(u,1):GOND.at(2-u,-1);GOND.cabs[i].position.set(p[0],p[1],p[2]);GOND.cabs[i].rotation.y=up?ry:ry+Math.PI}};GOND.place();
   }
-  {const walk=(pts)=>{for(let k=0;k+1<pts.length;k++){const [x0,z0]=pts[k],[x1,z1]=pts[k+1],ln=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(-(z1-z0),x1-x0),n=Math.max(1,Math.ceil(ln/1.1));
-      for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,y=Math.max(H(x,z),ICE_Y)+.25;S.b('#98745A',x,y,z,ln/n*.9,.12,2,ry);S.b(SNOW,x,y+.08,z,ln/n*.6,.03,1.8,ry)}}};/* lối sàn gỗ ven hồ nối 3 lều */
-    const shore=[];for(let a=-1.3;a<=.12;a+=.06)shore.push(lakeShore(a,2.6));walk(shore);shore.forEach((q,i)=>{if(i%5===2)lantern(...toLake(q,-1.6),1.3)});
-    for(const q of IGLOOS){const f=toLake(q,DR+2.4);let best=shore[0],bd=1e9;for(const w of shore){const dd=Math.hypot(w[0]-f[0],w[1]-f[1]);if(dd<bd){bd=dd;best=w}}if(bd>1.5)walk([f,best])}}
+  // 29/11 (người dùng dặn): đường ven hồ nối các lều kính lát đá nhỏ màu xám, một dải liền mạch thay các tấm ván rời.
+  // Tim đường bám đúng dải lối đi vòng hồ (cách bờ 4,5 m) nên không đè lên mặt băng; dải đá bám theo lưới mặt đất (lấy cao hơn mặt lưới lẫn mặt địa hình),
+  // dừng gọn ở mép sàn lều Rừng Thông và lều Bờ Hồ, có hai bậc đá nhỏ lên sàn; lều Đồi Tuyết nối xuống bằng bậc đá có sẵn.
+  {const PW=2.6,R0=DR+1.5,seg=LOW?150:220,cs=W/seg;
+    const gridY=(x,z)=>{const gx=(x+W/2)/cs,gz=(z+W/2)/cs,ix=Math.floor(gx),iz=Math.floor(gz),fx=gx-ix,fz=gz-iz,h=(i,j)=>H((ix+i)*cs-W/2,(iz+j)*cs-W/2);
+      return fx+fz<=1?h(0,0)+(h(1,0)-h(0,0))*fx+(h(0,1)-h(0,0))*fz:h(1,1)+(h(0,1)-h(1,1))*(1-fx)+(h(1,0)-h(1,1))*(1-fz)};
+    const sy=(x,z)=>Math.max(H(x,z),gridY(x,z))+.07;
+    const cp=[];for(let a=-1.46;a<=.3;a+=.04)cp.push(new THREE.Vector3(...(([x,z])=>[x,0,z])(lakeShore(a,4.5))));
+    const cv=new THREE.CatmullRomCurve3(cp,false,'centripetal'),N=Math.ceil(cv.getLength()/.5),C=cv.getSpacedPoints(N);
+    const inPad=(x,z,m)=>[0,2].some(k=>Math.hypot(x-IGLOOS[k][0],z-IGLOOS[k][1])<R0+m);
+    const runs=[];let cur=[];for(const q of C){if(inPad(q.x,q.z,.9)){if(cur.length>1)runs.push(cur);cur=[]}else cur.push([q.x,q.z])}if(cur.length>1)runs.push(cur);
+    const tex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+      g.fillStyle='#7a8087';g.fillRect(0,0,256,256);/* mạch vữa */
+      const stone=(x,y,w,h,base)=>{const v=(rn()-.5)*22,col=`rgb(${base+v|0},${base+4+v|0},${base+10+v|0})`;g.fillStyle=col;g.beginPath();g.roundRect(x+1.5,y+1.5,w-3,h-3,Math.min(w,h)*.32);g.fill();
+        g.fillStyle='rgba(255,255,255,.10)';g.beginPath();g.roundRect(x+3,y+2.5,w-7,(h-5)*.4,3);g.fill()};
+      for(let y=0;y<256;y+=32){stone(0,y,22,32,128);stone(234,y,22,32,128)}/* viền đá dài hai mép */
+      for(let r=0;r<256/16;r++){let x=22+(r%2?-8:0);const y=r*16;while(x<234){const w=14+rn()*12,x0=Math.max(22,x),x1=Math.min(234,x+w);if(x1-x0>5)stone(x0,y,x1-x0,16,160);x+=w}}/* đá nhỏ xếp so le */
+      for(let i=0;i<160;i++){g.fillStyle='rgba(240,245,252,'+(.25+rn()*.35)+')';g.beginPath();g.arc(rn()*256,rn()*256,.6+rn()*1.4,0,7);g.fill()}/* lấm tấm tuyết */
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t})();
+    const mat=new THREE.MeshLambertMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    for(const pts of runs){const n=pts.length,P=[],UV=[],I=[];let v=0;
+      for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l;
+        if(i)v+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])/PW;
+        for(const s of [-1,1]){const x=pts[i][0]+nx*PW/2*s,z=pts[i][1]+nz*PW/2*s;P.push(x,sy(x,z),z);UV.push(s<0?0:1,v)}
+        if(i){const o=(i-1)*2;I.push(o,o+1,o+2,o+1,o+3,o+2)}}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);g.computeVertexNormals();
+      const m=new THREE.Mesh(g,mat);m.name='lakePath';sc.add(m)}
+    for(const k of [0,2]){const [cx,cz]=IGLOOS[k],top=H(cx,cz)+.56;/* hai bậc đá nhỏ lên sàn lều ở mỗi đầu đường chạm lều */
+      for(const pts of runs)for(const e of [pts[0],pts[pts.length-1]]){const dx=cx-e[0],dz=cz-e[1],d=Math.hypot(dx,dz);if(d>R0+1.6)continue;const ux=dx/d,uz=dz/d,ry=Math.atan2(-uz,ux)+Math.PI/2,g0=sy(e[0],e[1]),rise=top-g0;if(rise<.12)continue;
+        for(let j=0;j<2;j++){const rr=R0+.68-j*.45,x=cx-ux*rr,z=cz-uz*rr,t=g0+rise*(j+1)/2.6;S.b('#8a9098',x,(t+g0-.15)/2,z,PW-.1,t-g0+.15,.46,ry);S.b('#a2a8b0',x,t+.01,z,PW-.2,.02,.4,ry)}}}}
   // ---------- 6 Hồ Băng & Xe Trượt: cầu gỗ bờ tây, xe trượt tuyết đỏ chạy chậm, đèn băng ----------
   
   // tuyến trượt băng nét đứt xanh chạy vòng trên mặt hồ (tấm 07 mới)
