@@ -89,7 +89,7 @@ const STATIONS=[
 {const q=STATIONS.find(o=>o.id==='circus'),a=Math.atan2(FIRE2.x-RH.x,FIRE2.z-RH.z);q.x=RH.x+Math.sin(a)*10.4;q.z=RH.z+Math.cos(a)*10.4;q.a=a}
 {const q=STATIONS.find(o=>o.id==='cocoa');q.x=WARM.x+Math.sin(WARM.ry)*9.4;q.z=WARM.z+Math.cos(WARM.ry)*9.4;q.a=WARM.ry}/* ngồi trên bậc thềm Nhà Ấm, nhìn xuống dốc trượt */
 {const q=STATIONS.find(o=>o.id==='wheel');q.x=WHEEL.x;q.z=WHEEL.z+6.4}
-{const q=STATIONS.find(o=>o.id==='wtree');q.x=SNOWMAN.x+FD[0]*5.3;q.z=SNOWMAN.z+FD[1]*5.3}/* trước Cây thông ước nguyện giữa hội chợ, phía cổng chào */
+{const q=STATIONS.find(o=>o.id==='wtree');q.x=SNOWMAN.x+FD[0]*5.9;q.z=SNOWMAN.z+FD[1]*5.9}/* trước Cây thông ước nguyện giữa hội chợ, phía cổng chào */
 {const q=STATIONS.find(o=>o.id==='snowman');q.x=SMB.x-2.4;q.z=SMB.z+1.6}
 {const q=STATIONS.find(o=>o.id==='carousel');q.x=CAR.x;q.z=CAR.z+7.6}
 {const q=STATIONS.find(o=>o.id==='stage'),c=Math.cos(STG.ry),sn=Math.sin(STG.ry);q.x=STG.x+sn*12.2;q.z=STG.z+c*12.2}/* sau hàng ghế cuối trước sân khấu */
@@ -985,6 +985,10 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     class Helix extends THREE.Curve{getPoint(t,o){return (o||new THREE.Vector3()).copy(hp(t))}}const hx=new Helix(),seg=LOW?520:1100;
     {const t0=S.T;S.T=I4;S.add(new THREE.TubeGeometry(hx,seg,.034,5,false).toNonIndexed(),GLD,I4);S.T=t0}{const t0=XL.T;XL.T=I4;XL.add(new THREE.TubeGeometry(hx,seg,.04,5,false).toNonIndexed(),'#ffd88f',I4);XL.T=t0}/* dây vàng xoắn: ban ngày là dây kim loại, bật Giáng sinh thì cả dây sáng ấm */
     {const n=LOW?260:520;for(let i=0;i<n;i++){const p=hp((i+.5)/n);XL.add(G.sphLo,i%5===0?'#fff4dc':i%3?'#ffd98a':'#ffe7b0',MX(p.x,p.y,p.z,i%5===0?.05:.036))}}/* đèn vàng ấm lấp lánh dọc dây */
+    {const RG=5.0,ns=LOW?12:18,nb=LOW?16:26,top=new THREE.Vector3(X,base+h-.3,Z);for(let k=0;k<ns;k++){const a=FA+(k+.5)/ns*Math.PI*2,bx=X+Math.cos(a)*RG,bz=Z+Math.sin(a)*RG,by=y+.06,d=new THREE.Vector3(bx-top.x,by-top.y,bz-top.z),L2=d.length();
+      XL.add(G.cyl,'#ffcf7a',new THREE.Matrix4().compose(new THREE.Vector3((top.x+bx)/2,(top.y+by)/2,(top.z+bz)/2),new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()),new THREE.Vector3(.012,L2,.012)));/* sợi dây mảnh */
+      for(let i=1;i<=nb;i++){const t=i/(nb+1);XL.add(G.sphLo,i%4?'#ffdc94':'#fff3d6',MX(top.x+d.x*t,top.y+d.y*t,top.z+d.z*t,.034))}}
+     const t0=XL.T;XL.T=I4;XL.add(new THREE.TorusGeometry(RG,.05,6,120).rotateX(Math.PI/2).toNonIndexed(),'#ffd88f',MX(X,y+.06,Z,1));XL.T=t0}/* 29/11 tối (người dùng gửi ảnh): dây đèn chấm nhỏ chạy thẳng từ ngôi sao xuống vòng sáng ngoài cùng trên mặt đất, thành hình nón ánh sáng */
     {const sh=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2?.2:.5;k?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}sh.closePath();
       const sg=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:1}).translate(0,0,-.05).toNonIndexed(),sy=base+h-.15,sry=Math.atan2(FD[0],FD[1]);
       S.add(sg,'#f4e6c2',MX(X,sy,Z,1,1,1,0,sry,0));XL.add(sg,'#fff6dc',MX(X,sy,Z,1.06,1.06,1.2,0,sry,0));XL.add(G.sphLo,'#fff0c4',MX(X,sy,Z,.2))}/* ngôi sao năm cánh sáng dịu trên đỉnh, quay về phía cổng */
@@ -1800,15 +1804,15 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     g.lineWidth=3.5;for(let k=0;k<6;k++){const a=k*Math.PI/3,bx=cx+Math.cos(a)*R*.62,by=cy+Math.sin(a)*R*.62;for(const d of [-.65,.65]){g.beginPath();g.moveTo(bx,by);g.lineTo(bx+Math.cos(a+d)*R*.32,by+Math.sin(a+d)*R*.32);g.stroke()}}
     const t=new THREE.CanvasTexture(c);if('colorSpace' in t)t.colorSpace=THREE.SRGBColorSpace;return t})();
   const gTag=new THREE.PlaneGeometry(.46,.63),tagM=new THREE.MeshBasicMaterial({map:tagTex,side:THREE.DoubleSide}),gBowL=new THREE.BoxGeometry(.13,.08,.03),gStr=new THREE.CylinderGeometry(.006,.006,1,4),strM=new THREE.MeshBasicMaterial({color:'#c9a25a'});
-  function hangTag(seed,col){const X=SNOWMAN.x,Z=SNOWMAN.z,base=H(X,Z)+WT.base,TURNS=13,U0=.25,U1=WT.h-.75,q=FA+(((seed*53)%100)/100-.5)*4.2,f=.12+((seed*37)%64)/100,frac=(((q-FA)/(Math.PI*2))%1+1)%1,k=Math.max(0,Math.min(TURNS-1,Math.round(f*TURNS-frac))),t=(k+frac)/TURNS,u=U0+t*(U1-U0),r=WT.sr(u)+.03;
+  function hangTag(seed,col,qf){const X=SNOWMAN.x,Z=SNOWMAN.z,base=H(X,Z)+WT.base,TURNS=13,U0=.25,U1=WT.h-.75,q=qf?qf[0]:FA+(((seed*53)%100)/100-.5)*4.2,f=qf?qf[1]:.12+((seed*37)%64)/100,frac=(((q-FA)/(Math.PI*2))%1+1)%1,k=Math.max(0,Math.min(TURNS-1,Math.round(f*TURNS-frac))),t=(k+frac)/TURNS,u=U0+t*(U1-U0),r=WT.sr(u)+.03;
     const g=new THREE.Group();g.position.set(X+Math.cos(q)*r,base+u,Z+Math.sin(q)*r);g.rotation.y=Math.atan2(Math.cos(q),Math.sin(q));g.scale.setScalar(1.35);
     const st=new THREE.Mesh(gStr,strM);st.scale.y=.16;st.position.y=-.08;const c=new THREE.Mesh(gTag,tagM);c.position.set(0,-.48,.01);const bm=new THREE.MeshBasicMaterial({color:col||'#d9b56a'});
     for(const d of [-1,1]){const b=new THREE.Mesh(gBowL,bm);b.position.set(d*.065,-.17,.02);b.rotation.z=d*.5;g.add(b)}const kn=new THREE.Mesh(gBowL,bm);kn.scale.set(.4,.9,1.2);kn.position.set(0,-.17,.025);g.add(st,c,kn);sc.add(g);orn.push(g);return g}
   function hangWish(w,i){return hangTag(i+11,TWC[w.w])}
-  for(let i=0;i<9;i++)hangTag(1000+i*7,'#d9b56a');/* vài thẻ ước nguyện trang trí sẵn */
+  for(let i=0;i<(LOW?14:20);i++){const n=LOW?14:20,f=.08+.7*((i*7)%n)/(n-1),q=FA+i*2.39996+(i%3)*.3;hangTag(0,'#d9b56a',[q,f])}/* thẻ ước nguyện trang trí sẵn: rải đều quanh cây từ thấp lên cao (góc vàng) */
   readL(TG_KEY).slice(-30).forEach((w,i)=>hangGreet(w,i));readL(TW_KEY).slice(-30).forEach((w,i)=>hangWish(w,i));
   const wishEl=document.createElement('div');wishEl.className='sn-wish';wishEl.hidden=true;box.appendChild(wishEl);wishEl.addEventListener('pointerdown',e=>e.stopPropagation());wishEl.addEventListener('keydown',e=>e.stopPropagation());
-  let wishPick='Bình an',wishKind='wish',treeView=false,treeHold=0,boothView=null;/* boothView: đang làm hoạt động ở gian hàng, camera lùi ra để gian nằm cao trên màn hình, bảng hoạt động ở dưới không che gian */const TREE_SPOT=[TREE.x-1.5,TREE.z+11],WT_SPOT=[SNOWMAN.x+FD[0]*5.3,SNOWMAN.z+FD[1]*5.3];
+  let wishPick='Bình an',wishKind='wish',treeView=false,treeHold=0,boothView=null;/* boothView: đang làm hoạt động ở gian hàng, camera lùi ra để gian nằm cao trên màn hình, bảng hoạt động ở dưới không che gian */const TREE_SPOT=[TREE.x-1.5,TREE.z+11],WT_SPOT=[SNOWMAN.x+FD[0]*5.9,SNOWMAN.z+FD[1]*5.9];
   const esc1=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function wishOpen(kind){wishKind=kind==='greet'?'greet':'wish';wishPick='Bình an';const C=wishKind==='greet'?TGC:TWC;wishEl.classList.remove('tv');
     wishEl.innerHTML=(wishKind==='greet'?'<b>🎄 Bạn muốn gửi lời chúc gì tới người mình thương?</b>':'<b>🌟 Đêm Giáng sinh này, bạn mơ ước điều gì cho mình?</b>')+'<div class="wr">'+Object.keys(C).map(k=>'<button type="button" data-w="'+esc1(k)+'"'+(k===wishPick?' class="on"':'')+'>'+k+'</button>').join('')+'</div>'
