@@ -25,12 +25,37 @@ create table if not exists public.anyen_sponsors (
 alter table public.anyen_sponsors enable row level security;
 revoke all on public.anyen_sponsors from anon, authenticated;
 
--- Hồ sơ nhà tài trợ của chính mình (null nếu chưa đăng ký)
+-- Lời mời nhà tài trợ cho email chưa có tài khoản (29/11/2026). Người đó đăng ký và xác thực đúng email này là thành nhà tài trợ đã duyệt.
+create table if not exists public.anyen_sponsor_invites (
+  email text primary key,
+  org_name text not null,
+  invited_by uuid,
+  created_at timestamptz not null default now(),
+  constraint anyen_sponsor_invites_org check (char_length(org_name) between 1 and 80)
+);
+alter table public.anyen_sponsor_invites enable row level security;
+revoke all on public.anyen_sponsor_invites from anon, authenticated;
+
+-- Hồ sơ nhà tài trợ của chính mình (null nếu chưa đăng ký). Nếu email đã xác thực có lời mời, nhận lời mời thành nhà tài trợ đã duyệt.
 create or replace function public.anyen_get_my_sponsor()
- returns jsonb language sql stable security definer set search_path to ''
+ returns jsonb language plpgsql security definer set search_path to ''
 as $$
- select to_jsonb(s) - 'reviewed_by' from public.anyen_sponsors s where s.user_id = auth.uid();
-$$;
+declare v_uid uuid := auth.uid(); v_email text; v_inv public.anyen_sponsor_invites; r jsonb;
+begin
+ if v_uid is null then return null; end if;
+ select to_jsonb(s) - 'reviewed_by' into r from public.anyen_sponsors s where s.user_id = v_uid;
+ if r is not null then return r; end if;
+ select lower(u.email) into v_email from auth.users u
+  where u.id = v_uid and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false);
+ if v_email is null then return null; end if;
+ delete from public.anyen_sponsor_invites where email = v_email returning * into v_inv;
+ if v_inv.email is null then return null; end if;
+ insert into public.anyen_sponsors(user_id,email,org_name,status,reviewed_by,reviewed_at)
+  values (v_uid, v_email, v_inv.org_name, 'approved', v_inv.invited_by, now())
+ on conflict (user_id) do nothing;
+ select to_jsonb(s) - 'reviewed_by' into r from public.anyen_sponsors s where s.user_id = v_uid;
+ return r;
+end $$;
 
 -- Đăng ký hoặc cập nhật thông tin nhà tài trợ. Lần đầu hoặc sau khi bị từ chối: chờ duyệt. Đang duyệt hoặc đã duyệt: chỉ cập nhật thông tin.
 create or replace function public.anyen_apply_sponsor(p_org text, p_website text default null, p_contact text default null, p_intro text default null)
@@ -68,6 +93,11 @@ begin
    exists(select 1 from public.anyen_admins a where a.email = coalesce(p.email,s.email)) as is_admin_email
   from public.anyen_sponsors s left join public.anyen_profiles p on p.id = s.user_id
   where p_filter = 'all' or s.status = p_filter
+  union all
+  select null, i.email, null, i.org_name, null, null, null, 'invited', null, i.created_at, i.created_at, 'none',
+   exists(select 1 from public.anyen_admins a where a.email = i.email)
+  from public.anyen_sponsor_invites i
+  where p_filter in ('all','invited')
   limit 300) x),'[]'::jsonb);
 end $$;
 
@@ -88,7 +118,8 @@ begin
  return jsonb_build_object('user_id',p_user,'status',p_status);
 end $$;
 
--- Admin: cấp quyền nhà tài trợ trực tiếp cho một tài khoản đã đăng ký (kể cả admin, nhà trị liệu)
+-- Admin: tạo tài khoản nhà tài trợ theo email. Email đã đăng ký: cấp quyền ngay (kể cả admin, nhà trị liệu).
+-- Email chưa đăng ký: lưu lời mời, người đó đăng ký và xác thực đúng email này thì thành nhà tài trợ đã duyệt.
 create or replace function public.anyen_admin_grant_sponsor(p_email text, p_org text)
  returns jsonb language plpgsql security definer set search_path to ''
 as $$
@@ -96,14 +127,33 @@ declare e text := lower(btrim(coalesce(p_email,''))); v_org text := left(btrim(c
 begin
  if not public.anyen_is_admin() then raise exception 'Không có quyền'; end if;
  if v_org = '' then raise exception 'Hãy nhập tên đơn vị hoặc thương hiệu'; end if;
+ if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Email không hợp lệ'; end if;
  select id into v_uid from public.anyen_profiles where email = e;
- if v_uid is null then raise exception 'Email này chưa đăng ký tài khoản Làng Yên'; end if;
+ if v_uid is null then
+  insert into public.anyen_sponsor_invites(email,org_name,invited_by) values (e, v_org, auth.uid())
+  on conflict (email) do update set org_name = excluded.org_name, invited_by = excluded.invited_by, created_at = now();
+  perform public.anyen_admin_log_add('sponsor_invite', e, jsonb_build_object('org',v_org));
+  return jsonb_build_object('email',e,'status','invited');
+ end if;
+ delete from public.anyen_sponsor_invites where email = e;
  insert into public.anyen_sponsors(user_id,email,org_name,status,reviewed_by,reviewed_at)
   values (v_uid, e, v_org, 'approved', auth.uid(), now())
  on conflict (user_id) do update set org_name = excluded.org_name, status = 'approved', status_reason = null,
   reviewed_by = auth.uid(), reviewed_at = now(), updated_at = now();
  perform public.anyen_admin_log_add('sponsor_grant', e, jsonb_build_object('org',v_org,'user',v_uid));
  return jsonb_build_object('user_id',v_uid,'status','approved');
+end $$;
+
+-- Admin: huỷ lời mời nhà tài trợ chưa được nhận
+create or replace function public.anyen_admin_revoke_sponsor_invite(p_email text)
+ returns void language plpgsql security definer set search_path to ''
+as $$
+declare e text := lower(btrim(coalesce(p_email,'')));
+begin
+ if not public.anyen_is_admin() then raise exception 'Không có quyền'; end if;
+ delete from public.anyen_sponsor_invites where email = e;
+ if not found then raise exception 'Không tìm thấy lời mời'; end if;
+ perform public.anyen_admin_log_add('sponsor_invite_revoke', e, '{}'::jsonb);
 end $$;
 
 -- Công khai: nhà tài trợ đã duyệt (cho khu "Bạn đồng hành" trên trang chính). Chỉ tên và trang web, không có email.
@@ -116,8 +166,8 @@ $$;
 
 revoke execute on function public.anyen_get_my_sponsor(), public.anyen_apply_sponsor(text,text,text,text),
  public.anyen_admin_list_sponsors(text), public.anyen_admin_set_sponsor_status(uuid,text,text),
- public.anyen_admin_grant_sponsor(text,text), public.anyen_list_sponsors() from public, anon;
+ public.anyen_admin_grant_sponsor(text,text), public.anyen_admin_revoke_sponsor_invite(text), public.anyen_list_sponsors() from public, anon;
 grant execute on function public.anyen_get_my_sponsor(), public.anyen_apply_sponsor(text,text,text,text),
  public.anyen_admin_list_sponsors(text), public.anyen_admin_set_sponsor_status(uuid,text,text),
- public.anyen_admin_grant_sponsor(text,text) to authenticated;
+ public.anyen_admin_grant_sponsor(text,text), public.anyen_admin_revoke_sponsor_invite(text) to authenticated;
 grant execute on function public.anyen_list_sponsors() to anon, authenticated;
