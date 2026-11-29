@@ -47,10 +47,15 @@ const KOTA={x:-52.5,z:-74,R:4.1},SNOWMAN={x:-54,z:86}/* 29/11 (người dùng ch
 // Làng Lapland xếp lại theo tấm 10: nhà quây vòng cung phía bắc và đông cây thông lớn, quay mặt về cây thông và hồ trượt băng;
 // vòng trong bán kính 22 m, vòng ngoài 38 m đặt đúng khe giữa hai nhà vòng trong để có đường đi thẳng từ quảng trường ra.
 // 28/11 (người dùng dặn): nhà chính đổi chỗ với nhà chữ A (nhà chính sang -29°, nhà chữ A về chính bắc); cửa hàng lưu niệm lùi xa về sau (29 → 47 m) cho quảng trường thoáng. Cửa hàng lưu niệm kéo lại gần cây thông một chút (47 → 38 m, -62°), vẫn cách vòng ngựa gỗ. Sau cùng (người dùng chốt): nhà chính kéo lại gần cây thông trung tâm (-25°, 36 m), nhà chữ A dời sang phải (15°, 40 m) để không bị che.
-// [góc (0 = bắc, dương = đông), bán kính, rộng, sâu, cao, màu, loại]
 // 28/11 khuya (người dùng dặn): bỏ cửa hàng lưu niệm gần cây thông, sau vòng ngựa gỗ; lối đi, đèn, trang trí, va chạm của nó đi theo VH nên cũng mất.
-const VH=[[-25,36,9,19.8,4.4,'#c99d70','main'],[58,29,8.5,8,3.6,'#c99d70','bakery'],[118,29,7.5,7.5,3.4,'#b8906a','fire'],
-  [15,40,7,8,3.3,'#a8805c','aframe'],[29,43,8,7.5,3.4,'#b8906a','workshop']].map(([b,r,w,d,h,col,k])=>{const a=b*Math.PI/180,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-3-x,TREE.z+5-z);return {a,r,x,z,ry,w,d,h,col,k}});
+// 29/11 (người dùng dặn): xếp đều 5 nhà quanh cây thông trung tâm. Mặt tiền mọi nhà cùng cách cây thông VFRONT m (vòng mặt tiền),
+// tâm nhà lùi ra thêm nửa chiều sâu (nhà chính sâu nên tâm xa hơn, nhưng cửa vẫn nằm đúng vòng); các nhà cách đều nhau VSTEP độ, cửa quay thẳng vào cây thông.
+// Vòng cung nửa phía bắc, từ tây bắc (cạnh khu vui chơi) sang đông bắc: phía nam là cổng đỏ và sân băng; phía đông đường ven Hồ Băng Lớn
+// chạy sát quảng trường (gần nhất 28 m ở hướng 94°, rồi chạy thẳng ra theo hướng 105°) nên nhà cuối dừng ở 67°, mở tầm nhìn từ quảng trường ra hồ.
+// Nhà chính có tháp đứng thứ hai, gần chỗ cũ (-25°). Lối đi, dải đèn, trang trí, va chạm, ống khói, xe trao Yên đều tính theo VH.
+// [rộng, sâu, cao, màu, loại], thứ tự từ tây sang đông
+const VFRONT=23,VSTEP=31,VA0=-57;
+const VH=[[7,8,3.3,'#a8805c','aframe'],[9,19.8,4.4,'#c99d70','main'],[8,7.5,3.4,'#b8906a','workshop'],[8.5,8,3.6,'#c99d70','bakery'],[7.5,7.5,3.4,'#b8906a','fire']].map(([w,d,h,col,k],i)=>{const a=(VA0+i*VSTEP)*Math.PI/180,r=VFRONT+d/2,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-x,TREE.z-z);return {a,r,x,z,ry,w,d,h,col,k}});
 const CHIMNEYS=[];/* miệng ống khói 5 nhà trên tuyến xe trao Yên */
 const VRING=19,VPATH=[Array.from({length:49},(_,i)=>[TREE.x+Math.cos(i/48*Math.PI*2)*VRING,TREE.z+Math.sin(i/48*Math.PI*2)*VRING]),
   ...VH.map(v=>{const dx=Math.sin(v.ry)*(v.d/2+.6),dz=Math.cos(v.ry)*(v.d/2+.6);return [[v.x+dx,v.z+dz],[TREE.x+Math.sin(v.a)*VRING,TREE.z-Math.cos(v.a)*VRING]]})];
@@ -1263,7 +1268,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   // phát xong bay một vòng lớn quanh Xứ Yên rồi hạ xuống sân trước Nhà Mái Cỏ (tư gia). Xe đổi hướng từ từ, có giới hạn tốc độ quay.
   const homeLand=()=>{const c=Math.cos(HOME.ry),sn=Math.sin(HOME.ry),w=(lx,lz)=>[HOME.x+lx*c+lz*sn,HOME.z-lx*sn+lz*c];return {land:w(9.5,1.2),app:w(26,1.2),out:w(8,3.4)}};
   const flyPath=(wps)=>{const cv=new THREE.CatmullRomCurve3(wps,false,'centripetal'),N=(wps.length-1)*24,pts=[],cum=[0];for(let i=0;i<=N;i++){const q=cv.getPoint(i/N);q.y=Math.max(q.y,H(q.x,q.z)+(i===0||i===N?0:1.2));pts.push(q);if(i)cum.push(cum[i-1]+q.distanceTo(pts[i-1]))}return {pts,cum,tot:cum[N],at:d=>{d=Math.max(0,Math.min(cum[N],d));let a=0,b=N;while(b-a>1){const m=(a+b)>>1;if(cum[m]<=d)a=m;else b=m}const t=(d-cum[a])/((cum[b]-cum[a])||1);return pts[a].clone().lerp(pts[b],t)},wpD:k=>cum[Math.min(N,k*24)]}};
-  const santaStart=()=>{const ang=c=>Math.atan2(c.z-TREE.z,c.x-TREE.x),rad=c=>Math.hypot(c.x-TREE.x,c.z-TREE.z),inner=CHIMNEYS.filter(c=>rad(c)<30).sort((a,b)=>ang(a)-ang(b)),outer=CHIMNEYS.filter(c=>rad(c)>=30).sort((a,b)=>ang(a)-ang(b)),order=[...inner,...outer];
+  const santaStart=()=>{const ang=c=>Math.atan2(c.z-TREE.z,c.x-TREE.x),rad=c=>Math.hypot(c.x-TREE.x,c.z-TREE.z),inner=CHIMNEYS.filter(c=>rad(c)<VFRONT+12).sort((a,b)=>ang(a)-ang(b)),outer=CHIMNEYS.filter(c=>rad(c)>=VFRONT+12).sort((a,b)=>ang(a)-ang(b)),order=[...inner,...outer];
     const y0=H(SP.x,SP.z)+.02,park=new THREE.Vector3(SP.x,y0,SP.z),fw=[Math.sin(SP.ry),Math.cos(SP.ry)],wps=[park,new THREE.Vector3(SP.x+fw[0]*8,y0+3,SP.z+fw[1]*8),new THREE.Vector3(SP.x+fw[0]*20,y0+12,SP.z+fw[1]*20)],stopK=[];
     let prev=null;for(const c of order){const dx=c.x-TREE.x,dz=c.z-TREE.z,l=Math.hypot(dx,dz)||1,sp=new THREE.Vector3(c.x+dx/l*3.4,c.y+1.6,c.z+dz/l*3.4);
       if(prev){const a0=Math.atan2(prev.z-TREE.z,prev.x-TREE.x),a1=Math.atan2(sp.z-TREE.z,sp.x-TREE.x);let da=a1-a0;da=Math.atan2(Math.sin(da),Math.cos(da));const am=a0+da/2,rm=(Math.hypot(prev.x-TREE.x,prev.z-TREE.z)+Math.hypot(sp.x-TREE.x,sp.z-TREE.z))/2+2;wps.push(new THREE.Vector3(TREE.x+Math.cos(am)*rm,Math.max(prev.y,sp.y)+3.5,TREE.z+Math.sin(am)*rm))}/* điểm giữa hai nhà nằm trên vòng cung, cao hơn mái: bay vòng theo dãy nhà */
@@ -1563,7 +1568,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const labels=[];
   function signTex(t1,t2){const c=document.createElement('canvas');c.width=512;c.height=180;const g=c.getContext('2d');g.fillStyle='rgba(14,22,36,.72)';g.beginPath();if(g.roundRect)g.roundRect(8,8,496,164,40);else g.rect(8,8,496,164);g.fill();g.strokeStyle='rgba(214,184,120,.7)';g.lineWidth=3;g.stroke();
     g.textAlign='center';g.fillStyle='#f1e2bf';g.font='600 50px Georgia,serif';g.fillText(t1,256,90,470);g.fillStyle='#cfd8e6';g.font='28px system-ui,sans-serif';g.fillText(t2,256,138,470);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx}
-  for(const zn of ZONES){if(zn.id==='don')continue;const p={rungkinh:[...IGLOOS[1],8],lang:[12,24,9.5],hobang:[LAKE.x,LAKE.z,4],rung:[12,-40,6],vuichoi:[-34,70,7],tuanloc:[FARM.x,FARM.z-12,5],dinh:[SKI.x,SKI.z-2,12],chua:[...tw(0,0),16.5]}[zn.id];if(!p)continue;
+  for(const zn of ZONES){if(zn.id==='don')continue;const p={rungkinh:[...IGLOOS[1],8],lang:[TREE.x+Math.sin((VA0+VSTEP*1.5)*Math.PI/180)*31,TREE.z-Math.cos((VA0+VSTEP*1.5)*Math.PI/180)*31,9.5]/* nhãn khu nằm giữa nhà chính và Xưởng Quà Tặng */,hobang:[LAKE.x,LAKE.z,4],rung:[12,-40,6],vuichoi:[-34,70,7],tuanloc:[FARM.x,FARM.z-12,5],dinh:[SKI.x,SKI.z-2,12],chua:[...tw(0,0),16.5]}[zn.id];if(!p)continue;
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(zn.name.toUpperCase(),zn.note.split('.')[0].slice(0,40)),transparent:true,fog:false,depthWrite:false}));s.scale.set(4.6,1.6,1);labels.push(s);s.position.set(p[0],H(p[0],p[1])+p[2],p[1]);sc.add(s)}
 
   // ---------- tuyết rơi ----------
