@@ -134,7 +134,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
 #snowBox .sn-gr{font-size:13px;color:#d6b878;margin:10px 0 6px;font-weight:600}#snowBox .sn-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#snowBox .sn-grid.one{grid-template-columns:1fr}
 #snowBox .sn-grid button{border-radius:12px;text-align:left;font-size:13px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}#snowBox .sn-grid button span{font-size:20px}#snowBox .sn-grid button em{font-size:10px;font-style:normal;color:#9fb3c8}#snowBox .sn-grid button.on{background:rgba(197,163,111,.34);border-color:#c5a36f}
 #snowBox .sn-pvw{position:sticky;top:-12px;z-index:1;background:#0b1424;margin:0 -14px;padding:2px 14px 4px}#snowBox .sn-pv{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:12px;border:1px solid #d6b87844;background:#15243b}#snowBox .sn-grid.wear button{display:block}#snowBox .sn-grid.wear button span{font-size:16px;margin-right:5px}#snowBox .sn-grid.wear button em{display:block;margin-top:2px}#snowBox .sn-pvc{display:flex;justify-content:space-around;font-size:11px;color:#9fb3c8;margin-top:3px}
-#snowBox .sn-sw{display:flex;flex-wrap:wrap;gap:8px}#snowBox .sn-sw button{width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #ffffff44}#snowBox .sn-sw button.on{border:3px solid #f2c75c;box-shadow:0 0 0 2px #0b1424}
+#snowBox .sn-sw{display:grid;grid-template-columns:repeat(8,minmax(0,36px));gap:6px}#snowBox .sn-sw button{width:100%;height:auto;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid #ffffff44}#snowBox .sn-sw button.on{border:3px solid #f2c75c;box-shadow:0 0 0 2px #0b1424}
 #snowBox .sn-note{font-size:12px;opacity:.75;margin:10px 0 2px}#snowBox .sn-ta{width:100%;min-height:76px;box-sizing:border-box;border-radius:12px;border:1px solid #d6b87866;background:#0e1f33;color:#f5e8cc;padding:8px;font:14px/1.4 system-ui,sans-serif;resize:vertical}
 #snowBox .sn-row{display:flex;justify-content:flex-end;margin:6px 0 4px}#snowBox .sn-gold{background:#c8a96a;color:#13202c;border-color:#c8a96a;font-weight:600}
 #snowBox .sn-sheet article{border-top:1px solid #d6b87833;padding:8px 2px}#snowBox .sn-sheet article b{display:block;font-size:13px;color:#f1e2bf}#snowBox .sn-sheet article small{font-size:11px;opacity:.7}#snowBox .sn-sheet article p{margin:4px 0 0;font-size:14px}
@@ -1601,11 +1601,11 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     const lap=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),coat.material);lap.scale.set(.5,.16,.42);lap.position.set(0,.16,.12);lap.visible=false;me.add(lap);
     var setSit=on=>{const k=on?-.55:0;body.position.y=1.05+k*.8;body.scale.y=on?.7:1;coat.visible=!on;lap.visible=on;head.position.y=1.85+k;hat.position.y=1.9+k;pom.position.y=2.2+k;scarf.position.y=1.6+k;if(WEAR.cur)wearSit(on,k);else coat.visible=!on}}
   sc.add(me);
-  // ---------- Trang phục mùa đông Xứ Yên (28/11, theo bộ sưu tập người dùng gửi): Thiền phục quàng khăn ấm và 4 bộ mùa đông;
-  // mỗi bộ chọn 1 trong 6 màu chung của An Yên (Vàng, Xanh, Kem, Tím, Rêu, Hồng), màu tô vào phần chính (áo choàng, váy, áo khoác), viền lông và phụ kiện giữ màu riêng.
+  // ---------- Trang phục mùa đông Xứ Yên (28/11, theo bộ sưu tập người dùng gửi): Thiền phục quàng khăn ấm, 4 bộ mùa đông và bộ Giản Dị (29/11);
+  // mỗi bộ chọn 1 trong 8 màu chung (Vàng, Xanh, Kem, Tím, Rêu, Hồng, Đỏ, Cam nâu), màu tô vào phần chính (áo choàng, váy, áo khoác), viền lông và phụ kiện giữ màu riêng.
   // Mỗi bộ chia phần trên (hạ xuống theo đầu khi ngồi) và phần dưới (ẩn khi ngồi, thay bằng vạt áo phủ đùi) ----------
-  const WEAR_COLORS=[['Vàng','#d9b67d'],['Xanh','#90b7a5'],['Kem','#f0e5d4'],['Tím','#b5a1c7'],['Rêu','#687b48'],['Hồng','#e8a1b4']];
-  const WEAR_STYLES=[['robe','🧘','Thiền phục','quàng khăn ấm'],['amap','🧣','Ấm Áp Yên','áo choàng viền lông, váy len'],['bangtuyet','❄️','Băng Tuyết Yên','váy dài hoa tuyết, choàng voan'],['dungkhi','🛡','Dũng Khí Yên','áo choàng, áo khoác đai da'],['khampha','🎒','Khám Phá Yên','áo khoác bông, mũ len, ba lô']];
+  const WEAR_COLORS=[['Vàng','#d9b67d'],['Xanh','#90b7a5'],['Kem','#f0e5d4'],['Tím','#b5a1c7'],['Rêu','#687b48'],['Hồng','#e8a1b4'],['Đỏ','#b8322c'],['Cam nâu','#b0592f']];/* 29/11: thêm Đỏ, Cam nâu cho bộ Giản Dị */
+  const WEAR_STYLES=[['robe','🧘','Thiền phục','quàng khăn ấm'],['amap','🧣','Ấm Áp Yên','áo choàng viền lông, váy len'],['bangtuyet','❄️','Băng Tuyết Yên','váy dài hoa tuyết, choàng voan'],['dungkhi','🛡','Dũng Khí Yên','áo choàng, áo khoác đai da'],['khampha','🎒','Khám Phá Yên','áo khoác bông, mũ len, ba lô'],['giandi','🧥','Giản Dị Yên','áo khoác trơn, mũ len, quần sẫm']];
   const WEAR={cur:null,st:{},mats:[]};
   function wearBuild(){const FUR='#f4f1ea',BOOT='#7a5234',mixW=(c,k)=>'#'+new THREE.Color(c).lerp(new THREE.Color('#ffffff'),k).getHexString(),dk=(c,k)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString();
     const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})),lathe=(pts,seg,p0,pl)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg||24,p0||0,pl||Math.PI*2);
@@ -1654,7 +1654,12 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       add(s.up,TOR(.24,.09),blue,0,1.63,0,1,1,1,Math.PI/2);add(s.up,BX,blue,-.13,1.4,.27,.14,.38,.06,.1,0,-.06);
       add(s.up,new THREE.SphereGeometry(.275,14,8,0,Math.PI*2,0,Math.PI/2),navy,0,1.9,0,1,1.05,1);add(s.up,TOR(.265,.05),blue,0,1.93,0,1,1,1,Math.PI/2);add(s.up,SPH,wt,0,2.22,0,.09,.09,.09);flake(s.up,.27,2.04,0,.1,wt);
       add(s.up,BX,br,0,1.15,-.42,.42,.5,.2);add(s.up,BX,mat('#6b4628'),0,1.05,-.53,.3,.2,.04);add(s.up,CYL,mat('#9a7a56'),0,1.46,-.42,.1,.5,.1,0,0,Math.PI/2);for(const sx of [-1,1])add(s.up,BX,mat('#5e3e28'),sx*.16,1.2,-.3,.04,.5,.03);
-      mitt(s.up,'#4a5a86');legs(s.low,'#3e4a5e',false);for(const sx of [-1,1])add(s.low,BX,mat('#334056'),sx*.25,.4,0,.04,.14,.12)}}
+      mitt(s.up,'#4a5a86');legs(s.low,'#3e4a5e',false);for(const sx of [-1,1])add(s.low,BX,mat('#334056'),sx*.25,.4,0,.04,.14,.12)}
+    // Giản Dị Yên (29/11, theo dáng người trượt băng làm cảnh): áo khoác mùa đông trơn màu dài qua hông, cổ áo đứng, mũ len đỏ có vành gấp, quần sẫm, giày sẫm. Không hoạ tiết
+    {const s=mk('giandi',{body:c=>c,lap:()=>'#2b3440'}),mc=mat('#b8322c',{side:THREE.DoubleSide}),mc2=mat('#a02c27'),hat=mat('#8c2f2a'),hb=mat('#7a2824'),pant=mat('#2b3440'),shoe=mat('#22262e');s.main.push([mc,0],[mc2,-.12]);
+      add(s.low,new THREE.Mesh(lathe([[.45,.5],[.4,.85],[.36,1.2]],24)).geometry,mc,0,0,0,1,1,1);add(s.up,TOR(.29,.07),mc2,0,1.6,0,1,1,1,Math.PI/2);
+      add(s.up,new THREE.SphereGeometry(.28,14,8,0,Math.PI*2,0,Math.PI/2),hat,0,1.9,0,1,1.08,1);add(s.up,TOR(.27,.055),hb,0,1.93,0,1,1,1,Math.PI/2);
+      mitt(s.up,'#3a3230');for(const sx of [-.14,.14]){add(s.low,CYL,pant,sx,.32,0,.11,.62,.11);add(s.low,BX,shoe,sx,.04,.06,.18,.08,.28)}}}
   function wearApply(style,color){if(!WEAR.st.robe)wearBuild();const s=WEAR.st[style]||WEAR.st.robe,P2=meParts;WEAR.cur=s;for(const k in WEAR.st){const q=WEAR.st[k];q.up.visible=q===s;q.low.visible=q===s&&!WEAR.sit}
     P2.body.material.color.set(s.body(color));P2.coat.material.color.set(s.lap(color));const base=!!s.base;P2.coat.visible=base&&!WEAR.sit;P2.hat.visible=base;P2.pom.visible=base;P2.scarf.visible=false;
     for(const [m,k] of s.main){const c=new THREE.Color(color);if(k>0)c.lerp(new THREE.Color('#ffffff'),k);else if(k<0)c.multiplyScalar(1+k);m.color.copy(c)}}
@@ -2285,7 +2290,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       for(let k=0;k<12&&blocked(x,z);k++){x+=Math.cos(k)*1.2;z+=Math.sin(k)*1.2}P.x=x;P.z=z;P.dest=null;first=true;
       if(st){near=STATIONS.find(o=>o.id===st);setTimeout(()=>{near=STATIONS.find(o=>o.id===st);act()},350)}else caption(label+' · hoạt động này đang được dựng, sắp mở. Bạn cứ dạo quanh đây nhé.',6000)};
     const renderAct=()=>head('Hôm nay, bạn cần gì?')+ACTS.map(([g,list],gi)=>'<div class="sn-gr">'+g+'</div><div class="sn-grid">'+list.map((a,ai)=>'<button type="button" data-ac="'+gi+','+ai+'"><span>'+a[1]+'</span>'+a[2]+(a[3]?'':'<em>sắp mở</em>')+'</button>').join('')+'</div>').join('');
-    // Trang phục mùa đông: chọn kiểu (Thiền phục và 4 bộ mùa đông) và 1 trong 6 màu chung; lưu trên máy
+    // Trang phục mùa đông: chọn kiểu (Thiền phục, 4 bộ mùa đông và bộ Giản Dị) và 1 trong 8 màu chung; lưu trên máy
     const OUT_KEY='xuyen-outfit';
     let outfit={style:'robe',color:WEAR_COLORS.some(c=>c[1]===prof.color)?prof.color:'#687b48'};try{const o=JSON.parse(localStorage.getItem(OUT_KEY)||'{}');if(WEAR_STYLES.some(w=>w[0]===o.style))outfit.style=o.style;if(WEAR_COLORS.some(c=>c[1]===o.color))outfit.color=o.color}catch(e){}
     const applyOutfit=()=>{wearApply(outfit.style,outfit.color);try{localStorage.setItem(OUT_KEY,JSON.stringify({style:outfit.style,color:outfit.color,hat:'#efe6d6',scarf:outfit.color}))}catch(e){}};applyOutfit();
