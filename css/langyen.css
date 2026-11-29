@@ -645,18 +645,22 @@ body.room-open .yen-hint{display:none}
 .rm-guide:empty{display:none}
 .rm-drawer .rm-panel button{margin:3px 4px 3px 0}
 #roomBox.niem-quiet:not(.peek) .rm-info{opacity:0;pointer-events:none}
-/* 29/11: hàng logo Bạn đồng hành dưới các liên kết Kết nối với nhau; nhỏ, nhã, bấm vào thì tới gian hàng ở hội chợ Xứ Yên */
-.dock .sponsor-row{flex-basis:100%;width:100%;grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 2px}
+/* 29/11: hàng Giáng sinh an lành dưới Kết nối với nhau: nút vuông như các nút khác (Viết ước nguyện, Gửi lời chúc, 4 Bạn đồng hành); bấm thì vào thẳng chỗ đó ở Xứ Yên */
+.dock .sponsor-row{flex-basis:100%;width:100%;grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 2px}
 .dock .sponsor-row .sponsor-cap{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#d6b878;opacity:.85}
-.dock .sponsor-logos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.dock .sponsor-logos button{display:inline-flex;flex-direction:row;flex:none;align-items:center;justify-content:center;gap:5px;height:38px;min-width:0;max-width:none;width:auto;padding:0 16px;font-size:13px;border-radius:999px;background:#f3ead8;border:1px solid #d6b87899;box-shadow:0 4px 10px #0004;cursor:pointer;opacity:.92;transition:opacity .2s,transform .2s}
-.dock .sponsor-logos button:hover,.dock .sponsor-logos button:focus-visible{background:#fbf4e4;opacity:1;transform:translateY(-1px)}
-.dock .sponsor-logos button.dk,.dock .sponsor-logos button.dk:hover{background:#2f5a40}
-.dock .sponsor-logos img{display:block;width:auto;height:24px}
-.dock .sponsor-logos [data-booth="rice"] img{height:24px}
-.dock .sponsor-logos [data-booth="pines"] img{height:24px}
-.dock .sponsor-logos [data-booth="pines"] img.sp-chu{height:17px}
-.dock .sponsor-logos .sp-word{font:600 13px/1 Georgia,"Times New Roman",serif;letter-spacing:2.5px;color:#6a4428;white-space:nowrap}
+.dock .sponsor-logos{display:grid;grid-template-columns:repeat(6,128px);gap:12px;justify-content:center;width:100%}
+.dock .sponsor-logos button{flex:none;min-width:0;max-width:none;width:auto;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:10px 4px;background:#0a302a8c;border:1px solid #dfc38966;color:#f4e8d0;font-size:14px;cursor:pointer}
+.dock .sponsor-logos button:hover{background:#235347b3}
+.dock .sponsor-logos b{font-weight:400;line-height:1.2;text-align:center}
+.dock .sponsor-logos .sp-ic{font-size:27px;line-height:1}
+.dock .sponsor-logos .sp-lg{display:flex;align-items:center;justify-content:center;gap:3px;height:32px;padding:0 6px;border-radius:9px;background:#f3ead8;max-width:100%;box-sizing:border-box}
+.dock .sponsor-logos .sp-lg.dk{background:#2f5a40;border:1px solid #d6b87899}
+.dock .sponsor-logos img{display:block;width:auto;height:20px;max-width:100%}
+.dock .sponsor-logos [data-booth="pottery"] img{height:22px}
+.dock .sponsor-logos [data-booth="pines"] img{height:20px}
+.dock .sponsor-logos [data-booth="pines"] img.sp-chu{height:13px}
+.dock .sponsor-logos .sp-word{font:600 10.5px/1 Georgia,"Times New Roman",serif;letter-spacing:1.3px;color:#6a4428;white-space:nowrap}
 html.lite .sponsor-row{display:none}
-@media(max-width:600px){.dock .sponsor-logos{gap:6px;flex-wrap:nowrap}.dock .sponsor-logos button{height:30px;padding:0 9px}.dock .sponsor-logos img{height:16px}.dock .sponsor-logos [data-booth="rice"] img,.dock .sponsor-logos [data-booth="pines"] img{height:18px}.dock .sponsor-logos [data-booth="pines"] img.sp-chu{height:12px}.dock .sponsor-logos .sp-word{font-size:10px;letter-spacing:1.2px}.dock .sponsor-row .sponsor-cap{font-size:10px;letter-spacing:2px}}
-@media(max-width:350px){.dock .sponsor-logos{flex-wrap:wrap}}
+@media(max-width:860px){.dock .sponsor-logos{grid-template-columns:repeat(3,minmax(0,128px))}}
+@media(max-width:760px){.dock .sponsor-logos button{background:linear-gradient(180deg,#2f5b3f,#1b3f2e);border:1.5px solid #d6b878;border-radius:18px;box-shadow:inset 0 1px 0 #ffffff2e,inset 0 0 14px #e3c27f22,0 8px 18px #0007;color:#f6ecd2;font-size:15px}}
+@media(max-width:600px){.dock .sponsor-logos{grid-template-columns:repeat(3,1fr);gap:9px}.dock .sponsor-logos button{height:88px;font-size:14px}.dock .sponsor-row .sponsor-cap{font-size:10px;letter-spacing:2px}}
