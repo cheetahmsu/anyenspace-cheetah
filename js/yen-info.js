@@ -41,6 +41,7 @@
     if(!k||done)return;
     if(k==='room'){if(typeof YenInfo.roomIdle==='function'&&now-Math.max(ctxT,lastTap)>IDLE_MS){done=true;YenInfo.roomIdle()}return}
     if(dr.classList.contains('open'))return;
+    if(k==='snow'&&typeof window.__snowMode==='function'&&window.__snowMode()!=='walk'){ctxT=now;return}
     const wait=first?FIRST_MS:IDLE_MS;if(now-Math.max(ctxT,first?0:lastTap)>wait&&!capOn()){done=true;markSeen(k);hint(PLACES[k].g.join(' · '))}},1000);
   window.YenInfo={hint,open:()=>setOpen(true),close:()=>setOpen(false),place,roomIdle:null};
 })();
