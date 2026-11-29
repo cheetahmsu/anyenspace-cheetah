@@ -1,7 +1,7 @@
 /* LÀNG YÊN · nút ⓘ và bảng thông tin dùng chung cho cả ba bản đồ (Rừng Yên, Vịnh Yên, Xứ Yên) và trong các nhà.
    28/11: mọi hoạt động đều bắt đầu bằng cách chạm vào đồ vật, ngôi nhà, mặt đất trên bản đồ; bảng thông tin chỉ để đọc.
    - Nút chữ i trong vòng tròn: bấm mới hiện bảng, bảng trượt từ bên phải sang; nút mũi tên ở mép trái bảng để đóng (đẩy bảng về lại bên phải).
-   - Gợi ý tự tắt: lần đầu tới một nơi, hoặc khi người chơi đứng yên chưa chạm gì một lúc, hiện một dòng nhắc nhẹ rồi tự tắt. */
+   - Gợi ý tự tắt: chỉ lần đầu tới mỗi bản đồ, hiện một dòng ngắn rồi tự tắt, sau đó không hiện nữa (nhớ trên máy). Hướng dẫn đầy đủ ở nút chữ i. */
 (function(){
   if(window.YenInfo)return;
   const PLACES={
@@ -11,7 +11,8 @@
     snow:{t:'Xứ Yên',p:'Làng tuyết mùa Giáng sinh: hồ băng, vòng đu quay, trang trại tuần lộc và husky.',g:['Chạm mặt tuyết để đi tới','Chạm ngôi nhà, gian hàng để đi tới trước, chạm lần nữa để bắt đầu','Chạm xe để lên xe','Chạm cây thông lớn để gửi lời chúc cho người thương, cây thông ước nguyện giữa hội chợ để ghi mơ ước đêm Giáng sinh, bãi tuyết để đắp người tuyết, sân băng để trượt','Ngồi bên đống lửa để viết và thả điều muốn buông, lên Nhà Ấm trên đỉnh núi uống ly ấm, vào Rạp Xiếc xem bóng thở']}
   };
   const VIEW=['Kéo để nhìn quanh','Chụm hai ngón hoặc lăn chuột để phóng to, thu nhỏ','Chạm đúp để lại gần hoặc ra xa'];
-  const FIRST_MS=4000,IDLE_MS=15000,HINT_MS=6000;/* lần đầu tới nơi mới: nhắc sau 4 giây; những lần sau: chỉ nhắc khi 15 giây chưa chạm gì; dòng nhắc tự tắt sau 6 giây */
+  const FIRST_MS=4000,IDLE_MS=15000,HINT_MS=6000;/* lần đầu tới một bản đồ: nhắc một dòng ngắn sau 4 giây rồi thôi; trong nhà: nhắc khi 15 giây chưa chạm gì; dòng nhắc tự tắt sau 6 giây */
+  const SHORT='Chạm chỗ nào để đi chỗ đó, kéo để xoay';
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const B=document.body;
   const btn=document.createElement('button');btn.type='button';btn.id='yenInfoBtn';btn.className='yen-info-btn';btn.hidden=true;btn.setAttribute('aria-label','Thông tin');btn.setAttribute('aria-expanded','false');btn.textContent='i';
@@ -42,6 +43,7 @@
     if(k==='room'){if(typeof YenInfo.roomIdle==='function'&&now-Math.max(ctxT,lastTap)>IDLE_MS){done=true;YenInfo.roomIdle()}return}
     if(dr.classList.contains('open'))return;
     if(k==='snow'&&typeof window.__snowMode==='function'&&window.__snowMode()!=='walk'){ctxT=now;return}
-    const wait=first?FIRST_MS:IDLE_MS;if(now-Math.max(ctxT,first?0:lastTap)>wait&&!capOn()){done=true;markSeen(k);hint(PLACES[k].g.join(' · '))}},1000);
+    if(!first){done=true;return}/* 29/11 (người dùng dặn): chỉ nhắc một dòng ngắn ở lần đầu vào mỗi bản đồ, sau đó không nhắc nữa; cần thì bấm chữ i xem hướng dẫn đầy đủ */
+    if(now-ctxT>FIRST_MS&&!capOn()){done=true;markSeen(k);hint(SHORT)}},1000);
   window.YenInfo={hint,open:()=>setOpen(true),close:()=>setOpen(false),place,roomIdle:null};
 })();
