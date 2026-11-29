@@ -167,6 +167,11 @@
       try{let {data,error}=await client.rpc('anyen_booth_complete',{p_booth:booth});
         if(error&&/does not exist|Could not find/i.test(error.message||'')){const r2=await client.rpc('anyen_booth_visit',{p_booth:booth});return{status:r2.error?'error':'visited'}}
         if(error)return{status:'error'};if(data&&data.status==='awarded')load();return data||{status:'error'}}catch(e){return{status:'error'}}},
+    // gian PINES: gửi câu trả lời một chiếc lá về cho nhà tài trợ (chỉ kèm tên hiển thị, không email). Trả về {status, count}
+    async boothAnswer(booth,item,question,answer){const u=await emailUser();if(!u)return{status:'login'};
+      try{const {data,error}=await client.rpc('anyen_booth_answer',{p_booth:booth,p_item:item,p_question:question,p_answer:answer});
+        if(error&&/does not exist|Could not find/i.test(error.message||''))return{status:'missing'};
+        if(error)return{status:'error'};return data||{status:'error'}}catch(e){return{status:'error'}}},
     async showPending(){await load();const g=gifts.find(x=>x.status==='pending');if(g){const w=document.getElementById('qgsScene');if(w)w.remove();scene(g)}},
     async boothVisit(booth){const u=await emailUser();if(!u)return false;try{const {data,error}=await client.rpc('anyen_booth_visit',{p_booth:booth});return !error&&data===true}catch(e){return false}},
     async loggedIn(){return !!(await emailUser())}

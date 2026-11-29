@@ -129,5 +129,25 @@
     const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/send-sponsor-invite',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:cfg.publishableKey||''},body:JSON.stringify({email})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Chưa gửi được thư mời. Hàm gửi thư mời có thể chưa được cài trên máy chủ này.');return true;
   }
-  window.anyenGiftUI={stock,award,recipients,campaign,invite,errText};
+  // nhà tài trợ: lời người chơi gửi gian của mình (gian PINES: câu trả lời ở các chiếc lá). Chỉ tên hiển thị, không email.
+  async function answers(host,c){
+    style();host.replaceChildren();
+    let r;try{r=await call(c,'anyen_sponsor_booth_answers')}catch(e){const m=errText(e);if(/chưa được gắn|Chưa có chức năng|does not exist|Could not find/i.test(m)){host.hidden=true;return}host.append(el('p','qg-msg',m));return}
+    host.hidden=false;
+    const f=el('div','qg-row');f.append(el('h4','','💬 Lời người chơi gửi gian của bạn'));
+    if(!r||!r.length){f.append(el('p','qg-mut','Chưa có lời nào. Khi người chơi viết ở các chiếc lá trong gian của bạn, lời của họ sẽ hiện ở đây.'));host.append(f);return}
+    const by=new Map();r.forEach(x=>{if(!by.has(x.player))by.set(x.player,{name:x.name,at:x.at,list:[]});by.get(x.player).list.push(x)});
+    f.append(el('p','qg-mut',by.size+' người chơi · '+r.length+' câu trả lời. Người chơi đã được báo trước rằng lời của họ được gửi tới bạn, kèm tên hiển thị, không kèm email.'));
+    by.forEach(p=>{const d=el('div');d.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid rgba(230,200,142,.2)';
+      d.append(el('b','',p.name));d.append(el('span','qg-mut',' · '+dt(p.at)));
+      p.list.slice().sort((a,b)=>a.item-b.item).forEach(x=>{const q=el('p','qg-mut',x.question);q.style.margin='8px 0 2px';const a=el('p','',x.answer);a.style.cssText='margin:0;white-space:pre-wrap';d.append(q,a)});
+      f.append(d)});
+    const a=el('div','qg-acts');a.append(b('⬇ Xuất Excel','p',()=>{
+      const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+      const rows=[['Người chơi','Câu hỏi','Câu trả lời','Thời gian']].concat(r.map(x=>[x.name,x.question,x.answer,dt(x.at)]));
+      const csv='﻿'+rows.map(z=>z.map(q).join(',')).join('\r\n');
+      const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const l=el('a');l.href=u;l.download='loi-nguoi-choi.csv';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}));
+    f.append(a);host.append(f);
+  }
+  window.anyenGiftUI={stock,award,recipients,campaign,invite,errText,answers};
 })();

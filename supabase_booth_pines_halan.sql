@@ -1,6 +1,6 @@
 -- LÀNG YÊN · Gian PINES và gian Halan Cham ở Hội Chợ Giáng Sinh Xứ Yên (29/11/2026).
 -- Cho phép hai gian 'pines' (PINES) và 'pottery' (Halan Cham) ghi nhận người đã làm trọn hoạt động, tự trao quà của nhà tài trợ vào Túi An Yên,
--- và cho admin gắn hai gian này cho nhà tài trợ. PINES: chạm và trả lời một chiếc lá. Halan Cham: nặn xong một món gốm (gốm mộc đã khô) ở Nhà Chạm khi đi từ gian hàng sang.
+-- và cho admin gắn hai gian này cho nhà tài trợ. PINES: viết đủ 3 chiếc lá (xem supabase_booth_answers.sql). Halan Cham: nặn xong một món gốm (gốm mộc đã khô) ở Nhà Chạm khi đi từ gian hàng sang.
 -- Cần chạy supabase_gifts.sql trước. Dán toàn bộ vào Supabase → SQL Editor → Run, ở cả dự án chính và dự án thử. Chạy lại nhiều lần vẫn an toàn.
 
 alter table public.anyen_sponsors drop constraint if exists anyen_sponsors_booth;

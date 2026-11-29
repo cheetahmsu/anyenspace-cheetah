@@ -165,6 +165,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 <h2 style="font-size:20px;margin-top:0">🎁 Kho quà Giáng sinh</h2>
 <p class="sub">Thêm món quà: loại quà, mô tả, cách nhận, số lượng và mã e-voucher (nếu có). Khi người chơi bấm nhận quà, thông tin món quà và cách nhận được gửi về email của họ.</p>
 <div id="gStock"></div>
+<div id="gAnswers" hidden></div>
 <p class="note">Người chơi làm trọn hoạt động ở gian hàng của bạn ở Hội Chợ Xứ Yên sẽ tự nhận một món quà còn trong kho vào Túi An Yên, nếu email của họ chưa giữ món quà nào. Mỗi người nhận tối đa một món từ bạn. Bấm "Danh sách đã tặng" ở từng món để xem tên người chơi và trạng thái (chưa nhận, đã nhận), và xuất ra Excel. Làng Yên không chia sẻ email người chơi.</p>
 <p class="note">Lưu ý: mỗi email nhận một món, nhưng một người có thể dùng nhiều email để nhận nhiều lần. Làng Yên không chặn việc này. Nếu bạn không muốn một người nhận nhiều lần, hãy ghi điều kiện trong phần "Cách nhận quà" (ví dụ mỗi số điện thoại hoặc mỗi địa chỉ giao hàng chỉ dùng một mã) và kiểm tra khi người chơi đến nhận.</p>
 </div>
@@ -199,7 +200,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/qua-quan-ly.js?v=130eec07"></script>
+<script src="js/qua-quan-ly.js?v=eca0f774"></script>
 <script>
 (function(){
 'use strict';
@@ -357,7 +358,7 @@ async function loadSponsor(){
  /* chưa đăng ký: thu gọn, bấm nút mới mở ô nhập; vào từ link nhà tài trợ thì mở sẵn */
  var open=!!sponsor||want;$('#spFields').hidden=$('#spFields').hidden||!open;f.dataset.open=open?'1':'';
  f.hidden=false;msg('#spMsg');
- var g=$('#pGifts');g.hidden=st!=='approved';if(st==='approved'&&window.anyenGiftUI){window.anyenGiftUI.stock($('#gStock'),client,{admin:false})}
+ var g=$('#pGifts');g.hidden=st!=='approved';if(st==='approved'&&window.anyenGiftUI){window.anyenGiftUI.stock($('#gStock'),client,{admin:false});if(window.anyenGiftUI.answers)window.anyenGiftUI.answers($('#gAnswers'),client)}
  if(want&&!sponsor)setTimeout(function(){f.scrollIntoView({behavior:'smooth',block:'start'})},200);
 }
 $('#pSponsor').addEventListener('submit',async function(e){e.preventDefault();
