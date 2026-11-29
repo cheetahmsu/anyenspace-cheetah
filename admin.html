@@ -80,6 +80,8 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 <button data-t="therapists" role="tab">Nhà trị liệu</button>
 <button data-t="members" role="tab">Thành viên</button>
 <button data-t="sponsors" role="tab">Nhà tài trợ</button>
+<button data-t="greets" role="tab">Lời chúc</button>
+<button data-t="wishes" role="tab">Ước nguyện</button>
 <button data-t="admins" role="tab">Admin</button>
 <button data-t="log" role="tab">Nhật ký</button>
 </div>
@@ -107,7 +109,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-var cfg=window.ANYEN_CONFIG||{},client=null,cur='pending',me=null;
+var cfg=window.ANYEN_CONFIG||{},client=null,cur='pending',me=null,gStar=false;
 function show(id){$$('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+id)})}
 function msg(type,text){var el=$('#aMsg');el.className='msg'+(type?' '+type:'');el.textContent=text||''}
 function err(e){return (e&&e.message)||String(e||'Có lỗi xảy ra')}
@@ -178,6 +180,26 @@ async function load(){
    var sp=await rpc('anyen_admin_list_sponsors',{p_filter:'all'});
    if(!sp.length)return emptyMsg('Chưa có nhà tài trợ nào.');
    sp.forEach(function(p){L.appendChild(sponsorCard(p))});return;
+  }
+  if(cur==='greets'){/* Cây thông lời chúc ở Xứ Yên: lời chúc người chơi gửi người thương. Đánh dấu để chọn trao quà sau mùa lễ hội (người chơi không được báo trước) */
+   var gb=el('div','acts');gb.appendChild(btn(gStar?'Xem tất cả':'Chỉ xem đã đánh dấu','',function(){gStar=!gStar;load()}));L.appendChild(gb);
+   var gr;try{gr=await rpc('anyen_admin_list_greetings',{p_starred:gStar,p_limit:1000})}catch(e){return emptyMsg('Chưa đọc được lời chúc. Hãy chạy supabase_greetings.sql trong Supabase SQL Editor.')}
+   if(!gr.length)return emptyMsg(gStar?'Chưa đánh dấu lời chúc nào.':'Chưa có lời chúc nào.');
+   L.appendChild(el('p','note',gr.length+' lời chúc'+(gStar?' đã đánh dấu':'')+', mới nhất ở trên.'));
+   gr.forEach(function(g){var d=el('div','row');d.appendChild(el('h3','',(g.starred?'★ ':'')+'“'+g.pick+'”'+(g.to_name?' gửi '+g.to_name:'')));
+    if(g.message)d.appendChild(el('p','',g.message));
+    d.appendChild(el('div','em','Người gửi: '+(g.display_name||g.name||'Khách Yên')+(g.email?' · '+g.email:' · khách, chưa đăng nhập email')));
+    d.appendChild(el('div','em',fmt(g.created_at)));
+    var ac=el('div','acts');ac.appendChild(btn(g.starred?'Bỏ đánh dấu':'☆ Đánh dấu chọn',g.starred?'':'pri',function(){act(function(){return rpc('anyen_admin_star_greeting',{p_id:g.id,p_on:!g.starred})},g.starred?'Đã bỏ đánh dấu.':'Đã đánh dấu.')}));d.appendChild(ac);L.appendChild(d)});return;
+  }
+  if(cur==='wishes'){/* Cây thông ước nguyện ở hội chợ Xứ Yên: ước nguyện của người chơi đã đăng nhập bằng email, để tặng quà từ kho quà Làng Yên */
+   var ws;try{ws=await rpc('anyen_admin_list_wishes',{p_filter:'all'})}catch(e){return emptyMsg('Chưa đọc được ước nguyện. Hãy chạy supabase_gifts.sql trong Supabase SQL Editor.')}
+   if(!ws.length)return emptyMsg('Chưa có ước nguyện nào.');
+   var WS={pending:'Chờ tặng quà',approved:'Đã tặng quà',declined:'Không tặng'};
+   L.appendChild(el('p','note',ws.length+' ước nguyện. Mỗi tài khoản giữ một ước nguyện mới nhất.'));
+   ws.forEach(function(w){var d=el('div','row');d.appendChild(el('h3','',w.wish));d.appendChild(el('div','em',(w.display_name||'(chưa đặt tên)')+' · '+(w.email||'')));
+    var b=el('div');b.appendChild(el('span','bd'+(w.status==='approved'?' g':w.status==='declined'?' r':''),WS[w.status]||w.status));if(w.holding)b.appendChild(el('span','bd g',w.holding.gift+' · '+w.holding.giver));d.appendChild(b);
+    d.appendChild(el('div','em','Cập nhật: '+fmt(w.updated_at)));L.appendChild(d)});return;
   }
   if(cur==='log'){
    var lg=await rpc('anyen_admin_list_log',{p_limit:80});
