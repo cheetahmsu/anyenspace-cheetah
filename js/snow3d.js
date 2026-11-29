@@ -2468,7 +2468,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       // ai đó đang đi cáp treo mà mình không đi: cáp chạy theo cabin của họ, thấy họ ngồi đúng trong cabin
       if(gondFollow){GOND.off+=(gondFollow.o-GOND.off)*Math.min(1,dt*4);GOND.place()}}
     let decT=0;function decor(){const nw=performance.now(),dt=decT?Math.min(.5,(nw-decT)/1000):0;decT=nw;/* đo theo giờ thật để máy chậm vẫn mờ dần đúng 1–2 giây */const free=Math.max(0,SKATERS.length-realSkaters());SKATERS.forEach((g,i)=>fade(g,i<free?1:0,dt));const busy=slopeBusy();for(const g of SKIERS)fade(g,busy?0:1,dt)}
-    return {inVenue:()=>S.st==='in',remoteIds:()=>new Set(S.st==='in'||S.st==='wait'?S.remote.keys():[]),buildAvatar:build,waiting:()=>S.st==='wait'||!!S.skiQ,gate,tick,avoid,freeSpot,decor,leave,state:()=>({v:S.v,st:S.st,me:S.me,people:S.people.length,remote:[...S.remote.keys()],skiQ:S.skiQ,skiRun:S.skiRun,decor:SKATERS.map(g=>+(g.userData.k??1).toFixed(2)),skiers:SKIERS.map(g=>+(g.userData.k??1).toFixed(2))})};
+    return {walkers:()=>{const o=[];if(S.st==='in'||S.st==='wait')for(const r of S.remote.values())if(r.m==='w'&&r.g&&r.g.visible&&Number.isFinite(r.x))o.push([r.x,r.z]);return o},inVenue:()=>S.st==='in',remoteIds:()=>new Set(S.st==='in'||S.st==='wait'?S.remote.keys():[]),buildAvatar:build,waiting:()=>S.st==='wait'||!!S.skiQ,gate,tick,avoid,freeSpot,decor,leave,state:()=>({v:S.v,st:S.st,me:S.me,people:S.people.length,remote:[...S.remote.keys()],skiQ:S.skiQ,skiRun:S.skiRun,decor:SKATERS.map(g=>+(g.userData.k??1).toFixed(2)),skiers:SKIERS.map(g=>+(g.userData.k??1).toFixed(2))})};
   })();
   snowCleanup.push(()=>CUNG.leave(true));window.__cung=CUNG.state;
   // ---------- 29/11 (người dùng dặn): Trong Xứ Yên mọi người đều nhìn thấy nhau, trừ khi đang tham gia hoạt động ----------
@@ -2478,7 +2478,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   // Không giới hạn số người vào kênh, nhưng chỉ vẽ tối đa 24 người gần mình nhất trong bán kính 110 m (dựng dần từng người) để điện thoại yếu vẫn mượt.
   // Nhân vật đặt thẳng vào cảnh, không thuộc ô bản đồ nào nên không ảnh hưởng cơ chế tải bản đồ theo từng khu. Chưa chạy SQL thì kênh chưa mở được: thử lại vài lần rồi thôi, không báo lỗi.
   const XUYEN=(()=>{const TOPIC='anyen:room:xuyen',MAXDRAW=24,NEAR=110;
-    const S={c:null,ch:null,me:null,peers:new Map(),joined:false,fails:0,retry:0,lastSend:0,lastKey:'',px:0,pz:0,pt:0,away:null,outKey:'',beat:0,builds:0};
+    const S={c:null,ch:null,me:null,peers:new Map(),joined:false,fails:0,retry:0,lastSend:0,lastKey:'',px:0,pz:0,pt:0,away:null,outKey:'',beat:0,builds:0,lx:NaN,lz:NaN};
     const clean=n=>String(n||'Khách Làng Yên').replace(/[<>]/g,'').slice(0,24)||'Khách Làng Yên';
     const myName=()=>{try{return clean((JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}')||{}).name)}catch(e){return 'Khách Làng Yên'}};
     const outfit=()=>{try{const o=JSON.parse(localStorage.getItem('xuyen-outfit')||'{}');return {sty:WEAR_STYLES.some(w=>w[0]===o.style)?o.style:'robe',col:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#687b48'}}catch(e){return {sty:'robe',col:'#687b48'}}};
@@ -2500,7 +2500,18 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       for(const id of [...S.peers.keys()])if(!seen.has(id))drop(id)}
     function onMove(m){const r=S.peers.get(String(m.id||''));if(!r)return;const x=num(m.x,-260,260),z=num(m.z,-260,260);if(x==null||z==null)return;r.tx=x;r.tz=z;r.ta=num(m.a,-20,20)||0;r.vx=num(m.vx,-12,12)||0;r.vz=num(m.vz,-12,12)||0;r.t=performance.now()}
     function drop(id){const r=S.peers.get(id);S.peers.delete(id);if(r&&r.g){sc.remove(r.g);r.g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}}
-    function tick(dt,t){if(!S.ch)return;const now=performance.now(),away=isAway();
+    // 29/11 (người dùng dặn): không để người đè lên nhau. Đi bộ tới gần người khác thì tự lướt tránh êm (đẩy nhẹ khi dưới 1,5 m, vòng sang bên, không bao giờ sát dưới 0,9 m),
+    // và mỗi khi được đưa tới một chỗ (trước gian hàng, nút Hội chợ, Bản đồ, rời hoạt động, xuống xe…) mà chỗ đó đã có người thì tự đứng sang chỗ trống gần nhất.
+    function others(){const o=[];if(!isAway())for(const [id,r] of S.peers)if(!r.away&&r.g&&r.g.visible)o.push([r.x,r.z]);for(const q of CUNG.walkers())o.push(q);return o}
+    const freeAt=(x,z,o)=>o.every(q=>Math.hypot(q[0]-x,q[1]-z)>1.05)&&!blocked(x,z)&&!onSki(x,z,.3);
+    function freeNear(x,z){const o=others();if(!o.length||o.every(q=>Math.hypot(q[0]-x,q[1]-z)>1.05))return null;
+      for(const r of [1.3,1.9,2.5,3.2,4])for(let i=0;i<12;i++){const a=i/12*Math.PI*2+r,cx=x+Math.cos(a)*r,cz=z+Math.sin(a)*r;if(freeAt(cx,cz,o))return [cx,cz]}return null}
+    function personal(dt){if(P.mode!=='walk'){S.lx=NaN;return}const jump=Math.hypot(P.x-S.lx,P.z-S.lz);
+      if(!(jump<1.2)){const f=freeNear(P.x,P.z);if(f){P.x=f[0];P.z=f[1]}}/* vừa được đưa tới chỗ mới */
+      else{const o=others();let ax=0,az=0;const R=1.5,mx=P.x-S.lx,mz=P.z-S.lz;for(const q of o){const dx=P.x-q[0],dz=P.z-q[1],d=Math.hypot(dx,dz);if(d>=R||d<1e-3)continue;const k=(R-d)/R,ux=dx/d,uz=dz/d;ax+=ux*k*5;az+=uz*k*5;const tx=-uz,tz=ux,sg=Math.sign(mx*tx+mz*tz)||(dx*tz-dz*tx>0?1:-1);ax+=tx*sg*k*3.2;az+=tz*sg*k*3.2;if(d<.9){const push=(.9-d)*.5;if(!blocked(P.x+ux*push,P.z+uz*push)){P.x+=ux*push;P.z+=uz*push}}}
+        if(ax||az){const nx=P.x+ax*dt,nz=P.z+az*dt;if(!blocked(nx,nz)&&!onSki(nx,nz,.3)){P.x=nx;P.z=nz}}}
+      S.lx=P.x;S.lz=P.z}
+    function tick(dt,t){personal(dt);if(!S.ch)return;const now=performance.now(),away=isAway();
       if(S.joined){const o=outfit();if(away!==S.away||o.sty+o.col+myName()!==S.outKey||now-S.beat>20000)track();
         // đi bộ: gửi vị trí 4 lần/giây khi đang đi, 3 giây/lần khi đứng yên
         if(!away){const key=P.x.toFixed(1)+P.z.toFixed(1)+me.rotation.y.toFixed(1);if(now-S.lastSend>(key!==S.lastKey?250:3000)){const sdt=Math.max(.05,(now-S.pt)/1000),vx=S.pt?(P.x-S.px)/sdt:0,vz=S.pt?(P.z-S.pz)/sdt:0;S.lastSend=now;S.lastKey=key;S.px=P.x;S.pz=P.z;S.pt=now;
