@@ -659,6 +659,7 @@ body.room-open .yen-hint{display:none}
 .dock .sponsor-logos [data-booth="pottery"] img{height:22px}
 .dock .sponsor-logos [data-booth="pines"] img{height:20px}
 .dock .sponsor-logos [data-booth="pines"] img.sp-chu{height:13px}
+.dock .sponsor-logos .sp-lg.rd{padding:0;background:none;height:40px}.dock .sponsor-logos .sp-lg.rd img{height:40px;width:40px;border-radius:50%}/* 29/11: logo tròn Ann Candle */
 .dock .sponsor-logos .sp-word{font:600 10.5px/1 Georgia,"Times New Roman",serif;letter-spacing:1.3px;color:#6a4428;white-space:nowrap}
 .dock .sponsor-logos [data-booth="ocdao"] .sp-word{color:#4f6c86}/* 29/11: Ốc đảo cảm xúc, chữ xanh lam theo màu bộ thẻ, chưa có logo */
 html.lite .sponsor-row{display:none}
