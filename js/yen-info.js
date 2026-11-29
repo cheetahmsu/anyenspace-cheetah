@@ -46,4 +46,10 @@
     if(!first){done=true;return}/* 29/11 (người dùng dặn): chỉ nhắc một dòng ngắn ở lần đầu vào mỗi bản đồ, sau đó không nhắc nữa; cần thì bấm chữ i xem hướng dẫn đầy đủ */
     if(now-ctxT>FIRST_MS&&!capOn()){done=true;markSeen(k);hint(SHORT)}},1000);
   window.YenInfo={hint,open:()=>setOpen(true),close:()=>setOpen(false),place,roomIdle:null};
+  /* 29/11 (người dùng dặn): mọi bảng chọn trong hoạt động: quá 6 giây chưa chọn thì tự chọn giúp, bảng ẩn đi. Một vạch vàng mờ ở đáy bảng ngắn dần trong 6 giây.
+     Người chơi chạm vào ô chữ để viết thì dừng đếm (đang viết thì không chọn thay). Gọi lại với fire=null để huỷ. */
+  window.yenAuto6=function(host,fire,ms){if(!host)return;clearTimeout(host.__a6);if(host.__a6bar){host.__a6bar.remove();host.__a6bar=null}if(!fire)return;
+    const bar=document.createElement('i');bar.className='yen-auto6';bar.setAttribute('aria-hidden','true');bar.style.animationDuration=(ms||6000)+'ms';host.appendChild(bar);host.__a6bar=bar;
+    if(!host.__a6fi){host.__a6fi=1;host.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))window.yenAuto6(host,null)})}
+    host.__a6=setTimeout(()=>{if(host.__a6bar===bar){bar.remove();host.__a6bar=null}if(!host.hidden&&host.isConnected)fire()},ms||6000)};
 })();
