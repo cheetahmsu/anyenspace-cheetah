@@ -36,12 +36,13 @@ const SLOOP=Array.from({length:240},(_,i)=>{const a=Math.PI-i/240*Math.PI*2,da=M
 const SDOCK=[2.84,2.95,3.06].map(a=>({a,p:lakeShore(a,-2.2),m:lakeShore(a,-6)}));
 const SKI={x:114.7,z:-141.7,r:92,h:50},WARM={x:114.7,z:-143.7,ry:0}/* 29/11: Nhà Ấm tròn trên đỉnh núi, cửa quay xuống dốc trượt */,WARM_BENCH={x:114.7,z:-143.7+12,a:-1.2}/* 29/11: ghế đá nhỏ trước cửa Nhà Ấm (cách tâm nhà 12 m, chừa lối từ ga cáp treo sang cổng trượt), mặt ghế nhìn chếch xuống thung lũng phía cáp treo để camera sau lưng nằm ngoài mái nhà */,SKIRUN=[[123.7,-130.7],[128.3,-119.7],[124,-107.8],[112.7,-97.8],[109.3,-86.9],[116,-75.9],[118.7,-63.9],[109.3,-52],[96,-44]]/* 29/11: một đường trượt chữ S từ đỉnh cạnh Nhà Ấm xuống chân núi, bên phải cáp treo */,SKIRUNS=[SKIRUN],LIFT=[[78,-60],[104.7,-133.7]];
 /* 29/11 (người dùng dặn): vẽ lại tuyến xe husky: một vòng khép kín trên nền đất bằng của rừng thông phía tây trại, không leo sườn núi, không lại gần đồi chùa hay núi trượt tuyết, không qua nhà cáp treo.
-   Các đoạn thẳng dài nối nhau bằng khúc quẹo cong (đường cong bậc hai, lùi HKR m trước góc), không có góc nhọn hay quay đầu. Ra cửa rào bắc của bãi, về cửa rào nam. */
-const HKR=16,HL=(()=>{const C=[[14.5,-20],[8.6,-52.9],[-45,-60],[-100,-52],[-100,10],[19.1,6]],L=[C[0]];
+   Các đoạn thẳng dài nối nhau bằng khúc quẹo cong (đường cong bậc hai, lùi HKR m trước góc), không có góc nhọn hay quay đầu. Ra cửa rào bắc của bãi, về cửa rào nam.
+   30/11 (người dùng dặn): xe husky đậu trên sân lát đá ngay trước Chuồng Chó (chỗ cũ có cổng gỗ mái tuyết và hàng cọc dây thừng, nay bỏ), xuất phát và về đúng chỗ này, không đi qua bãi tròn rào gỗ nữa. */
+const HKP=[6.4,-6.5],HKR=16,HL=(()=>{const C=[HKP,[8.6,-52.9],[-45,-60],[-100,-52],[-100,10],[12,9]],L=[C[0]];
   for(let i=1;i<=C.length;i++){const a=C[i-1],c=C[i%C.length],b=C[(i+1)%C.length];if(i===C.length){L.push(c);break}const la=Math.hypot(c[0]-a[0],c[1]-a[1]),lb=Math.hypot(b[0]-c[0],b[1]-c[1]),d=Math.min(HKR,la*.45,lb*.45),
     p=[c[0]+(a[0]-c[0])/la*d,c[1]+(a[1]-c[1])/la*d],q=[c[0]+(b[0]-c[0])/lb*d,c[1]+(b[1]-c[1])/lb*d],n=Math.max(4,Math.ceil(d*1.6/3));for(let k=0;k<=n;k++){const t=k/n,u=1-t;L.push([u*u*p[0]+2*u*t*c[0]+t*t*q[0],u*u*p[1]+2*u*t*c[1]+t*t*q[1]])}}
   return L})();
-const HTRAILS=[[[14,96],[33,88],[45,74],[46,58],[44,40],[40,18],[27,-4],[17,-5.7]],/* lối từ phía đông làng nhập vào tuyến husky trước cửa rào nam */[[26,-4],[70,8],[110,4],[140,-2],[176,-2]],[[40.8,54],[24.8,53]],HL];/* vết xe in trên nền tuyết, cây thông không mọc trên đường */
+const HTRAILS=[[[14,96],[33,88],[45,74],[46,58],[44,40],[40,18],[27,-4],[10.5,0]],/* lối từ phía đông làng nhập vào tuyến husky ngay trước chỗ xe đậu ở Chuồng Chó */[[26,-4],[70,8],[110,4],[140,-2],[176,-2]],[[40.8,54],[24.8,53]],HL];/* vết xe in trên nền tuyết, cây thông không mọc trên đường */
 const HUSKY={x:10,z:-50,rx:1,rz:1};
 const along=(pts,closed,u)=>{const P=closed?[...pts,pts[0]]:pts;let tot=0;const L=[];for(let i=0;i+1<P.length;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(l);tot+=l}
   let d=((u%1)+1)%1*tot;if(!closed&&u>=1)d=tot;for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const t=Math.min(1,d/L[i]),a=P[i],b=P[i+1];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])]}d-=L[i]}};
@@ -72,10 +73,10 @@ const VRING=19,VPATH=[Array.from({length:49},(_,i)=>[TREE.x+Math.cos(i/48*Math.P
   ...VH.map(v=>{const dx=Math.sin(v.ry)*(v.d/2+.6),dz=Math.cos(v.ry)*(v.d/2+.6);return [[v.x+dx,v.z+dz],[TREE.x+Math.sin(v.a)*VRING,TREE.z-Math.cos(v.a)*VRING]]})];
 const PLAYP=(()=>{const R=6.5,sp=(tx,tz)=>{const dx=tx-FIRE2.x,dz=tz-FIRE2.z,l=Math.hypot(dx,dz);return [[FIRE2.x+dx/l*R,FIRE2.z+dz/l*R],[tx,tz]]},cd=Math.atan2(FIRE2.x-RH.x,FIRE2.z-RH.z),c=Math.cos(STG.ry),sn=Math.sin(STG.ry);
   return [Array.from({length:37},(_,i)=>[FIRE2.x+Math.cos(i/36*Math.PI*2)*R,FIRE2.z+Math.sin(i/36*Math.PI*2)*R]),sp(RH.x+Math.sin(cd)*10.6,RH.z+Math.cos(cd)*10.6),sp(STG.x+sn*12.2,STG.z+c*12.2),sp(WHEEL.x,WHEEL.z+6.4),sp(SMB.x-2.4,SMB.z+1.6),sp(CAR.x-5,CAR.z+6),[...sp(-36,72),[-35.6,86]],sp(-16,66)]})();/* 29/11 (theo ảnh mẫu): lối lát đá khu vui chơi, vòng quanh bếp lửa giữa khu, toả ra rạp xiếc, sân khấu, vòng quay, bãi đắp người tuyết, ngựa gỗ, xuống hội chợ và sang quảng trường cây thông */
-const PATHS=[[[14,98],[17,80],[12.5,71]],...PLAYP,[[-4,62],[-16,66]],...VPATH,[[46,86],[78,96],[104,122]],[[104,122],[104,106],[114,98],[132,98],[140,108]],[[104,122],[110,132],[128,134],[140,126]],[[12,-4],[6,-12],[2,-24],[-4,-34]],[[30,-20],[38,-26]],Array.from({length:73},(_,i)=>lakeShore(i/72*Math.PI*2,4.5))],HUSKY_TRAIL=[];
+const PATHS=[[[14,98],[17,80],[12.5,71]],...PLAYP,[[-4,62],[-16,66]],...VPATH,[[46,86],[78,96],[104,122]],[[104,122],[104,106],[114,98],[132,98],[140,108]],[[104,122],[110,132],[128,134],[140,126]],[[12,-4],[10.5,-12],[5,-24],[-4,-34]]/* 30/11: lối đi bộ lượn sang đông, chừa chỗ xe husky đậu trước Chuồng Chó */,[[30,-20],[38,-26]],Array.from({length:73},(_,i)=>lakeShore(i/72*Math.PI*2,4.5))],HUSKY_TRAIL=[];
 const STATIONS=[
   {id:'aurora',x:48,z:-49.6,label:'✨ Vào lều kính'},
-  {id:'husky',x:12.5,z:-19,label:'🐕 Lên xe husky dạo rừng'},
+  {id:'husky',x:9.6,z:-7,label:'🐕 Lên xe husky dạo rừng'},
   {id:'sled',x:0,z:0,label:'🛷 Lái xe trượt trên hồ băng'},
   {id:'sit',x:0,z:-94.2,label:'🪷 Vào Chánh điện ngồi thiền'},
   {id:'bell',x:9,z:-94,label:'🪷 Chiêm bái tượng Phật'},
@@ -1467,7 +1468,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     for(const sx of [-1,-.33,.33,1])S.b('#8a6a4a',sx*w*.36,h*.5,d/2+.1,.14,h*.92,.08);S.b('#8a6a4a',0,h,d/2+.1,w*.74,.16,.08);
     for(const sd of [-1,1])S.b('#8a6a4a',sd*w*.16,h+rh*.32,d/2+.1,.12,rh*.82,.08,0,0,-sd*.72);S.reset();L.reset()}
   // ---------- 05 Trại Husky (vẽ lại theo ảnh mẫu 28/11): nhà đón khách đầu hồi kính, biển đầu husky, ống khói đá, chân tường đá, ghế băng; dãy chuồng mở nối nhà bằng hành lang mái thấp;
-  // bãi tròn rào gỗ hai thanh, 5 husky đeo đai, xe trượt gỗ; cổng gỗ mái tuyết có huy hiệu đầu husky, lối vào có cọc gỗ nối dây thừng; bãi là điểm xuất phát xe husky ----------
+  // bãi tròn rào gỗ hai thanh, 5 husky đeo đai, xe trượt gỗ; xe husky đậu trên sân lát đá trước Chuồng Chó (30/11: bỏ cổng gỗ và cọc dây thừng ở lối vào) ----------
   {const huskyHead=(g,cx,cy,r)=>{g.fillStyle='#7d838c';g.beginPath();g.ellipse(cx,cy,r,r*.95,0,0,7);g.fill();for(const s of [-1,1]){g.beginPath();g.moveTo(cx+s*r*.35,cy-r*.6);g.lineTo(cx+s*r*.95,cy-r*1.45);g.lineTo(cx+s*r*.95,cy-r*.3);g.fill()}
       g.fillStyle='#f4f2ee';g.beginPath();g.moveTo(cx,cy-r*.55);g.quadraticCurveTo(cx+r*.75,cy-r*.15,cx+r*.55,cy+r*.55);g.quadraticCurveTo(cx,cy+r*1.05,cx-r*.55,cy+r*.55);g.quadraticCurveTo(cx-r*.75,cy-r*.15,cx,cy-r*.55);g.fill();
       g.fillStyle='#2a2d33';for(const s of [-1,1]){g.beginPath();g.ellipse(cx+s*r*.33,cy-r*.08,r*.1,r*.08,0,0,7);g.fill()}g.beginPath();g.ellipse(cx,cy+r*.45,r*.14,r*.1,0,0,7);g.fill()};
@@ -1491,7 +1492,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       wallLine(S.T,0,0,w/2,d/2,b0+.03,b0+h-.08);
       roofLine(S.T,w/2+.75,b0+h-.2,b0+h+rh+.1,-(d/2+.95),d/2+.95);
       S.reset();L.reset();block(x,z,6.6);blockBox(x,z,ry,w/2+.15,d/2+.15)}
-    // bãi tròn rào gỗ hai thanh (đường husky đi qua hai cửa rào)
+    // bãi tròn rào gỗ hai thanh, hai cửa rào (30/11: xe husky không xuất phát từ bãi nữa, bãi để đàn chó nghỉ)
     fence(16,-22,7,30,[1.66,4.25]);for(let i=0;i<60;i++){const a=i/60*6.28;if([1.66,4.25].some(g=>Math.abs(Math.atan2(Math.sin(a-g),Math.cos(a-g)))<.34))continue;block(16+Math.cos(a)*7,-22+Math.sin(a)*7,.55)}/* rào không đi xuyên, vào qua hai cửa */
     // 5 husky xám trắng đeo đai: ngồi, nằm, đứng
     const DG2=(x,z,r,pose,hc,yo)=>{const y=H(x,z)+(yo||0),sit=pose==='sit',lie=pose==='lie';S.at(x,y,z,r);const g='#7d838c',w='#f1f1ee',by=lie?.3:sit?.42:.5,hy=lie?.45:sit?.95:.72;
@@ -1520,13 +1521,8 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       {const PV=['#9aa2ac','#a9b0b9','#8f98a3','#b4bbc4'];for(let i=0;i<5;i++)for(let j=-3;j<=3;j++){const px=x+D/2+.8+i*.62,pz=z+j*.62+(i%2?.31:0),py=H(px,pz);S.b('#e6ebf2',px,py+.03,pz,.64,.06,.64);S.b(PV[(i*3+j+9)%4],px,py+.08,pz,.55,.08,.55,0,(i+j)%3*.04,0)}}}
     // xe trượt gỗ mộc chờ trong bãi
     {const x=21.5,z=-21.5,y=H(x,z);S.at(x,y,z,.3);S.b('#c99d70',0,.35,-.2,.9,.1,1.9);S.b('#8f949a',0,.55,-.4,.8,.25,1);S.b('#c99d70',0,.8,-.95,.86,.6,.1);for(const sx of [-.45,.45]){S.b('#b8906a',sx,.04,-.2,.06,.06,2.4);S.b('#b8906a',sx,.6,-1.05,.06,1.1,.06);S.add(G.cyl,'#b8906a',MX(sx,.25,1.05,.05,.5,.05,.6,0,0))}S.reset();block(x,z,1.1)}
-    // cổng gỗ mái tuyết, huy hiệu đầu husky; lối vào có cọc gỗ nối dây thừng hai bên (chỉ đoạn lối vào trại)
-    {const x=7,z=-4,ry=Math.atan2(5-x,-15-z),y=H(x,z);S.at(x,y,z,ry);for(const sx of [-1.5,1.5])S.b('#8a6a4a',sx,1.6,0,.3,3.2,.3);S.b('#8a6a4a',0,3.1,0,3.6,.22,.3);S.add(G.prism,'#5e4330',MX(0,3.2,0,4.2,.9,1.3));S.b(SNOW,-1.05,3.62,0,2.3,.14,1.4,0,0,.42);S.b(SNOW,1.05,3.62,0,2.3,.14,1.4,0,0,-.42);
-      for(const s of [1,-1])plane(tex(160,160,g=>{g.fillStyle='#5e4128';g.beginPath();g.arc(80,80,76,0,7);g.fill();g.strokeStyle='#d9b77e';g.lineWidth=6;g.stroke();huskyHead(g,80,92,34)}),1,1,0,3.45,s*.17,ry+(s<0?Math.PI:0));
-      S.reset();block(...[x+Math.cos(ry)*1.5,z-Math.sin(ry)*1.5],.4);block(...[x-Math.cos(ry)*1.5,z+Math.sin(ry)*1.5],.4);
-      const ex=5,ez=-15,ln=Math.hypot(ex-x,ez-z),ux=(ex-x)/ln,uz=(ez-z)/ln,n=Math.floor(ln/2.2);for(const sd of [-1,1]){let prev=null;for(let k=0;k<=n;k++){const t=k/n*.82+.06,px=x+(ex-x)*t-uz*1.6*sd,pz=z+(ez-z)*t+ux*1.6*sd,py=H(px,pz);if(px<6.6&&Math.abs(pz+8.6)<3.4){prev=null;continue}/* chừa lối vào Chuồng Chó */S.b('#8a6a4a',px,py+.45,pz,.16,.9,.16);S.b(SNOW,px,py+.93,pz,.2,.06,.2);
-        if(prev){const mx=(px+prev[0])/2,mz=(pz+prev[1])/2,l2=Math.hypot(px-prev[0],pz-prev[1]),an=Math.atan2(px-prev[0],pz-prev[1]);for(const [f,dy] of [[.25,-.1],[.5,-.16],[.75,-.1]])S.add(G.cyl,'#d8c8a4',MX(prev[0]+(px-prev[0])*f,py+.78+dy,prev[1]+(pz-prev[1])*f,.025,l2/3+.12,.025,Math.PI/2,an,0))}prev=[px,pz]}}}
-    /* đường husky không rào; bản Giáng sinh có đèn nhỏ hai bên */for(const t of HTRAILS)for(let i=0;i+1<t.length;i++){const [ax,az]=t[i],[bx,bz]=t[i+1],ln=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/ln,uz=(bz-az)/ln,n=Math.max(1,Math.round(ln/3.2));for(let k=0;k<n;k++){const q=(k+.5)/n,x=ax+(bx-ax)*q,z=az+(bz-az)*q;for(const sd of [-1,1]){const px=x-uz*2.4*sd,pz=z+ux*2.4*sd;if(Math.hypot(px-16,pz+22)>7.6)bulb(px,H(px,pz)+.12,pz)}}}}
+    /* 30/11 (người dùng dặn): bỏ cổng gỗ mái tuyết và hàng cọc dây thừng trước Chuồng Chó; xe husky đậu ở đó */
+    /* đường husky không rào; bản Giáng sinh có đèn nhỏ hai bên */for(const t of HTRAILS)for(let i=0;i+1<t.length;i++){const [ax,az]=t[i],[bx,bz]=t[i+1],ln=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/ln,uz=(bz-az)/ln,n=Math.max(1,Math.round(ln/3.2));for(let k=0;k<n;k++){const q=(k+.5)/n,x=ax+(bx-ax)*q,z=az+(bz-az)*q;for(const sd of [-1,1]){const px=x-uz*2.4*sd,pz=z+ux*2.4*sd;if(Math.hypot(px-16,pz+22)>7.6&&!(px<5&&Math.abs(pz+8.6)<5))bulb(px,H(px,pz)+.12,pz)}}}}
   // ---------- 06 Trang Trại Tuần Lộc (vẽ lại theo ảnh mẫu 28/11): nhà gỗ đầu hồi kính, biển tuần lộc trắng, chân tường đá, hai cánh mái thấp; bãi bầu dục rào gỗ hai thanh; tuần lộc đeo đai đỏ; xe tuần lộc ông già Noel chờ xuất phát ----------
   {const FX=FARM.x,FZ=FARM.z,FRX=17,FRZ=11.5;
     // rào bầu dục hai thanh ngang, cột có mũ tuyết, cổng mở phía tây (đèn nhỏ chỉ sáng khi bật Giáng sinh)
@@ -1854,7 +1850,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   // Va chạm khi đi: nhà, công trình (colliders), thân cây (lưới TG 8 m), xe trượt và đàn husky đang đứng hay chạy. Không đi xuyên, không đè lên nhau.
   const BM=.38,hitC=(x,z)=>{for(const c of colliders){if(c.length>3){const dx=x-c[0],dz=z-c[1];if(Math.hypot(dx,dz)>c[2]+BM)continue;const cs=c[3],sn=c[4],hw=c[5],hd=c[6],lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;let qx=Math.max(-hw,Math.min(hw,lx)),qz=Math.max(-hd,Math.min(hd,lz)),ex=lx-qx,ez=lz-qz,e=Math.hypot(ex,ez);if(e>=BM)continue;/* hộp: trả về vòng tròn lớn tiếp xúc mặt tường để trượt dọc tường */if(e<1e-6){if(hw-Math.abs(lx)<hd-Math.abs(lz)){ex=Math.sign(lx)||1;ez=0;qx=hw*ex}else{ex=0;ez=Math.sign(lz)||1;qz=hd*ez}}else{ex/=e;ez/=e}const wx=cs*ex+sn*ez,wz=-sn*ex+cs*ez,px=c[0]+cs*qx+sn*qz,pz=c[1]-sn*qx+cs*qz;return [px-wx*20,pz-wz*20,20+BM]}if(Math.hypot(x-c[0],z-c[1])<c[2])return c}const gx=(x/8)|0,gz=(z/8)|0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=TG[(gx+i)+','+(gz+j)];if(a)for(const c of a)if(Math.hypot(x-c[0],z-c[1])<c[2])return c}
     for(const o of sleds)if(o!==mySled){const c=[o.g.position.x,o.g.position.z,o.len*.55];if(Math.hypot(x-c[0],z-c[1])<c[2])return c}
-    if(P.mode!=='husky'){const c=[huskyG.position.x,huskyG.position.z,2.6];if(Math.hypot(x-c[0],z-c[1])<c[2])return c}
+    if(P.mode!=='husky')for(const k of [0,3.8]){const c=[huskyG.position.x+Math.sin(huskyG.rotation.y)*k,huskyG.position.z+Math.cos(huskyG.rotation.y)*k,k?1.3:2.6];if(Math.hypot(x-c[0],z-c[1])<c[2])return c}/* 30/11: thêm vòng chạm cho đàn chó phía trước xe */
     if(P.mode!=='santa')for(const k of [0,4.6]){const c=[santaG.position.x+Math.sin(santaG.rotation.y)*k,santaG.position.z+Math.cos(santaG.rotation.y)*k,k?1.6:2.1];if(Math.hypot(x-c[0],z-c[1])<c[2])return c}return null};
   const blocked=(x,z)=>!!hitC(x,z);
 
