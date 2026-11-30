@@ -63,7 +63,9 @@ const KOTA={x:-52.5,z:-74,R:4.1},SNOWMAN={x:-54,z:86}/* tâm hội chợ, nay l�
 // Bốn nhà còn lại dãn đều trên cùng vòng cung (nhà chính lùi sang tây -40°, nhà cuối vẫn dừng 67°), mỗi nhà cách nhau gần 36° thay vì 31°.
 const VFRONT=23,VSTEP=35.7,VA0=-40;
 const VH=[[9,19.8,4.4,'#c99d70','main'],[8,7.5,3.4,'#b8906a','workshop'],[8.5,8,3.6,'#c99d70','bakery'],[7.5,7.5,3.4,'#b8906a','fire']].map(([w,d,h,col,k],i)=>{const a=(VA0+i*VSTEP)*Math.PI/180,r=VFRONT+d/2,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-x,TREE.z-z);return {a,r,x,z,ry,w,d,h,col,k}});
-const AFR=(()=>{const x=34,z=70.5;return {x,z,ry:Math.atan2(25-x,79.6-z)+.25,w:5,d:5.6,h:2.4,col:'#a8805c',k:'aframe'}})(),VHA=[...VH,AFR];/* nhà chữ A bên bếp lửa: cửa và hiên quay về phía bếp lửa, cách mép đường husky và đường ven hồ hơn 10 m */
+const AFR=(()=>{const x=34,z=70.5;return {x,z,ry:Math.atan2(TREE.x-x,TREE.z-z),w:5,d:5.6,h:2.4,col:'#a8805c',k:'aframe'}})(),VHA=[...VH,AFR];/* nhà chữ A bên Hồ Băng Lớn, cách mép đường husky và đường ven hồ hơn 10 m. 30/11 (người dùng dặn): cửa và hiên quay thẳng về cây thông trung tâm như các nhà quanh quảng trường */
+// 30/11 (người dùng dặn): bỏ cột biển chỉ đường ở đầu lối đi phía nam quảng trường, đống lửa quảng trường dời về đúng chỗ cột biển (lệch sang tây vài mét, nằm trong góc giữa vòng đường quanh cây thông và lối đi phía nam, ghế ván không lấn mặt đường)
+const FIREC={x:TREE.x+3,z:TREE.z+24.8};
 const SMF=(()=>{const v=VH.find(v=>v.k==='main'),dx=SMB.x-v.x,dz=SMB.z-v.z,l=Math.hypot(dx,dz);return {dx:dx/l,dz:dz/l}})(),LP=(r,f)=>[SMB.x+SMF.dz*r-SMF.dx*f,SMB.z-SMF.dx*r-SMF.dz*f];/* khu đắp người tuyết: hệ trục theo hướng camera nhìn về Nhà Ông Già Noel. r: sang phải màn hình, f: ra xa camera */
 const CHIMNEYS=[];/* miệng ống khói 5 nhà trên tuyến xe trao Yên */
 const VRING=19,VPATH=[Array.from({length:49},(_,i)=>[TREE.x+Math.cos(i/48*Math.PI*2)*VRING,TREE.z+Math.sin(i/48*Math.PI*2)*VRING]),
@@ -77,7 +79,7 @@ const STATIONS=[
   {id:'sled',x:0,z:0,label:'🛷 Lái xe trượt trên hồ băng'},
   {id:'sit',x:0,z:-94.2,label:'🪷 Vào Chánh điện ngồi thiền'},
   {id:'bell',x:9,z:-94,label:'🪷 Chiêm bái tượng Phật'},
-  {id:'fire',x:25,z:79.6,label:'🔥 Ngồi sưởi bên bếp lửa'},
+  {id:'fire',x:FIREC.x,z:FIREC.z+2.6,label:'🔥 Ngồi sưởi bên bếp lửa'},
   {id:'deer',x:102.3,z:114.1,label:'🦌 Lấy rêu cho tuần lộc ăn',tapOnly:1},
   {id:'carousel',x:0,z:0,label:'🎠 Ngồi vòng ngựa gỗ'},
   {id:'wheel',x:0,z:0,label:'🎡 Lên vòng quay ngắm làng'},
@@ -865,8 +867,6 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       S.reset();XS.reset();XL.reset();L.reset();for(const sx of [-1,1])blockBox(gx,gz,ry,.25,.25,sx*W2,0);
       sign('Cây Thông\nƯớc Nguyện',gx+FD[0]*.07,gy+2.38,gz+FD[1]*.07,ry,3.1,1.0,512,166,50,true,{flake:true})}
     for(const k of [0,3]){const q=AS[k]*.5+FA,sd=k?1.6:-1.6,px=SNOWMAN.x+Math.cos(q)*11.5-FD[1]*sd,pz=SNOWMAN.z+Math.sin(q)*11.5+FD[0]*sd;poins(px,H(px,pz),pz)}}
-  {const x=TREE.x+5.5,z=TREE.z+23,y=H(x,z);S.b('#8a6a4a',x,y+1.7,z,.16,3.4,.16);/* cột biển chỉ đường */
-    [['Quảng Trường',.4],['Chợ Mùa Đông',2.6],['Café',-.9],['Cửa Hàng',2.0],['Rừng Kính',-.3]].forEach(([n,a],i)=>{S.b('#b8906a',x+Math.cos(a)*.7,y+3-i*.45,z-Math.sin(a)*.7,1.5,.32,.08,a)});S.b(SNOW,x,y+3.45,z,.25,.1,.25)}
   for(const v of VHA)warmH(v.x+Math.sin(v.ry)*6,4,v.z+Math.cos(v.ry)*6,10,18);
   
   // ---------- 4 Khu Vui Chơi Giáng Sinh: ngựa gỗ, vòng quay, bếp lửa kota, người tuyết ----------
@@ -968,7 +968,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     S.reset();L.reset();XS.reset();XL.reset();blockBox(x,z,ry,W/2+.2,D/2+.2);blockBox(x,z,ry,1.8,.5,0,D/2+.6+.45)}
   for(const [lx,lz,c] of [[4.2,.8,'#b8322c'],[4.9,-.4,'#c5a36f'],[-4.2,.6,'#2f5b48']]){const [gx,gz]=archW(lx,lz),y=H(gx,gz);XS.b(c,gx,y+.35,gz,.7,.7,.7,.4);XS.b('#f1eee5',gx,y+.35,gz,.72,.72,.12,.4)}
   // Hồ Trượt Băng theo tấm 04: nhà dịch vụ (trên trái), café kính ven sân (trên phải), góc sưởi (dưới phải), khung đèn trái tim (dưới trái)
-  {const x=TREE.x+15,z=TREE.z+21,y=H(x,z);/* đống lửa dời từ cổng về cạnh quảng trường cây thông */for(let i=0;i<9;i++){const a=i/9*6.28;S.add(G.sph,'#8d8780',MX(x+Math.cos(a)*.75,y+.12,z+Math.sin(a)*.75,.2,.16,.2))}block(x,z,1);S.add(G.cyl12,'#9a7a5a',MX(x,y+.4,z,.5,.8,.5));LA.add(G.cone12,'#ffae4a',MX(x,y+1.05,z,.35,.6,.35));for(const a of [0,2.1,4.2]){const bx=x+Math.cos(a)*2,bz=z+Math.sin(a)*2;S.b('#a07a56',bx,H(bx,bz)+.4,bz,1.6,.12,.5,-a+Math.PI/2)}warm(x,y+1.5,z,6,10)}
+  {const x=FIREC.x,z=FIREC.z,y=H(x,z);/* đống lửa quảng trường cây thông (30/11: về chỗ cột biển chỉ đường cũ) */for(let i=0;i<9;i++){const a=i/9*6.28;S.add(G.sph,'#8d8780',MX(x+Math.cos(a)*.75,y+.12,z+Math.sin(a)*.75,.2,.16,.2))}block(x,z,1);S.add(G.cyl12,'#9a7a5a',MX(x,y+.4,z,.5,.8,.5));LA.add(G.cone12,'#ffae4a',MX(x,y+1.05,z,.35,.6,.35));for(const a of [0,2.1,4.2]){const bx=x+Math.cos(a)*2,bz=z+Math.sin(a)*2;S.b('#a07a56',bx,H(bx,bz)+.4,bz,1.6,.12,.5,-a+Math.PI/2)}warm(x,y+1.5,z,6,10)}
   // 28/11 tối: Nhà Ấm tròn thành Rạp Xiếc theo ảnh mẫu người dùng gửi. Giữ khối nhà 12 cạnh tường kính, lầu kính bát giác, chóp xanh và vị trí cũ;
   // thêm cờ đỏ trên chóp, mái nón thành bạt sọc đỏ kem có tuyết phủ mép và đỉnh, biển RẠP XIẾC nền đỏ đô viền bóng đèn, cổng vòm đỏ viền đèn có rèm nhung vén hai bên,
   // vòng nguyệt quế nơ đỏ trên cổng, dây lá thông có đèn dưới mép mái, hai băng rôn lều xiếc bên cửa, rèm đỏ sau ô kính, bậc thềm có dải sáng, hai trống xiếc, hộp quà, thông chậu có đèn.
@@ -2050,7 +2050,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const fxTick=dt=>{for(let i=FXS.length-1;i>=0;i--){const f=FXS[i];f.t+=dt;const k=f.t/f.life;f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.m.position.z+=f.vz*dt;f.m.scale.multiplyScalar(1+dt*(f.g-1));if(f.fade&&f.m.material.transparent)f.m.material.opacity=Math.max(0,.35*(1-k));if(k>=1){sc.remove(f.m);if(f.m.material!==sparkM)f.m.material.dispose();FXS.splice(i,1)}}};
   // ly ấm cầm tay và hương trầm: chỉ hiện khi đang làm hoạt động
   const cup=new THREE.Group();{const c=new THREE.Mesh(gCyl,lam('#efe6d6'));c.scale.set(.09,.16,.09);cup.add(c);const d=new THREE.Mesh(gCyl,lam('#6b3f26'));d.scale.set(.075,.01,.075);d.position.y=.075;cup.add(d);const h=new THREE.Mesh(new THREE.TorusGeometry(.05,.015,6,10),c.material);h.position.set(.1,0,0);cup.add(h)}cup.visible=false;sc.add(cup);
-  let fxClock=0;const FIRE=[25,77];
+  let fxClock=0;const FIRE=[FIREC.x,FIREC.z];
   // Buông bỏ bên đống lửa: viết điều muốn buông, mảnh giấy bay vào lửa, lửa bùng nhẹ, tàn lửa bay lên
   const LET=['Lo âu','Giận dữ','Mệt mỏi','Tiếc nuối','Sợ hãi'];let letPick=LET[0];
   function letOpen(){letPick=LET[0];wishEl.innerHTML='<b>🔥 Điều gì bạn muốn buông xuống tối nay?</b><input maxlength="80" placeholder="Viết ra điều đang đè nặng (chỉ bạn thấy, không bắt buộc)"><p class="wq">Chạm một điều để thả vào lửa</p><div class="wr">'+LET.map(k=>'<button type="button" data-lt="'+k+'">'+k+'</button>').join('')+'</div><div class="rw"><button type="button" data-x>Thôi</button></div>';wishEl.hidden=false;wishAuto('[data-lt]')}/* 29/11: chạm một điều là thả luôn, bảng ẩn đi */
@@ -2511,7 +2511,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     if(d.btok!=null){const t=(baEl.querySelector('input').value.trim()||THANKS[3]).slice(0,120);baDone('🍚 Một miếng cơm chánh niệm','Lời cảm ơn của bạn đã được ghi vào Nhật ký. Bữa ăn tới, thử nhai chậm thêm một chút nhé. Cảm ơn bạn đã ghé gian MsSlim.','Một miếng cơm chánh niệm ở gian MsSlim, Hội Chợ Giáng Sinh Xứ Yên: nhìn, thở, nhai chậm 30 nhịp. Lời cảm ơn: '+t,'rice');return}});
   const PROX=[],proxM=new THREE.MeshBasicMaterial({visible:false});
 
-  for(const [id,x,z,r,h,y0] of [['tree',TREE.x,TREE.z,6.5,27,1],['wtree',SNOWMAN.x,SNOWMAN.z,4.8,.75,-.05],['snowman',SMB.x,SMB.z,1.8,1.6,0],['carousel',CAR.x,CAR.z,6.4,8,0],['fire',25,77,1.6,2.4,0],['bell',...tw(SBX,SBZ),2.2,7.5,.6],['sit',...tw(0,CZ0),6.6,13,0],['kota',KOTA.x,KOTA.z,KOTA.R+.6,6,0],['home',HOME.x,HOME.z,4.8,7,0],['gondola',LIFT[0][0],LIFT[0][1],4,6,0],['gondola_dn',LIFT[1][0],LIFT[1][1],3.4,7,0]]){const m=new THREE.Mesh(gCyl,proxM);m.scale.set(r,h,r);m.position.set(x,H(x,z)+y0+h/2,z);m.userData.st=id;sc.add(m);PROX.push(m)}
+  for(const [id,x,z,r,h,y0] of [['tree',TREE.x,TREE.z,6.5,27,1],['wtree',SNOWMAN.x,SNOWMAN.z,4.8,.75,-.05],['snowman',SMB.x,SMB.z,1.8,1.6,0],['carousel',CAR.x,CAR.z,6.4,8,0],['fire',FIREC.x,FIREC.z,1.6,2.4,0],['bell',...tw(SBX,SBZ),2.2,7.5,.6],['sit',...tw(0,CZ0),6.6,13,0],['kota',KOTA.x,KOTA.z,KOTA.R+.6,6,0],['home',HOME.x,HOME.z,4.8,7,0],['gondola',LIFT[0][0],LIFT[0][1],4,6,0],['gondola_dn',LIFT[1][0],LIFT[1][1],3.4,7,0]]){const m=new THREE.Mesh(gCyl,proxM);m.scale.set(r,h,r);m.position.set(x,H(x,z)+y0+h/2,z);m.userData.st=id;sc.add(m);PROX.push(m)}
   {const [x,z]=LP(-2.75,1.7),m=new THREE.Mesh(gCyl,proxM);m.scale.set(1.3*SMMS,4.7*SMMS,1.3*SMMS);m.position.set(x,H(x,z)+4.7*SMMS/2,z);m.userData.st='snowman';m.userData.smm=1;sc.add(m);PROX.push(m)}/* 29/11 (người dùng dặn): chạm người tuyết mẫu là đi tới khu đắp, chạm lần nữa bắt đầu đắp */
   {const X=SNOWMAN.x,Z=SNOWMAN.z,m=new THREE.Mesh(gCone,proxM);m.scale.set(3.5,WT.h+.2,3.5);m.position.set(X,H(X,Z)+.7+(WT.h+.2)/2,Z);m.userData.st='wtree_body';sc.add(m);PROX.push(m)}/* 29/11 (người dùng dặn): Cây thông ước nguyện chỉ đi tới khi chạm vào đế (bệ trắng bậc thang, vùng chạm ở trên); chạm thân, dây xoắn, thẻ giấy thì đứng yên, nhắc nhẹ chạm vào đế */
   {const GA=Math.atan2(ARCH.z-RINK.z,ARCH.x-RINK.x),R0=RINK.rx+1,x=RINK.x+Math.cos(GA)*R0,z=RINK.z+Math.sin(GA)*R0,m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),proxM);m.scale.set(4.4,3.9,1.2);m.position.set(x,H(x,z)+1.95,z);m.rotation.y=Math.atan2(Math.cos(GA),Math.sin(GA));m.userData.st='skate';sc.add(m);PROX.push(m)}/* 29/11: chạm cổng gỗ sân trượt băng: tới trước cổng, chạm lần nữa thì xỏ giày rồi vào sân */
@@ -2551,7 +2551,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     else if(s.id==='husky'){if(HK.run){caption('🐕 Đàn husky đang chạy về trại, đợi chúng về rồi lên xe nhé.',3500);return}P.mode='husky';P.ride=0;HK.d=0;HK.run=true;setSit(true);caption('🐕 Đàn husky kéo bạn một vòng qua rừng thông rồi về trại. Cứ ngồi yên, thở chậm, ngắm rừng. Muốn xuống ở đâu thì bấm Xuống xe.',7000)}
     else if(s.id==='sled'){const o=sleds.filter(q=>q.st==='park'&&!q.rider).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0];if(!o){caption('🛷 Xe đang về bến, đợi một chút nhé.',4000);return}sledBoard(o,true);return}
     else if(s.id==='sit'){roomEnter(TI);TI.sit=0;setSit(true);TI.onSeat(0);caption(TI.sitMsg,9000)}/* 29/11: vào Chánh điện, ngồi ngay lên bồ đoàn trước Phật */
-    else if(s.id==='fire'){setSit(true);P.mode='sit';P.sitAt={x:25,z:79.1,y:H(25,79.1)+.5,a:Math.PI};P.yaw=.75;first=true;caption('🔥 Hơ tay bên lửa. Nếu muốn, viết ra một điều bạn muốn buông và thả vào lửa.',7000);setTimeout(()=>{if(P.mode==='sit'&&P.sitAt&&P.sitAt.z>70)letOpen()},1200)}
+    else if(s.id==='fire'){setSit(true);P.mode='sit';P.sitAt={x:FIREC.x,z:FIREC.z+2.1,y:H(FIREC.x,FIREC.z+2.1)+.5,a:Math.PI};P.yaw=.75;first=true;caption('🔥 Hơ tay bên lửa. Nếu muốn, viết ra một điều bạn muốn buông và thả vào lửa.',7000);setTimeout(()=>{if(P.mode==='sit'&&P.sitAt&&P.sitAt.z>70)letOpen()},1200)}
     else if(s.id==='circus'){roomEnter(CI)}
     else if(s.id==='stage'){const c=Math.cos(STG.ry),sn=Math.sin(STG.ry),bx=STG.x+sn*8,bz=STG.z+c*8;setSit(true);P.mode='sit';P.sitAt={x:bx,z:bz,y:H(bx,bz)+.5,a:STG.ry+Math.PI,stage:1};P.yaw=STG.ry;first=true;stageShow(true);caption('🎵 Ngồi xuống ghế băng. Sân khấu hát nhẹ nhàng, hết một câu lại lặp lại. Chạm một bài ở bảng phía dưới, hoặc cứ ngồi nghe bài đang hát. Thả lỏng vai, gõ nhẹ ngón tay theo nhịp. Muốn đi thì bấm Đứng dậy.',8000)}/* 29/11 (người dùng dặn): ngồi ghế sân khấu thì nghe biểu diễn */
     else if(s.id==='cocoa'){setSit(true);P.mode='sit';P.sitAt={x:WARM_BENCH.x,z:WARM_BENCH.z,y:H(WARM_BENCH.x,WARM_BENCH.z)+.5,a:s.a,cup:1};P.yaw=s.a+Math.PI;first=true;cup.visible=true;caption('☕ Ngồi trên ghế đá trước Nhà Ấm, hai tay ôm ly cacao nóng. Hít mùi thơm, thở ra làn hơi ấm, nhìn xuống cả Xứ Yên. Uống từng ngụm nhỏ.',8000)}/* 28/11 tối: Nhà Ấm tròn thành Rạp Xiếc; ly cacao ấm giữ lại, cầm khi ngồi xem trên khán đài */
