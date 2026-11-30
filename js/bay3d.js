@@ -388,6 +388,7 @@
       for(const p of cv.getSpacedPoints(Math.max(8,Math.round(cv.getLength()/1.1)))){const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.95,8),steel);post.position.set(p.x,y0+.47,p.z);g.add(post)}}
     // bọt sóng ở mũi
     const foam=new THREE.Mesh(new THREE.RingGeometry(3.5,5.2,24,1,Math.PI*.15,Math.PI*.7),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));foam.rotation.x=-Math.PI/2;foam.position.set(0,.25,L-3.2);g.add(foam);bayShip.foam=foam;
+    gopKhoi(g,g.children.slice());/* 30/11: du thuyền hơn 200 mảnh vẽ thành khoảng 20 khối; khối gộp nằm trong nhóm tàu nên chạy theo tàu */
     bayShip.bow=new THREE.Vector3(...(ex.bow_spot||[0,2.62,18.8]));bayShip.deck=new THREE.Vector3(...(ex.deck_spot||[0,11.06,-3.2]));bayShip.ex=ex;bayShip.max=ex.max_speed||10;bayShip.turn=ex.turn_rate||.45;bayShip.clear=ex.clearance||26;bayShip.len=ex.length;
     bayGroup.add(g);
   }
@@ -993,8 +994,8 @@
     {const ocG=new THREE.CylinderGeometry(.74,.8,.18,8),ocM=[M('#c9c4b9',.9),M('#b9b3a7',.92)];let k=0;const L=TD_LEFT;
       for(let i=1;i<L.length;i++){const [ax,az]=L[i-1],[bx,bz]=L[i],d=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/d,nz=(bx-ax)/d;
         for(let t=.6;t<d;t+=1.7){const s=.38*Math.sin(k*2.2),xx=ax+(bx-ax)*t/d+nx*s,zz=az+(bz-az)*t/d+nz*s;const o=P(ocG,ocM[k%2],xx,tdTerrainY(xx,zz)+.06,zz,pathG);o.rotation.y=k*.37;o.scale.setScalar(.92+.12*Math.cos(k*1.7));k++}}}
-    {const stG=new THREE.CylinderGeometry(.62,.68,.14,7);let k=0;for(const L of [TD_RIGHT]){for(let i=1;i<L.length;i++){const [ax,az]=L[i-1],[bx,bz]=L[i],d=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/d,nz=(bx-ax)/d;
-        for(let t=.5;t<d;t+=1.15){const x=ax+(bx-ax)*t/d,z=az+(bz-az)*t/d;for(const s of [-.55,.55]){const xx=x+nx*s,zz=z+nz*s;const o=P(stG,k%2?stoneL:M('#bfb5a0',.9),xx,tdTerrainY(xx,zz)+.05,zz,pathG);o.rotation.y=k*1.3;o.scale.set(.85+.2*Math.sin(k),1,.75+.2*Math.cos(k));k++}}}}}
+    {const stG=new THREE.CylinderGeometry(.62,.68,.14,7);let k=0;const stoneB=M('#bfb5a0',.9)/* 30/11: một vật liệu chung để gộp được */;for(const L of [TD_RIGHT]){for(let i=1;i<L.length;i++){const [ax,az]=L[i-1],[bx,bz]=L[i],d=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/d,nz=(bx-ax)/d;
+        for(let t=.5;t<d;t+=1.15){const x=ax+(bx-ax)*t/d,z=az+(bz-az)*t/d;for(const s of [-.55,.55]){const xx=x+nx*s,zz=z+nz*s;const o=P(stG,k%2?stoneL:stoneB,xx,tdTerrainY(xx,zz)+.05,zz,pathG);o.rotation.y=k*1.3;o.scale.set(.85+.2*Math.sin(k),1,.75+.2*Math.cos(k));k++}}}}}
     // ---- nhà chính: nền đá ốp, sàn gỗ, hiên trước, tường kính khung gỗ, cửa đôi, mái ngói nâu bốn mái, bậc đá rộng
     const house=new THREE.Group();g.add(house);const FY=TD_FY,hx0=TD_H.x0,hx1=TD_H.x1,hz=TD_H.z;
     {const base=TD_SBOT-1.6;box(house,(hx0+hx1)/2,(FY+base)/2-.1,0,hx1-hx0,FY-base-.2,hz*2,stone);box(house,(hx0+hx1)/2,FY-.17,0,hx1-hx0+.25,.14,hz*2+.25,stoneD);
@@ -1114,6 +1115,7 @@
       for(let x=TD_PIER_START[0]+9;x<TD_STEP[0]-.5;x+=2.6)for(const s of [-1,1]){const z=s*(2.9+.4*Math.sin(x)),xx=x;const [r,a]=tdRho(xx,z);if(r>tdSandEdge(a)-.02)continue;bush(xx,z,.95,k%3===0,true)}
       for(const s of [-1,1])for(const [x,z] of [[TD_STEP[0]+.3,s*4.6],[TD_STEP[0]+1.4,s*5.6],[-2.6,s*(TD_H.z-.2)],[-2.4,s*(TD_H.z-2.4)]])bush(x,z,1.15,true,true);
       for(let i=0;i<70;i++){const a=i*2.399,r=10+(i%13)*2.6,x=TD_O[0]-6+Math.cos(a)*r,z=Math.sin(a)*r*1.15;if(okPlant(x,z,.4))bush(x,z,.8+.4*((i*7)%5)/4,i%4===0)}}
+    const tdTinh=g.children.slice();/* 30/11: mọi thứ dựng tới đây (đất, đá, cầu tàu, lối đá, nhà, chòi, ghế, cây) đều đứng yên: gộp ở cuối */
     // ---- Hoạt động trên bãi: xếp đá cân bằng trên bãi cát trước Nhà Thiền (bãi trái), nhặt vỏ sò ở bãi phải cạnh Chòi ngắm cảnh
     {const sandAt=(x,z)=>{const [r,a]=tdRho(x,z);return r>tdSandEdge(a)+.04&&r<.95};
      const clear=(x,z,m)=>{if(!tdWalkable(x,z))return false;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(!tdWalkable(x+Math.cos(a)*m,z+Math.sin(a)*m))return false}return true};
@@ -1196,6 +1198,7 @@
       C.g.updateMatrixWorld(true);for(const m of C.idle.children){m.updateMatrixWorld(true);bx.setFromObject(m,true);const wp=m.getWorldPosition(q);const gwy=g.getWorldPosition(wp).y;m.position.y+=tdTerrainY(C.x+m.position.x,C.z+m.position.z)-.02-(bx.min.y-gwy)}}}
     g.traverse(o=>{if(!o.isMesh)return;let p=o,tag='island';while(p&&p!==g){if(p===house){tag='house';break}if(p===pier){tag='pier';break}if(p===gaz){tag='gaz';break}if(p.userData&&p.userData.medDoor){tag='med';break}p=p.parent}o.userData.tuDao=tag});
     if(TD_ACT.cairn)TD_ACT.cairn.g.traverse(o=>{o.userData.tuDao='cairn'});TD_ACT.bins.forEach((q,k)=>q.g.traverse(o=>{o.userData.tuDao='bin';o.userData.bin=k}));if(TD_ACT.stationMat){TD_ACT.stationMat.userData.tuDao='bin';TD_ACT.stationMat.userData.bin=-1}
+    gopKhoi(g,tdTinh,p=>TD_GAZ_HIDE.includes(p));/* 30/11: cây, bụi hoa, nhà, chòi, cầu tàu, lối đá, đá tảng: hơn 1000 mảnh vẽ thành vài chục khối; mảnh gốc ẩn nhưng vẫn mang nhãn chạm (nhà, cầu tàu, chòi...) */
     bayGroup.add(g);TU_DAO.group=g;bayExtraRocks.push([TU_DAO.x+20,TU_DAO.z,50],[TU_DAO.x-16,TU_DAO.z-32,20],[TU_DAO.x-16,TU_DAO.z+32,20])/* chừa lối vào cầu tàu ngắn ở giữa bờ tây (x≈-44) */}
   // Bấm cầu tàu / đảo / nhà: tàu cập cầu tàu (nếu đang ở xa thì đi tới trước), rồi bước lên đảo.
   // Tạm thời không gian trên đảo dùng chung không gian Tư Gia. Lưu tàu ở cầu tàu, nên tắt đột xuất hay rời đi thì lần sau vào vịnh vẫn đứng ở cầu tàu.
@@ -1264,8 +1267,8 @@
   function islandBack(){if(!bayIsland)return;if(shGuardLeave(()=>islandBack()))return;tdStand();const I=bayIsland,b=tdBowLocal();I.then='board';const p=tdRoute(I.x,I.z,TD_PIER_END[0],TD_PIER_END[1]);I.path=p?p:(Math.hypot(I.x-TD_DOOR[0],I.z-TD_DOOR[1])<9?[TD_STEP]:[]).concat(I.x>TD_PIER_START[0]?[TD_PIER_START]:[]).concat([TD_PIER_MID,TD_PIER_END]);/* đi tới đầu cầu (trên mặt ván) rồi lên tàu */bayCaption('⛵ Đang về tàu…',3000)}
   /* 27/11: góc camera lúc ra cửa trên đảo: đứng phía đối diện nhìn ngược về nhà (180°) để thấy toàn cảnh ngôi nhà, người ở giữa trên đường 1/3 dưới; nếu cây, đá, mái hiên che giữa camera và người thì thử góc kế bên */
   const tdExitRay=new THREE.Raycaster();
-  let tdExitPick=null;const tdInScene=o=>{while(o){if(!o.visible)return false;if(o===scene)return true;o=o.parent}return false};
-  const tdVis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+  let tdExitPick=null;const tdInScene=o=>{while(o){if(!o.visible&&!o.userData.gopAn)return false;if(o===scene)return true;o=o.parent}return false};
+  const tdVis=o=>{while(o){if(!o.visible&&!o.userData.gopAn)return false;o=o.parent}return true};/* mảnh đã gộp (ẩn, nhưng khối gộp vẫn vẽ) vẫn tính là che */
   /* hướng người trên đảo tính theo trục của đảo; camera tính theo trục thế giới: lệch nhau đúng góc xoay của đảo */
   function tdRy(){const G=TU_DAO.group;if(!G)return 0;G.updateMatrixWorld(true);const a=G.localToWorld(new THREE.Vector3(0,0,0)),b=G.localToWorld(new THREE.Vector3(0,0,1));return Math.atan2(b.x-a.x,b.z-a.z)}
   function tdExitCamSide(yaw,cur){if(!TU_DAO.group)return Math.PI;const ry=tdRy();scene.updateMatrixWorld(true);tdExitRay.camera=camera;const g=islandWorld(new THREE.Vector3());g.y+=1.2;const zm=bayZoom,dist=3.7*(camera.aspect<1?1.25:1)*zm,up=2.7*Math.min(1,zm)+Math.max(0,zm-1)*2.2-1.2,
@@ -1932,7 +1935,7 @@
   /* bơi / kayak sát du thuyền: camera sau lưng không được chui vào thân tàu, kéo lại gần khách và nâng lên một chút */
   const playClipT=[],playClipRay=new THREE.Raycaster(),playClipA=new THREE.Vector3(),playClipD=new THREE.Vector3();
   function playCamClip(x,y,z){if(!bayShip||!bayShip.group)return;playClipA.set(x,y,z);playClipD.copy(camera.position).sub(playClipA);const len=playClipD.length();if(len<.01)return;playClipD.divideScalar(len);playClipRay.set(playClipA,playClipD);playClipRay.far=len+.4;
-    playClipT.length=0;playClipT.push(bayShip.group);for(const o of BAY_PORTS)if(o.parent)playClipT.push(o);/* cầu cảng, bến đón khách */const h=playClipRay.intersectObjects(playClipT,true).find(i=>i.object.visible&&!(i.object.userData.bayPlay==='kayak'));if(!h)return;const d=Math.max(1.3,h.distance-.45),k=d/len;camera.position.copy(playClipA).addScaledVector(playClipD,d);camera.position.y+=(1-k)*1.4}
+    playClipT.length=0;playClipT.push(bayShip.group);for(const o of BAY_PORTS)if(o.parent)playClipT.push(o);/* cầu cảng, bến đón khách */const h=playClipRay.intersectObjects(playClipT,true).find(i=>(i.object.visible||i.object.userData.gopAn)&&!(i.object.userData.bayPlay==='kayak'));if(!h)return;const d=Math.max(1.3,h.distance-.45),k=d/len;camera.position.copy(playClipA).addScaledVector(playClipD,d);camera.position.y+=(1-k)*1.4}
   function playKay(x,z,yaw,y,rx=0,rz=0){const k=PLAY.kayak;k.position.set(x,y,z);k.rotation.set(rx,yaw,rz)}
   function playStart(kind){if(!bayBuilt||bayIsland)return false;if(bayPlay){bayCaption(bayPlay.kind==='kayak'?'🛶 Đang chèo kayak · bấm vào du thuyền để về tàu':'🏊 Đang bơi · bấm vào du thuyền để về tàu',3000);return false}
     if(!playAnchored()){bayCaption('⚓ Neo thuyền lại trước (⏹ Neo lại, hoặc đợi tàu tới nơi) rồi mới '+(kind==='kayak'?'chèo kayak':'trượt phao xuống biển')+' được',4500);return false}
