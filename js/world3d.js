@@ -293,7 +293,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     if(cap){q(T[3],T[2],T[1],T[0]);}q(B[0],B[1],B[2],B[3]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
   // Biển tên gỗ sẫm viền vàng gắn lên tường (chữ to, căn giữa).
   function plaqueMesh(text,w,h,pc=['#46321e','#c9a86b','#f6e6bc']){const cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*h/w);const c=cv.getContext('2d');c.fillStyle=pc[0];c.fillRect(0,0,cv.width,cv.height);c.strokeStyle=pc[1];c.lineWidth=10;c.strokeRect(8,8,cv.width-16,cv.height-16);
-    c.fillStyle=pc[2];c.textAlign='center';c.textBaseline='middle';let fs=Math.floor(cv.height*.56);c.font='bold '+fs+'px Georgia,serif';const tw=c.measureText(text).width;if(tw>cv.width*.88){fs=Math.floor(fs*cv.width*.88/tw);c.font='bold '+fs+'px Georgia,serif'}c.fillText(text,cv.width/2,cv.height/2+2);
+    c.fillStyle=pc[2];c.textAlign='center';c.textBaseline='middle';let fs=Math.floor(cv.height*.56);c.font='bold '+fs+'px Cambria,Noto Serif,Georgia,serif';const tw=c.measureText(text).width;if(tw>cv.width*.88){fs=Math.floor(fs*cv.width*.88/tw);c.font='bold '+fs+'px Cambria,Noto Serif,Georgia,serif'}c.fillText(text,cv.width/2,cv.height/2+2);
     const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}))}
   // 3.7/3.12: Nhà hoa lan, a large glasshouse beside Hồ Sắc, as wide as the pond (11 × 11 m), its door turned toward the pond.
   // Its door opens the Viverse scene "ORCHID hoa lan" full screen; the forest stops rendering while it is open.
@@ -1404,7 +1404,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.anyenCachedText=cachedText;
   /* Trang lite: tải trước song song phần cần cho nơi vừa chọn (xếp sò/đá: mã vịnh + dữ liệu; vào nhà: mã phòng) trong lúc dựng 3D */
   if(window.anyenLite){if(window.anyenPendingBay||window.__liteWant==='bay'){loadBayModule().catch(()=>{});cachedText('data/world-halong_bay.json?v=1f1c8525').catch(()=>{})}}
-  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=b639403b').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
+  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=eb18d491').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
   window.anyenLoadBay=loadBayModule;
   {const pre=()=>{if(!bayModuleP&&!window.anyenLite)loadBayModule().catch(()=>{});/* lite: không tải sẵn Vịnh Yên */if(!roomsP)loadRoomsModule().catch(()=>{})};const idle=window.requestIdleCallback||(f=>setTimeout(f,1));
    const later=()=>setTimeout(()=>idle(pre,{timeout:8000}),6000);if(document.body.classList.contains('immersive'))later();else window.addEventListener('anyen-3d-enter',later,{once:true});
@@ -1871,7 +1871,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
-  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=cb63a3c5').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
+  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=b4092bd7').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
   window.anyenLoadRooms=loadRoomsModule;
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */
@@ -2107,7 +2107,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     {const cg=new THREE.Group();cg.position.set(1.35,0,-3.0);W.add(cg);const flames=[];[[0,0,.38],[.18,.08,.26],[-.16,.1,.2],[.05,.2,.16]].forEach(([x,z,hh])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,hh,14),M('#f3e6c6',{roughness:.6}));c.position.set(x,hh/2,z);cg.add(c);const fl=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),new THREE.MeshBasicMaterial({color:'#ffcf6a'}));fl.scale.y=1.8;fl.position.set(x,hh+.04,z);cg.add(fl);flames.push(fl)});
       const cl=new THREE.PointLight('#ffb866',1.2,2.4,2);cl.position.set(0,.5,.1);cg.add(cl);st.tick.push(t=>{cl.intensity=1.1+Math.sin(t*9)*.12+Math.sin(t*13.7)*.08;flames.forEach((f,i)=>f.scale.y=1.6+Math.sin(t*10+i*2)*.25)})}
     // biển tên Haromy trên cửa sổ
-    {const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='#8c6646';c.fillRect(0,0,512,96);c.fillStyle='#f6ead0';c.font='italic 600 52px Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Haromy',256,50);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
+    {const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='#8c6646';c.fillRect(0,0,512,96);c.fillStyle='#f6ead0';c.font='italic 600 52px Cambria,Noto Serif,Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Haromy',256,50);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
       const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.22),new THREE.MeshBasicMaterial({map:tx}));sign.position.set(0,3.32,-3.36);W.add(sign)}
   }
   // ---------------------------------------------------------------- Quán trà
