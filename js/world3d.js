@@ -18,7 +18,7 @@ window.anyenRetry3D=async function initialize3D(){
   const hemiLight=new THREE.HemisphereLight('#f6dfaf','#1b4234',2.1);scene.add(hemiLight);const sun=new THREE.DirectionalLight('#f5c78c',2.4);sun.position.set(-8,19,-8);scene.add(sun);
   const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness,side:THREE.DoubleSide});
   // 29/11: gộp nhiều vật tĩnh (cùng vật liệu) thành một lưới để vẽ một lần. Bản gốc ẩn đi nhưng vẫn nằm trong cảnh để chạm (tia chạm không xét ẩn hiện).
-  function mergeStatic(objs,parent){const by=new Map(),mm=new THREE.Matrix4(),nm=new THREE.Matrix3(),out=[];for(const g of objs)g.updateMatrixWorld(true);
+  function mergeStatic(objs,parent){const by=new Map(),mm=new THREE.Matrix4(),nm=new THREE.Matrix3(),out=[];for(const g of objs)g.updateWorldMatrix(true,true);/* 30/11: cập nhật cả nhóm cha (vd. shrine nâng lên đỉnh đồi); trước đây chỉ cập nhật từ g xuống nên tượng Phật bị gộp ở cao độ 0, chìm trong đồi */
     for(const g of objs)g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||!o.material.visible)return;for(let p=o;p;p=p.parent){if(!p.visible)return;if(p===g)break}const k=o.material;if(!by.has(k))by.set(k,[]);by.get(k).push(o)});
     for(const [mt,ms] of by){const col=ms.every(o=>o.geometry.attributes.color),uv=!!mt.map&&ms.every(o=>o.geometry.attributes.uv);let nv=0,ni=0;for(const o of ms){const g=o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
       const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=col?new Float32Array(nv*3):null,U=uv?new Float32Array(nv*2):null,I=new (nv>65535?Uint32Array:Uint16Array)(ni);let v0=0,i0=0;
