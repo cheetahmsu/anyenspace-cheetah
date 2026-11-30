@@ -30,6 +30,22 @@ window.anyenRetry3D=async function initialize3D(){
       const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));if(C)geo.setAttribute('color',new THREE.BufferAttribute(C,3));if(U)geo.setAttribute('uv',new THREE.BufferAttribute(U,2));geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();
       const m=new THREE.Mesh(geo,mt);(parent||scene).add(m);out.push(m)}
     for(const g of objs)g.visible=false;return out}
+  // 30/11: gopKhoi(root, srcs, skip): gộp mọi mảnh đứng yên trong srcs (cùng vật liệu) thành một lưới, đặt trong root theo toạ độ của root
+  // nên root di chuyển (du thuyền) thì khối gộp đi theo. Bản gốc ẩn (userData.gopAn) nhưng vẫn ở chỗ cũ để chạm; khối gộp không nhận chạm.
+  // Bỏ qua: kính và vật trong suốt, vật đã ẩn, vật có hàm vẽ riêng, và mọi vật mà skip(vật hoặc cha của nó) trả true. Bản sao ở js/snow3d.js.
+  function gopKhoi(root,srcs,skip){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),mm=new THREE.Matrix4(),nm=new THREE.Matrix3(),out=[],OBR=THREE.Object3D.prototype.onBeforeRender;
+    for(const s of srcs)s.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.morphTargetInfluences||o.onBeforeRender!==OBR)return;const mt=o.material,a=o.geometry.attributes;if(!mt.visible||mt.transparent||!a.position||!a.normal||(mt.map&&!a.uv))return;
+      for(let p=o;p&&p!==root;p=p.parent)if(!p.visible||(skip&&skip(p)))return;const k=mt.id+'|'+o.renderOrder+'|'+!!a.color;if(!by.has(k))by.set(k,[]);by.get(k).push(o)});
+    for(const ms of by.values()){if(ms.length<2)continue;const mt=ms[0].material,col=!!ms[0].geometry.attributes.color,uv=!!mt.map;let nv=0,ni=0;for(const o of ms){const g=o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+      const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=col?new Float32Array(nv*3):null,U=uv?new Float32Array(nv*2):null,I=new (nv>65535?Uint32Array:Uint16Array)(ni);let v0=0,i0=0;
+      for(const o of ms){const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ca=g.attributes.color,ua=g.attributes.uv,n=pa.count;mm.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(mm);const e=mm.elements,f=nm.elements,flip=mm.determinant()<0;
+        for(let v=0;v<n;v++){const x=pa.getX(v),y=pa.getY(v),z=pa.getZ(v),q=(v0+v)*3;P[q]=e[0]*x+e[4]*y+e[8]*z+e[12];P[q+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[q+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+          const b0=na.getX(v),b1=na.getY(v),b2=na.getZ(v),nx=f[0]*b0+f[3]*b1+f[6]*b2,ny=f[1]*b0+f[4]*b1+f[7]*b2,nz=f[2]*b0+f[5]*b1+f[8]*b2,l=Math.hypot(nx,ny,nz)||1;N[q]=nx/l;N[q+1]=ny/l;N[q+2]=nz/l;
+          if(C){C[q]=ca.getX(v);C[q+1]=ca.getY(v);C[q+2]=ca.getZ(v)}if(U){U[(v0+v)*2]=ua.getX(v);U[(v0+v)*2+1]=ua.getY(v)}}
+        const ix=g.index,cnt=ix?ix.count:n;for(let i=0;i<cnt;i+=3){const a=ix?ix.getX(i):i,b=ix?ix.getX(i+1):i+1,c=ix?ix.getX(i+2):i+2;I[i0+i]=v0+a;I[i0+i+1]=v0+(flip?c:b);I[i0+i+2]=v0+(flip?b:c)}v0+=n;i0+=cnt}
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));if(C)geo.setAttribute('color',new THREE.BufferAttribute(C,3));if(U)geo.setAttribute('uv',new THREE.BufferAttribute(U,2));geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();
+      const m=new THREE.Mesh(geo,mt);m.renderOrder=ms[0].renderOrder;m.raycast=()=>{};m.userData.gopKhoi=true;root.add(m);out.push(m);for(const o of ms){o.visible=false;o.userData.gopAn=true}}
+    return out}
   let bayMode=false;
   // 3.8: Bản đồ mở rộng. Phía nam là hồ sen hai cánh, phía bắc là đồi tượng Phật; vành ngoài nâng thành triền thông.
   // terrainHeight() là nguồn duy nhất cho cao độ: lưới mặt đất, người đi, cây và tọa cụ đều đọc từ đây.
@@ -677,8 +693,9 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     /* chị dặn không vẽ đèn ở hai sân này: không đèn đá, không đèn thật */
     scene.add(g);nonBo.push(g)}
   // Zig-zag stone stairs up the south face of the hill (no lamps along the paths).
-  {const slabMat=mat('#6c6758'),edgeMat=mat('#5a5749');for(let i=0;i<STAIRS.length-1;i++){const [ax,az]=STAIRS[i],[bx,bz]=STAIRS[i+1],len=Math.hypot(bx-ax,bz-az),yaw=Math.atan2(bx-ax,bz-az);
-      for(let t=0;t<=len;t+=.62){const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len,slab=new THREE.Mesh(new THREE.BoxGeometry(2.8,.16,.56),slabMat);slab.position.set(x,terrainHeight(x,z)+.06,z);slab.rotation.y=yaw;scene.add(slab)}}
+  {const slabMat=mat('#6c6758'),edgeMat=mat('#5a5749'),slabs=[];for(let i=0;i<STAIRS.length-1;i++){const [ax,az]=STAIRS[i],[bx,bz]=STAIRS[i+1],len=Math.hypot(bx-ax,bz-az),yaw=Math.atan2(bx-ax,bz-az);
+      for(let t=0;t<=len;t+=.62){const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len,slab=new THREE.Mesh(new THREE.BoxGeometry(2.8,.16,.56),slabMat);slab.position.set(x,terrainHeight(x,z)+.06,z);slab.rotation.y=yaw;scene.add(slab);slabs.push(slab)}}
+      gopKhoi(scene,slabs);/* 30/11: các tấm bậc đá lên đồi vẽ thành một khối */
     }
   // Cổng Yên: a plain wooden gate at the south end of the main axis.
   const yenGate=new THREE.Group();{const g=yenGate;g.position.set(0,0,34.2);const post=mat('#5b3d2a'),beam=mat('#6b4a32');for(const x of [-2.4,2.4]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,4.4,10),post);p.position.set(x,2.2,0);g.add(p);const foot=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.3,10),stone);foot.position.set(x,.15,0);g.add(foot)}
@@ -781,14 +798,15 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
    return {group:g};}
   // Bến Sen: a wooden pier from the south shore into the west lobe; three moorings, two on its west side, one on the east.
   const BOAT_SLOTS=[{x:-10.75,z:4.7,land:[-9.4,4.7]},{x:-10.75,z:1.9,land:[-9.4,1.9]},{x:-7.25,z:3.2,land:[-8.6,3.2]}];
-  {const deckM=mat('#684a31'),postM=mat('#5a3a2a'),len=BEN_SEN.z1-BEN_SEN.z0;
+  {const deckM=mat('#684a31'),postM=mat('#5a3a2a'),plankM=mat('#624a33'),len=BEN_SEN.z1-BEN_SEN.z0,benN=scene.children.length;
     const deck=new THREE.Mesh(new THREE.BoxGeometry(BEN_SEN.w,.14,len),deckM);deck.position.set(BEN_SEN.x,.18,(BEN_SEN.z0+BEN_SEN.z1)/2);scene.add(deck);
-    for(let z=BEN_SEN.z0+.25;z<BEN_SEN.z1;z+=.45){const plank=new THREE.Mesh(new THREE.BoxGeometry(BEN_SEN.w+.04,.02,.05),mat('#624a33'));plank.position.set(BEN_SEN.x,.26,z);scene.add(plank)}
+    for(let z=BEN_SEN.z0+.25;z<BEN_SEN.z1;z+=.45){const plank=new THREE.Mesh(new THREE.BoxGeometry(BEN_SEN.w+.04,.02,.05),plankM);plank.position.set(BEN_SEN.x,.26,z);scene.add(plank)}
     for(let z=BEN_SEN.z0+.2;z<BEN_SEN.z1-1.5;z+=1.5)for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.09,1.4,6),postM);p.position.set(BEN_SEN.x+s*(BEN_SEN.w/2+.05),-.2,z);scene.add(p)}
     for(const s of BOAT_SLOTS){const bol=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.5,8),postM);bol.position.set(s.land[0]+(s.x<BEN_SEN.x?-.6:.6),.4,s.z);scene.add(bol)}
     const cv=document.createElement('canvas');cv.width=512;cv.height=128;const cx=cv.getContext('2d');cx.fillStyle='#3a2b1f';cx.fillRect(0,0,512,128);cx.strokeStyle='#c8a96a';cx.lineWidth=6;cx.strokeRect(6,6,500,116);cx.fillStyle='#f4e2b9';cx.font='bold 54px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('🚣 BẾN SEN',256,66);
     const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const board=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.45),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));board.position.set(BEN_SEN.x,1.6,BEN_SEN.z1-.3);scene.add(board);
-    for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,1.6,6),postM);p.position.set(BEN_SEN.x+s*.8,.8,BEN_SEN.z1-.32);scene.add(p)}}
+    for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,1.6,6),postM);p.position.set(BEN_SEN.x+s*.8,.8,BEN_SEN.z1-.32);scene.add(p)}
+    gopKhoi(scene,scene.children.slice(benN));/* 30/11: sàn, ván, cọc Bến Sen vẽ thành vài khối (biển chữ giữ riêng) */}
   const boats=BOAT_SLOTS.map((s,i)=>{const b={...makeBoat(),i,slot:s,busy:false};b.group.position.set(s.x,.02,s.z);b.group.rotation.y=Math.PI-Math.PI/2;b.group.traverse(o=>o.userData.boatIndex=i);scene.add(b.group);return b});
   let boatRide=null,pendingBoat=null;
   const onBoat=()=>!!boatRide&&(boatRide.phase==='row'||boatRide.phase==='pause');
@@ -1386,7 +1404,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.anyenCachedText=cachedText;
   /* Trang lite: tải trước song song phần cần cho nơi vừa chọn (xếp sò/đá: mã vịnh + dữ liệu; vào nhà: mã phòng) trong lúc dựng 3D */
   if(window.anyenLite){if(window.anyenPendingBay||window.__liteWant==='bay'){loadBayModule().catch(()=>{});cachedText('data/world-halong_bay.json?v=1f1c8525').catch(()=>{})}}
-  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=f81576b9').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
+  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=b639403b').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
   window.anyenLoadBay=loadBayModule;
   {const pre=()=>{if(!bayModuleP&&!window.anyenLite)loadBayModule().catch(()=>{});/* lite: không tải sẵn Vịnh Yên */if(!roomsP)loadRoomsModule().catch(()=>{})};const idle=window.requestIdleCallback||(f=>setTimeout(f,1));
    const later=()=>setTimeout(()=>idle(pre,{timeout:8000}),6000);if(document.body.classList.contains('immersive'))later();else window.addEventListener('anyen-3d-enter',later,{once:true});
