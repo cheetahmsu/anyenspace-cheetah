@@ -1,7 +1,9 @@
--- LÀNG YÊN · Tặng quà từ Túi An Yên (01/12/2026)
+-- LÀNG YÊN · Tặng quà từ Túi An Yên (01/12/2026, bản 2: người nhận bấm Nhận quà thì quà mới vào túi)
+-- File này thay cho bản supabase_bag_qua.sql trước đó: đã chạy bản cũ hay chưa thì cũng chỉ cần chạy toàn bộ file này.
 -- Túi giữ 99 món. Mỗi món trong túi tặng được cho người cùng phòng hoặc thành viên ở xa (qua email), kèm lời chúc.
+-- Quà gửi đi nằm chờ (waiting) bên người nhận. Người nhận bấm Nhận quà thì quà vào túi (túi đủ 99 món thì phải bỏ bớt trước);
+-- bấm Không nhận thì quà bị xoá.
 -- Món được tặng ghi tên người tặng cuối cùng và ngày tặng (tặng tiếp thì ghi đè). Người nhận gửi được một lời cảm ơn cho mỗi lần nhận.
--- Túi người nhận đã đủ 99 món thì quà nằm chờ (waiting) và tự vào túi khi có chỗ.
 -- Cần chạy supabase_bag.sql trước. Dán toàn bộ vào Supabase → SQL Editor → Run. Chạy lại nhiều lần vẫn an toàn.
 
 alter table public.anyen_bag_items add column if not exists message text not null default '';
@@ -23,41 +25,17 @@ begin
 end $$;
 revoke execute on function public.anyen_bag_trim() from public, anon, authenticated;
 
--- Có chỗ trống thì quà đang chờ (cũ nhất trước) vào túi.
-create or replace function public.anyen_bag_promote(p_owner uuid) returns void language plpgsql security definer set search_path = public as $$
-declare v_free int;
-begin
-  select 99 - count(*) into v_free from public.anyen_bag_items where owner = p_owner and not waiting;
-  if v_free > 0 then
-    update public.anyen_bag_items set waiting = false
-      where id in (select id from public.anyen_bag_items where owner = p_owner and waiting order by added_at, id limit v_free);
-  end if;
-end $$;
-revoke execute on function public.anyen_bag_promote(uuid) from public, anon, authenticated;
-
-create or replace function public.anyen_bag_after_leave() returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  if (tg_op = 'DELETE' or old.owner is distinct from new.owner) and not old.waiting then
-    perform public.anyen_bag_promote(old.owner);
-  end if;
-  return null;
-end $$;
-revoke execute on function public.anyen_bag_after_leave() from public, anon, authenticated;
+-- Bản cũ tự đưa quà chờ vào túi khi có chỗ; nay bỏ, quà chỉ vào túi khi người nhận bấm Nhận quà.
 drop trigger if exists anyen_bag_leave on public.anyen_bag_items;
-create trigger anyen_bag_leave after delete or update of owner on public.anyen_bag_items for each row execute function public.anyen_bag_after_leave();
-
-create or replace function public.anyen_bag_open_waiting() returns void language plpgsql security definer set search_path = public as $$
-begin
-  if auth.uid() is not null then perform public.anyen_bag_promote(auth.uid()); end if;
-end $$;
-revoke execute on function public.anyen_bag_open_waiting() from public, anon;
-grant execute on function public.anyen_bag_open_waiting() to authenticated;
+drop function if exists public.anyen_bag_after_leave();
+drop function if exists public.anyen_bag_open_waiting();
+drop function if exists public.anyen_bag_promote(uuid);
 
 -- Tặng: p_to là tài khoản người cùng phòng, hoặc p_email là email thành viên (người tặng cần đăng nhập bằng email).
--- Trả về {ok, waiting, name} hoặc {ok:false, reason: not_found | bad_target | no_item}.
+-- Quà nằm chờ bên người nhận. Trả về {ok, waiting, name} hoặc {ok:false, reason: not_found | bad_target | no_item}.
 create or replace function public.anyen_bag_give(p_item uuid, p_to uuid default null, p_email text default null, p_from text default '', p_message text default '')
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare v_me uuid := auth.uid(); v_to uuid := p_to; v_full boolean; v_name text;
+declare v_me uuid := auth.uid(); v_to uuid := p_to; v_name text;
 begin
   if v_me is null then raise exception 'Cần vào Làng Yên để tặng quà.'; end if;
   if v_to is null and nullif(btrim(coalesce(p_email,'')),'') is not null then
@@ -68,24 +46,47 @@ begin
   if v_to is null or v_to = v_me then return jsonb_build_object('ok', false, 'reason', 'bad_target'); end if;
   perform 1 from public.anyen_bag_items where id = p_item and owner = v_me and not waiting for update;
   if not found then return jsonb_build_object('ok', false, 'reason', 'no_item'); end if;
-  select count(*) >= 99 into v_full from public.anyen_bag_items where owner = v_to and not waiting;
   update public.anyen_bag_items
      set owner = v_to, source = 'gift', from_name = left(btrim(coalesce(p_from, '')), 24), from_user = v_me,
-         message = left(btrim(coalesce(p_message, '')), 200), waiting = v_full, thanked_at = null, added_at = now()
+         message = left(btrim(coalesce(p_message, '')), 200), waiting = true, thanked_at = null, added_at = now()
    where id = p_item and owner = v_me;
   select display_name into v_name from public.anyen_profiles where id = v_to;
-  return jsonb_build_object('ok', true, 'waiting', v_full, 'name', v_name);
+  return jsonb_build_object('ok', true, 'waiting', true, 'name', v_name);
 end $$;
 revoke execute on function public.anyen_bag_give(uuid, uuid, text, text, text) from public, anon;
 grant execute on function public.anyen_bag_give(uuid, uuid, text, text, text) to authenticated;
 
--- Bản tặng cũ (trang chưa tải lại) cũng tôn trọng giới hạn 99 và quà chờ.
+-- Bản tặng cũ (trang chưa tải lại) cũng gửi quà dạng chờ người nhận bấm nhận.
 create or replace function public.anyen_gift_item(item uuid, to_user uuid, from_name text) returns boolean language plpgsql security definer set search_path = public as $$
 begin
   return coalesce((public.anyen_bag_give(item, to_user, null, from_name, '')->>'ok')::boolean, false);
 end $$;
 revoke execute on function public.anyen_gift_item(uuid, uuid, text) from public, anon;
 grant execute on function public.anyen_gift_item(uuid, uuid, text) to authenticated;
+
+-- Nhận quà: túi đủ 99 món thì trả {ok:false, reason:'full'}, quà vẫn chờ.
+create or replace function public.anyen_bag_accept(p_item uuid) returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid();
+begin
+  perform 1 from public.anyen_bag_items where id = p_item and owner = v_me and waiting for update;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'gone'); end if;
+  if (select count(*) from public.anyen_bag_items where owner = v_me and not waiting) >= 99 then
+    return jsonb_build_object('ok', false, 'reason', 'full');
+  end if;
+  update public.anyen_bag_items set waiting = false where id = p_item;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke execute on function public.anyen_bag_accept(uuid) from public, anon;
+grant execute on function public.anyen_bag_accept(uuid) to authenticated;
+
+-- Không nhận: quà bị xoá.
+create or replace function public.anyen_bag_decline(p_item uuid) returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.anyen_bag_items where id = p_item and owner = auth.uid() and waiting;
+  return found;
+end $$;
+revoke execute on function public.anyen_bag_decline(uuid) from public, anon;
+grant execute on function public.anyen_bag_decline(uuid) to authenticated;
 
 -- Lời cảm ơn: người nhận gửi cho người tặng cuối cùng, một lần cho mỗi lần nhận.
 create table if not exists public.anyen_gift_thanks (
@@ -110,7 +111,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_me uuid := auth.uid(); r public.anyen_bag_items; v_msg text := left(btrim(coalesce(p_message, '')), 200); v_label text;
 begin
   if v_me is null or v_msg = '' then return jsonb_build_object('ok', false); end if;
-  select * into r from public.anyen_bag_items where id = p_item and owner = v_me and source = 'gift' and from_user is not null and thanked_at is null for update;
+  select * into r from public.anyen_bag_items where id = p_item and owner = v_me and source = 'gift' and not waiting and from_user is not null and thanked_at is null for update;
   if r.id is null then return jsonb_build_object('ok', false); end if;
   v_label := coalesce(nullif(btrim(coalesce(p_label, '')), ''), case when r.kind = 'thinh' then coalesce(r.item->>'id', '') else coalesce(nullif(r.item->>'label', ''), r.kind) end);
   insert into public.anyen_gift_thanks(to_user, from_user, from_name, label, message)
