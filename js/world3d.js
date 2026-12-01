@@ -1119,7 +1119,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   document.querySelector('#sceneMode').textContent='Không gian 3D · Hành trình tương tác';document.body.classList.add('yen-3d-ready');
   // Free-walk demo: first-person camera on navigable ground; lake and temple are bounded.
   // Tốc độ đi bộ chung (m/giây): Rừng Yên, Đảo Yên dùng cùng một giá trị
-  const WALK_SPEED=3.2;let walkDt=0;/* thời gian thật giữa hai khung hình cho việc đi bộ: máy chậm (ít khung hình) vẫn đi đúng tốc độ */
+  const WALK_SPEED=4.2;/* 01/12 (người dùng báo đi hơi chậm): 3.2 → 4.2 m/giây, vẫn là đi bộ thong thả chứ không chạy */let walkDt=0;/* thời gian thật giữa hai khung hình cho việc đi bộ: máy chậm (ít khung hình) vẫn đi đúng tốc độ */
   let walking=false,walkYaw=Math.PI,viewYaw=Math.PI,walkPitch=0,tapTarget=null;let camAim=null;/* 28/11: camera không xoay ra sau lưng khi đi hay khi bấm điểm đến mới, chỉ trượt theo để giữ nhân vật giữa, 1/3 dưới (cả ba bản đồ) */const walkRoute=[];const walkingKeys=new Set();
   const onlineAvatars=new Map();
   // Local avatar is a separate scene object, never confused with remote peers.
