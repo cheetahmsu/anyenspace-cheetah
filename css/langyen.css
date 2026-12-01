@@ -727,3 +727,12 @@ body.room-open .yen-hint{display:none}
 
 /* 02/12 Nhà Thanh: danh sách hoạt động trong bảng chữ i */
 .rm-drawer .rm-panel .rm-acts{display:flex;flex-direction:column;gap:6px;margin:8px 0}.rm-drawer .rm-panel .rm-acts button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;margin:0;padding:8px 12px;border-radius:12px;border:1px solid #a18a5e88;background:#19483b;color:#f5e6c9;font:inherit;cursor:pointer}.rm-drawer .rm-panel .rm-acts button small{opacity:.75;font-size:12px;margin-top:2px}
+
+/* 01/12: thẻ xem lại bình lan vừa cắm (Nhà Sắc), đặt thấp để vẫn thấy bình phía trên */
+#roomBox .rm-review{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+#roomBox .rm-review .rv-line{margin:0 0 6px;font-size:15px;font-weight:600}
+#roomBox .rm-review .rv-dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid #f5e6c966}
+#roomBox .rm-review .rv-sub{margin:0 0 6px;font-size:13px;opacity:.85}
+#roomBox .rm-review .rv-quote{margin:0 0 10px;font-size:13px;font-style:italic;color:#f2dca8}
+#roomBox .rm-review .rv-btns{display:flex;gap:10px;justify-content:center}
+#roomBox .rm-review .rv-btns button{border:1px solid #a18a5e;border-radius:12px;background:#19483b;color:#f5e6c9;padding:9px 18px;font-size:14px;cursor:pointer}
