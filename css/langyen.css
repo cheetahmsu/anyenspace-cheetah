@@ -695,7 +695,7 @@ body.room-open .yen-hint{display:none}
 #anyenVeil small{font-size:12px;opacity:.7;max-width:280px}
 @keyframes anyenVeilIn{from{opacity:0}to{opacity:1}}
 /* Túi An Yên: tặng quà kèm lời chúc, lời cảm ơn, thẻ báo quà mới (01/12) */
-.anyen-bag-count,.anyen-bag-wait{font-size:12px;color:#e2cda0;margin:4px 0}.anyen-bag-wait{color:#f6dfa4}
+.anyen-bag-count{font-size:12px;color:#e2cda0;margin:4px 0}.anyen-bag-wait{margin:8px 0;padding:6px 10px;border:1px solid #c8a96a88;border-radius:14px;background:#123f35}.abw-h{font-size:13px;color:#f6dfa4;margin-top:4px}.anyen-bag-wait .anyen-bag-item:last-child{border-bottom:0}
 .anyen-bag-item{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #c8a96a44}
 .abi-info{flex:1;min-width:0}.abi-name{font-size:14px}.abi-sub{font-size:12px;color:#d9c49a;margin-top:2px}
 .abi-msg{display:block;font-size:13px;font-style:italic;color:#f6e3b4;margin-top:4px;line-height:1.45}
@@ -709,4 +709,4 @@ body.room-open .yen-hint{display:none}
 .ag-row{display:flex;gap:8px}#zenBagSheet .ag-send{flex:1;background:#2f6a55}#zenBagSheet .ag-send:disabled{opacity:.5;cursor:default}
 #anyenGiftToast{position:fixed;z-index:180;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:13px 15px;border-radius:16px;background:#082b25f5;border:1px solid #c8a96a;color:#f5e6c9;font:14px/1.5 system-ui;box-shadow:0 10px 30px #0006}
 #anyenGiftToast[hidden]{display:none}#anyenGiftToast q{display:block;font-style:italic;color:#f6e3b4;margin:6px 0}.agt-n{font-size:12px;color:#d9c49a}
-.agt-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.agt-row button{background:#1b483b;border:1px solid #a18a5e;color:#f5e6c9;padding:8px 12px;border-radius:12px;cursor:pointer;font-size:13px}
+.agt-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.agt-row button.agt-ok{background:#2f6a55}.agt-row button.arm{background:#6a3a2a}.agt-row button{background:#1b483b;border:1px solid #a18a5e;color:#f5e6c9;padding:8px 12px;border-radius:12px;cursor:pointer;font-size:13px}
