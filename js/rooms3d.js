@@ -47,21 +47,62 @@
       tap(k){const p=O[k];if(p&&p.id!==sh.me){if(opt.hint)opt.hint('Chỗ này đã có '+(p.name||'một người bạn')+' ngồi · chạm một chỗ còn trống');return false}
         if(reserved(k)&&!sh.healer){if(opt.hint)opt.hint(opt.healerNote||'Chỗ này dành cho Healer dẫn phiên');return false}sit(k);return true},
       free:()=>free(O),reset(){auto=false},dispose(){for(const f of figs.values())st.sc.remove(f.g);figs.clear()}}}
-  function roomChuongGio(st){rmHint('Chạm vào chuông xoay, chiêng hay chuông gió để nghe · chạm lư hương để thiền âm thanh 3 phút');
-    const bowlM=new THREE.MeshStandardMaterial({color:'#b88d45',metalness:.6,roughness:.35});rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(2.4,.32,1),mat('#4e3a2a')),0,.16,0);
-    const bowls=[];[[-.8,.26,196],[0,.32,147],[.8,.22,262]].forEach(([x,r,f],k)=>{const b=rAdd(st,new THREE.Mesh(new THREE.LatheGeometry([[0,0],[r*.6,.02],[r,.14],[r*1.05,.2]].map(([a,c])=>new THREE.Vector2(a,c)),24),bowlM),x,.33,0);bowls.push([b,f]);
-      const cushion=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(r*.9,r,.05,16),mat('#7a2f2f')),x,.33,0);rTap(st,b,()=>act(['bowl1','bowl0','bowl2'][k]));st.tick.push(()=>{const u=(performance.now()-(b.userData.ring||0))/1000;b.scale.setScalar(u<1.2?1+Math.sin(u*40)*.012*(1.2-u):1)})});
-    const frame=new THREE.Group();frame.position.set(-2.4,0,-1.8);st.sc.add(frame);for(const x of [-.7,.7]){const p=new THREE.Mesh(new THREE.BoxGeometry(.1,2.2,.1),mat('#4e3a2a'));p.position.set(x,1.1,0);frame.add(p)}const tb=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.12),mat('#4e3a2a'));tb.position.y=2.2;frame.add(tb);
-    const gong=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.05,32),new THREE.MeshStandardMaterial({color:'#a8823e',metalness:.65,roughness:.3}));gong.rotation.x=Math.PI/2;gong.position.y=1.35;frame.add(gong);const boss=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),bowlM);boss.position.set(0,1.35,.04);boss.scale.z=.5;frame.add(boss);
-    rTap(st,frame,()=>act('gong'));st.tick.push(()=>{const u=(performance.now()-(gong.userData.ring||0))/1000;frame.rotation.z=u<2?Math.sin(u*9)*.015*(2-u):0});
-    const metal=new THREE.MeshStandardMaterial({color:'#d2c49a',metalness:.6,roughness:.3}),chimes=[];
-    for(const [x,z] of [[-1.6,1.2],[1.6,1.2],[2.4,-1.4]]){const g=new THREE.Group();g.position.set(x,2.9,z);st.sc.add(g);const top=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.05,12),mat('#6b4a32'));g.add(top);for(let k=0;k<6;k++){const a=k*1.047,len=.5+k*.12,t=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,len,8),metal);t.position.set(Math.cos(a)*.14,-.1-len/2,Math.sin(a)*.14);g.add(t)}chimes.push(g);const i=chimes.length-1;rTap(st,g,()=>act('chime'+i))}
+  function roomChuongGio(st){rmHint('Chạm chuông xoay để nghe đến khi tắt hẳn · chạm khay ống đồng để làm chuông gió của bạn');
+    /* 01/12 (bản xem trước): lòng nhà 10,6 × 10,6 m như đình tre bên ngoài: sàn tre sáng, vách trúc phía sau, hai bên mở ra mặt hồ có lan can thấp, mái tranh nhìn từ dưới lên.
+       Mọi điểm hoạt động trên một trục từ cửa: thảm cói, Bàn Thanh (chuông xoay bên trái, khay làm chuông gió bên phải), giàn chuông gió, chiêng ở vách sau. */
+    const S=st.sc,H=5.3,PH=3.7,bam=mat('#c7a66a'),bamD=mat('#a9844c'),node=mat('#8d6c3d'),wood=mat('#6e4b30'),dark=mat('#4a3424');
+    S.background=new THREE.Color('#dfe7dc');S.fog=new THREE.Fog('#dfe7dc',14,40);
+    {const hemi=new THREE.HemisphereLight('#fff6e4','#7a6a50',1.1);S.add(hemi);const sun=new THREE.DirectionalLight('#fff0d0',1.3);sun.position.set(-4,9,6);S.add(sun);const warm=new THREE.PointLight('#ffd49a',3,10,1.6);warm.position.set(0,3,0);S.add(warm)}
+    // sàn tre
+    rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(2*H+.4,.3,2*H+.4),mat('#9b8a6e')),0,-.16,0);
+    for(let i=0;i<14;i++)rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(2*H,.04,.74),mat(i%2?'#d2b27a':'#cbab72')),0,.0,-H+.38+i*.755);
+    // mặt hồ và rừng thông mờ bên ngoài
+    {const w=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({color:'#8fb5ad',roughness:.25,metalness:.1}));w.rotation.x=-Math.PI/2;rAdd(st,w,0,-.55,0);
+      const pine=mat('#5d7d68'),pine2=mat('#6f8f78');for(let k=0;k<46;k++){const a=k/46*Math.PI*2,r=16+(k*37%9),h=4+(k*13%5);const c=new THREE.Mesh(new THREE.ConeGeometry(1.3+(k%3)*.3,h,7),k%2?pine:pine2);rAdd(st,c,Math.sin(a)*r,h/2-.5,Math.cos(a)*r)}
+      for(const [x,z,s] of [[-8,-3,1],[8.5,2,1.2],[-9,4,.9],[7.5,-6,1.1]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.9*s,.9*s,.04,20),mat('#7f9e6a'));rAdd(st,l,x,-.5,z)}}
+    // cột tre (đúng vị trí ngoại thất), lan can thấp hai bên và phía trước
+    const posts=[];for(const x of [-H+.3,-H/3,H/3,H-.3])for(const z of [-H+.3,H-.3])posts.push([x,z]);for(const z of [-H/3,H/3])for(const x of [-H+.3,H-.3])posts.push([x,z]);
+    for(const [x,z] of posts){rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,PH,8),bam),x,PH/2,z);for(const y of [1.1,2.2,3.2])rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.135,.135,.05,8),node),x,y,z)}
+    for(const s of [-1,1])for(const y of [.55,.95]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2*H-.6,6),bam);r.rotation.x=Math.PI/2;rAdd(st,r,s*(H-.3),y,0)}
+    for(const s of [-1,1])for(const y of [.55,.95]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,H-1.3,6),bam);r.rotation.z=Math.PI/2;rAdd(st,r,s*(H+.8)/2,y,H-.3)}
+    // vách trúc chẻ phía sau
+    for(let i=0;i<44;i++){const x=-H+.5+i*((2*H-1)/43);rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,PH-.1,6),i%3?bamD:bam),x,(PH-.1)/2,-H+.32)}
+    // xà và mái tranh nhìn từ dưới
+    for(const z of [-H+.3,H-.3]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,2*H-.4,8),bamD);b.rotation.z=Math.PI/2;rAdd(st,b,0,PH,z)}
+    for(const x of [-H+.3,H-.3]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,2*H-.4,8),bamD);b.rotation.x=Math.PI/2;rAdd(st,b,x,PH,0)}
+    {const roof=new THREE.Mesh(new THREE.ConeGeometry(H*1.62,3.2,4,1,true),new THREE.MeshStandardMaterial({color:'#b89664',roughness:1,side:THREE.DoubleSide}));roof.rotation.y=Math.PI/4;rAdd(st,roof,0,PH+1.55,0);
+      for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,r=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,H*2.1,6),dark);r.position.set(Math.cos(a)*H*.72,PH+1.45,Math.sin(a)*H*.72);r.lookAt(0,PH+3.2,0);r.rotateX(Math.PI/2);S.add(r)}
+      const lamp=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,.5,16,1,true),new THREE.MeshStandardMaterial({color:'#f6e6c4',emissive:'#f4d9a0',emissiveIntensity:.6,side:THREE.DoubleSide})),0,4.2,1.0)}
+    // 1. thảm cói từ cửa, khoảng thở
+    {const r=rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(1.4,.02,2.8),mat('#d9c69a')),0,.03,3.7);const e=rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(1.5,.015,2.9),mat('#a88752')),0,.025,3.7)}
+    // trúc chậu hai góc sau, hai bên chiêng
+    for(const s of [-1,1]){rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.6,16),mat('#e6ddca')),s*4.2,.3,-4.2);for(let k=0;k<7;k++){const h=2+k*.25,c=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.03,.035,h,5),mat('#7a9a52')),s*4.2+Math.sin(k*2.3)*.2,.6+h/2,-4.2+Math.cos(k*2.3)*.2);c.rotation.z=Math.sin(k)*.12;for(let j=0;j<4;j++){const lf=rAdd(st,new THREE.Mesh(new THREE.ConeGeometry(.07,.5,4),mat('#86a95b')),c.position.x+Math.sin(k+j)*.2,.9+h*.55+j*.35,c.position.z+Math.cos(k+j)*.2);lf.rotation.z=1.2*(j%2?1:-1)}}}
+    // 2. Bàn Thanh: gỗ sồi sáng, đứng mà dùng (Nhà Thanh không ngồi)
+    const TZ=.6,TY=.78;rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(3.4,.08,.9),mat('#d9b27a')),0,TY,TZ);for(const x of [-1.5,1.5]){rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(.1,TY-.04,.75),mat('#a77a48')),x,(TY-.04)/2,TZ)}rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(3,.05,.05),mat('#a77a48')),0,.2,TZ);
+    const bowlM=new THREE.MeshStandardMaterial({color:'#b88d45',metalness:.6,roughness:.35}),bowls=[];
+    [[-1.25,.2,196],[-.75,.26,147],[-.25,.17,262]].forEach(([x,r,f],k)=>{rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(r*.95,r,.05,18),mat('#7a2f2f')),x,TY+.065,TZ);const b=rAdd(st,new THREE.Mesh(new THREE.LatheGeometry([[0,0],[r*.6,.02],[r,.14],[r*1.05,.2]].map(([a,c])=>new THREE.Vector2(a,c)),24),bowlM),x,TY+.09,TZ);bowls.push([b,f]);rTap(st,b,()=>act(['bowl1','bowl0','bowl2'][k]));st.tick.push(()=>{const u=(performance.now()-(b.userData.ring||0))/1000;b.scale.setScalar(u<1.2?1+Math.sin(u*40)*.012*(1.2-u):1)})});
+    {const m=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.36,8),wood),-.75,TY+.07,TZ+.32);m.rotation.z=Math.PI/2;rHit(st,-.75,TY+.08,TZ+.32,.5,.12,.16,()=>toggleSess())}/* dùi gỗ: bắt đầu thiền âm thanh 3 phút */
+    // khay làm chuông gió: 7 ống đồng dài ngắn (ngũ cung), cuộn dây, đĩa gỗ
+    {rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(1.25,.04,.62),mat('#8a6440')),.85,TY+.06,TZ);const tm=new THREE.MeshStandardMaterial({color:'#d8c79a',metalness:.6,roughness:.3});
+      for(let k=0;k<7;k++){const len=.32+k*.06,t=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,len,8),tm);t.rotation.x=Math.PI/2;rAdd(st,t,.34+k*.1,TY+.1,TZ-.05+(.6-len)/4);t.userData.k=k;rTap(st,t,()=>{strike([523,587,659,784,880,1046,1175][k],3,.06,[[1,1],[2.76,.2]]);rmHint('🎐 Ống số '+(k+1)+' · chọn 3 đến 5 ống bạn thích để làm chuông gió')})}
+      rAdd(st,new THREE.Mesh(new THREE.TorusGeometry(.07,.025,8,16),mat('#b5452e')),1.2,TY+.1,TZ+.2).rotation.x=Math.PI/2;rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.03,20),mat('#b07a48')),1.25,TY+.095,TZ-.15);
+      rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(.22,.01,.14),mat('#f3ead6')),.98,TY+.085,TZ+.24)}
+    // 3. giàn chuông gió: khung tre mảnh, chuông gió mọi người treo lên; ô giữa còn trống để treo chuông của bạn
+    const GZ=-4.3,metal=new THREE.MeshStandardMaterial({color:'#d2c49a',metalness:.6,roughness:.3}),chimes=[];
+    for(const x of [-2.3,2.3]){rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.08,.09,2.9,8),wood),x,1.45,GZ);rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.5),wood),x,.05,GZ)}{const t=new THREE.Mesh(new THREE.BoxGeometry(5,.16,.18),wood);rAdd(st,t,0,2.9,GZ)}
+    const mkChime=(x,y,z,n,col)=>{const g=new THREE.Group();g.position.set(x,y,z);S.add(g);g.add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.04,12),mat(col||'#6b4a32')));for(let k=0;k<n;k++){const a=k*Math.PI*2/n,len=.38+k*.09,t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,len,8),metal);t.position.set(Math.cos(a)*.1,-.08-len/2,Math.sin(a)*.1);g.add(t)}const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.02,10),mat(col||'#6b4a32'));c.position.y=-.62;g.add(c);const tag=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.01),mat('#f3ead6'));tag.position.y=-.8;g.add(tag);const s=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.2,3),mat('#3a2a1e'));s.position.y=.1;g.add(s);chimes.push(g);const i=chimes.length-1;rTap(st,g,()=>act('chime'+i));return g};
+    [[-1.85,4,'#7a2f2f'],[-1.3,5,'#3e6e52'],[1.3,3,'#2f4f6e'],[1.85,5,'#6b4a32']].forEach(([x,n,c])=>mkChime(x,2.7,GZ,n,c));
+    {const ring=rAdd(st,new THREE.Mesh(new THREE.TorusGeometry(.17,.012,6,24),new THREE.MeshBasicMaterial({color:'#b38b4a',transparent:true,opacity:.7})),1.3,1.95,GZ+.05);ring.position.x=-.0;ring.position.set(-1.58,2.55,GZ)}/* chỗ trống chờ chuông gió của bạn */
+    // chuông gió nhỏ dọc hiên hai bên, nhìn ra hồ
+    for(const s of [-1,1])for(const z of [-H/3,H/3])mkChime(s*(H-.3),3.35,z,6);
     st.tick.push(t=>{for(const [i,g] of chimes.entries()){const u=(performance.now()-(g.userData.ring||0))/1000,k=u<3?(3-u)*.08:0;g.rotation.z=Math.sin(t*1.3+i)*(.04+k);g.rotation.x=Math.sin(t*.9+i*2)*(.03+k*.6)}});
-    /* 27/11: Nhà Thanh không ngồi nên bỏ hàng bồ đoàn */
-    /* 27/11: bàn chuông và giá chiêng chặn lối, người đi vòng chứ không xuyên qua */st.blocks=[[-1.2,-.5,1.2,.5],[-3.15,-1.9,-1.65,-1.7]];
-    // 27/11: mỗi người tự chạm chuông; ai cùng ở kênh chung của nhà (tối đa 6 người) cũng nghe tiếng chuông đó, nhiều người chạm cùng lúc thì nhiều tiếng ngân chồng lên nhau.
-    // Buổi thiền âm thanh 3 phút vẫn là của riêng mỗi người (chuông tự gõ trong buổi đó không gửi đi).
-    const NAMES={bowl0:'chuông trầm',bowl1:'chuông vừa',bowl2:'chuông thanh',gong:'chiêng',wind:'chuông gió',chime0:'chuông gió',chime1:'chuông gió',chime2:'chuông gió'},sentT={};let heardT=0;
+    // 4. chiêng lớn giữa vách sau
+    const frame=new THREE.Group();frame.position.set(0,0,GZ);S.add(frame);for(const x of [-.45,.45]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.55,4),dark);c.position.set(x,2.55,0);frame.add(c)}
+    const gong=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.05,40),new THREE.MeshStandardMaterial({color:'#a8823e',metalness:.65,roughness:.3}));gong.rotation.x=Math.PI/2;gong.position.y=1.75;frame.add(gong);const boss=new THREE.Mesh(new THREE.SphereGeometry(.15,14,10),bowlM);boss.position.set(0,1.75,.04);boss.scale.z=.5;frame.add(boss);
+    {const mal=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.9,8),wood);mal.position.set(.95,.95,.15);mal.rotation.z=.2;frame.add(mal);const hd=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),mat('#e8dcc4'));hd.position.set(1.04,1.38,.15);frame.add(hd)}
+    rTap(st,frame,()=>act('gong'));st.tick.push(()=>{const u=(performance.now()-(gong.userData.ring||0))/1000;gong.rotation.z=u<2?Math.sin(u*9)*.02*(2-u):0});
+    st.blocks=[[-1.75,TZ-.5,1.75,TZ+.5],[-2.6,GZ-.3,2.6,GZ+.3],[-4.7,-4.7,-3.7,-3.7],[3.7,-4.7,4.7,-3.7]];
+    const NAMES={bowl0:'chuông trầm',bowl1:'chuông vừa',bowl2:'chuông thanh',gong:'chiêng',wind:'chuông gió'};for(let i=0;i<8;i++)NAMES['chime'+i]='chuông gió';const sentT={};let heardT=0;
     function act(a,from){if(!NAMES[a])return;const now=performance.now();
       if(a.startsWith('bowl')){const [b,f]=bowls[{bowl1:0,bowl0:1,bowl2:2}[a]];strike(f,7,.14);b.userData.ring=now}
       else if(a==='gong'){strike(98,9,.18,[[1,1],[1.48,.5],[2.3,.3],[3.9,.12]]);gong.userData.ring=now}
@@ -69,16 +110,11 @@
       else{const g=chimes[+a.slice(5)];if(g)g.userData.ring=now;playChime()}
       if(from){if(now-heardT>2500){heardT=now;rmHint('🔔 '+from+' vừa thỉnh '+NAMES[a])}return}
       if(now-(sentT[a]||0)>150){sentT[a]=now;sh.send({k:'cg',a})}}
-    const sh=roomShare('chuong_gio',{msg:(m,name)=>{if(m.k==='cg')act(String(m.a),name)},people:(S,grew)=>{render()}});
+    const sh=roomShare('chuong_gio',{msg:(m,name)=>{if(m.k==='cg')act(String(m.a),name)},people:(S2,grew)=>{render()}});
     let sess=null;
-    /* 28/11: lư hương nhỏ giữa bàn chuông: chạm để bắt đầu thiền âm thanh 3 phút, nén hương cháy ngắn dần theo thời gian; chạm lại để dừng */
-    const burner=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,.09,14),bowlM),0,.365,.38);const stick=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.3,4),mat('#8a3a2a')),0,.56,.38);const ember=rAdd(st,new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({color:'#ff7030',emissive:'#ff5010',emissiveIntensity:2})),0,.71,.38);stick.visible=ember.visible=false;
-    rHit(st,0,.5,.38,.3,.5,.3,()=>toggleSess());
-    const smk=[];{const m=new THREE.MeshBasicMaterial({color:'#e9e4da',transparent:true,opacity:.25,depthWrite:false});for(let k=0;k<6;k++){const p=rAdd(st,new THREE.Mesh(new THREE.SphereGeometry(.02,6,4),m.clone()),0,.7,.38);p.userData.k=k;p.visible=false;smk.push(p)}}
-    st.tick.push(t=>{const u=sess?sess.left/180:0;stick.visible=ember.visible=!!sess;if(sess){stick.scale.y=Math.max(.05,u);stick.position.y=.41+.15*u;ember.position.y=.41+.3*u}for(const p of smk){const v=(t*.25+p.userData.k/6)%1;p.visible=!!sess;p.position.set(Math.sin(v*8+p.userData.k)*.03*v*2,.42+.3*u+v*.7,.38);p.scale.setScalar(1+v*2.5);p.material.opacity=.25*(1-v)}});
-    function render(){const n=sh.joined?sh.n:0;rmPanel.innerHTML='<p>Âm thanh là một cửa vào tĩnh lặng. Lắng nghe một tiếng chuông từ lúc ngân đến khi tắt hẳn.'+(n>=2?' · 🔔 '+n+' người cùng nghe chuông trong nhà':'')+'</p><p class="rm-note">'+(sess?'🧘 Đang thiền âm thanh · còn '+sess.left+' giây · chạm lư hương để dừng':'Chạm lư hương giữa bàn chuông để thiền âm thanh 3 phút.')+'</p>'}
+    function render(){const n=sh.joined?sh.n:0;rmPanel.innerHTML='<p>Âm thanh là một cửa vào tĩnh lặng. Lắng nghe một tiếng chuông từ lúc ngân đến khi tắt hẳn.'+(n>=2?' · 🔔 '+n+' người cùng nghe chuông trong nhà':'')+'</p><p class="rm-note">'+(sess?'🧘 Đang thiền âm thanh · còn '+sess.left+' giây · chạm dùi gỗ để dừng':'Chạm dùi gỗ trước chuông xoay để thiền âm thanh 3 phút.')+'</p>'}
     function toggleSess(){
-      if(sess){clearInterval(sess.id);sess=null;rmHint('Đã dừng buổi thiền âm thanh');render();return}sess={left:180,id:0};strike(98,9,.18,[[1,1],[1.48,.5],[2.3,.3]]);rmHint('Ngồi thẳng, thả lỏng vai · Mỗi tiếng chuông là một lần trở về hơi thở');
+      if(sess){clearInterval(sess.id);sess=null;rmHint('Đã dừng buổi thiền âm thanh');render();return}sess={left:180,id:0};strike(98,9,.18,[[1,1],[1.48,.5],[2.3,.3]]);rmHint('Đứng thẳng, thả lỏng vai · Mỗi tiếng chuông là một lần trở về hơi thở');
         sess.id=setInterval(()=>{if(!roomOpen){clearInterval(sess.id);sess=null;return}sess.left--;if(sess.left%20===0&&sess.left>0)strike([147,196,262][(sess.left/20)%3],7,.12);if(sess.left%45===0)playChime();if(sess.left<=0){clearInterval(sess.id);sess=null;strike(98,10,.18,[[1,1],[1.48,.5]]);setTimeout(()=>strike(98,10,.16,[[1,1],[1.48,.5]]),3500);rmHint('🙏 Buổi thiền âm thanh đã xong · Mang sự tĩnh lặng này theo bạn')}render()},1000)}
     render();rmPanel.onclick=null;
     st.cleanup=()=>{if(sess)clearInterval(sess.id);sh.off()}}
