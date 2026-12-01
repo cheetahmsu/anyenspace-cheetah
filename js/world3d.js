@@ -57,7 +57,7 @@ window.anyenRetry3D=async function initialize3D(){
     const lk=lakeSDF(x,z);if(lk<0)return Math.max(-1.1,lk*.35)-.12;
     const hr=Math.hypot(x-HILL.x,z-HILL.z),slope=smoothstep(HILL.foot,HILL.flat,hr);
     let y=HILL.top*slope+.5*Math.sin(Math.atan2(z-HILL.z,x-HILL.x)*3+.7)*slope*(1-slope)*4;
-    const e=Math.max((Math.abs(x)-70)/14,(z-37)/12,(-z-125)/10);
+    const e=Math.max((Math.abs(x)-70)/14,(z-37-3*smoothstep(-14,-22,x))/12,(-z-125)/10);/* 01/12: chân sườn đồi sau Nhà Văn Hóa (góc Tây Nam) lùi 3 m cho nhà 23 × 16 m */
     if(e>0)y+=9*smoothstep(0,1,e)+Math.sin(x*.21+z*.13)*.8*smoothstep(0,.5,e);
     return y;
   }
@@ -309,8 +309,10 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   TU_GIA.door=[TU_GIA.x+Math.sin(TU_GIA.rot)*(TU_GIA.D/2+1.4),TU_GIA.z+Math.cos(TU_GIA.rot)*(TU_GIA.D/2+1.4)];TU_GIA.garden=[TU_GIA.x-1,TU_GIA.z+TU_GIA.D/2+3.2];
   const TT_SPOT=[11,-110.5];/* Tịnh thất may y (bản đồ v3.6): phía Tây Nhà Niệm, phía Bắc Đồi Tượng Phật */
   // Nhà Văn Hóa (bản đồ v3.6): 16 × 11 m, phía Tây Nam cạnh Sân đón, cửa quay Bắc ra đường lát đá từ trục chính (z = 16).
-  const VAN_HOA={id:'van_hoa',name:'Nhà Văn Hóa',icon:'🏛️',x:-28,z:28.5,W:16,D:11,rot:Math.PI,note:'Community Hall · 36 người · Ca Múa Nhạc, hòa tấu ngũ cung, thả đèn hoa'};
-  VAN_HOA.door=[VAN_HOA.x,VAN_HOA.z-(VAN_HOA.D/2+1.9)];const VH_ROAD_Z=16,VH_ROAD_X1=-39;
+  /* 01/12 (người dùng chốt): phóng đều 1,44 lần thành 23 × 15,8 m, nóc cao khoảng 10 m; dời sang Tây 3 m cho khỏi lấn Sân đón, mặt nhà vẫn ở chỗ cũ trước đường lát đá */
+  const VH_S=1.44,VH_ROAD_Z=16;
+  const VAN_HOA={id:'van_hoa',name:'Nhà Văn Hóa',icon:'🏛️',x:-31,z:VH_ROAD_Z+2.6+1.43*VH_S+11*VH_S/2,W:16*VH_S,D:11*VH_S,S:VH_S,rot:Math.PI,note:'Community Hall · 36 người · Ca Múa Nhạc, hòa tấu ngũ cung, thả đèn hoa'};
+  VAN_HOA.door=[VAN_HOA.x,VAN_HOA.z-(VAN_HOA.D/2+1.43*VH_S+.5)];const VH_ROAD_X1=VAN_HOA.x-VAN_HOA.W/2+1;
   let pendingOrchid=false,orchidOpen=false;
   const orchidHouse=new THREE.Group();orchidHouse.position.set(ORCHID.x,terrainHeight(ORCHID.x,ORCHID.z),ORCHID.z);orchidHouse.rotation.y=ORCHID.rot;scene.add(orchidHouse);
   {const W=ORCHID.w,D=ORCHID.d,H=3.8,RISE=2.4,base=.25,solid=[],glassP=[],P=(...a)=>solid.push(HP(...a)),G=(...a)=>glassP.push(HP(...a)),iron=HOUSE_WALL_D,woodC=HOUSE_WALL;
@@ -348,11 +350,13 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // hơi trà và bàn xoay là vật thể riêng để chuyển động. Bên trong sẽ mở sau (lớp 2 của khung thiết kế).
   const SENSE_HOUSES=[
     {id:'chuong_gio',lake:'Thanh',name:'Nhà Thanh',short:'Nhà Thanh',board:'NHÀ THANH',icon:'🎐',W:2*POND_R,D:2*POND_R,note:'House of Sound · lắng nghe chuông gió, chuông xoay và chiêng'},
-    {id:'xong_huong',lake:'Hương',name:'Nhà Hương · Haromy',board:'NHÀ HƯƠNG · HAROMY',short:'Nhà Hương',icon:'🌿',W:2*POND_R,D:2*POND_R,note:'House of Aroma · Haromy, ngôi nhà của mùi thơm Hạnh phúc · 18 tinh dầu & thảo mộc · Lọ Ước, Túi thơm'},
+    {id:'xong_huong',S:1.3,lake:'Hương',name:'Nhà Hương · Haromy',board:'NHÀ HƯƠNG · HAROMY',short:'Nhà Hương',icon:'🌿',W:2*POND_R,D:2*POND_R,note:'House of Aroma · Haromy, ngôi nhà của mùi thơm Hạnh phúc · 18 tinh dầu & thảo mộc · Lọ Ước, Túi thơm'},
     {id:'quan_tra',lake:'Vị',name:'Nhà Vị',short:'Nhà Vị',board:'NHÀ VỊ',icon:'🍵',W:2*POND_R,D:2*POND_R,note:'House of Taste · Ngũ Thiên Trà · pha trà 6 bước: Đun nước, Tráng ấm, Cho trà, Hãm trà, Rót trà, Mời trà nhận lời nhắn · chén trà cho cuộc trò chuyện một kèm một'},
-    {id:'xuong_gom',lake:'Chạm',name:'Nhà Chạm',short:'Nhà Chạm',board:'NHÀ CHẠM',icon:'🏺',W:2*POND_R,D:2*POND_R,note:'House of Touch · Gốm Bàu Trúc · nặn gốm đi lùi quanh đôn, nung lộ thiên'},
+    {id:'xuong_gom',S:1.25,lake:'Chạm',name:'Nhà Chạm',short:'Nhà Chạm',board:'NHÀ CHẠM',icon:'🏺',W:2*POND_R,D:2*POND_R,note:'House of Touch · Gốm Bàu Trúc · nặn gốm đi lùi quanh đôn, nung lộ thiên'},
     {id:'nha_niem',lake:'Niệm',name:'Nhà Niệm',short:'Nhà Niệm',icon:'🕯️',W:2*POND_R,D:2*POND_R,noBoard:true,note:'House of Mindfulness · rửa tay ở bồn đá rồi bước qua cửa vòm Trăng'}];
-  for(const h of SENSE_HOUSES){Object.assign(h,besidePond(h.lake,HOUSE_GAP,h.D));h.r=Math.hypot(h.W,h.D)/2;h.door=[h.x+Math.sin(h.rot)*(h.D/2+HOUSE_GAP/2),h.z+Math.cos(h.rot)*(h.D/2+HOUSE_GAP/2)]}
+  /* 01/12 (người dùng chốt): nhà giác quan sâu 11 m, ngang tùy nhà: Nhà Hương ×1,3 (12,3 × 10,9 m), Nhà Chạm ×1,25 (13,6 × 11 m) phóng đều cả nhóm nhà, kiến trúc giữ nguyên;
+     W, D là ô đất đã phóng (dùng cho va chạm, vị trí cạnh hồ, cửa), mặt nhà vẫn cách hồ 9 m */
+  for(const h of SENSE_HOUSES){h.S=h.S||1;h.W*=h.S;h.D*=h.S;Object.assign(h,besidePond(h.lake,HOUSE_GAP,h.D));h.r=Math.hypot(h.W,h.D)/2;h.door=[h.x+Math.sin(h.rot)*(h.D/2+HOUSE_GAP/2),h.z+Math.cos(h.rot)*(h.D/2+HOUSE_GAP/2)]}
   // The 1 m strip between a house front and its pond is walkable, so guests can stand at the door.
   const inFrontStrip=(x,z)=>[ORCHID,...SENSE_HOUSES].some(h=>{const W=h.W||h.w,D=h.D||h.d,dx=x-h.x,dz=z-h.z,c=Math.cos(h.rot),s=Math.sin(h.rot),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<W/2-.3&&lz>D/2+.05&&lz<D/2+HOUSE_GAP+.4});
   const houseHit=(x,z,pad)=>SENSE_HOUSES.some(h=>rectHit(h.x,h.z,h.rot,h.W,h.D,x,z,pad))||rectHit(ORCHID.x,ORCHID.z,ORCHID.rot,ORCHID.w,ORCHID.d,x,z,pad);
@@ -436,7 +440,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     if(o.porch)o.porch({P,G,pb,pz,zf,zb,bw,top,lant,lav,hyd,fern,rock,stoneLamp});
     g.add(new THREE.Mesh(mergeColored(parts),houseMat));if(glows.length)g.add(new THREE.Mesh(mergeColored(glows),new THREE.MeshBasicMaterial({vertexColors:true})));
     return {pb,pz,zf,zb,bw,top}}
-  function buildSenseHouse(h){const g=new THREE.Group(),parts=[],W=h.W,D=h.D,P=(...a)=>parts.push(HP(...a));
+  function buildSenseHouse(h){const g=new THREE.Group(),parts=[],W=h.W/h.S,D=h.D/h.S,P=(...a)=>parts.push(HP(...a));
     const stoneC=HOUSE_BRICK,dark=HOUSE_WALL_D,warm=HOUSE_WALL;
     if(h.id==='chuong_gio'){// large bamboo pavilion: thatched pyramid roof, split-bamboo back screen, wind chimes all round the eaves,
       // singing bowls on a low table, a hanging gong, and a half ring of cushions for sound meditation
@@ -538,7 +542,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     }
     if(!h.noBoard)parts.push(...nameBoard(g,h.icon+' '+(h.board||h.name.toUpperCase()),W*.3+1.1,D/2+1.1));
     g.add(new THREE.Mesh(mergeColored(parts),houseMat));
-    g.position.set(h.x,terrainHeight(h.x,h.z),h.z);g.rotation.y=h.rot;g.userData.house=h;scene.add(g);h.group=g;return g}
+    g.position.set(h.x,terrainHeight(h.x,h.z),h.z);g.rotation.y=h.rot;g.scale.setScalar(h.S);g.userData.house=h;scene.add(g);h.group=g;return g}
   SENSE_HOUSES.forEach(buildSenseHouse);
   /* 29/11 tối (người dùng dặn): chuyển động thiên nhiên nền (cá koi, gợn sóng, chuông gió, khói hương, lửa nến, hoa) đứng yên, chỉ chạy khi nhân vật cách trong 10 m */
   const NEAR_R=10,near10=(x,z,r=0)=>Math.hypot(x-mePosition.x,z-mePosition.z)<NEAR_R+r,nearObj=o=>{let p=o.userData.__wp;if(!p){p=o.getWorldPosition(new THREE.Vector3());o.userData.__wp=p}return near10(p.x,p.z)};
@@ -2201,7 +2205,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   {/* 3.41: Tư Gia theo ảnh phối cảnh: nhà một tầng mái ngói xanh rêu, tường kem, khung gỗ, biển "Tư Gia" hoa sen, cửa gỗ hai cánh mở, cửa sổ ô vuông sáng ấm,
      hai đèn lồng treo, ghế gỗ trên hiên, bình hoa trắng, đèn đá, lối đá tròn, hồ sen nhỏ bên trái, oải hương và cẩm tú cầu trắng */
     const g=new THREE.Group(),parts=[],P=(...a)=>parts.push(HP(...a)),W=TU_GIA.W,D=TU_GIA.D,woodD=HOUSE_WALL_D;
-    cottage(g,{W,D,bw:7.4,bd:4.4,sign:['Tư Gia','','lotus'],pond:[-W/2+1.7,D/2-1.6,1.1],plants:({hyd,lav})=>{hyd(W/2-.9,D/2-1.6,4);lav(-W/2+3.2,D/2-.6,6)},porch:({P,pb,pz})=>{
+    cottage(g,{W,D,bw:6.4,bd:4.85,sign:['Tư Gia'/* 01/12: thân nhà và mái 9 × 9 m (trước 9,9 × 8,6 m) */,'','lotus'],pond:[-W/2+1.7,D/2-1.6,1.1],plants:({hyd,lav})=>{hyd(W/2-.9,D/2-1.6,4);lav(-W/2+3.2,D/2-.6,6)},porch:({P,pb,pz})=>{
       P(GB(1.5,.07,.42),'#7a5232',-2.55,pb+.45,pz-.75);for(const a of [-1,1])P(GB(.08,.45,.36),'#5a3a22',-2.55+a*.65,pb+.22,pz-.75);
       P(GL([[0,0],[.12,.01],[.16,.18],[.09,.32],[.1,.36]],12),'#f3efe6',2.5,pb,pz-.7);for(let k=0;k<8;k++)P(new THREE.IcosahedronGeometry(.07,0),'#fbf8f0',2.5+Math.cos(k*.8)*.12,pb+.5+(k%3)*.06,pz-.7+Math.sin(k*.8)*.12);}});
     // Góc Gieo Hạt: luống đất viền gỗ, mầm non, bình tưới, rào thấp
@@ -2217,7 +2221,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // ===== Nhà Văn Hóa (bản vẽ ngoại thất v3.6): 16 × 11 m, cao 6,8 m, cửa quay Bắc. Bệ đá rộng với bậc đón 3,6 m, tường vôi ngà,
   // ba gian cửa kính (gian giữa là cửa trượt đôi), hiên 6 cột gỗ tròn, ghế gỗ thấp, biển tên dưới xà; mái hai tầng chồng diêm
   // có dải cửa sổ cổ diêm lấy sáng, nóc viền vàng đồng.
-  {const h=VAN_HOA,W=h.W,D=h.D,g=new THREE.Group(),parts=[],glassP=[],P=(...a)=>parts.push(HP(...a)),G=(...a)=>glassP.push(HP(...a));
+  {const h=VAN_HOA,W=h.W/h.S,D=h.D/h.S,g=new THREE.Group(),parts=[],glassP=[],P=(...a)=>parts.push(HP(...a)),G=(...a)=>glassP.push(HP(...a));
     const pb=.35,WH=3.2,top=pb+WH,fz=D/2-.75,lime=HOUSE_WALL,frame='#241a11',timber=HOUSE_WALL_D,mull='#2d2015';
     P(GB(W+1.2,.18,D+1.2),'#4a3124',0,.09,0);P(GB(W+.8,pb,D+.8),HOUSE_BRICK,0,pb/2,0);
     P(GB(3.6,.24,.55),HOUSE_BRICK_L,0,.12,D/2+.65);P(GB(4.1,.12,.55),HOUSE_BRICK,0,.06,D/2+1.15);/* bậc đón rộng 3,6 m */
@@ -2242,8 +2246,8 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     g.add(new THREE.Mesh(mergeColored(parts),houseMat));
     g.add(new THREE.Mesh(mergeColored(glassP),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.1,emissive:'#6e5232',emissiveIntensity:.12})));
     const pl=plaqueMesh('NHÀ VĂN HÓA · LÀNG YÊN',4.6,.36,['#1f160f','#a6824b','#edd6a2']);pl.position.set(0,top+.21,D/2+.16);g.add(pl);
-    g.position.set(h.x,terrainHeight(h.x,h.z),h.z);g.rotation.y=h.rot;g.userData.house=h;scene.add(g);h.group=g;window.__vhGroup=g;addFadeable(g,h.x,h.z,6.5);
-    window.__vhHit=(x,z)=>rectHit(h.x,h.z,h.rot,W+.8,D+.8,x,z,.25)}
+    g.position.set(h.x,terrainHeight(h.x,h.z),h.z);g.rotation.y=h.rot;g.scale.setScalar(h.S);g.userData.house=h;scene.add(g);h.group=g;window.__vhGroup=g;addFadeable(g,h.x,h.z,6.5*h.S);
+    window.__vhHit=(x,z)=>rectHit(h.x,h.z,h.rot,(W+.8)*h.S,(D+.8)*h.S,x,z,.25)}
   window.__homeHit=(x,z)=>rectHit(TU_GIA.x,TU_GIA.z,TU_GIA.rot,TU_GIA.W,TU_GIA.D,x,z,.3)||rectHit(VIV.x,VIV.z,VIV.rot,VIV.W,VIV.D,x,z,.1)||Math.hypot(x-TU_GIA.garden[0],z-TU_GIA.garden[1])<1.9;
   function goHome(instant,walkOnly){if(bayMode||boatRide)return;if(walkOnly&&Math.hypot(mePosition.x-TU_GIA.door[0],mePosition.z-TU_GIA.door[1])<1.6){walkYaw=TU_GIA.rot+Math.PI;arriveDoor(TU_GIA);return}if(instant){if(teleportTo(...TU_GIA.door,TU_GIA.rot+Math.PI))arriveDoor(TU_GIA);return}standUpForTravel();goToHouse(TU_GIA)}
   // Bên trong Tư Gia: bàn trà thấp 6 chỗ ngồi, Kệ Lưu Hương 9 ô trên tường, cửa sổ nhìn ra hồ sen; 3 phong cách đổi ngay
@@ -2628,6 +2632,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     return true}
   window.__forestTest={me:()=>[mePosition.x,mePosition.z],set:(x,z,y)=>{mePosition.set(x,0,z);walkYaw=viewYaw=y},trees:()=>[...treeGrid.values()].flat(),block:(x,z)=>!!treeBlocked(x,z),walkable:(x,z)=>walkable(x,z),go:(x,z)=>navigateTo(x,z),boat:i=>tapBoat(i)};/* kiểm thử va chạm cây */
   window.__forest={bridgeScr:z=>{const v=new THREE.Vector3(0,bridgeHeight(z)+.1,z).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},th:(x,z)=>[+terrainHeight(x,z).toFixed(2),+lakeSDF(x,z).toFixed(2)],goHouse:id=>{const h=[TU_GIA,NHA_SAC,...SENSE_HOUSES,TINH_THAT,VAN_HOA].find(v=>v.id===id);if(h)goToHouse(h);return h&&h.door},isRoom:()=>roomOpen,house:id=>goSchedHouse(id),loop:()=>{let m=1e9,at=null;for(const [x,z] of BOAT_LOOP){const dx=Math.max(0,Math.abs(x-BEN_SEN.x)-BEN_SEN.w/2),dz=Math.max(0,BEN_SEN.z0-z,z-BEN_SEN.z1),d=Math.hypot(dx,dz);if(d<m){m=d;at=[x,z]}}return [m,at]},viverse:o=>o?openOrchid():closeOrchid(),tp:(x,z,y)=>teleportTo(x,z,y),viv:()=>VIV,home:()=>TU_GIA,katCarry:()=>{kat.phase='carry';kat.pieces='0123';setCarry(true);refreshKatPill();return kat.phase},katPhase:()=>kat.phase,robeOn:()=>!!kat.robe,dbg:()=>({cam:[+camera.position.x.toFixed(2),+camera.position.y.toFixed(2),+camera.position.z.toFixed(2)],yaw:+viewYaw.toFixed(3),zoom:+camZoom.toFixed(3),zoomS:+(camZoomS||0).toFixed(3),act:meActivity,route:walkRoute.length,boat:!!boatRide,kat:kat.phase,n:onlineAvatars.size,gd:guestDist(mePosition.x,mePosition.z)}),katFill:n=>{const old=new Date(Date.now()-6e5).toISOString(),d=[5,7,9];katRows=Array.from({length:n},(_,i)=>{const dd=d[i%3];return {id:'t'+i,color:KAT_COLORS[i%4][1],dieu:dd,pieces:i%2?Array.from({length:dd*3},(_,k)=>(k+i)%4).join(''):'',name:'t'+i,created_at:old}});return katRows.length},route:()=>walkRoute.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),pos:()=>[mePosition.x,mePosition.z],paved:(x,z)=>onPaved(x,z),boat:i=>tapBoat(i),ride:()=>boatRide?{phase:boatRide.phase,i:boatRide.b.i,pct:Math.round(100*boatRide.travelled/boatRide.total)}:null,boatsVisible:()=>boats.map(b=>b.group.visible),garden:i=>goToGarden(FLOWER_GARDENS[i]),room:id=>openRoom([NHA_SAC,...SENSE_HOUSES,TINH_THAT,TU_GIA,TU_DAO_SPACE].find(h=>h.id===id)||{id:0}),katSkip:sec=>{kat.r0-=sec*1000},gom:()=>({phase:gom.phase,step:gom.step,rounds:gom.rounds,rows:gomRows.length,fire:gomFire.visible,rack:gomRack.children.length,yard:GOM_YARD,stand:GOM_STAND}),gomFill:n=>{const old=new Date(Date.now()-3e5).toISOString();gomRows=Array.from({length:n},(_,i)=>({id:'t'+i,shape:i%4,pattern:i%3,seed:i*37+5,name:'t',created_at:old}));gomFiring=null;drawRack();return gomRack.children.length},gomSkip:sec=>{gom.f0-=sec*1000;if(gom.row)gom.row.created_at=new Date(new Date(gom.row.created_at).getTime()-sec*1000).toISOString()},kat:()=>({phase:kat.phase,theta:kat.theta,left:kat.chantLeft,rows:katRows.length}),closeRoom:()=>closeRoom(),offered:()=>[...offeredShown.values()].map(o=>o.slot),basket:b=>{if(b){flowerBasket=b.slice()}return flowerBasket.slice()},carried:()=>carriedBouquet,ahead:d=>boatRide?[boatRide.b.group.position.x+Math.sin(boatRide.heading)*d,boatRide.b.group.position.z+Math.cos(boatRide.heading)*d]:null};
+  window.__forest.hbox=()=>{const out={};for(const h of [TU_GIA,NHA_SAC,...SENSE_HOUSES,TINH_THAT,VAN_HOA]){const g=h.id==='nha_hoa_lan'?orchidHouse:h.group;if(!g)continue;const q=g.quaternion.clone(),p=g.position.clone();g.quaternion.identity();g.position.set(0,0,0);g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);g.quaternion.copy(q);g.position.copy(p);g.updateMatrixWorld(true);out[h.id]=[b.min.x,b.max.x,b.min.y,b.max.y,b.min.z,b.max.z].map(v=>+v.toFixed(2))}return out};/* kiểm thử: khung bao từng nhà (toạ độ trong nhà, đã tính tỉ lệ) */
   window.__forest.hinfo=id=>{const h=[TU_GIA,NHA_SAC,...SENSE_HOUSES,TINH_THAT,VAN_HOA].find(v=>v.id===id);return h&&{x:h.x,z:h.z,rot:h.rot,door:h.door,D:h.D||0}};
   window.__bay={island:()=>bayIsland&&{x:+bayIsland.x.toFixed(1),z:+bayIsland.z.toFixed(1),n:bayIsland.path.length,y:+tdGroundY(bayIsland.x,bayIsland.z).toFixed(2)},tdTap:k=>tuDaoTap(k),tdWarp:(x,z,yaw,vy)=>{if(!bayIsland)tuDaoTap('pier');bayIsland.x=x;bayIsland.z=z;bayIsland.path=[];bayIsland.then=null;bayIsland.yaw=yaw||0;viewYaw=vy||0},free:(x,z)=>navFree(x,z),tuDao:i=>goTuDao(i),vp:id=>{const p=bayData.props.find(q=>q.id===id);return viewPoint(p)},tour:(id,a,b)=>{const t=bayData.props.find(q=>q.id===id);startTour(t,a,b)},camDist:()=>+camera.position.distanceTo(bayAvatar.pos).toFixed(2),zoom:f=>{if(f)bayZoomBy(f);return {view:bayView,z:bayZoom,far:bayFarZoom,lift:+bayLift.toFixed(2),want:bayLiftWant}},camYaw:()=>{const d=camera.getWorldDirection(new THREE.Vector3());return +Math.atan2(d.x,d.z).toFixed(3)},scr:()=>{const v=bayAvatar.pos.clone();v.y+=1;v.project(camera);return [+v.x.toFixed(2),+v.y.toFixed(2)]},camY:()=>+camera.position.y.toFixed(2),photoCam:o=>{if(bayPhoto)Object.assign(bayPhoto.cam,o)},pause:()=>pauseShip(),resume:()=>resumeShip(),paused:()=>bayPause,go:(x,z)=>setDestination(x,z,'thử'),land:id=>{const p=bayData?.props.find(q=>q.id===id);if(p)goLandmark(p)},get ship(){return bayShip},warp:(x,z,h)=>{bayShip.x=x;bayShip.z=z;if(h!=null)bayShip.heading=h;bayShip.trail.length=0},yaw:y=>{if(y!=null)viewYaw=y;return viewYaw},map:()=>openBayMap()};
   let clock=new THREE.Clock(),lastWalkFrame=performance.now();function animate(){requestAnimationFrame(animate);if(document.hidden||orchidOpen||roomOpen)return;if(window.anyenLite&&!bayMode){if(window.anyenPendingBay&&document.body.classList.contains("immersive"))enterBay();return}/* lite: không có cảnh rừng (chỉ vào nhà, xếp sò, xếp đá) nên không bao giờ vẽ làng, không đưa làng lên bộ nhớ đồ hoạ */orchidRing.material.opacity=.3+.25*Math.sin(performance.now()/500);vivU.t.value=performance.now()/1000;if(!bayMode){updateSenseHouses(performance.now()/1000);}let t=clock.getElapsedTime();
