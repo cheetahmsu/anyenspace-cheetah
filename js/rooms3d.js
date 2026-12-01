@@ -1231,6 +1231,12 @@
       people:list=>window.dispatchEvent(new CustomEvent('anyen-space-people',{detail:{id:'nha_van_hoa',n:list.length,me:S.me,list}})),
       lanternAll:()=>{for(let i=0;i<36;i++)placeLantern('t'+i,'Lời chúc bình an số '+(i+1),'Khách '+(i+1))},skip:s=>{if(S.show)S.show.at-=s*1000}};
   }
+  /* 01/12: sáu dáng bình cắm lan (Nhà Sắc), dựng bằng LatheGeometry; kệ đồ Đảo Yên dùng lại để bày Bình lan trong Túi An Yên */
+  const LAN_VASE_N=['Bình trụ','Bình cổ cao','Bình bầu','Bình miệng loe','Bát cắm thấp','Ống tre'],LAN_VASE_H=[.22,.3,.25,.26,.075,.27],lanVaseC=[];
+  function lanVaseGeo(i){i=Math.max(0,Math.min(5,i|0));if(lanVaseC[i])return lanVaseC[i];
+    const P=[[[0,0],[.06,0],[.06,.22]],[[0,0],[.05,0],[.065,.06],[.05,.14],[.022,.2],[.02,.28],[.03,.3]],[[0,0],[.045,0],[.085,.07],[.08,.14],[.04,.2],[.035,.23],[.045,.25]],
+      [[0,0],[.045,0],[.035,.08],[.04,.16],[.085,.26]],[[0,0],[.1,0],[.11,.07],[.105,.075]],[[0,0],[.045,0],[.045,.09],[.051,.095],[.045,.1],[.045,.2],[.051,.205],[.045,.21],[.045,.27]]][i];
+    return lanVaseC[i]=new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(r,y)),22)}
   // Nhà Sắc · hoa lan (House of Sight): nhà kính trưng 6 dòng lan; chạm chậu để xem, Thiền ngắm hoa 2 phút.
   // Cổng Viverse là lối riêng bên hông nhà, không mở từ trong nhà.
   function roomNhaSac(st){st.target.set(0,.9,-.6);st.dist=4.4;st.pitch=.14;st.minD=1.1;st.maxD=6;
@@ -1255,11 +1261,17 @@
       {id:'vu_nu',name:'Lan Vũ nữ',sci:'Oncidium',col:'#f0c93a',lip:'#e6b21e',n:14,size:.035,arch:.9,spray:true,note:'Chùm hoa vàng nhỏ, mỗi bông như một vũ công xoè váy.',look:'Nhìn cả chùm như một đám mây vàng, rồi chọn một bông nhỏ nhất.'},
       {id:'vanda',name:'Lan Vanda',sci:'Vanda',col:'#7f6ac0',lip:'#5a3f9a',n:6,size:.075,arch:.2,hang:true,note:'Treo trong giỏ, rễ khí sinh buông dài hút hơi ẩm từ không khí.',look:'Nhìn những sợi rễ buông xuống, nhìn khoảng trống giữa chúng.'}];
     const petalG=new THREE.SphereGeometry(1,10,6),stemM=mat('#5f7a3a'),leafM=new THREE.MeshStandardMaterial({color:'#4f7a3a',roughness:.55,side:THREE.DoubleSide});
-    function flower(k){const g=new THREE.Group(),pm=new THREE.MeshStandardMaterial({color:k.col,roughness:.45,side:THREE.DoubleSide}),lm=new THREE.MeshStandardMaterial({color:k.lip,roughness:.4});
-      for(let i=0;i<5;i++){const a=i/5*Math.PI*2+Math.PI/2,p=new THREE.Mesh(petalG,pm),w=i===1||i===4?1.15:.8;p.scale.set(w*.55,1,.12);p.position.set(Math.cos(a)*.85,Math.sin(a)*.85,0);p.rotation.z=a-Math.PI/2;g.add(p)}
-      const lip=new THREE.Mesh(petalG,lm);if(k.slipper){lip.scale.set(.7,.8,.75);lip.position.set(0,-.55,.35)}else{lip.scale.set(.45,.55,.3);lip.position.set(0,-.35,.15)}g.add(lip);
-      g.scale.setScalar(k.size);return g}
-    function orchid(k){const g=new THREE.Group(),pot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.24,14),k.hang?mat('#7a5a38'):mat(k.id==='ho_diep'?'#ece6da':'#a4583a'));pot.position.y=.12;g.add(pot);
+    /* 01/12: mỗi bông lan gộp thành một khối (cánh + môi, hai vật liệu) cho nhẹ máy: chậu nào cũng hai ba cành */
+    function mergeG(parts){let nv=0,ni=0;for(const [g] of parts){nv+=g.attributes.position.count;ni+=g.index.count}const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=new Uint32Array(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3(),r=new THREE.BufferGeometry();let ov=0,oi=0;
+      for(const [g,m,grp] of parts){nm.getNormalMatrix(m);const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);pos[(ov+i)*3]=v.x;pos[(ov+i)*3+1]=v.y;pos[(ov+i)*3+2]=v.z;v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor[(ov+i)*3]=v.x;nor[(ov+i)*3+1]=v.y;nor[(ov+i)*3+2]=v.z}
+        for(let i=0;i<g.index.count;i++)idx[oi+i]=g.index.getX(i)+ov;r.addGroup(oi,g.index.count,grp);ov+=P.count;oi+=g.index.count}
+      r.setAttribute('position',new THREE.BufferAttribute(pos,3));r.setAttribute('normal',new THREE.BufferAttribute(nor,3));r.setIndex(new THREE.BufferAttribute(idx,1));return r}
+    const M4=(x,y,z,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,rz)),new THREE.Vector3(sx,sy,sz));
+    function flower(k){if(!k._fg){const parts=[];for(let i=0;i<5;i++){const a=i/5*Math.PI*2+Math.PI/2,w=i===1||i===4?1.15:.8;parts.push([petalG,M4(Math.cos(a)*.85,Math.sin(a)*.85,0,a-Math.PI/2,w*.55,1,.12),0])}
+        parts.push([petalG,k.slipper?M4(0,-.55,.35,0,.7,.8,.75):M4(0,-.35,.15,0,.45,.55,.3),1]);k._fg=mergeG(parts);
+        k._fm=[new THREE.MeshStandardMaterial({color:k.col,roughness:.45,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:k.lip,roughness:.4})]}
+      const g=new THREE.Group();g.add(new THREE.Mesh(k._fg,k._fm));g.scale.setScalar(k.size);return g}
+    function orchid(k,nsp){const g=new THREE.Group(),pot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.24,14),k.hang?mat('#7a5a38'):mat(k.id==='ho_diep'?'#ece6da':'#a4583a'));pot.position.y=.12;g.add(pot);
       const s=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.02,14),soil);s.position.y=.235;g.add(s);
       const nl=k.cane?0:k.id==='dia_lan'?7:4;for(let i=0;i<nl;i++){const a=i/nl*Math.PI*2+.3,l=new THREE.Mesh(petalG,leafM);if(k.id==='dia_lan'){l.scale.set(.03,.42,.01);l.position.set(Math.sin(a)*.08,.6,Math.cos(a)*.08);l.rotation.set(Math.cos(a)*.35,0,-Math.sin(a)*.35)}else{l.scale.set(.07,.012,.2);l.position.set(Math.sin(a)*.14,.27,Math.cos(a)*.14);l.rotation.y=a;l.rotation.x=-.25}g.add(l)}
       if(k.cane)for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.75,6),stemM);c.position.set((i-1)*.06,.6,(i%2)*.04);c.rotation.z=(i-1)*.12;g.add(c);for(let j=0;j<5;j++){const r=new THREE.Mesh(new THREE.TorusGeometry(.021,.004,4,8),mat('#8a9a5a'));r.rotation.x=Math.PI/2;r.position.set(c.position.x+Math.sin(c.rotation.z)*-(j*.14-.3),.3+j*.14,c.position.z);g.add(r)}}
@@ -1267,10 +1279,14 @@
       // ngồng hoa: một đường cong, hoa xếp dần về ngọn
       const base=new THREE.Vector3(0,.25,0),top=new THREE.Vector3(.25*k.arch+.05,.95+(k.hang?-.1:0),.12*k.arch),mid=new THREE.Vector3(.05,.8,0);
       if(k.id==='dia_lan'){top.set(.12,1.05,.05);mid.set(.04,.7,.02)}else if(k.hang){top.set(.38,-.05,.12);mid.set(.3,.5,.05)}
-      const curve=new THREE.QuadraticBezierCurve3(base,mid,top);g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,.008,5),stemM));
-      const fl=[];for(let i=0;i<k.n;i++){const u=k.n===1?1:.45+.55*i/(k.n-1),f=flower(k),p=curve.getPoint(u);
-        if(k.spray){p.x+=Math.sin(i*2.4)*.12;p.y+=Math.cos(i*1.7)*.06;p.z+=Math.cos(i*2.4)*.1}
-        f.position.copy(p);f.position.z+=.03;if(i===k.n-1&&k.n>3)f.scale.multiplyScalar(.6);f.rotation.y=Math.sin(i)*.4;g.add(f);fl.push(f)}
+      /* 01/12 (chị dặn): mỗi chậu hai ba cành, các cành xoay quanh gốc và thấp dần */
+      const fl=[];for(const [ang,hs] of [[0,1],[2.4,.86],[-2.2,.74]].slice(0,nsp||1)){const ca=Math.cos(ang),sa=Math.sin(ang),R=v=>new THREE.Vector3(v.x*ca+v.z*sa,.25+(v.y-.25)*hs,-v.x*sa+v.z*ca);
+        const curve=new THREE.QuadraticBezierCurve3(R(base),R(mid),R(top));g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.008,5),stemM));const n=ang?Math.max(1,Math.round(k.n*.7)):k.n;
+        for(let i=0;i<n;i++){const u=n===1?1:.45+.55*i/(n-1),f=flower(k),p=curve.getPoint(u);
+          if(k.spray){p.x+=Math.sin(i*2.4+ang)*.12;p.y+=Math.cos(i*1.7)*.06;p.z+=Math.cos(i*2.4+ang)*.1}
+          f.position.copy(p);f.position.x+=sa*.03;f.position.z+=ca*.03;if(i===n-1&&n>3)f.scale.multiplyScalar(.6);f.rotation.y=Math.sin(i)*.4+ang;g.add(f);fl.push(f)}}
+      /* 01/12: gom cây (trừ chậu và đất) vào một nhóm để lan nhỏ lớn dần khi được tưới */
+      const pl=new THREE.Group();g.children.slice(2).forEach(c=>pl.add(c));g.add(pl);g.userData.plant=pl;
       g.userData.flowers=fl;g.userData.kind=k;return g}
     // 6 chậu chính trên bục vòng cung, Vanda treo từ xà mái
     /* 27/11: bục ngoài uốn hình dấu ngã (~) một nhịp sóng, đặt cách kệ sát tường một lối đi; hai đầu bục chừa lối rộng để vào tới kệ */
@@ -1287,15 +1303,27 @@
       rAdd(st,new THREE.Mesh(dg,new THREE.MeshStandardMaterial({color:'#6b4e36',roughness:1,side:THREE.DoubleSide})),0,.02,0);
       /* không cho nhân vật đi xuyên qua bục: chia đường cong thành từng đoạn chữ nhật nhỏ */
       st.blocks=st.blocks||[];for(let i=0;i<16;i++){const xa=-TL-TW/2+(2*TL+TW)*i/16,xb=-TL-TW/2+(2*TL+TW)*(i+1)/16,zs=[];for(let t=0;t<=4;t++){const x=Math.max(-TL,Math.min(TL,xa+(xb-xa)*t/4));zs.push(tz(x))}st.blocks.push([xa,Math.min(...zs)-TW/2,xb,Math.max(...zs)+TW/2])}}
-    KINDS.forEach((k,i)=>{const o=orchid(k);if(k.hang){o.position.set(1.95,1.95,-1.25);const ch=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1.7,4),iron);ch.position.y=.95;o.add(ch)}else{const [x,z]=spots[i];o.position.set(x,.32,z);o.rotation.y=Math.atan2(-x,2-z)*.6}
-      st.sc.add(o);pots.push(o);rTap(st,o,()=>tapPot(i))});
+    const nspOf=k=>k.hang||k.spray?2:3,potAt=(k,x,y,z,ry)=>{const o=orchid(k,nspOf(k));o.position.set(x,y,z);o.rotation.y=ry;st.sc.add(o);const i=pots.length;pots.push(o);rTap(st,o,()=>tapPot(i));return o};
+    KINDS.forEach((k,i)=>{if(k.hang){const o=potAt(k,1.95,1.95,-1.25,0);const ch=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1.7,4),iron);ch.position.y=.95;o.add(ch)}else{const [x,z]=spots[i];potAt(k,x,.32,z,Math.atan2(-x,2-z)*.6)}});
+    /* 01/12 (chị dặn): thêm lan ở hai tường bên. Mỗi bên một kệ gỗ hai bậc sát tường (ba chậu so le, cách nhau rộng để chạm trúng) và một giỏ lan treo trên tay sắt phía trên kệ.
+       Kệ chiếm dải sát tường x 3.12–3.92, z -2.8 đến -0.3: lối giữa bục và kệ còn khoảng 0,8 m, bàn trước (z quanh 0.9) không đụng kệ. */
+    const tint2=(k,col,lip,name)=>Object.assign({},k,{col,lip,name,_fg:null,_fm:null});
+    const HD_TIM=tint2(KINDS[0],'#d48ac0','#8a2a70','Lan Hồ Điệp tím'),VANDA_HONG=tint2(KINDS[5],'#e39ab8','#b04a78','Lan Vanda hồng');
+    const POTC=['#a4583a','#ece6da','#5e6b5a','#c9b48a'];
+    for(const sx of [-1,1]){const xl=sx*3.32,xu=sx*3.66;
+      for(const [x,y,w] of [[xl,.4,.36],[xu,.8,.36]]){rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(w,.05,2.5),deck),x,y,-1.55);for(const z of [-2.7,-.4])rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(.05,y,.05),iron),x+sx*.12,y/2,z)}
+      st.blocks.push([sx>0?3.12:-3.92,-2.85,sx>0?3.92:-3.12,-.25]);
+      const ks=sx<0?[KINDS[1],KINDS[2],HD_TIM]:[KINDS[4],KINDS[3],KINDS[0]];
+      [[xl,.425,-2.2],[xu,.825,-1.5],[xl,.425,-.85]].forEach(([x,y,z],j)=>{const o=potAt(ks[j],x,y,z,-sx*Math.PI/2+.25*sx);o.children[0].material=mat(POTC[(j+(sx>0?2:0))%4])});
+      {const o=potAt(sx<0?VANDA_HONG:KINDS[5],sx*3.6,2.0,-2.55,-sx*Math.PI/2);const ch=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1.7,4),iron);ch.position.y=.95;o.add(ch);rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(.4,.04,.04),iron),sx*3.74,2.86,-2.55)}}
+    const PK=i=>pots[i]&&pots[i].userData.kind;
     // chậu nhỏ trang trí trên kệ (bản sao thu nhỏ)
     for(let t=0;t<3;t++)for(let j=0;j<6;j++){const k=KINDS[(j+t*2)%5],o=orchid(k);o.scale.setScalar(.55);o.position.set(-2.75+j*1.1+(t%2)*.3,[.48,.93,1.38][t],[-3.05,-3.2,-3.3][t]);o.rotation.y=j;st.sc.add(o)}
     const want={tx:0,ty:.9,tz:-.6,dist:4.4,pitch:.14};let cur=-1,sess=null;
     st.tick.push(t=>{const a=.08;st.target.x+=(want.tx-st.target.x)*a;st.target.y+=(want.ty-st.target.y)*a;st.target.z+=(want.tz-st.target.z)*a;if(want.dist!=null){st.dist+=(want.dist-st.dist)*a;if(Math.abs(want.dist-st.dist)<.01)want.dist=null}
       for(const [i,o] of pots.entries()){const sway=Math.sin(t*.8+i)*.012;for(const [j,f] of o.userData.flowers.entries())f.rotation.z=sway*(1+j*.2)}
       if(sess)sky.intensity=1.1+Math.sin(t*2*Math.PI/10)*.35});
-    function focus(i){cur=i;const o=pots[i],p=new THREE.Vector3();o.getWorldPosition(p);const k=KINDS[i];want.tx=p.x;want.ty=p.y+(k.hang?.35:.75);want.tz=p.z;want.dist=1.6;st.yawC=st.yaw=Math.atan2(-p.x,1);
+    function focus(i){cur=i;const o=pots[i],p=new THREE.Vector3();o.getWorldPosition(p);const k=PK(i);want.tx=p.x;want.ty=p.y+(k.hang?.35:.75);want.tz=p.z;want.dist=1.6;st.yawC=st.yaw=Math.atan2(-p.x,1);
       rmHint(k.name+' · '+k.sci+' · chạm lần nữa để thiền ngắm hoa');render()}
     function overview(){cur=-1;want.tx=0;want.ty=.9;want.tz=-.6;want.dist=4.4;st.yawC=0;render()}
     // 27/11: hai bài nhìn chậm, nhẹ cho cả bản lite (không thêm đèn, chỉ một vòng sáng nhỏ):
@@ -1320,7 +1348,7 @@
       if(tint.k!==tint.want){tint.k+=Math.sign(tint.want-tint.k)*Math.min(Math.abs(tint.want-tint.k),dt/3);const k=tint.k;/* chuyển màu trong khoảng 3 giây, chỉ đổi sắc ánh sáng, không tăng độ sáng */
         st.sc.background.copy(T0.bg).lerp(tmpC.copy(tint.c).lerp(darkC,.55),.6*k);st.hemi.color.copy(T0.hemi).lerp(tint.c,.7*k);st.key.color.copy(T0.key).lerp(tint.c,.55*k);sky.color.copy(T0.sky).lerp(tint.c,.6*k);if(lamp)lamp.color.copy(T0.lamp).lerp(tint.c,.6*k)}});
     let act=null;
-    function stopAct(){if(act&&act.id)clearInterval(act.id);act=null;st.tapAny=null;tint.want=0}
+    function stopAct(){if(act&&act.id)clearInterval(act.id);if(act&&act.mesh&&act.phase!=='done')st.sc.remove(act.mesh);if(act&&act.jar!=null)jarCol(act.jar,act.jar);act=null;st.tapAny=null;tint.want=0}
     function hitColor(ray){for(const h of ray.intersectObjects(st.sc.children,true)){let o=h.object,vis=o.isMesh;for(let p=o;p&&vis;p=p.parent)if(!p.visible)vis=false;if(!vis)continue;
         let m=o.material;if(Array.isArray(m))m=m[h.face?h.face.materialIndex:0];if(!m||!m.color||(m.transparent&&m.opacity<.3))continue;return {h,c:m.color}}return null}
     function tapSac(ray){if(!act||act.k!=='nam'||act.done)return false;{const hp=ray.intersectObjects(st.picks.map(x=>x.obj),true)[0];if(hp){let o=hp.object;while(o&&!st.picks.some(x=>x.obj===o))o=o.parent;const pk=st.picks.find(x=>x.obj===o);if(pk&&pk.fn===tapPalette){tapPalette();return true}}}const r=hitColor(ray);if(!r){rmHint('Chạm vào một chậu lan, chiếc lá hay sàn gỗ nhé');return true}
@@ -1336,7 +1364,11 @@
       localStorage.setItem('yenSacLog',JSON.stringify(E.slice(0,60)));window.dispatchEvent(new Event('anyen-ansense-refresh'));return true}catch(e){return false}}
     /* 28/11: mọi hoạt động bắt đầu bằng chạm đồ vật, bảng bên phải chỉ còn hướng dẫn */
     const note=t=>'<p class="rm-note">'+t+'</p>';
-    function render(){const k=KINDS[cur];
+    function render(){const k=PK(cur);
+      if(act&&act.k==='tuoi'){const n=leftSmall();rmPanel.innerHTML='<p>🚿 <b>Chăm lan</b> · '+(n?'Hôm nay còn '+n+' chậu lan nhỏ. Tìm chậu nào còn nhỏ, chạm vào để tưới chậm rồi nhìn lan vươn lên.':'Lan đã lớn đều.')+'</p>'+note('Chạm bình tưới trên bục để dừng');return}
+      if(act&&act.k==='cam'){const kk=PK(act.kind),ph=act.phase;
+        rmPanel.innerHTML='<p>💐 <b>Cắm bình lan</b> · '+(ph==='pick'?'Lan đã lớn đều. Chạm một chậu lan để chọn một cành hoa.':ph==='vase'?'Chạm một trong sáu chiếc bình trên bàn bên phải để cắm cành '+kk.name+'.':ph==='store'?'Cành '+kk.name+' trong '+LAN_VASE_N[act.jar].toLowerCase()+' màu '+MAU[act.col][0]+'. Chọn màu bình, rồi chạm bình lần nữa để cất vào Túi An Yên; chạm bình khác để đổi dáng.':'Bình lan đã vào Túi An Yên. Mang Yên về đời thực: hôm nay tưới một chậu cây thật, hoặc cắm một cành hoa nhỏ nơi bàn làm việc.')+'</p>'+
+          (ph==='store'?'<div class="rm-row" data-pick="🎨 Chọn màu bình">'+MAU.map((m,c)=>'<button type="button" data-vc="'+c+'"'+(c===act.col?' class="sel"':'')+'>'+dot(m[1])+m[0]+'</button>').join('')+'</div>':'');return}
       if(act&&act.k==='nam'){rmPanel.innerHTML='<p>🎨 <b>Tìm năm sắc</b> · '+(act.done?'Năm sắc của bạn lúc này. Lát nữa ra ngoài, thử tìm lại vài màu trong số này quanh mình.':'Nhìn chậm quanh nhà kính, chạm vào năm màu khác nhau mà bạn thấy: cánh hoa, chậu đất, chiếc lá, sàn gỗ…')+'</p>'+
         '<div class="rm-row">'+[0,1,2,3,4].map(i=>{const f=act.found[i];return '<span style="font-size:13px;padding:3px 8px;border-radius:999px;border:1px solid #c8a96a44">'+(f?dot(f.hex)+f.n:dot('',1)+'<span style="opacity:.5">…</span>')+'</span>'}).join('')+'</div>'+
         note(act.done?'Chạm bảng màu trên bàn bên trái để tìm lại':'Chạm bảng màu trên bàn bên trái để dừng');return}
@@ -1344,10 +1376,10 @@
         if(act.phase==='sit'){rmPanel.innerHTML='<p>'+dot(m[1])+'<b>'+m[0]+'</b> · '+m[2]+'. Ngồi yên, để màu ấy lan nhẹ khắp nhà kính · còn <span data-ns-left>'+act.left+'</span>s</p>'+note('Chạm lại bình màu này để dừng');return}
         rmPanel.innerHTML='<p>'+dot(m[1])+'Hôm nay, thử tìm màu <b>'+m[0]+'</b> ngoài đời: '+m[3]+'. Gặp được thì dừng lại một hơi thở.</p>'+
           note(act.saved?'✓ Đã ghi vào Nhật ký · Kết quả AnSense':'📓 Muốn ghi lại thì chạm cuốn sổ nhỏ trên bàn bên phải · ghi hay không tuỳ bạn');return}
-      rmPanel.innerHTML='<p>'+(sess?'🧘 '+(KINDS[sess.i].look)+' · còn '+sess.left+'s':k?'<b>'+k.name+'</b> <i>'+k.sci+'</i> · '+k.note:'Sắc là cửa của mắt. Chọn một chậu lan, nhìn thật chậm, không cần gọi tên điều mình thấy.')+'</p>'+
+      rmPanel.innerHTML='<p>'+(sess?'🧘 '+(PK(sess.i).look)+' · còn '+sess.left+'s':k?'<b>'+k.name+'</b> <i>'+k.sci+'</i> · '+k.note:'Sắc là cửa của mắt. Chọn một chậu lan, nhìn thật chậm, không cần gọi tên điều mình thấy.')+'</p>'+
         (sess?note('Chạm chậu lan để dừng'):'<ul class="rm-guide">'+
           (k?'<li>🧘 Chạm chậu lan này lần nữa để thiền ngắm hoa 2 phút</li>':'<li>🌸 Chạm một chậu lan để ngắm gần, chạm lần nữa để thiền ngắm hoa 2 phút</li>')+
-          '<li>🎨 Chạm bảng màu trên bàn bên trái để Tìm năm sắc</li><li>🌈 Chọn một bình màu trên bàn bên phải để ngồi cùng Một màu hôm nay</li></ul>')+
+          (G.vase?'':'<li>🚿 Chạm bình tưới trên bục, tìm chậu lan còn nhỏ để tưới; lan lớn đều thì cắm một bình lan mang về</li>')+'<li>🎨 Chạm bảng màu trên bàn bên trái để Tìm năm sắc</li><li>🌈 Chọn một bình màu trên bàn bên phải để ngồi cùng Một màu hôm nay</li></ul>')+
         '<p class="rm-quote">🌀 Muốn sang cảnh Viverse “ORCHID hoa lan”, hãy ra Cổng Viverse bên hông nhà.</p>'}
     const LOOKS=['Thở vào, mắt mở nhẹ. Thở ra, để ánh nhìn mềm lại.','Nhìn màu sắc như lần đầu được thấy.','Nếu ý nghĩ trôi đi, nhẹ nhàng đưa mắt về bông hoa.','Nhìn cả khoảng trống quanh bông hoa.','Một bông hoa nở không vội. Hơi thở cũng không cần vội.','Mỉm cười với bông hoa, rồi khép mắt một hơi thở.'];
     const MAU_LOOKS={40:'Màu này đang ở đâu trong lòng bạn? Không cần trả lời, chỉ cần cảm.',20:'Thở ra thật dài · vai mềm xuống'};
@@ -1355,12 +1387,15 @@
     function startSess(i){focus(i);sess={i,left:120,id:0};strike(262,6,.08,[[1,1],[2.76,.3]]);rmHint(LOOKS[0]);render();
       sess.id=setInterval(()=>{if(!roomOpen||!st.run){clearInterval(sess.id);sess=null;return}sess.left--;if(sess.left%20===0&&sess.left>0)rmHint(LOOKS[(120-sess.left)/20%LOOKS.length]);
         if(sess.left<=0){clearInterval(sess.id);sess=null;sky.intensity=1.1;strike(196,8,.1,[[1,1],[2.76,.3]]);rmHint('🙏 Buổi thiền ngắm hoa đã xong · Mang ánh nhìn dịu dàng này ra ngoài kia')}
-        const p=rmPanel.querySelector('p');if(p&&sess)p.textContent='🧘 '+KINDS[sess.i].look+' · còn '+sess.left+'s';else render()},1000)}
-    function tapPot(i){if(sess){stopSess();rmHint('Đã dừng thiền ngắm hoa');overview();return}
+        const p=rmPanel.querySelector('p');if(p&&sess)p.textContent='🧘 '+PK(sess.i).look+' · còn '+sess.left+'s';else render()},1000)}
+    function tapPot(i){if(pour)return;if(isSmall(i)){water(i);return}
+      if(act&&act.k==='tuoi'){shake(i);rmHint('😄 '+PK(i).name+' lớn rồi, lan bảo no nước rồi · tìm chậu nào còn nhỏ nhé');return}
+      if(act&&act.k==='cam'&&act.phase!=='done'){pickBranch(i);return}
+      if(sess){stopSess();rmHint('Đã dừng thiền ngắm hoa');overview();return}
       if(act){stopAct()}if(cur!==i){focus(i);return}startSess(i)}
     function tapPalette(){stopSess();if(act&&act.k==='nam'&&!act.done){stopAct();rmHint('Mắt đã nghỉ một chút · chạm một chậu lan để ngắm gần');render();return}
       stopAct();overview();act={k:'nam',found:[]};st.tapAny=tapSac;rmHint('Nhìn quanh nhà kính · chạm vào một màu bạn thấy');render()}
-    function tapJar(i){stopSess();if(act&&act.k==='mau'&&act.m===i&&act.phase==='sit'){stopAct();rmHint('Nhà Sắc · chạm một chậu lan để ngắm gần');render();return}
+    function tapJar(i){if(act&&act.k==='cam'&&(act.phase==='vase'||act.phase==='store')){putVase(i);return}stopSess();if(act&&act.k==='mau'&&act.m===i&&act.phase==='sit'){stopAct();rmHint('Nhà Sắc · chạm một chậu lan để ngắm gần');render();return}
       stopAct();overview();const m=MAU[i];act={k:'mau',phase:'sit',m:i,left:60};tint.c.set(m[1]);tint.want=1;strike(262,6,.07,[[1,1],[2.76,.3]]);rmHint('Để màu '+m[0]+' lan nhẹ khắp nhà kính · thở chậm, chỉ cần ngắm');render();
       act.id=setInterval(()=>{if(!roomOpen||!st.run||!act||act.k!=='mau'){if(act&&act.id)clearInterval(act.id);return}act.left--;if(MAU_LOOKS[act.left])rmHint(MAU_LOOKS[act.left]);
         if(act.left<=0){clearInterval(act.id);act.id=0;act.phase='done';strike(196,8,.08,[[1,1],[2.76,.3]]);rmHint('🙏 Một phút cùng màu '+MAU[act.m][0]+' đã xong');render();return}
@@ -1375,11 +1410,81 @@
       const pg=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false});pg.rotateX(-Math.PI/2);pal.add(new THREE.Mesh(pg,mat('#c9a77c')));
       ['#d0507a','#f0c93a','#4f7a3a','#7f6ac0','#f6f0f4'].forEach((c,i)=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.02,14),mat(c));d.position.set(-.02+Math.cos(i*1.1-.6)*.17,.025,-Math.sin(i*1.1-.6)*.11);pal.add(d)});
       pal.position.set(-2.8,.81,TBZ);pal.rotation.y=.3;st.sc.add(pal);rTap(st,pal,tapPalette);rHit(st,-2.8,.95,TBZ,.75,.35,.55,tapPalette)}
-    const glassJ=new THREE.CylinderGeometry(.06,.07,.2,16);
-    MAU.forEach((m,i)=>{const j=new THREE.Mesh(glassJ,new THREE.MeshStandardMaterial({color:m[1],roughness:.15,metalness:.05,transparent:true,opacity:.8,emissive:m[1],emissiveIntensity:.15}));
-      const x=2.45+(i%3)*.2,z=TBZ-.1+Math.floor(i/3)*.22;j.position.set(x,.91,z);st.sc.add(j);rTap(st,j,()=>tapJar(i));rHit(st,x,.95,z,.18,.3,.2,()=>tapJar(i))});
-    {const bk=new THREE.Mesh(new THREE.BoxGeometry(.22,.04,.28),mat('#8a3b2e'));bk.position.set(3.13,.83,TBZ);bk.rotation.y=-.2;st.sc.add(bk);rTap(st,bk,tapBook);rHit(st,3.13,.9,TBZ,.28,.2,.32,tapBook)}
-    render();rmPanel.onclick=null;
+    /* 01/12 (chị dặn): sáu bình trên bàn phải là sáu dáng khác nhau, mỗi bình một màu (vẫn là bình màu của Một màu hôm nay); khi cắm lan thì chọn được màu bình trong sáu màu */
+    const JARS=MAU.map((m,i)=>[2.38+(i%3)*.26,TBZ-.14+Math.floor(i/3)*.28]),jarM=[];
+    MAU.forEach((m,i)=>{const mt=new THREE.MeshStandardMaterial({color:m[1],roughness:i===5?.6:.25,metalness:.05,emissive:m[1],emissiveIntensity:.15,side:THREE.DoubleSide});jarM.push(mt);
+      const j=new THREE.Mesh(lanVaseGeo(i),mt);const [x,z]=JARS[i];j.position.set(x,.805,z);st.sc.add(j);rTap(st,j,()=>tapJar(i));rHit(st,x,.95,z,.24,.34,.26,()=>tapJar(i))});
+    {const bk=new THREE.Mesh(new THREE.BoxGeometry(.22,.04,.28),mat('#8a3b2e'));bk.position.set(3.2,.83,TBZ);bk.rotation.y=-.2;st.sc.add(bk);rTap(st,bk,tapBook);rHit(st,3.2,.9,TBZ,.22,.2,.32,tapBook)}
+    /* 01/12 (chị chọn): Chăm lan · cắm bình. Mỗi ngày ba chậu lan trên bục còn nhỏ; chạm chậu nhỏ để tưới, bình tưới bay tới rót nước, lan vươn lên và nở hoa.
+       Lan lớn đều thì chọn một cành, cắm vào một trong sáu bình trên bàn phải, chạm bình lần nữa để cất Bình lan vào Túi An Yên (một bình mỗi ngày).
+       Trạng thái trong ngày lưu ở localStorage yenLanTuoi, không cần cơ sở dữ liệu; Bình lan vào túi qua sự kiện anyen-bag-add (kind orchidvase). */
+    const LAN_KEY='yenLanTuoi',lanDay=()=>new Date().toLocaleDateString('sv');
+    let G=null;try{G=JSON.parse(localStorage.getItem(LAN_KEY)||'null')}catch(e){}
+    if(!G||G.d!==lanDay()||!Array.isArray(G.small)||!Array.isArray(G.wet)){const ix=pots.map((o,i)=>i).filter(i=>!PK(i).hang).sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>a-b);G={d:lanDay(),small:ix,wet:[],vase:false}}
+    const saveG=()=>{try{localStorage.setItem(LAN_KEY,JSON.stringify(G))}catch(e){}};saveG();
+    const isSmall=i=>G.small.includes(i)&&!G.wet.includes(i),leftSmall=()=>G.small.filter(i=>!G.wet.includes(i)).length;
+    function setSize(i,s){const o=pots[i],pl=o.userData.plant,fl=o.userData.flowers,q=(s-.4)/.6;pl.scale.setScalar(s);pl.position.y=.24*(1-s);
+      fl.forEach((f,j)=>{if(f.userData.s0==null)f.userData.s0=f.scale.x;const u=Math.max(0,Math.min(1,q*fl.length-j));f.visible=u>0;f.scale.setScalar(f.userData.s0*Math.max(.001,u))})}
+    G.small.forEach(i=>{if(isSmall(i))setSize(i,.4)});
+    // camera: nhân vật đang đi thì tạm giữ một góc máy (world3d st.camOv), bước đi là trả về sau lưng nhân vật
+    const view={yaw:null,pitch:null};
+    function camTo(tx,ty,tz,d,yaw,pitch){const asp=st.cam.aspect||1.6;if(asp<1)d=d/Math.sqrt(asp);
+      if(st.walk&&!st.camOv){const f=new THREE.Vector3();st.cam.getWorldDirection(f);st.dist=d+1;st.pitch=Math.asin(Math.max(-1,Math.min(1,-f.y)));st.yaw=Math.atan2(-f.x,-f.z);st.target.copy(st.cam.position).addScaledVector(f,st.dist);st.target.y-=.4;st.camOv=true}
+      want.tx=tx;want.ty=ty;want.tz=tz;want.dist=d;view.yaw=st.yaw+Math.atan2(Math.sin(yaw-st.yaw),Math.cos(yaw-st.yaw));view.pitch=pitch;st.yawC=view.yaw}
+    const potView=i=>{const p=new THREE.Vector3();pots[i].getWorldPosition(p);camTo(p.x,p.y+.45,p.z,1.9,Math.abs(p.x)>3?-Math.sign(p.x)*1.05:Math.atan2(p.x,4)*.5,.3)},homeView=()=>camTo(0,.9,-.6,4.4,0,.2);
+    // bình tưới đồng thau đặt trên bục, giữa hai chậu
+    const brass=new THREE.MeshStandardMaterial({color:'#b48a52',roughness:.4,metalness:.5}),can=new THREE.Group();
+    {const P=(geo,x,y,z,rz)=>{const m=new THREE.Mesh(geo,brass);m.position.set(x,y,z);if(rz)m.rotation.z=rz;can.add(m);return m};
+      P(new THREE.CylinderGeometry(.07,.08,.15,16),0,.075,0);P(new THREE.CylinderGeometry(.072,.072,.012,16),0,.15,0);P(new THREE.CylinderGeometry(.008,.015,.2,8),.11,.11,0,-1);P(new THREE.CylinderGeometry(.024,.01,.025,10),.19,.165,0,-1);
+      P(new THREE.TorusGeometry(.055,.009,6,16,Math.PI),-.03,.15,0)}
+    const CAN_RY=-.5,CAN_P=new THREE.Vector3(.46,.32,tz(.46));can.position.copy(CAN_P);can.rotation.y=CAN_RY;can.scale.setScalar(1.25);st.sc.add(can);
+    function tapCan(){if(pour)return;stopSess();
+      if(act&&act.k==='tuoi'){stopAct();homeView();rmHint('Đã dừng chăm lan · chạm bình tưới khi muốn chăm tiếp');render();return}
+      if(G.vase){stopAct();rmHint('🚿 Hôm nay lan đã được tưới và cắm bình rồi · mai ghé lại nhé. Ngoài đời, thử tưới một chậu cây thật');render();return}
+      const n=leftSmall();stopAct();homeView();
+      if(n){act={k:'tuoi'};rmHint('🚿 Tìm chậu lan nào còn nhỏ rồi chạm vào để tưới · còn '+n+' chậu')}
+      else{act={k:'cam',phase:'pick'};rmHint('🌸 Lan đã lớn đều · chạm một chậu lan để chọn cành hoa cắm bình')}render()}
+    rTap(st,can,tapCan);rHit(st,CAN_P.x,.45,CAN_P.z,.36,.3,.3,tapCan);
+    // giọt nước và hoạt ảnh tưới
+    const drops=[],dropM=new THREE.MeshBasicMaterial({color:'#cfeaf5',transparent:true,opacity:.85});
+    for(let k=0;k<12;k++){const d=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),dropM);d.scale.y=1.6;d.visible=false;d.raycast=()=>{};st.sc.add(d);drops.push(d)}
+    let pour=null;const shakes={},vA=new THREE.Vector3(),rose0=new THREE.Vector3(.19,.165,0),ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+    st.tick.push(()=>{const nw=performance.now();
+      if(view.yaw!=null){st.yaw+=(view.yaw-st.yaw)*.08;st.pitch+=(view.pitch-st.pitch)*.08;if(Math.abs(view.yaw-st.yaw)<.002&&Math.abs(view.pitch-st.pitch)<.002)view.yaw=null}
+      for(const i in shakes){const u=(nw-shakes[i])/1000,pl=pots[i].userData.plant;if(u>1.2){pl.rotation.z=0;delete shakes[i]}else pl.rotation.z=Math.sin(u*28)*.1*(1-u/1.2)}
+      if(!pour)return;const u=(nw-pour.t0)/1000,m=ease(u/.9)-ease((u-2.9)/.8);can.position.lerpVectors(CAN_P,pour.b,m);can.rotation.y=CAN_RY*(1-m);
+      can.rotation.z=-.7*(ease((u-.9)/.35)-ease((u-2.5)/.35));const on=u>1.15&&u<2.7;can.updateMatrixWorld();vA.copy(rose0);can.localToWorld(vA);
+      drops.forEach((d,k)=>{const f=(u*1.8+k/drops.length)%1;d.visible=on;if(on)d.position.set(vA.x+(pour.p.x-vA.x)*f+Math.sin(k*3)*.025,vA.y+(pour.soil-vA.y)*f*f,vA.z+(pour.p.z-vA.z)*f+Math.cos(k*3)*.025)});
+      if(u>1.4)setSize(pour.i,.4+.6*ease((u-1.4)/3.6));
+      if(u>5.1){const i=pour.i;pour=null;can.position.copy(CAN_P);can.rotation.set(0,CAN_RY,0);drops.forEach(d=>d.visible=false);wetDone(i)}});
+    function water(i){if(pour)return;stopSess();if(!act||act.k!=='tuoi'){stopAct();act={k:'tuoi'}}cur=-1;potView(i);
+      const p=new THREE.Vector3();pots[i].getWorldPosition(p);pour={i,t0:performance.now(),b:new THREE.Vector3(p.x-.3,p.y+.7,p.z+.02),p,soil:p.y+.26};
+      for(let k=0;k<6;k++)setTimeout(()=>{if(st.run)strike(1568+(k%3)*120,.35,.035,[[1,1],[2.4,.4]])},1200+k*230);
+      rmHint('💧 Tưới chậm cho '+PK(i).name+' · thở vào cùng lan vươn lên');render()}
+    function shake(i){shakes[i]=performance.now();strike(880,.8,.03)}
+    function wetDone(i){if(!G.wet.includes(i))G.wet.push(i);saveG();if(st.run)strike(392,4,.06,[[1,1],[2.76,.2]]);const n=leftSmall();
+      if(n){rmHint('🌱 '+PK(i).name+' đã nở hoa · còn '+n+' chậu lan nhỏ, tìm thử xem');if(act&&act.k==='tuoi')setTimeout(()=>{if(act&&act.k==='tuoi'&&!pour)homeView()},1800)}
+      else if(act&&act.k==='tuoi'){act={k:'cam',phase:'pick'};rmHint('🌸 Lan đã lớn đều · chạm một chậu lan để chọn một cành hoa cắm bình');setTimeout(()=>{if(act&&act.k==='cam'&&act.phase==='pick')homeView()},1800)}
+      else rmHint('🌸 Lan đã lớn đều · chạm bình tưới trên bục để cắm một bình lan');render()}
+    // cắm bình: một cành của dòng lan đã chọn, đặt vào một trong sáu bình màu trên bàn phải
+    function branch(k){const g=new THREE.Group(),n=Math.min(k.n,6),top=new THREE.Vector3(.07,.4,.02),curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,0,0),new THREE.Vector3(0,.26,0),top);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.006,5),stemM));
+      for(let i=0;i<n;i++){const f=flower(k),p=curve.getPoint(n===1?1:.45+.55*i/(n-1));if(k.spray){p.x+=Math.sin(i*2.4)*.05;p.z+=Math.cos(i*2.4)*.04}f.position.copy(p);f.position.z+=.02;f.scale.multiplyScalar(.75);f.rotation.y=Math.sin(i)*.4;g.add(f)}
+      for(const sx of [-1,1]){const lf=new THREE.Mesh(petalG,leafM);lf.scale.set(.022,.11,.008);lf.position.set(sx*.025,.13,0);lf.rotation.z=-sx*.35;g.add(lf)}return g}
+    function pickBranch(i){const prev=act;if(prev&&prev.mesh)st.sc.remove(prev.mesh);act={k:'cam',phase:'vase',kind:i};stopSess();cur=-1;camTo(2.65,.95,TBZ,1.5,-.55,.35);
+      strike(659,2.5,.05,[[1,1],[2.76,.2]]);rmHint('✂️ Đã chọn một cành '+PK(i).name+' · chạm một chiếc bình trên bàn để cắm');render()}
+    function putVase(i){if(act.phase==='store'&&act.jar===i){storeVase();return}if(act.mesh)st.sc.remove(act.mesh);
+      if(act.jar!=null)jarCol(act.jar,act.jar);const b=branch(PK(act.kind));b.position.set(JARS[i][0],.805+LAN_VASE_H[i]*.55,JARS[i][1]);b.rotation.y=-.6;st.sc.add(b);act.mesh=b;act.jar=i;if(act.col==null)act.col=i;jarCol(i,act.col);act.phase='store';
+      strike(523,3,.05,[[1,1],[2.76,.2]]);rmHint('💐 '+PK(act.kind).name+' trong '+LAN_VASE_N[i].toLowerCase()+' · chọn màu bình ở bảng dưới, rồi chạm bình lần nữa để cất vào Túi An Yên');render()}
+    function jarCol(j,c){const h=MAU[c][1];jarM[j].color.set(h);jarM[j].emissive.set(h)}
+    function setCol(c){if(!act||act.k!=='cam'||act.jar==null||act.phase!=='store')return;act.col=c;jarCol(act.jar,c);strike(587,2,.04);rmHint('🎨 '+LAN_VASE_N[act.jar]+' màu '+MAU[c][0]+' · chạm bình lần nữa để cất vào Túi An Yên');render()}
+    function storeVase(){const k=PK(act.kind),m=MAU[act.col!=null?act.col:act.jar];
+      window.dispatchEvent(new CustomEvent('anyen-bag-add',{detail:{kind:'orchidvase',src:'',label:k.name+' · '+LAN_VASE_N[act.jar].toLowerCase()+' '+m[0].toLowerCase(),data:{lan:k.id,col:k.col,lip:k.lip,vase:m[1],shape:act.jar,where:'Nhà Sắc'},own:true}}));
+      G.vase=true;saveG();act.phase='done';strike(196,7,.08,[[1,1],[2.76,.3]]);
+      rmHint('🎒 Bình lan đã vào Túi An Yên · mang Yên về: hôm nay tưới một chậu cây thật nhé');render()}
+    /* lời mời tưới hiện sau lời chào của nhà (lời nhắc trong 1,5 giây đầu chỉ vào bảng hướng dẫn) */
+    setTimeout(()=>{const n=leftSmall();if(st.run&&n&&!G.vase&&!act&&!sess)rmHint('🌱 Hôm nay có '+n+' chậu lan còn nhỏ trong nhà kính · tìm và chạm vào chậu nhỏ để tưới')},2600);
+    render();rmPanel.onclick=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-vc]');if(b)setCol(+b.dataset.vc)};
     st.cleanup=()=>{if(sess)clearInterval(sess.id);if(act&&act.id)clearInterval(act.id);st.tapAny=null}}
   // ---------------------------------------------------------------- Nhà chính Đảo Yên (theo phối cảnh: nhà gỗ mái dốc, trần đan mây, sofa chữ L, bàn ăn 6 ghế, kệ san hô)
   function roomDaoYen(st){
@@ -1430,6 +1535,7 @@
         else if(e.made==='robe'&&typeof robeTray==='function'){g.add(robeTray(/^#[0-9a-f]{6}$/i.test(d.color||'')?d.color:'#c98a1c'))}
         else if(e.made==='flower'){P(new THREE.ConeGeometry(.1,.3,8),M('#efe4cf'),0,.15,0).rotation.x=Math.PI;for(let k=0;k<7;k++)P(new THREE.IcosahedronGeometry(.07,0),M(['#f6f1e6','#f2b8c6','#f5d36a'][k%3]),Math.cos(k)*.08,.33+(k%2)*.04,Math.sin(k)*.08)}
         else if(e.made==='pot'){const pts=[];for(let k=0;k<=8;k++){const t=k/8;pts.push(new THREE.Vector2(.06+.1*Math.sin(t*Math.PI*.95)+(t>.85?.02:0),t*.3))}P(new THREE.LatheGeometry(pts,14),M('#b8794a'),0,0,0)}
+        else if(e.made==='orchidvase'){const ok=c=>/^#[0-9a-f]{6}$/i.test(c||''),sh=Math.max(0,Math.min(5,d.shape|0)),h=LAN_VASE_H[sh];P(lanVaseGeo(sh),M(ok(d.vase)?d.vase:'#b9a3cf',{side:THREE.DoubleSide}),0,0,0);P(new THREE.CylinderGeometry(.006,.006,.34,5),M('#5f7a3a'),0,h*.55+.17,0);for(let k=0;k<5;k++)P(new THREE.SphereGeometry(.035,8,6),M(ok(d.col)?d.col:'#f6f0f4'),Math.sin(k*1.3)*.04+.02,h*.55+.15+k*.045,Math.cos(k*1.3)*.03)}
         else if(e.made==='aroma'){P(new THREE.CylinderGeometry(.09,.09,.2,12),M('#d9efe6',{transparent:true,opacity:.75}),0,.1,0);P(new THREE.CylinderGeometry(.06,.06,.05,10),woodD,0,.22,0)}
         else{const id=e.id;
           if(id==='chuong')P(new THREE.SphereGeometry(.14,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M('#b08a3e',{metalness:.6,roughness:.35,side:THREE.DoubleSide}),0,.14,0);
