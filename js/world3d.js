@@ -1890,14 +1890,16 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.anyenOpenHouse=id=>{if(bayMode||boatRide||roomOpen)return false;const h=[...SENSE_HOUSES,VAN_HOA,TINH_THAT,NHA_SAC].find(x=>x&&x.id===id);if(!h||!h.door)return false;walkRoute.length=0;pendingSeat=null;mePosition.set(h.door[0],0,h.door[1]);walkYaw=h.rot+Math.PI;arriveHouse(h);return true};
   function makeRoom(wall,floor,opt){const bare=!!(opt&&opt.bare);const r=roomRenderer||(roomRenderer=new THREE.WebGLRenderer({canvas:rmCanvas,antialias:true}));r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
     const sc=new THREE.Scene();sc.background=new THREE.Color('#1d2a24');const hemi=new THREE.HemisphereLight('#fff1d6','#3a2c20',1.6);sc.add(hemi);const key=new THREE.DirectionalLight('#ffd9a8',1.8);key.position.set(2,4,3);sc.add(key);if(!bare){const lamp=new THREE.PointLight('#ffcf8a',6,9,1.6);lamp.position.set(0,2.6,.5);sc.add(lamp)}
-    if(!bare){const fl=new THREE.Mesh(new THREE.BoxGeometry(8,.1,7),mat(floor));fl.position.y=-.05;sc.add(fl);for(let i=-3;i<=3;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.02,.002,7),mat('#3a2a1e'));s.position.set(i*1.1,.001,0);sc.add(s)}
-    const back=new THREE.Mesh(new THREE.BoxGeometry(8,4,.12),mat(wall));back.position.set(0,2,-3.5);sc.add(back);for(const sx of [-4,4]){const w=new THREE.Mesh(new THREE.BoxGeometry(.12,4,7),mat(wall));w.position.set(sx,2,0);sc.add(w)}
-    const beam=new THREE.Mesh(new THREE.BoxGeometry(8,.2,.2),mat('#4e3a2a'));beam.position.set(0,3.5,-3.3);sc.add(beam)
+    /* 01/12: nhà có thể đặt cỡ lòng nhà riêng (opt.w, opt.d, opt.h); mặc định 8 × 7 m, cao 4 m như trước */
+    const RW=(opt&&opt.w)||8,RD=(opt&&opt.d)||7,RH=(opt&&opt.h)||4,hw=RW/2,hd=RD/2;
+    if(!bare){const fl=new THREE.Mesh(new THREE.BoxGeometry(RW,.1,RD),mat(floor));fl.position.y=-.05;sc.add(fl);const nS=Math.floor(hw/1.1);for(let i=-nS;i<=nS;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.02,.002,RD),mat('#3a2a1e'));s.position.set(i*1.1,.001,0);sc.add(s)}
+    const back=new THREE.Mesh(new THREE.BoxGeometry(RW,RH,.12),mat(wall));back.position.set(0,RH/2,-hd);sc.add(back);for(const sx of [-hw,hw]){const w=new THREE.Mesh(new THREE.BoxGeometry(.12,RH,RD),mat(wall));w.position.set(sx,RH/2,0);sc.add(w)}
+    if(!(opt&&opt.glassRoof)){const beam=new THREE.Mesh(new THREE.BoxGeometry(RW,.2,.2),mat('#4e3a2a'));beam.position.set(0,RH-.5,-hd+.2);sc.add(beam)}
     /* 26/11: phòng kín bốn phía: thêm vách trước có ô cửa và trần, để khi vào nhà chỉ thấy bên trong, không còn khoảng trống nhìn ra ngoài */
-    for(const sx of [-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(3.3,4,.12),mat(wall));w.position.set(sx*2.35,2,3.5);sc.add(w)}
-    {const w=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.5,.12),mat(wall));w.position.set(0,3.25,3.5);sc.add(w);const fr=mat('#4e3a2a');for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.1,2.5,.18),fr);p.position.set(sx*.72,1.25,3.5);sc.add(p)}const lt=new THREE.Mesh(new THREE.BoxGeometry(1.54,.12,.18),fr);lt.position.set(0,2.5,3.5);sc.add(lt);
-      const dr=new THREE.Mesh(new THREE.BoxGeometry(1.34,2.44,.04),mat('#6a4c34'));dr.position.set(0,1.22,3.53);sc.add(dr)}
-    if(!(opt&&opt.glassRoof)){const ce=new THREE.Mesh(new THREE.BoxGeometry(8,.1,7.1),mat(wall));ce.position.set(0,4.05,0);sc.add(ce);for(let i=-3;i<=3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,7.1),mat('#4e3a2a'));b.position.set(i*1.15,3.93,0);sc.add(b)}}}
+    for(const sx of [-1,1]){const ww=hw-.7;const w=new THREE.Mesh(new THREE.BoxGeometry(ww,RH,.12),mat(wall));w.position.set(sx*(.7+ww/2),RH/2,hd);sc.add(w)}
+    {const w=new THREE.Mesh(new THREE.BoxGeometry(1.4,RH-2.5,.12),mat(wall));w.position.set(0,2.5+(RH-2.5)/2,hd);sc.add(w);const fr=mat('#4e3a2a');for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.1,2.5,.18),fr);p.position.set(sx*.72,1.25,hd);sc.add(p)}const lt=new THREE.Mesh(new THREE.BoxGeometry(1.54,.12,.18),fr);lt.position.set(0,2.5,hd);sc.add(lt);
+      const dr=new THREE.Mesh(new THREE.BoxGeometry(1.34,2.44,.04),mat('#6a4c34'));dr.position.set(0,1.22,hd+.03);sc.add(dr)}
+    if(!(opt&&opt.glassRoof)){const ce=new THREE.Mesh(new THREE.BoxGeometry(RW,.1,RD+.1),mat(wall));ce.position.set(0,RH+.05,0);sc.add(ce);const nB=Math.floor(hw/1.15);for(let i=-nB;i<=nB;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,RD+.1),mat('#4e3a2a'));b.position.set(i*1.15,RH-.07,0);sc.add(b)}}}
     const cam=new THREE.PerspectiveCamera(50,1,.05,40);const st={r,sc,cam,yaw:0,pitch:.18,dist:4.6,target:new THREE.Vector3(0,.9,0),tick:[],picks:[],run:true,hemi,key,yawC:0,minD:2.6,maxD:6.5};
     // Một ngón kéo để nhìn quanh; hai ngón chụm/mở để lại gần / lùi xa (không xoay khi đang zoom).
     let drag=null;const pts=new Map(),pd=()=>{const [a,c]=[...pts.values()];return Math.max(10,Math.hypot(a.x-c.x,a.y-c.y))};let pinch0=0;
@@ -1921,6 +1923,8 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     dao_yen_nha:{hw:5.75,hd:3.75,cx:0,cz:0,start:[0,1.3],cap:3.0,chw:5.7,chd:3.7,maxD:9.5,fov:70},
     /* 27/11: Nhà Vị: camera cao và lệch phải để thấy bàn trà, không bị nhân vật che */
     quan_tra:{hw:3.5,hd:3.1,cx:0,cz:0,start:[.9,1.7],cap:3.4,chw:3.7,chd:3.25,maxD:11,fov:66,teaCam:{look:[0,.36,-.1],back:1.9,side:1.3,h:2.9}},
+    /* 01/12: Nhà Sắc trong lòng 10,6 × 10,6 m, khớp nhà kính 11 × 11 m bên ngoài */
+    nha_hoa_lan:{hw:5.2,hd:5.2,cx:0,cz:0,start:[0,3.3],cap:4.0,chw:5.2,chd:5.2,maxD:12,fov:66},
     van_hoa:{hw:7.3,hd:4.9,cx:0,cz:.3,zmin:-2.3,start:[2.3,4.4],cap:6.2,front:0,maxD:11,fov:74,capAt:z=>4.6+Math.max(0,5.4-Math.abs(z))/5.4*2.2-.4}};
   function enableWalk(st,id){const cfg=Object.assign({},ROOM_WALK.default,ROOM_WALK[id]||{}),cam=st.cam,sc=st.sc;if(ROOM_WALK[id]&&ROOM_WALK[id].chd==null){delete cfg.chw;delete cfg.chd}/* nhà tự đặt khung camera riêng (Nhà Niệm, Nhà Văn Hóa) thì không lấy khung mặc định */
     const g=new THREE.Group(),torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.8,4,8),mat('#687b48'));torso.position.y=1.05;g.add(torso);
@@ -2121,7 +2125,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   }
   // ---------------------------------------------------------------- Quán trà
   const TEA_WORDS=['Uống trà là uống cái tĩnh lặng của lá.','Chén trà ấm nhất là chén trà được mời bằng cả tấm lòng.','Hãy uống trà chậm rãi, như thể trái đất đang xoay quanh chén trà của bạn.','Nước sôi rồi lặng, trà mới thơm. Lòng lặng rồi, lời mới hiền.','Một chén trà, một người bạn, đủ cho một buổi chiều an.','Rót trà cho người khác trước, lòng mình cũng ấm theo.'];
-  const ROOM_BUILDERS={nha_hoa_lan:['#cfd9cc','#8a7a62',st=>roomNhaSac(st),{glassRoof:true}],chuong_gio:['#3f3424','#6b5238',st=>roomChuongGio(st)],xong_huong:['#4a3a2c','#5e4a36',st=>roomXongHuong(st)],quan_tra:['#3a3026','#6b5238',st=>roomQuanTra(st)],xuong_gom:['#c9a57a','#7a5636',st=>roomXuongGom(st)],nha_niem:['#4A3C2E','#5a452f',st=>roomNhaNiem(st),{bare:true,solo:true}],van_hoa:['#42362A','#4a3826',st=>roomNhaVanHoa(st),{bare:true,venue:'nha_van_hoa'}]};
+  const ROOM_BUILDERS={nha_hoa_lan:['#dfe7dc','#cdbf9f',st=>roomNhaSac(st),{glassRoof:true,w:10.6,d:10.6,h:4.4}],chuong_gio:['#3f3424','#6b5238',st=>roomChuongGio(st)],xong_huong:['#4a3a2c','#5e4a36',st=>roomXongHuong(st)],quan_tra:['#3a3026','#6b5238',st=>roomQuanTra(st)],xuong_gom:['#c9a57a','#7a5636',st=>roomXuongGom(st)],nha_niem:['#4A3C2E','#5a452f',st=>roomNhaNiem(st),{bare:true,solo:true}],van_hoa:['#42362A','#4a3826',st=>roomNhaVanHoa(st),{bare:true,venue:'nha_van_hoa'}]};
   function openRoom(h){const b=ROOM_BUILDERS[h.id];if(!b||roomOpen||bayMode)return Promise.resolve();
     if(!roomsReady){if(openRoom.waiting)return openRoom.waiting;const hint=document.getElementById('zenHint');if(hint)hint.textContent='Đang mở '+(h.name||'phòng')+'…';
       return openRoom.waiting=loadRoomsModule().then(()=>{openRoom.waiting=null;return openRoom(h)}).catch(()=>{openRoom.waiting=null;if(hint)hint.textContent='Chưa tải được phòng, kiểm tra mạng rồi thử lại nhé'})}
