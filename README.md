@@ -131,6 +131,12 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **Ngồi tọa thiền**: mỗi người hiện thành một nhân vật ngồi kiết già trên tọa cụ, mặt hướng Đèn Thở (68 tam giác/người; đủ 6 người là 1.692 tam giác). Solo chỉ thấy mình (mặc định K3, chạm tọa cụ khác để đổi). Trong Phiên 1+5, Healer luôn ngồi tọa cụ vàng đồng; khách vào sau tự ngồi vào chỗ trống đầu tiên hoặc chạm một tọa cụ trống để ngồi. Chỗ ngồi đi qua presence của kênh phiên (`anyenSpaceChat.meta({c})`), kèm màu áo mỗi người tự chọn (`col`), nên chỉ người trong cùng phiên thấy nhau; hai người chọn trùng chỗ thì ai vào trước giữ chỗ.
 - Không tạo kho vật phẩm mới. Giai đoạn 2 (3 phong cách trong nhà) chưa làm.
 
+## Nhà Sắc · Chăm lan và cắm bình (01/12)
+
+- Mỗi ngày ba trong năm chậu lan trên bục còn nhỏ (chọn ngẫu nhiên, lưu trong ngày ở localStorage `yenLanTuoi`). Chạm chậu nhỏ là tưới: bình tưới đồng thau trên bục bay tới rót nước, lan vươn lên và nở hoa trong vài giây. Chạm bình tưới để bắt đầu hoặc dừng; đang tưới mà chạm chậu đã lớn thì lan lắc lá "no nước rồi".
+- Lan lớn đều thì chạm một chậu để chọn một cành, chạm một trong sáu bình màu trên bàn phải để cắm, chạm bình lần nữa để cất **Bình lan** vào Túi An Yên (`anyen-bag-add`, kind `orchidvase`, một bình mỗi ngày). Kệ đồ ở nhà chính Đảo Yên có bày Bình lan.
+- Cần chạy `supabase_orchid.sql` một lần để cơ sở dữ liệu nhận kind `orchidvase`. Bản 2D ở `?lite` (`js/lite-2d.js`) chưa có hoạt động này.
+
 ## Phiên chung 6 người trong các nhà (27/11, đợt 1: Nhà Vị, Nhà Thanh)
 
 - Dùng chung `roomShare(venue)` và `roomSeats(st,sh,seats,opt)` trong `js/rooms3d.js`: vào nhà là vào kênh chung của nhà qua `space-chat.js` (tối đa 6 người, thành viên đã đăng nhập; trong giờ phiên Healer thì người đã khớp lịch vào kênh phiên riêng). Ngoài kênh vẫn trải nghiệm riêng như cũ.
