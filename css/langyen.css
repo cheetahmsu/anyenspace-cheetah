@@ -724,3 +724,6 @@ body.room-open .yen-hint{display:none}
 #roomBox .rm-choose .rc-skip{margin-top:10px;background:none;border:0;color:#f2dca8;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 #roomBox .rm-choose .rc-note{margin:4px 0 0;font-size:12px;opacity:.7}
 #roomBox .rm-choose .rc-note i{display:inline-block;width:18px;height:18px;line-height:16px;border:1px solid #c8a96a;border-radius:50%;font-style:italic;font-family:Georgia,serif;font-size:12px}
+
+/* 02/12 Nhà Thanh: danh sách hoạt động trong bảng chữ i */
+.rm-drawer .rm-panel .rm-acts{display:flex;flex-direction:column;gap:6px;margin:8px 0}.rm-drawer .rm-panel .rm-acts button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;margin:0;padding:8px 12px;border-radius:12px;border:1px solid #a18a5e88;background:#19483b;color:#f5e6c9;font:inherit;cursor:pointer}.rm-drawer .rm-panel .rm-acts button small{opacity:.75;font-size:12px;margin-top:2px}
