@@ -2561,12 +2561,13 @@ body.sn-in #yenInfoBtn{display:none!important}
   const GW_B=[['Hộp vuông',[.24,.22,.24]],['Hộp dẹt',[.36,.1,.26]],['Hộp tròn',[.13,.2,0]]];
   const GW_P=['Sọc kẹo đỏ trắng','Chấm bi xanh đêm','Kraft hoa tuyết','Đỏ sao vàng','Ô vuông xanh thông','Giấy báo cũ (tái chế)'];
   const GW_R=[['Ruy băng đỏ','#c0262c'],['Ruy băng vàng kim','#d9b26a'],['Dây gai, nhánh thông','#b59a72'],['Ruy băng xanh','#2f6a45']];
-  const GW_Q=[['Đừng lắc, đừng nghe ngóng,','đừng soi dưới đèn pin.','Quà nhỏ nhưng thật lòng,','mở ra là sẽ tin.'],
-    ['Ông già Noel bận quá,','nhờ mình gói giúp phần.','Tuần lộc đang nghỉ phép,','nên mình mang tới gần.'],
-    ['Chẳng phải vàng, chẳng bạc,','chẳng phải xe, chẳng nhà,','là chút ấm mùa đông','gói gửi tới bạn ta.'],
-    ['Thở vào, mình mở nơ,','thở ra, mình mở giấy.','Tới lớp giấy cuối cùng','là nụ cười. Thấy chưa?'],
-    ['Món này không biết nói,','cũng chẳng biết hát ca,','nhưng mỗi lần bạn ngắm','là nhớ người ở xa.'],
-    ['Bên trong có chút bình an,','chút trà, chút nắng, chút ngàn lời thương.','Mở từ từ nhé, người thương,','cho niềm vui được vấn vương lâu dài.']];
+  /* 02/12 (người dùng dặn): viết lại thành lục bát, có vần, ấm áp, hài nhẹ */
+  const GW_Q=[['Đừng lắc, đừng ngó qua khe,','mở ra từ tốn mà nghe tim cười.','Quà nhỏ mà ấm mười mươi,','gói thêm thương nhớ của người gửi trao.'],
+    ['Ông Noel bận quá trời,','nhờ mình gói giúp mấy lời gửi theo.','Tuần lộc nghỉ phép đi chèo,','nên mình lội tuyết cheo leo tới nhà.'],
+    ['Chẳng vàng, chẳng bạc, chẳng xe,','chỉ là hơi ấm để che mùa đông.','Gói thêm một chút ngóng trông,','mở ra là thấy bạn không một mình.'],
+    ['Hít vào, tháo nơ thong dong,','thở ra, gỡ giấy, đừng hòng vội đâu.','Tới lớp giấy cuối nằm sâu','là nụ cười đó, bấy lâu chờ mình.'],
+    ['Món quà chẳng biết nói năng,','cũng không biết hát, biết giăng đèn hoa.','Nhưng mỗi lần bạn ngắm qua','là thấy có người ở xa thương mình.'],
+    ['Bên trong có chút bình an,','chút trà, chút nắng, chút ngàn lời thương.','Mở ra khe khẽ như sương,','để niềm vui được vấn vương thật lâu.']];
   const GWT={},GWS={},gwSw=i=>GWS[i]||(GWS[i]=gwPaper(i).map.image.toDataURL('image/jpeg',.7));
   function gwPaper(i){if(GWT[i])return GWT[i];const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d'),S=256;
     const star=(cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()};
