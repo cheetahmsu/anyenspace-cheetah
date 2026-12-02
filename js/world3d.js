@@ -1912,8 +1912,42 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       const hit=ray.intersectObjects(st.picks.map(x=>x.obj),true)[0];if(!hit)return;let o=hit.object;while(o&&!st.picks.some(x=>x.obj===o))o=o.parent;const pk=st.picks.find(x=>x.obj===o);if(pk)pk.fn()};
     rmCanvas.onpointercancel=e=>{pts.delete(e.pointerId);pinch0=0;if(!pts.size)drag=null};rmCanvas.onwheel=e=>{e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?16:1);st.dist=Math.max(st.minD,Math.min(st.maxD,st.dist*Math.exp(Math.max(-.18,Math.min(.18,dy*(e.ctrlKey?.005:.001))))))};
     const resize=()=>{const w=rmCanvas.clientWidth||600,h=rmCanvas.clientHeight||400;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};resize();st.resize=resize;
-    const t0=performance.now();let tl=t0;const loop=()=>{if(!st.run)return;const nw=performance.now(),dt=(nw-tl)/1000;tl=nw;const t=(nw-t0)/1000;for(const f of st.tick)f(t);if(st.walk){st.walk.update(dt);/* phòng có góc máy dựng sẵn (Nhà Văn Hóa: sân khấu, vòm đèn, tường): giữ góc đó tới khi người chơi bước đi */if(st.camOv){if(st.walk.dest||st.walk.keys.size)st.camOv=false;else{cam.position.set(st.target.x+Math.sin(st.yaw)*Math.cos(st.pitch)*st.dist,st.target.y+Math.sin(st.pitch)*st.dist+.4,st.target.z+Math.cos(st.yaw)*Math.cos(st.pitch)*st.dist);cam.lookAt(st.target)}}}else{cam.position.set(st.target.x+Math.sin(st.yaw)*Math.cos(st.pitch)*st.dist,st.target.y+Math.sin(st.pitch)*st.dist+.4,st.target.z+Math.cos(st.yaw)*Math.cos(st.pitch)*st.dist);cam.lookAt(st.target)}r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+    const t0=performance.now();let tl=t0;const loop=()=>{if(!st.run)return;const nw=performance.now(),dt=(nw-tl)/1000;tl=nw;const t=(nw-t0)/1000;for(const f of st.tick)f(t);if(st.walk){st.walk.update(dt);/* phòng có góc máy dựng sẵn (Nhà Văn Hóa: sân khấu, vòm đèn, tường): giữ góc đó tới khi người chơi bước đi */if(st.camOv){if(st.walk.dest||st.walk.keys.size)st.camOv=false;else{cam.position.set(st.target.x+Math.sin(st.yaw)*Math.cos(st.pitch)*st.dist,st.target.y+Math.sin(st.pitch)*st.dist+.4,st.target.z+Math.cos(st.yaw)*Math.cos(st.pitch)*st.dist);cam.lookAt(st.target)}}}else{cam.position.set(st.target.x+Math.sin(st.yaw)*Math.cos(st.pitch)*st.dist,st.target.y+Math.sin(st.pitch)*st.dist+.4,st.target.z+Math.cos(st.yaw)*Math.cos(st.pitch)*st.dist);cam.lookAt(st.target)}camGuard(st,dt);r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);
     return st}
+  /* 02/12: camera trong nhà không chui vào tường, trần, cột kính, kệ (dùng chung cho mọi nhà, cả điện thoại lẫn laptop).
+     Mỗi khung hình: bắn một tia từ nhân vật (hoặc điểm đang ngắm) ra chỗ camera muốn đứng. Vướng vật lớn (tường, trần, xà, cột, kệ, bàn)
+     thì camera kéo lại gần, đứng trước vật đó 0,3 m; kéo lại thì ngay, lùi ra thì chậm (khoảng 1/3 giây) cho êm. Kéo lại quá gần thì
+     nâng camera lên nhìn xuống (dưới trần ít nhất 0,35 m), để không dí sát đầu nhân vật. Vật nhỏ (bình, chậu, đèn treo, người khác)
+     nằm sát ống kính hoặc chắn giữa camera và nhân vật thì làm mờ đi, hết che thì hiện lại. Xem số liệu: __roomCam(). */
+  const CG={ray:null,v:null,q:null,d:null,box:null,sz:null};
+  function cgList(st){const T=performance.now(),L=st._cgL;if(L&&T-L.t<1000)return L;const av=st.walkAvatar,solid=[],small=[],near=[];CG.box=CG.box||new THREE.Box3();CG.sz=CG.sz||new THREE.Vector3();
+    const skip=new Set();if(av)av.traverse(o=>skip.add(o));
+    st.sc.traverseVisible(o=>{if(!o.isMesh||skip.has(o))return;const m=o.material;if(!m||Array.isArray(m)||m.visible===false)return;if(o.userData.cgFade==null&&m.transparent&&(m.opacity<.6||m.blending===THREE.AdditiveBlending||m.depthWrite===false))return;/* kính, quầng sáng, tia nắng: nhìn xuyên được, không tính */
+      const g=o.geometry;if(!g)return;if(!g.boundingSphere)g.computeBoundingSphere();CG.box.setFromObject(o);CG.box.getSize(CG.sz);if(!isFinite(CG.sz.x))return;
+      const mx=Math.max(CG.sz.x,CG.sz.y,CG.sz.z);(mx>=1.3?solid:small).push(o);if(mx<3)near.push([o,CG.box.clone()])});
+    /* vật ghép từ nhiều mảnh (một chậu cây, một giỏ lan treo): mờ cả cụm cùng lúc, không mờ lốm đốm từng lá */const unit=new Map(),pb=new Map();
+    for(const o of [...solid,...small]){const pa=o.parent;if(!pa||pa===st.sc)continue;let u=pb.get(pa);if(u===undefined){CG.box.setFromObject(pa);CG.box.getSize(CG.sz);u=Math.max(CG.sz.x,CG.sz.y,CG.sz.z)<2.6?[]:null;pb.set(pa,u)}if(u){u.push(o);unit.set(o,u)}}
+    return st._cgL={t:T,solid,small,unit,near}}
+  function cgHit(list,o,dir,far){CG.ray.set(o,dir);CG.ray.far=far;CG.ray.near=0;const h=CG.ray.intersectObjects(list,false);for(const x of h)if(x.distance>.3)return x.distance;return far+1}
+  /* tia "dày" khoảng 0,3 m (5 tia song song) để camera không lọt qua khe song gỗ, cột kính mảnh */
+  function cgArm(list,Q,D,far){let m=cgHit(list,Q,D,far);const rt=CG.r||(CG.r=new THREE.Vector3()),up=CG.u||(CG.u=new THREE.Vector3()),o=CG.o||(CG.o=new THREE.Vector3());rt.set(D.z,0,-D.x);if(rt.lengthSq()<1e-4)rt.set(1,0,0);rt.normalize();up.crossVectors(rt,D).normalize();
+    for(const [a,b] of [[.15,0],[-.15,0],[0,.15],[0,-.15]]){o.copy(Q).addScaledVector(rt,a).addScaledVector(up,b);m=Math.min(m,cgHit(list,o,D,far))}return m}
+  function camGuard(st,dt){const cam=st.cam,W=st.walk;if(!CG.ray){CG.ray=new THREE.Raycaster();CG.v=new THREE.Vector3();CG.q=new THREE.Vector3();CG.d=new THREE.Vector3();CG.w=new THREE.Vector3()}
+    const free=!W||st.camOv,aim=free?null:W.aim;const Q=CG.q;if(free)Q.copy(st.target);else Q.set(W.x,(W.sit?W.seatY||0:0)+1.2,W.z);
+    const L0=st._cgL,{solid,small,unit,near}=cgList(st),P=CG.v.copy(cam.position),D=CG.d.subVectors(P,Q);let len=D.length();if(len<.05)return;D.divideScalar(len);
+    let hit=cgArm(solid,Q,D,len+.3);if(hit<len+.3)len=Math.max(.35,Math.min(len,hit-.3));P.copy(Q).addScaledVector(D,len);
+    if(!free){/* bị kéo sát nhân vật: nâng lên nhìn xuống thay vì dí sát đầu */const hz=Math.hypot(P.x-Q.x,P.z-Q.z),want=(cam.aspect<1?2.1:1.9);if(Math.hypot(hz,P.y-Q.y)<want){const up=CG.w.set(0,1,0),room=cgHit(solid,P,up,3)-.35;const lift=Math.max(0,Math.min(room,Q.y+Math.sqrt(want*want-hz*hz)-P.y));if(lift>0){P.y+=lift;D.subVectors(P,Q);len=D.length();D.divideScalar(len);hit=cgArm(solid,Q,D,len+.3);if(hit<len+.3){len=Math.max(.35,hit-.3);P.copy(Q).addScaledVector(D,len)}}}}
+    {const up=CG.w.set(0,1,0),u=cgHit(solid,P,up,.4);if(u<.4)P.y-=.35-Math.min(.35,u)}/* sát trần, xà: hạ xuống */
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const sd=CG.w.set(a,0,b);CG.ray.set(P,sd);CG.ray.far=.3;CG.ray.near=0;const h=CG.ray.intersectObjects(solid,false)[0];if(h){P.x-=a*(.3-h.distance);P.z-=b*(.3-h.distance)}}/* sát vách hai bên: đẩy ra 0,3 m */
+    /* kéo lại ngay, lùi ra chậm */const G=st._cg||(st._cg={L:len,m:free});if(G.m!==free||!L0){G.L=len;G.m=free}else if(len<G.L)G.L=len;else G.L+=(len-G.L)*(1-Math.exp(-dt*4));
+    if(G.L<len-.001){D.subVectors(P,Q);const l=D.length();if(l>.01)P.copy(Q).addScaledVector(D,G.L/l)}
+    cam.position.copy(P);if(free)cam.lookAt(st.target);else if(aim){let ax=aim[0],az=aim[2];if(aim[3]){/* camera bị dồn sát nhân vật: nhìn vượt qua vai vào trong phòng, nhân vật xuống phía dưới khung, không dí sát đầu */const d=P.distanceTo(Q),k=Math.min(2.2,Math.max(0,2.3-d)*1.6);if(k>0){ax-=Math.sin(W.cy)*k;az-=Math.cos(W.cy)*k}}cam.lookAt(ax,aim[1],az);if(aim[3])cam.rotateX(aim[3])}
+    /* vật nhỏ sát ống kính hoặc chắn tầm nhìn tới nhân vật: mờ đi */
+    const now=new Set(),C=cam.position;D.subVectors(Q,C);const lq=D.length();D.divideScalar(lq||1);CG.ray.set(C,D);CG.ray.near=0;CG.ray.far=Math.max(0,lq-(free?.6:.4));for(const h of CG.ray.intersectObjects(small,false))now.add(h.object);
+    if(!free){const n=Math.max(1,Math.ceil((lq-.5)/.3)),pt=CG.w;for(const [o,bx] of near){if(bx.distanceToPoint(C)<.7){now.add(o);continue}for(let i=1;i<n;i++){pt.copy(C).addScaledVector(D,i*.3);if(bx.distanceToPoint(pt)<.4){now.add(o);break}}}}/* che khoảng giữa camera và nhân vật (dải rộng khoảng 0,8 m) *//* cây lá to, chậu cây, đèn treo sát ống kính cũng mờ đi */
+    for(const o of [...now]){const u=unit.get(o);if(u)for(const x of u)now.add(x)}const F=st._cgF||(st._cgF=new Map());for(const o of now)if(!F.has(o)){const m0=o.material;if(!m0||Array.isArray(m0))continue;const m=m0.clone();m.transparent=true;m.depthWrite=false;o.material=m;o.userData.cgFade=1;F.set(o,{m0,m,a:m0.opacity!=null?m0.opacity:1,k:1})}
+    for(const [o,f] of F){const to=now.has(o)?.07:1;f.k+=(to-f.k)*(1-Math.exp(-dt*8));f.m.opacity=f.a*f.k;if(!now.has(o)&&f.k>.97){o.material=f.m0;f.m.dispose();delete o.userData.cgFade;F.delete(o)}}}
+  window.__roomCam=()=>{if(!room)return null;const c=room.cam.position;return {cam:[+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2)],arm:room._cg&&+room._cg.L.toFixed(2),solid:room._cgL&&room._cgL.solid.length,small:room._cgL&&room._cgL.small.length,faded:room._cgF?room._cgF.size:0}};
   // ---- Đi lại trong phòng: nhân vật của bạn bước đi, camera luôn ở sau lưng (trễ mượt như ngoài rừng) và tự lùi đủ xa để thấy cả phòng.
   /* 26/11: camera luôn ở trong bốn vách (chw, chd: nửa bề ngang, nửa bề sâu trong lòng nhà; cap: dưới trần), không lùi ra ngoài cửa */
   const ROOM_WALK={default:{hw:3.5,hd:3.1,cx:0,cz:0,start:[0,.8],cap:3.4,chw:3.7,chd:3.25,maxD:11,fov:66},
@@ -1925,7 +1959,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     quan_tra:{hw:3.5,hd:3.1,cx:0,cz:0,start:[.9,1.7],cap:3.4,chw:3.7,chd:3.25,maxD:11,fov:66,teaCam:{look:[0,.36,-.1],back:1.9,side:1.3,h:2.9}},
     /* 01/12: Nhà Sắc trong lòng 10,6 × 10,6 m, khớp nhà kính 11 × 11 m bên ngoài */
     nha_hoa_lan:{hw:5.2,hd:5.2,cx:0,cz:0,start:[0,3.3],cap:4.0,chw:5.2,chd:5.2,maxD:12,fov:66},
-    /* 02/12: Nhà Thanh: lòng nhà 10,6 × 10,6 m, khớp ngoại thất 11 × 11 m; mặt trước để ngỏ nên máy quay được lùi ra sau cửa một chút */chuong_gio:{hw:5.1,hd:5.1,cx:0,cz:0,start:[0,3.6],cap:3.5,chw:4.4,chd:6.2,maxD:11,fov:68},
+    /* 02/12: Nhà Thanh: lòng nhà 10,6 × 10,6 m, khớp ngoại thất 11 × 11 m; mặt trước để ngỏ nên máy quay được lùi ra sau cửa một chút */chuong_gio:{hw:5.1,hd:5.1,cx:0,cz:0,start:[0,3.6],cap:3.5,chw:4.4,chd:6.2,chdB:4.95,maxD:11,fov:68},
     van_hoa:{hw:7.3,hd:4.9,cx:0,cz:.3,zmin:-2.3,start:[2.3,4.4],cap:6.2,front:0,maxD:11,fov:74,capAt:z=>4.6+Math.max(0,5.4-Math.abs(z))/5.4*2.2-.4}};
   function enableWalk(st,id){const cfg=Object.assign({},ROOM_WALK.default,ROOM_WALK[id]||{}),cam=st.cam,sc=st.sc;if(ROOM_WALK[id]&&ROOM_WALK[id].chd==null){delete cfg.chw;delete cfg.chd}/* nhà tự đặt khung camera riêng (Nhà Niệm, Nhà Văn Hóa) thì không lấy khung mặc định */
     const g=new THREE.Group(),torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.8,4,8),mat('#687b48'));torso.position.y=1.05;g.add(torso);
@@ -1996,13 +2030,13 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       // nhìn thẳng vào nhân vật: giữa màn hình theo chiều ngang, trên đường 1/3 dưới
       const lx=W.x,lz=W.z;
       let px=lx+Math.sin(W.cy)*Math.cos(p)*D,pz=lz+Math.cos(W.cy)*Math.cos(p)*D,py=ty+Math.sin(p)*D;
-      {const cw=cfg.chw||cfg.hw-.3;px=Math.max(cfg.cx-cw,Math.min(cfg.cx+cw,px));pz=Math.max(cfg.cz-(cfg.chd||cfg.hd-.3),Math.min(cfg.cz+(cfg.chd||cfg.hd+(cfg.front||0)),pz));/* camera bị vách chặn, đứng gần nhân vật hơn: hạ thấp theo, để vẫn nhìn ngang vào phòng thay vì chúi xuống sàn */if(cfg.chd){const hz=Math.hypot(px-lx,pz-lz);py=Math.min(py,asp<1?ty+1.3+hz*.75:ty+.75+hz*.5)}/* điện thoại dọc: góc cao hơn một chút để thấy rộng hơn */}py=Math.min(py,cfg.capAt?cfg.capAt(pz):cfg.cap);
+      {const cw=cfg.chw||cfg.hw-.3;px=Math.max(cfg.cx-cw,Math.min(cfg.cx+cw,px));pz=Math.max(cfg.cz-(cfg.chdB||cfg.chd||cfg.hd-.3),Math.min(cfg.cz+(cfg.chd||cfg.hd+(cfg.front||0)),pz));/* camera bị vách chặn, đứng gần nhân vật hơn: hạ thấp theo, để vẫn nhìn ngang vào phòng thay vì chúi xuống sàn */if(cfg.chd){const hz=Math.hypot(px-lx,pz-lz);py=Math.min(py,asp<1?ty+1.3+hz*.75:ty+.75+hz*.5)}/* điện thoại dọc: góc cao hơn một chút để thấy rộng hơn */}py=Math.min(py,cfg.capAt?cfg.capAt(pz):cfg.cap);
       if(cfg.R){const d=Math.hypot(px-cfg.cx,pz-cfg.cz);if(d>cfg.R+.8){px=cfg.cx+(px-cfg.cx)/d*(cfg.R+.8);pz=cfg.cz+(pz-cfg.cz)/d*(cfg.R+.8)}}
       if(cfg.teaCam){/* Nhà Vị: camera sau lưng chếch phải và cao; ngồi thì nhìn thẳng vào bàn trà */const T=cfg.teaCam,bk=T.back*(W.sit?(asp>1?.85:1):1.3)*W.zf,sd=T.side*W.zf,cy=W.sit?W.a+Math.PI+W.yo:W.cy;/* đang ngồi: đứng sau lưng chỗ ngồi */
         px=lx+Math.sin(cy)*bk+Math.cos(cy)*sd;pz=lz+Math.cos(cy)*bk-Math.sin(cy)*sd;py=Math.min(cfg.cap,T.h+W.pl*2);
         px=Math.max(cfg.cx-cfg.chw,Math.min(cfg.cx+cfg.chw,px));pz=Math.max(cfg.cz-cfg.chd,Math.min(cfg.cz+cfg.chd,pz));
-        if(W.sit&&asp>1){cam.fov=44;W.fov=-1;cam.updateProjectionMatrix()}/* màn hình ngang: thu hẹp góc nhìn để bàn trà to rõ */if(W.sit)cam.position.set(px,py,pz),cam.lookAt(T.look[0],T.look[1],T.look[2]);else{cam.position.set(px,py,pz);cam.lookAt(lx,ty*.6,lz)}return}
-      cam.position.set(px,py,pz);cam.lookAt(lx,ty,lz);cam.rotateX(Math.atan(Math.tan(vh)/3))};
+        if(W.sit&&asp>1){cam.fov=44;W.fov=-1;cam.updateProjectionMatrix()}/* màn hình ngang: thu hẹp góc nhìn để bàn trà to rõ */if(W.sit)cam.position.set(px,py,pz),cam.lookAt(T.look[0],T.look[1],T.look[2]),W.aim=[T.look[0],T.look[1],T.look[2],0];else{cam.position.set(px,py,pz);cam.lookAt(lx,ty*.6,lz);W.aim=[lx,ty*.6,lz,0]}return}
+      cam.position.set(px,py,pz);cam.lookAt(lx,ty,lz);cam.rotateX(Math.atan(Math.tan(vh)/3));W.aim=[lx,ty,lz,Math.atan(Math.tan(vh)/3)]};
     st.walk=W;st.walkAvatar=g;const oc=st.cleanup;st.cleanup=()=>{document.removeEventListener('keydown',key);document.removeEventListener('keyup',key);pad.remove();if(oc)oc()};
     rmHint('Chạm sàn để đi · chạm ghế, bồ đoàn để ngồi · kéo để nhìn quanh · chụm/lăn để zoom')}
   const rTap=(st,obj,fn)=>{st.picks.push({obj,fn});return obj};
