@@ -877,19 +877,18 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   // Đèn trên mái và trên vòng quay chỉ bật ở bản Giáng sinh (xmasOnly).
   const xmasOnly=[],CRR=5.6,horses=[],CARV={zoom:1,lift:1,yaw:0},CAR_SEAT=-.05/* chân nhân vật (đang ngồi) so với gốc con ngựa: ngồi vừa trên yên */;
   // 02/12 (người dùng dặn, theo hai ảnh mẫu): chỉ ở chế độ Giáng sinh, thêm đèn và đồ trang trí cho hội chợ và quảng trường Lapland. Không đổi đèn các gian hàng; chế độ thường giữ nguyên.
-  // Hội chợ: dải đèn viền hai mép lối đá vòng và lối vào; 8 cột gỗ mảnh quấn lá thông, nơ đỏ, đèn lồng nhỏ trên đỉnh, dây đèn võng nối các cột quanh vòng (chừa lối vào); bụi tuyết quả đỏ có nến hai bên lối vào.
+  // Hội chợ: dải đèn viền hai mép lối đá vòng và lối vào; 10 cột gỗ quấn lá thông, nơ đỏ, đèn lồng nhỏ trên đỉnh đứng sau lưng dãy gian, dây đèn võng nối các cột (chừa lối vào); bụi tuyết quả đỏ có nến hai bên lối vào.
   // Quảng trường: hai cây thông nhỏ quấn đèn hai bên mặt tiền mỗi nhà. Đồ trang trí (D) và đèn (XL) đều chỉ hiện khi bật Giáng sinh.
   {const D=new Batch(),y0=(x,z)=>H(x,z),RR=11.5,cx=SNOWMAN.x,cz=SNOWMAN.z,P=(q,r)=>[cx+Math.cos(q+FA)*r,cz+Math.sin(q+FA)*r];XL.reset();
     for(const off of [-1.32,1.32]){const r=RR+off,n=56;let pv=null;for(let i=0;i<=n;i++){const q=-2.55+5.1*i/n,[x,z]=P(q,r),pt=[x,y0(x,z)+.09,z];if(pv)stripLine(pv,pt,.06);pv=pt}}/* viền đèn hai mép lối vòng */
     for(const sd of [-1,1]){const a=P(0,RR+1.32),[ax,az]=[a[0]-FD[1]*sd*1.52,a[1]+FD[0]*sd*1.52],bx=ax+FD[0]*5,bz=az+FD[1]*5;stripLine([ax,y0(ax,az)+.09,az],[bx,y0(bx,bz)+.09,bz],.06)}/* viền đèn lối vào */
-    const PA=[.42,1.2,1.95,2.7,-2.7,-1.95,-1.2,-.42],PR=13.7,PH=3.4,tops=[];
+    const PA=[.99,1.45,1.91,2.37,2.87,-2.87,-2.37,-1.91,-1.45,-.99],PR=25.2,PH=6.4,tops=[];/* 02/12 (người dùng dặn): cột và dây đèn dời ra vòng ngoài, sau lưng các gian, cột đứng ở khe giữa hai gian */
     for(const q of PA){const [x,z]=P(q,PR),y=y0(x,z);D.b('#d9d1c3',x,y+.1,z,.42,.2,.42);D.add(G.cyl,'#5a3d28',MX(x,y+PH/2,z,.09,PH,.09));
       for(let i=0;i<12;i++){const a=i*1.2,yy=.4+i*.22;D.add(G.ico,'#2e5a48',MX(x+Math.cos(a)*.12,y+yy,z+Math.sin(a)*.12,.13,.1,.13,0,a,0));if(i%2===0)XL.add(G.sphLo,i%4?'#ffd27a':'#fff0c4',MX(x+Math.cos(a)*.18,y+yy,z+Math.sin(a)*.18,.04))}/* quấn lá thông, đèn */
       const ry=Math.atan2(cx-x,cz-z);for(const sd of [-1,1])D.b('#b8262c',x+Math.cos(ry)*sd*.14,y+PH-.35,z-Math.sin(ry)*sd*.14,.24,.16,.05,0,ry,sd*.5);D.b('#8e1c20',x,y+PH-.35,z,.09,.1,.09);for(const sd of [-1,1])D.b('#b8262c',x+Math.cos(ry)*sd*.07,y+PH-.6,z-Math.sin(ry)*sd*.07,.06,.34,.03,0,ry,-sd*.25);/* nơ đỏ */
       D.b('#2b2622',x,y+PH+.05,z,.3,.08,.3);D.b('#2b2622',x,y+PH+.42,z,.36,.06,.36);D.add(G.cone12,SNOW,MX(x,y+PH+.55,z,.24,.18,.24));XL.add(G.box,'#ffd896',MX(x,y+PH+.24,z,.22,.3,.22));/* đèn lồng nhỏ */
       tops.push([x,y+PH-.12,z]);block(x,z,.3)}
-    for(let i=0;i+1<tops.length;i++){if(i===3)continue;/* nửa bắc 0-3, nửa nam 4-7; giữa 3 và 4 là phía sau, vẫn nối */const a=tops[i],b=tops[i+1];stringLights(XL,a[0],a[1],a[2],b[0],b[1],b[2],22,.75,.06)}
-    {const a=tops[3],b=tops[4];stringLights(XL,a[0],a[1],a[2],b[0],b[1],b[2],22,.75,.06)}
+    for(let i=0;i+1<tops.length;i++){const a=tops[i],b=tops[i+1];stringLights(XL,a[0],a[1],a[2],b[0],b[1],b[2],24,.9,.065)}/* dây đèn võng nối các cột vòng quanh phía sau dãy gian */
     for(const sd of [-1,1])for(const f of [3.2,6.2]){const bx=cx+FD[0]*(RR+f)-FD[1]*sd*3.6,bz=cz+FD[1]*(RR+f)+FD[0]*sd*3.6,by=y0(bx,bz);
       for(let k=0;k<5;k++){const a=k*1.3,r=.35+(k%2)*.25;D.add(G.sph,SNOW,MX(bx+Math.cos(a)*r,by+.22,bz+Math.sin(a)*r,.42,.3,.42))}
       for(let k=0;k<9;k++){const a=k*.7,r=.25+(k%3)*.22;D.add(G.sph,'#b3262a',MX(bx+Math.cos(a)*r,by+.48+(k%2)*.06,bz+Math.sin(a)*r,.07))}for(let k=0;k<4;k++){const a=k*1.6+.4;D.add(G.ico,'#2b5638',MX(bx+Math.cos(a)*.5,by+.42,bz+Math.sin(a)*.5,.2,.08,.2,0,a,0))}
