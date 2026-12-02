@@ -297,7 +297,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       const nrm=p.map((q,i)=>{const a=p[i>0?i-1:(closed?n-2:0)],b=p[i<n-1?i+1:(closed?1:n-1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return [-dz/l,dx/l]});
       for(const sd of [-1,1]){const E=p.map((q,i)=>{const [nx,nz]=nrm[i];let k=1;if(i>0&&i<n-1){const ux=p[i][0]-p[i-1][0],uz=p[i][1]-p[i-1][1],ul=Math.hypot(ux,uz)||1;k=1/Math.max(.5,Math.abs((-uz/ul)*nx+(ux/ul)*nz))}return [q[0]+nx*EW*k*sd,q[1]+nz*EW*k*sd]});
         let prev=null;for(let i=0;i+1<n;i++){const [ax,az]=E[i],[bx,bz]=E[i+1],m=Math.max(1,Math.round(Math.hypot(bx-ax,bz-az)/1.1));
-          for(let j=(i?1:0);j<=m;j++){const t=j/m,x=ax+(bx-ax)*t,z=az+(bz-az)*t,ok=!onRoad(x,z),pt=[x,H(x,z)+.07,z];if(ok&&prev)stripLine(prev,pt,.06);prev=ok?pt:null}}}}
+          for(let j=(i?1:0);j<=m;j++){const t=j/m,x=ax+(bx-ax)*t,z=az+(bz-az)*t,ok=!onRoad(x,z);if(ok)XL.add(G.ico,(j+i)%3?'#ffd58a':'#fff1cc',MX(x,H(x,z)+.1,z,.075));prev=null}/* 02/12 (người dùng dặn): vẽ lại đèn đường thành chuỗi bóng nhỏ ấm cách nhau khoảng 1 m thay dải vàng liền */}}}
     XL.T=t0}/* nguyên tắc toàn bản đồ: không cột đèn, chỉ đèn nhỏ gắn trên đường, hàng rào, kiến trúc, và chỉ bật ở bản Giáng sinh */const _lv=new THREE.Vector3();{const _la=L.add.bind(L);L.add=function(geo,col,m){if(geo===G.sphLo||geo===G.sph||col==='#ffd08a'){const t0=XL.T;XL.T=this.T;XL.add(geo,col,m);XL.T=t0;return this}return _la(geo,col,m)}}/* bóng đèn trang trí chỉ bật cùng nút Giáng sinh *//* S: vật thể thường · L: đèn, cửa sổ sáng · T: cây thông */
   const colliders=[],TG={};const block=(x,z,r)=>colliders.push([x,z,r]);/* vật cản hình hộp theo đúng mặt bằng nhà (vòng tròn cũ để hở góc nhà, đi xuyên vách được) */const blockBox=(x,z,ry,hw,hd,lx,lz)=>{const cs=Math.cos(ry),sn=Math.sin(ry);lx=lx||0;lz=lz||0;colliders.push([x+cs*lx+sn*lz,z-sn*lx+cs*lz,Math.hypot(hw,hd),cs,sn,hw,hd])};
 
@@ -862,13 +862,13 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       if(name){const bk=m.clone(),bz=-1.36*BS;bk.material=m.material.clone();bk.material.alphaTest=.5;/* bỏ bốn góc đen ngoài khung bo tròn, nền vách lộ ra */bk.rotation.set(0,ry+Math.PI,0)/* đặt lại cả ba trục: bản sao đổi góc qua quaternion nên gian quay về hướng nam bị lật */;bk.position.set(x+Math.sin(ry)*bz,y+1.62*BS,z+Math.cos(ry)*bz);sc.add(bk)}
       BOOTHS.push({k,x,z,ry,s:BS,name,th,sign:m,front:[x+Math.sin(ry)*3.4*BS,z+Math.cos(ry)*3.4*BS]});if(th)STATIONS.push({id:'booth_'+th,x:x+Math.sin(ry)*3.1*BS,z:z+Math.cos(ry)*3.1*BS,label:{candle:'🕯 Thắp một ngọn nến bình an',rice:'🍚 Một miếng cơm chánh niệm',pottery:'🏺 Sang Nhà Chạm nặn gốm',pines:'🌿 Chạm 9 chiếc lá PINES',ocdao:'🏝 Rút một lá thẻ Ốc đảo cảm xúc'}[th]})}
     // 29/11 (người dùng chọn hình 2): cổng gỗ nhỏ phủ tuyết trước Cây thông ước nguyện, quấn dây lá thông có đèn, biển "Cây Thông Ước Nguyện" hai bông tuyết (không đèn lồng)
-    {const gx=SNOWMAN.x+FD[0]*9.6,gz=SNOWMAN.z+FD[1]*9.6,gy=H(gx,gz),ry=Math.PI/2-FA,W2=1.75;S.at(gx,gy,gz,ry);XS.at(gx,gy,gz,ry);XL.at(gx,gy,gz,ry);
+    {const gx=SNOWMAN.x+FD[0]*13.6,gz=SNOWMAN.z+FD[1]*13.6,/* 02/12 (người dùng dặn): cổng dời ra mép ngoài vòng lối đá, chỗ lối vào; biển đổi thành Hội Chợ Giáng Sinh */gy=H(gx,gz),ry=Math.PI/2-FA,W2=1.75;S.at(gx,gy,gz,ry);XS.at(gx,gy,gz,ry);XL.at(gx,gy,gz,ry);
       for(const sx of [-1,1]){S.b('#d9d1c3',sx*W2,.12,0,.5,.24,.5);S.b(WOODD,sx*W2,1.5,0,.26,2.8,.26);S.b(SNOW,sx*W2,2.95,0,.34,.1,.34);
         for(let i=0;i<14;i++){const a=i*1.15,yy=.35+i*.18,px=sx*W2+Math.cos(a)*.17,pz=Math.sin(a)*.17;XS.add(G.ico,PINE,MX(px,yy,pz,.16,.12,.16,0,a,0));if(i%2===0)XL.add(G.sphLo,i%4?'#ffd27a':'#fff0c4',MX(sx*W2+Math.cos(a)*.24,yy,Math.sin(a)*.24,.045))}}/* hai cột gỗ quấn lá thông, đèn */
       S.b(WOODD,0,2.38,0,3.5,1.12,.12);/* tấm gỗ sau biển */for(let i=0;i<9;i++){const x=-1.75+i*.4375;S.add(G.sph,SNOW,MX(x,2.98+Math.sin(i*1.7)*.03,0,.34+(i%3)*.05,.17,.2))}/* tuyết phủ mép trên biển */
       for(const fz of [-.08,.08])stringLights(L,-1.7,2.86,fz,1.7,2.86,fz,16,0,.035);
       S.reset();XS.reset();XL.reset();L.reset();for(const sx of [-1,1])blockBox(gx,gz,ry,.25,.25,sx*W2,0);
-      sign('Cây Thông\nƯớc Nguyện',gx+FD[0]*.07,gy+2.38,gz+FD[1]*.07,ry,3.1,1.0,512,166,50,true,{flake:true})}
+      sign('Hội Chợ\nGiáng Sinh',gx+FD[0]*.07,gy+2.38,gz+FD[1]*.07,ry,3.1,1.0,512,166,50,true,{flake:true})}
     for(const k of [0,3]){const q=AS[k]*.5+FA,sd=k?1.6:-1.6,px=SNOWMAN.x+Math.cos(q)*11.5-FD[1]*sd,pz=SNOWMAN.z+Math.sin(q)*11.5+FD[0]*sd;poins(px,H(px,pz),pz)}}
   for(const v of VHA)warmH(v.x+Math.sin(v.ry)*6,4,v.z+Math.cos(v.ry)*6,10,18);
   
@@ -878,10 +878,10 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   const xmasOnly=[],CRR=5.6,horses=[],CARV={zoom:1,lift:1,yaw:0},CAR_SEAT=-.05/* chân nhân vật (đang ngồi) so với gốc con ngựa: ngồi vừa trên yên */;
   // 02/12 (người dùng dặn, theo hai ảnh mẫu): chỉ ở chế độ Giáng sinh, thêm đèn và đồ trang trí cho hội chợ và quảng trường Lapland. Không đổi đèn các gian hàng; chế độ thường giữ nguyên.
   // Hội chợ: dải đèn viền hai mép lối đá vòng và lối vào; 10 cột gỗ quấn lá thông, nơ đỏ, đèn lồng nhỏ trên đỉnh đứng sau lưng dãy gian, dây đèn võng nối các cột (chừa lối vào); bụi tuyết quả đỏ có nến hai bên lối vào.
-  // Quảng trường: hai cây thông nhỏ quấn đèn hai bên mặt tiền mỗi nhà. Đồ trang trí (D) và đèn (XL) đều chỉ hiện khi bật Giáng sinh.
+  // Quảng trường: hai cây thông nhỏ quấn đèn hai bên mặt tiền mỗi nhà, hộp quà bên cạnh. Gian hội chợ (02/12): dây lá thông dọc mép mái trước, nơ đỏ hai góc mái, chồng quà hai bên; không đụng đèn, biển, hàng bày. Đồ trang trí (D) và đèn (XL) đều chỉ hiện khi bật Giáng sinh.
   {const D=new Batch(),y0=(x,z)=>H(x,z),RR=11.5,cx=SNOWMAN.x,cz=SNOWMAN.z,P=(q,r)=>[cx+Math.cos(q+FA)*r,cz+Math.sin(q+FA)*r];XL.reset();
-    for(const off of [-1.32,1.32]){const r=RR+off,n=56;let pv=null;for(let i=0;i<=n;i++){const q=-2.55+5.1*i/n,[x,z]=P(q,r),pt=[x,y0(x,z)+.09,z];if(pv)stripLine(pv,pt,.06);pv=pt}}/* viền đèn hai mép lối vòng */
-    for(const sd of [-1,1]){const a=P(0,RR+1.32),[ax,az]=[a[0]-FD[1]*sd*1.52,a[1]+FD[0]*sd*1.52],bx=ax+FD[0]*5,bz=az+FD[1]*5;stripLine([ax,y0(ax,az)+.09,az],[bx,y0(bx,bz)+.09,bz],.06)}/* viền đèn lối vào */
+    for(const off of [-1.32,1.32]){const r=RR+off,n=Math.round(5.1*r/.8);for(let i=0;i<=n;i++){const q=-2.55+5.1*i/n,[x,z]=P(q,r);XL.add(G.ico,i%3?'#ffd58a':'#fff1cc',MX(x,y0(x,z)+.1,z,.07))}}/* viền đèn hai mép lối vòng */
+    for(const sd of [-1,1]){const a=P(0,RR+1.32),[ax,az]=[a[0]-FD[1]*sd*1.52,a[1]+FD[0]*sd*1.52];for(let k=0;k<=6;k++){const x=ax+FD[0]*5*k/6,z=az+FD[1]*5*k/6;XL.add(G.ico,k%3?'#ffd58a':'#fff1cc',MX(x,y0(x,z)+.1,z,.07))}}/* viền đèn lối vào */
     const PA=[.99,1.45,1.91,2.37,2.87,-2.87,-2.37,-1.91,-1.45,-.99],PR=25.2,PH=6.4,tops=[];/* 02/12 (người dùng dặn): cột và dây đèn dời ra vòng ngoài, sau lưng các gian, cột đứng ở khe giữa hai gian */
     for(const q of PA){const [x,z]=P(q,PR),y=y0(x,z);D.b('#d9d1c3',x,y+.1,z,.42,.2,.42);D.add(G.cyl,'#5a3d28',MX(x,y+PH/2,z,.09,PH,.09));
       for(let i=0;i<12;i++){const a=i*1.2,yy=.4+i*.22;D.add(G.ico,'#2e5a48',MX(x+Math.cos(a)*.12,y+yy,z+Math.sin(a)*.12,.13,.1,.13,0,a,0));if(i%2===0)XL.add(G.sphLo,i%4?'#ffd27a':'#fff0c4',MX(x+Math.cos(a)*.18,y+yy,z+Math.sin(a)*.18,.04))}/* quấn lá thông, đèn */
@@ -889,13 +889,18 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
       D.b('#2b2622',x,y+PH+.05,z,.3,.08,.3);D.b('#2b2622',x,y+PH+.42,z,.36,.06,.36);D.add(G.cone12,SNOW,MX(x,y+PH+.55,z,.24,.18,.24));XL.add(G.box,'#ffd896',MX(x,y+PH+.24,z,.22,.3,.22));/* đèn lồng nhỏ */
       tops.push([x,y+PH-.12,z]);block(x,z,.3)}
     for(let i=0;i+1<tops.length;i++){const a=tops[i],b=tops[i+1];stringLights(XL,a[0],a[1],a[2],b[0],b[1],b[2],24,.9,.065)}/* dây đèn võng nối các cột vòng quanh phía sau dãy gian */
-    for(const sd of [-1,1])for(const f of [3.2,6.2]){const bx=cx+FD[0]*(RR+f)-FD[1]*sd*3.6,bz=cz+FD[1]*(RR+f)+FD[0]*sd*3.6,by=y0(bx,bz);
-      for(let k=0;k<5;k++){const a=k*1.3,r=.35+(k%2)*.25;D.add(G.sph,SNOW,MX(bx+Math.cos(a)*r,by+.22,bz+Math.sin(a)*r,.42,.3,.42))}
-      for(let k=0;k<9;k++){const a=k*.7,r=.25+(k%3)*.22;D.add(G.sph,'#b3262a',MX(bx+Math.cos(a)*r,by+.48+(k%2)*.06,bz+Math.sin(a)*r,.07))}for(let k=0;k<4;k++){const a=k*1.6+.4;D.add(G.ico,'#2b5638',MX(bx+Math.cos(a)*.5,by+.42,bz+Math.sin(a)*.5,.2,.08,.2,0,a,0))}
-      for(let k=0;k<3;k++){const a=k*2.1+.8,x=bx+Math.cos(a)*.75,z=bz+Math.sin(a)*.75;D.add(G.cyl12,'#f3ead8',MX(x,by+.32,z,.05,.3,.05));XL.add(G.sphLo,'#ffcf6a',MX(x,by+.52,z,.05,.08,.05))}}/* bụi tuyết quả đỏ, nến nhỏ */
+    /* 02/12 (người dùng dặn): bỏ 4 bụi tuyết quả đỏ hai bên lối vào */
     for(const v of VH){const c=Math.cos(v.ry),sn=Math.sin(v.ry),W=(lx,lz)=>[v.x+lx*c+lz*sn,v.z-lx*sn+lz*c];for(const sd of [-1,1]){const [x,z]=W(sd*(v.w/2+.75),v.d/2+.45),y=y0(x,z);if(colliders.some(c=>c.length<=3&&Math.hypot(x-c[0],z-c[1])<c[2]+.9))continue;if(v.k==='bakery'&&sd>0)continue;/* góc phải Tiệm Bánh đã có người tuyết *//* chừa người tuyết, chậu thông có sẵn */
       D.add(G.cyl12,'#8c2f2a',MX(x,y+.25,z,.32,.5,.32));D.add(G.cyl12,'#d6b878',MX(x,y+.47,z,.34,.05,.34));for(let k=0;k<3;k++)D.add(G.cone12,k%2?'#2e5a48':'#335a48',MX(x,y+.95+k*.42,z,.62-k*.16,.75,.62-k*.16));D.add(G.cone12,SNOW,MX(x,y+2.05,z,.2,.25,.2));
       for(let k=0;k<20;k++){const t=k/20,a=t*6.28*3,r=.6*(1-t)+.08,yy=.7+t*1.4;XL.add(G.sphLo,k%3?'#ffd27a':'#ff9a7a',MX(x+Math.cos(a)*r,y+yy,z+Math.sin(a)*r,.045))}XL.add(G.sphLo,'#fff0c4',MX(x,y+2.2,z,.09));block(x,z,.5)}}/* hai cây thông nhỏ quấn đèn trước mỗi nhà */
+    {const gift=(x,y,z,w,h,c,rb,ry)=>{D.b(c,x,y+h/2,z,w,h,w,0,ry);D.b(rb,x,y+h/2,z,w+.02,h+.02,w*.16,0,ry);D.b(rb,x,y+h/2,z,w*.16,h+.02,w+.02,0,ry);for(const sd of [-1,1])D.b(rb,x+sd*.06,y+h+.04,z,.12,.07,.04,0,ry,sd*.5)};
+      const GC=[['#b8262c','#e8d39a'],['#2e5a48','#e8d39a'],['#f3ead8','#b8262c'],['#d6b878','#8e1c20']];
+      for(const b of BOOTHS){const y=H(b.x,b.z);D.at(b.x,y,b.z,b.ry,b.s);
+        for(const sd of [-1,1]){const x0=sd*2.05,y0=2.58,x1=0,y1=3.9,n=11;for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,yy=y0+(y1-y0)*t;if(t>.78)break;D.add(G.ico,i%2?'#2b5638':'#3b6b46',MX(x,yy-.06,1.74,.16,.1,.12,0,0,sd*.8));if(i%3===1)D.add(G.sph,'#b3262a',MX(x,yy-.13,1.8,.045))}/* dây lá thông dọc mép mái trước, chừa đỉnh (vòng hoa có sẵn) */
+          D.b('#b8262c',x0+sd*.02,y0-.12,1.78,.2,.13,.04,0,0,.45);D.b('#b8262c',x0-sd*.06,y0-.12,1.78,.2,.13,.04,0,0,-.45);D.b('#8e1c20',x0,y0-.12,1.8,.08,.08,.05);D.b('#b8262c',x0,y0-.32,1.79,.05,.3,.03);/* nơ đỏ ở hai góc mái */
+          const gx=sd*2.5,gz=1.95,[c1,r1]=GC[(b.k+(sd>0?1:0))%4],[c2,r2]=GC[(b.k+2+(sd>0?1:0))%4];gift(gx,0,gz,.5,.42,c1,r1,.2*sd);gift(gx+sd*.05,.42,gz-.02,.34,.3,c2,r2,-.3*sd);gift(gx-sd*.42,0,gz+.25,.3,.26,GC[(b.k+3)%4][0],GC[(b.k+3)%4][1],.5)}/* chồng quà hai bên gian */
+        D.reset()}
+      for(const v of VH){const c=Math.cos(v.ry),sn=Math.sin(v.ry),W=(lx,lz)=>[v.x+lx*c+lz*sn,v.z-lx*sn+lz*c];for(const sd of [-1,1]){if(v.k==='bakery'&&sd>0)continue;const [x,z]=W(sd*(v.w/2+.1),v.d/2+.9);const y=y0(x,z);gift(x,y,z,.46,.4,'#b8262c','#e8d39a',v.ry+.3);gift(x+sd*.3*c,y,z-sd*.3*sn,.32,.28,'#2e5a48','#e8d39a',v.ry-.4)}}/* hộp quà cạnh cây thông nhỏ trước mỗi nhà */}
     XL.reset();const dm=D.mesh(LAM);dm.userData.noCull=1;sc.add(dm);var xmasDecor=dm}
   xmasOnly.push(xmasDecor);
   const carousel=new THREE.Group();{const CB=new Batch(),CL=new Batch(),y=H(CAR.x,CAR.z);
