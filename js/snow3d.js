@@ -195,6 +195,8 @@ body.sn-in #yenInfoBtn{display:none!important}
 #snowBox .sn-pan .xb{margin:6px 0;text-align:center;font-size:18px;color:#bff5dc}#snowBox .sn-pan .xb.out{color:#f2dca8}
 #snowBox button:disabled{opacity:.45;cursor:default}
 @media(max-width:520px){#snowBox .sn-rmp{top:calc(124px + env(safe-area-inset-top));font-size:13px}#snowBox .sn-pan{bottom:calc(66px + env(safe-area-inset-bottom));padding:10px 10px 8px}}
+#snowBox.sn-nobot .sn-pan{bottom:calc(12px + env(safe-area-inset-bottom))}body.sn-busy #snowBox .sn-rmp{display:none}
+@media(max-width:520px){#snowBox .sn-pan{max-height:42vh}#snowBox .sn-pan .xt{margin-bottom:4px}#snowBox .sn-pan .xg{margin:3px 0}#snowBox .sn-pan .xl{font-size:11.5px;margin-bottom:2px}#snowBox .sn-pan .xc button{min-height:38px;padding:7px 11px}#snowBox .sn-pan .xb2{margin-top:4px}#snowBox .sn-pan .xb2 button{min-height:40px;padding:8px 14px}}
 
 @media(max-width:520px){#snowBox .sn-top strong{display:none}#snowBox .sn-lb{display:none}#snowBox .sn-top button{padding:7px 10px;font-size:13px;white-space:nowrap}}`;
   document.head.appendChild(css);document.body.appendChild(box);document.body.classList.add('snow-open');
@@ -2270,7 +2272,7 @@ body.sn-in #yenInfoBtn{display:none!important}
   function xLeave(R){if(R.act&&R.act.end)R.act.end(true);R.act=null;R.cam=null;R.arrive=null;me.visible=true;xPan('');xCloseCard();const u=xUi();u.p.hidden=true;document.body.classList.remove('sn-in','sn-busy')}
   /* đi tới một chỗ trong phòng rồi gọi f (tới nơi thì quay mặt theo a) */
   function xWalk(R,lx,lz,a,f){if(R.sit>=0){R.sit=-1;setSit(false)}R.seatTo=-1;P.dest={x:R.x+lx,z:R.z+lz};R.arrive=()=>{if(a!=null)P.a=a;if(f)f()}}
-  function xGoSpot(R,id){const s=R.spots.find(q=>q.id===id);if(!s)return;if(R.act){caption('Bạn đang làm dở, làm xong hoặc bấm Dừng rồi chọn việc khác nhé.',3500);return}xCloseCard();xWalk(R,s.ax,s.az,s.a,()=>R.start(id))}
+  function xGoSpot(R,id){const s=R.spots.find(q=>q.id===id);if(!s)return;if(R.act){caption('Bạn đang làm dở, làm xong hoặc bấm Dừng rồi chọn việc khác nhé.',3500);return}xCloseCard();capEl.classList.remove('on');/* 02/12: bắt đầu hoạt động thì cất lời chào của nhà cho thoáng chỗ xem trước */xWalk(R,s.ax,s.az,s.a,()=>R.start(id))}
   function xGoSeat(R,i){const s=R.seats[i];if(!s||R.act)return;xCloseCard();if(R.sit>=0){R.sit=-1;setSit(false)}P.dest={x:R.x+s.ax,z:R.z+s.az};R.seatTo=i;R.arrive=null}
   const xSitIn=(R,i)=>{R.sit=i;R.seatTo=-1;P.dest=null;setSit(true)};
   /* hơi thở dẫn dắt: n lần hít vào, thở ra (mỗi nửa 2,4 giây), chữ hiện trong bảng hoạt động; trả về hàm huỷ */
@@ -2295,6 +2297,22 @@ body.sn-in #yenInfoBtn{display:none!important}
     cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:me2.yaw};me2.spin=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
     cv.addEventListener('pointermove',e=>{if(d)me2.yaw=d.y+(e.clientX-d.x)*.012});const up=()=>{if(d){d=null;setTimeout(()=>{if(!d)me2.spin=true},2500)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
     let last=performance.now();const loop=()=>{if(!me2.run||!run){if(xPv===me2)xStopPv();return}const now=performance.now();if(me2.spin)me2.yaw+=(now-last)/1000*.55;last=now;hold.rotation.y=me2.yaw;r.render(s2,c2);requestAnimationFrame(loop)};loop()}
+  // 02/12 (người dùng dặn): ở trong nhà, nút 🏠 Trang chính trên hàng nút trên cùng thành 🚪 Ra cửa (bỏ nút Ra cửa riêng dưới đáy); ra ngoài thì trở lại Trang chính.
+  // Bảng chọn của hoạt động (màu, hoa văn…) không che vật đang xem trước: dời khung hình để điểm camera nhìn (R.cam.l) nằm giữa vùng trống từ hàng nút trên tới mép trên bảng, thu nhỏ vừa đủ (setViewOffset, chạm chọn vẫn đúng chỗ).
+  const snHome=box.querySelector('[data-sn="home"]'),snBot=box.querySelector('.sn-bottom'),snTopEl=box.querySelector('.sn-top'),PO={s:1,x:0,y:0,r:0,bb:new THREE.Box3(),v:new THREE.Vector3(),w:new THREE.Vector3()};
+  function snUiFrame(dt){const inR=P.mode==='kota',lb=inR?'🚪 Ra cửa':'🏠 Trang chính';if(snHome.textContent!==lb){snHome.textContent=lb;snHome.setAttribute('aria-label',inR?'Ra khỏi nhà':'Về trang chính Làng Yên')}
+    if(inR&&!stopBtn.hidden)stopBtn.hidden=true;let nb=true;for(const b of snBot.children)if(!b.hidden){nb=false;break}if(box.classList.contains('sn-nobot')!==nb)box.classList.toggle('sn-nobot',nb);
+    const W=box.clientWidth,Hh=box.clientHeight,pan=xUI&&!xUI.pan.hidden?xUI.pan:null;let s=1,ox=0,oy=0,on=false;
+    if(pan&&inR&&RM&&RM.cam&&W&&Hh){const ob=RM.act&&RM.act.obj&&RM.act.obj.parent?RM.act.obj:null,l=RM.cam.l;
+      let top=snTopEl.getBoundingClientRect().bottom;if(capEl.classList.contains('on'))top=Math.max(top,capEl.getBoundingClientRect().bottom);
+      const bot=pan.getBoundingClientRect().top-8,fh=Math.max(80,bot-top),t=Math.tan(cam.fov*Math.PI/360);cam.updateMatrixWorld();
+      if(ob){PO.bb.setFromObject(ob);PO.bb.getCenter(PO.v);PO.r=PO.bb.getSize(PO.w).length()/2}else{PO.v.set(RM.x+l[0],RM.y+l[1],RM.z+l[2]);PO.r=0}
+      PO.v.applyMatrix4(cam.matrixWorldInverse);const dz=Math.max(.05,-PO.v.z),x0=W/2+PO.v.x/dz/(t*cam.aspect)*W/2,y0=Hh/2-PO.v.y/dz/t*Hh/2,rp=PO.r/dz/t*Hh/2;
+      s=Math.min(1,Math.max(.4,rp?fh*.5/rp:fh/(Hh*.66)));ox=x0-(W/2)/s;oy=y0-((top+bot)/2)/s;on=true}/* vật xem trước (hoặc điểm nhìn) nằm giữa vùng trống, cao khoảng 80% vùng đó */
+    if(!on){s=1;ox=0;oy=0}const f=1-Math.exp(-Math.min(dt,.1)*5);
+    PO.s+=(s-PO.s)*f;PO.x+=(ox-PO.x)*f;PO.y+=(oy-PO.y)*f;
+    if(!on&&Math.abs(PO.s-1)<.003&&Math.abs(PO.x)<.5&&Math.abs(PO.y)<.5){PO.s=1;PO.x=PO.y=0;if(cam.view&&cam.view.enabled)cam.clearViewOffset()}
+    else cam.setViewOffset(W,Hh,PO.x,PO.y,W/PO.s,Hh/PO.s)}
   window.__xyArrive=()=>{if(P.dest){P.x=P.dest.x;P.z=P.dest.z}};window.__xyCam=c=>{if(RM)RM.cam=c};window.__xyRM=()=>RM;/* thử: tới nơi ngay (máy chạy thử chậm) */
   const xChips=(key,list,sel,lab)=>'<div class="xg">'+(lab?'<span class="xl">'+lab+'</span>':'')+'<div class="xc">'+list.map((t,i)=>'<button type="button" data-x="'+key+':'+i+'"'+(i===sel?' class="on"':'')+'>'+t+'</button>').join('')+'</div></div>';
   const xSw=(c1,c2)=>'<i class="xs" style="background:linear-gradient(90deg,'+c1+' 50%,'+(c2||c1)+' 50%)"></i>';
@@ -3451,7 +3469,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       if(t.dataset.jn==='save'){const ta=sheet.querySelector('.sn-ta'),v=ta&&ta.value.trim();if(!v)return;window.__xuyenJournal(v);caption('📔 Đã ghi vào Nhật ký An Yên.',3000)}});
     window.__snowRail=k=>k?open(k,1):close();snowCleanup.push(()=>stopMusic())}
   mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*MS,v=(e.clientY-r.top)/r.height*MS;let best=null,bd=40;for(const z of ZONES){const [a,b]=toM(z.x,z.z),d=Math.hypot(a-u,b-v);if(d<bd){bd=d;best=z}}if(best)goZone(best)});
-  box.addEventListener('click',e=>{const a=e.target.closest('[data-sn]')?.dataset.sn;if(a==='xmas'||a==='snow'){FX[a]=!FX[a];applyFx()}else if(a==='map'){drawMap();mapEl.hidden=false}else if(a==='mapx')mapEl.hidden=true;else if(a==='home')close()});
+  box.addEventListener('click',e=>{const a=e.target.closest('[data-sn]')?.dataset.sn;if(a==='xmas'||a==='snow'){FX[a]=!FX[a];applyFx()}else if(a==='map'){drawMap();mapEl.hidden=false}else if(a==='mapx')mapEl.hidden=true;else if(a==='home'){if(P.mode==='kota')stand(true);else close()}});/* 02/12: trong nhà nút này là 🚪 Ra cửa */
   mapEl.addEventListener('click',e=>{if(e.target===mapEl)mapEl.hidden=true});
 
   // ---------- vòng lặp ----------
@@ -3709,7 +3727,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       sc.fog.density=fogK/(1+Math.max(0,cz-1.2)*.7)}
     // tuyết bay quanh camera
     const A=snowG.attributes.position.array;for(let i=0;i<SNN;i++){let y=A[i*3+1]-dt*(.8+(i%7)*.12);A[i*3]+=Math.sin(t*.6+i)*dt*.25;if(y<0)y+=30;A[i*3+1]=y}snowG.attributes.position.needsUpdate=true;snow.position.set(cam.position.x,cam.position.y-12,cam.position.z);
-    gridUpdate(dt,P.x,P.z);if(PV.dirty)pvRender();R.render(sc,cam)};
+    gridUpdate(dt,P.x,P.z);if(PV.dirty)pvRender();snUiFrame(dt);R.render(sc,cam)};
   const _v2=new THREE.Vector3();let lastDrag=0;cv.addEventListener('pointermove',()=>{if(pts.size)lastDrag=performance.now()});
   /* 28/11 (2): mọi hoạt động di chuyển (đi bộ, trượt băng, xe husky, xe trượt, xe ông già Noel, đu quay): camera không tự xoay, chỉ đi theo giữ người ở giữa một phần ba dưới; muốn xoay thì kéo màn hình. Có nút ngắm xe từ xa */
   function follow(h,dt,k=3){if(pts.size||performance.now()-lastDrag<1200)return;let d=h+Math.PI-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*k)}/* camera về sau lưng, bám theo cả khi xe đổi hướng; vuốt xoay thì tạm dừng 1,2 giây */
