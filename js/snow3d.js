@@ -356,11 +356,11 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     c.fillStyle='#eef2f8';c.fillRect(0,0,TX,TX);
     for(let i=0;i<TX*TX/220;i++){const x=Math.random()*TX,y=Math.random()*TX,r=Math.random()*3*k+.5;c.fillStyle=Math.random()<.5?'rgba(205,216,236,.35)':'rgba(255,255,255,.5)';c.beginPath();c.arc(x,y,r,0,7);c.fill()}
     const line=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w*k;c.lineCap=c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1]);i?c.lineTo(...q):c.moveTo(...q)});c.stroke()};
-    for(const p of PATHS){line(p,4.6,'rgba(232,226,214,.55)');line(p,3,'rgba(204,194,178,.92)')}/* 02/12 (người dùng dặn): đường đi đổi sang màu kem ấm, giữ nguyên độ rộng */
+    for(const p of PATHS){line(p,4.6,'rgba(240,235,225,.6)');line(p,3,'rgba(222,213,197,.97)')}/* 02/12 (người dùng dặn): đường đi toàn Xứ Yên cùng màu kem sáng của lối đá hội chợ, giữ nguyên độ rộng */
     const ell=(o,col,w,off)=>{c.strokeStyle=col;c.lineWidth=w*k;c.beginPath();for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,q=P(o.x+Math.cos(a)*(o.rx+off),o.z+Math.sin(a)*(o.rz+off));i?c.lineTo(...q):c.moveTo(...q)}c.stroke()};
-    for(const t of HTRAILS){line(t,5,'rgba(226,230,238,.6)');line(t,1.4,'rgba(196,188,166,.9)')}for(const r of SKIRUNS){line(r,9,'rgba(250,250,255,.95)')}
+    for(const t of HTRAILS){line(t,5,'rgba(226,230,238,.6)');line(t,1.4,'rgba(222,213,197,.97)')}/* 02/12: vệt đường husky cùng màu kem sáng */for(const r of SKIRUNS){line(r,9,'rgba(250,250,255,.95)')}
     {const q=P(FARM.x,FARM.z);c.fillStyle='rgba(176,184,196,.7)';c.beginPath();c.arc(q[0],q[1],FARM.r*k,0,7);c.fill()}
-    {const q=P(TREE.x,TREE.z);c.fillStyle='rgba(214,206,192,.9)';c.beginPath();c.arc(q[0],q[1],16.5*k,0,7);c.fill();c.strokeStyle='rgba(192,182,166,.85)';c.lineWidth=1.2*k;c.beginPath();c.arc(q[0],q[1],13.5*k,0,7);c.stroke()}}
+    {const q=P(TREE.x,TREE.z);c.fillStyle='rgba(222,213,197,.95)';c.beginPath();c.arc(q[0],q[1],16.5*k,0,7);c.fill();c.strokeStyle='rgba(200,190,174,.85)';c.lineWidth=1.2*k;c.beginPath();c.arc(q[0],q[1],13.5*k,0,7);c.stroke()}}
   const ttex=new THREE.CanvasTexture(tcv);ttex.colorSpace=THREE.SRGBColorSpace;ttex.anisotropy=4;
   {const seg=LOW?150:220,g=new THREE.PlaneGeometry(W,W,seg,seg);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,H(P.getX(i),P.getZ(i)));g.computeVertexNormals();{const N=g.attributes.normal,C=[];for(let i=0;i<P.count;i++){const st=1-N.getY(i),k=sm(.3,.55,st)*sm(100,180,Math.hypot(P.getX(i),P.getZ(i))),f=1-k*.66;C.push(f*(1-k*.12),f*(1-k*.05),f*(1+k*.04))}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3))}
     const ground=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:ttex,vertexColors:true}));ground.name='ground';sc.add(ground);var groundMesh=ground}
@@ -1146,7 +1146,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
   {const X=ISLE.x,Z=ISLE.z,y=H(X,Z),fa=Math.atan2(-.3,-.95);/* hướng ra cầu */
     for(let k=0;k<30;k++){const a=k/30*6.283,r=ISLE.r*(1.02+.12*Math.sin(k*2.7)),sz=.45+.25*((k*7)%5)/5;S.add(G.sphLo,k%3?'#b6b2ab':'#c4c0b9',MX(X+Math.cos(a)*r,ICE_Y+.15,Z+Math.sin(a)*r,sz*1.3,sz*.7,sz));S.add(G.sphLo,SNOW,MX(X+Math.cos(a)*r,ICE_Y+.15+sz*.45,Z+Math.sin(a)*r,sz*1.05,sz*.3,sz*.8))}
     for(const [a,r,h] of [[fa+Math.PI-.5,ISLE.r*.72,6.5],[fa+Math.PI+.15,ISLE.r*.78,8],[fa+Math.PI+.75,ISLE.r*.7,5]])pine(T,X+Math.cos(a)*r,Z+Math.sin(a)*r,h);
-    const cx=IPL.x,cz=IPL.z,[R0,R1,R2]=IPL.R,[T0,T1,T2]=IPL.T,ST='#9aa2ac',ST2='#a9b0b8';S.add(G.cyl12,'#c9c5be',MX(cx,y+(T0-.06-.3)/2,cz,R0,T0-.06+.3,R0));S.add(G.cyl12,SNOW,MX(cx,y+T0-.03,cz,R0-.15,.06,R0-.15));
+    const cx=IPL.x,cz=IPL.z,[R0,R1,R2]=IPL.R,[T0,T1,T2]=IPL.T,ST='#cfc5b3',ST2='#dcd3c3';S.add(G.cyl12,'#c9c5be',MX(cx,y+(T0-.06-.3)/2,cz,R0,T0-.06+.3,R0));S.add(G.cyl12,SNOW,MX(cx,y+T0-.03,cz,R0-.15,.06,R0-.15));
     // 29/11 (người dùng dặn): hai vòng bậc đá xám bao quanh bệ (cùng màu đá lối đi ven hồ), lên bệ từ mọi phía; mỗi bậc ghép từ 24 phiến đá low-poly, mép phủ tuyết mỏng
     for(const [ri,ro,top,c] of [[R0,R1,T1,ST2],[R1,R2,T2,ST]]){const n=24,rm=(ri-.15+ro)/2,w=ro-ri+.17,h=top+.3,ln=2*Math.PI*ro/n+.04;for(let k=0;k<n;k++){const a=(k+.5)/n*Math.PI*2,x=cx+Math.cos(a)*rm,z=cz+Math.sin(a)*rm;S.b(k%3?c:'#939ba5',x,y+top-h/2,z,w,h,ln,-a);S.b(SNOW,x+Math.cos(a)*.08,y+top+.015,z+Math.sin(a)*.08,w*.62,.03,ln*.9,-a)}}
     for(let i=0;i<9;i++){const a=fa+Math.PI-1.1+i*2.2/8,r=2.6;S.b('#d4d0c9',cx+Math.cos(a)*r,y+1.05,cz+Math.sin(a)*r,.55,.12,1.05,-a);S.b('#c4c0b9',cx+Math.cos(a)*r,y+.88,cz+Math.sin(a)*r,.45,.3,.9,-a)}
@@ -1275,11 +1275,11 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
     const inPad=(x,z,m)=>[0,2].some(k=>Math.hypot(x-IGLOOS[k][0],z-IGLOOS[k][1])<R0+m);
     const runs=[];let cur=[];for(const q of C){if(inPad(q.x,q.z,.9)){if(cur.length>1)runs.push(cur);cur=[]}else cur.push([q.x,q.z])}if(cur.length>1)runs.push(cur);
     const tex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
-      g.fillStyle='#7a8087';g.fillRect(0,0,256,256);/* mạch vữa */
-      const stone=(x,y,w,h,base)=>{const v=(rn()-.5)*22,col=`rgb(${base+v|0},${base+4+v|0},${base+10+v|0})`;g.fillStyle=col;g.beginPath();g.roundRect(x+1.5,y+1.5,w-3,h-3,Math.min(w,h)*.32);g.fill();
+      g.fillStyle='#b9ad98';g.fillRect(0,0,256,256);/* mạch vữa (02/12: đường ven hồ cùng màu kem sáng như mọi đường ở Xứ Yên) */
+      const stone=(x,y,w,h,base)=>{const v=(rn()-.5)*22,col=`rgb(${base+v|0},${base-7+v|0},${base-20+v|0})`;g.fillStyle=col;g.beginPath();g.roundRect(x+1.5,y+1.5,w-3,h-3,Math.min(w,h)*.32);g.fill();
         g.fillStyle='rgba(255,255,255,.10)';g.beginPath();g.roundRect(x+3,y+2.5,w-7,(h-5)*.4,3);g.fill()};
-      for(let y=0;y<256;y+=32){stone(0,y,22,32,128);stone(234,y,22,32,128)}/* viền đá dài hai mép */
-      for(let r=0;r<256/16;r++){let x=22+(r%2?-8:0);const y=r*16;while(x<234){const w=14+rn()*12,x0=Math.max(22,x),x1=Math.min(234,x+w);if(x1-x0>5)stone(x0,y,x1-x0,16,160);x+=w}}/* đá nhỏ xếp so le */
+      for(let y=0;y<256;y+=32){stone(0,y,22,32,200);stone(234,y,22,32,200)}/* viền đá dài hai mép */
+      for(let r=0;r<256/16;r++){let x=22+(r%2?-8:0);const y=r*16;while(x<234){const w=14+rn()*12,x0=Math.max(22,x),x1=Math.min(234,x+w);if(x1-x0>5)stone(x0,y,x1-x0,16,222);x+=w}}/* đá nhỏ xếp so le */
       for(let i=0;i<160;i++){g.fillStyle='rgba(240,245,252,'+(.25+rn()*.35)+')';g.beginPath();g.arc(rn()*256,rn()*256,.6+rn()*1.4,0,7);g.fill()}/* lấm tấm tuyết */
       const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t})();
     const mat=new THREE.MeshLambertMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
