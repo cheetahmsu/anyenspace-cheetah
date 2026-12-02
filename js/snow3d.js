@@ -2297,29 +2297,37 @@ body.sn-in #yenInfoBtn{display:none!important}
   const xChips=(key,list,sel,lab)=>'<div class="xg">'+(lab?'<span class="xl">'+lab+'</span>':'')+'<div class="xc">'+list.map((t,i)=>'<button type="button" data-x="'+key+':'+i+'"'+(i===sel?' class="on"':'')+'>'+t+'</button>').join('')+'</div></div>';
   const xSw=(c1,c2)=>'<i class="xs" style="background:linear-gradient(90deg,'+c1+' 50%,'+(c2||c1)+' 50%)"></i>';
   // ---------- Nhà Gỗ Lò Sưởi: Đan trái tim giấy (julehjerter, Đan Mạch) ----------
-  // Trái tim đan từ hai nửa hình chữ U: nửa trái màu A, nửa phải màu B, phần giữa là ô cờ đan xen. Vẽ bằng một tấm canvas phủ lên hình trái tim.
+  // 02/12 (người dùng dặn): đan như thật. Hai mảnh giấy gấp đôi, cắt khe từ mép gấp thành N dải (mỗi dải là một vòng hai lớp).
+  // Đặt hai mảnh vuông góc; mỗi dải mảnh B lần lượt luồn vào giữa dải mảnh A rồi ôm ra ngoài dải kế tiếp, so le. Đan xong mở phồng thành giỏ trái tim.
   const HC=[['Đỏ · trắng','#c8323a','#f4eee4'],['Xanh thông · trắng','#2f6a45','#f4eee4'],['Vàng · đỏ','#e0b44a','#c8323a'],['Hồng · trắng','#e48aa0','#f7f0ea'],['Xanh biển · bạc','#3e6fa8','#d9dee6'],['Kraft · đỏ','#b98a5a','#b3262a']];
   const HN=[[2,'Đơn giản · 2 dải'],[3,'Cổ điển · 3 dải'],[4,'Khéo tay · 4 dải']],HH=[['Ruy băng đỏ','#b8262c'],['Dây vàng','#d9b26a'],['Dây gai','#b59a72']];
-  const HA=Math.SQRT1_2,HRL=.86;let HGEO=null;
-  const heartPath=(c,X,Y)=>{const a=HA;c.beginPath();c.moveTo(X(0),Y(-a));c.lineTo(X(-a),Y(0));for(let k=0;k<=24;k++){const t=Math.PI*1.25-k/24*Math.PI;c.lineTo(X(-a/2+Math.cos(t)*.5),Y(a/2+Math.sin(t)*.5))}for(let k=0;k<=24;k++){const t=Math.PI*.75-k/24*Math.PI;c.lineTo(X(a/2+Math.cos(t)*.5),Y(a/2+Math.sin(t)*.5))}c.closePath()};
-  function heartGeo(){if(HGEO)return HGEO;const s=new THREE.Shape();heartPath({beginPath(){},moveTo:(x,y)=>s.moveTo(x,y),lineTo:(x,y)=>s.lineTo(x,y),closePath:()=>s.closePath()},x=>x,y=>y);
-    const g=new THREE.ShapeGeometry(s,1),uv=g.attributes.uv,p=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/(2*HRL)+.5,p.getY(i)/(2*HRL)+.5);return HGEO=g}
-  /* vẽ trái tim: N dải mỗi bên, prog[j] = phần dải B thứ j đã luồn qua (0..1, luồn từ phía thùy phải xuống) */
-  function heartDraw(cv,ci,N,prog){const c=cv.getContext('2d'),S=cv.width,X=x=>(x/(2*HRL)+.5)*S,Y=y=>(.5-y/(2*HRL))*S,[,A,B]=HC[ci],a=HA;c.clearRect(0,0,S,S);
-    const Pt=(u,v)=>[-a*u+a*v,-a+a*u+a*v];
-    c.save();heartPath(c,X,Y);c.clip();
-    c.fillStyle=A;c.beginPath();c.arc(X(-a/2),Y(a/2),.5*S/(2*HRL),0,7);c.fill();c.fillStyle=B;c.beginPath();c.arc(X(a/2),Y(a/2),.5*S/(2*HRL),0,7);c.fill();
-    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const woven=prog[j]>=1-(i+.5)/N,col=woven&&(i+j)%2?B:A;const q=[Pt(j/N,i/N),Pt((j+1)/N,i/N),Pt((j+1)/N,(i+1)/N),Pt(j/N,(i+1)/N)];
-      c.fillStyle=col;c.beginPath();q.forEach(([x,y],k)=>k?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));c.closePath();c.fill();
-      const [cx,cy]=Pt((j+.5)/N,(i+.5)/N),gr=c.createRadialGradient(X(cx),Y(cy),2,X(cx),Y(cy),S/N/2.4);gr.addColorStop(0,'rgba(255,255,255,.10)');gr.addColorStop(1,'rgba(0,0,0,.10)');c.fillStyle=gr;c.fill()}
-    c.strokeStyle='rgba(40,20,10,.38)';c.lineWidth=S/170;const ex=.62;
-    for(let k=1;k<N;k++){const [x0,y0]=Pt(0,k/N),[x1,y1]=Pt(1,k/N);c.beginPath();c.moveTo(X(x0),Y(y0));c.lineTo(X(x1+(-a)*ex),Y(y1+a*ex));c.stroke();const [x2,y2]=Pt(k/N,0),[x3,y3]=Pt(k/N,1);c.beginPath();c.moveTo(X(x2),Y(y2));c.lineTo(X(x3+a*ex),Y(y3+a*ex));c.stroke()}
-    c.restore();c.save();heartPath(c,X,Y);c.strokeStyle='rgba(60,30,15,.5)';c.lineWidth=S/110;c.stroke();c.restore()}
-  /* một trái tim giấy (cỡ thật cao khoảng 0,3 m khi sc=.18); trả về group, có .redraw(prog) để vẽ lại lúc đang đan */
-  function heartObj(ci,N,hi,prog,sc0){const g=new THREE.Group(),cv=document.createElement('canvas');cv.width=cv.height=256;heartDraw(cv,ci,N,prog||Array(N).fill(1));
-    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(heartGeo(),new THREE.MeshLambertMaterial({map:tx,side:THREE.DoubleSide,transparent:true,alphaTest:.5}));g.add(m);
+  const HA=Math.SQRT1_2;
+  /* độ phồng: 1 ở giữa, về 0 ở mép trái tim (hình thoi giữa + hai nửa tròn) */
+  const heartBul=(x,y)=>{const a=HA,d=Math.max((a-Math.abs(x)-Math.abs(y))*HA,.5-Math.hypot(Math.abs(x)-a/2,y-a/2)),c=Math.min(1,Math.max(0,d/.34));return 1-(1-c)*(1-c)};
+  /* một trái tim giấy 3D (cao khoảng 0,3 m khi sc=.18). st={prog:[mức luồn từng dải B 0..1], sep: hai mảnh còn rời 0..1, puff: độ phồng 0..1}; null = đã xong, phồng. .redraw(st) để vẽ lại */
+  function heartObj(ci,N,hi,st,sc0){const g=new THREE.Group(),a=HA,h=.011,GP=.045,NL=6*N,NS=3,NC=8,NR=12;
+    const P2=(u,v)=>[-a*u+a*v,-a+a*u+a*v],sg=i=>i%2?-1:1,HW=x=>Math.sign(x)*Math.pow(Math.abs(x),.3);/* chuyển lớp dốc ở mép ô để hai mảnh không giẫm lên nhau */
+    // mỗi mảnh: N dải (lưới NL×NS) và một nửa đĩa (NR×NC), hai lớp trước sau
+    const mk=col=>{const vs=[],idx=[];const grid=(type,i,n1,n2)=>{for(const sd of [1,-1]){const b=vs.length;for(let p=0;p<=n1;p++)for(let q=0;q<=n2;q++)vs.push([type,i,p/n1,q/n2,sd]);for(let p=0;p<n1;p++)for(let q=0;q<n2;q++){const A0=b+p*(n2+1)+q,B0=A0+n2+1;idx.push(A0,B0,A0+1,B0,B0+1,A0+1)}}};
+      for(let i=0;i<N;i++)grid('f',i,NL,NS);grid('l',0,NR,NC);const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(new Float32Array(vs.length*3),3));ge.setIndex(idx);
+      const m=new THREE.Mesh(ge,new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide}));m.userData.vs=vs;g.add(m);return m};
+    const [,CA,CB]=HC[ci],mA=mk(CA),mB=mk(CB);
+    const upd=s=>{const pr=s.prog,sep=s.sep||0,PA=.18*(s.puff||0),th=.95*(1-sep),N1=1-2*GP;
+      // mảnh A: dải i chạy theo u (đầu dải ở u=0, gốc nối thùy trái ở u=1)
+      let ar=mA.geometry.attributes.position.array,k=0;for(const [t,i,p,q,sd] of mA.userData.vs){let x,y,z;
+        if(t==='f'){const u=p,v=(i+GP+q*N1)/N,j=Math.min(N-1,Math.floor(u*N)),m=Math.min(1,Math.max(0,(pr[j]||0)*N-(N-1-i))),w=sg(i)*HW(Math.sin(Math.PI*u*N))*m;[x,y]=P2(u,v);z=sd*(1.5*h+.5*h*w+PA*heartBul(x,y))}
+        else{const s2=p*2-1,t2=q*Math.sqrt(Math.max(0,1-s2*s2))*.5;x=-a/2+s2*.5*HA+t2*-HA;y=a/2+s2*.5*HA+t2*HA;z=sd*(1.5*h+PA*heartBul(x,y))}
+        ar[k++]=x-sep*.42;ar[k++]=y+sep*.08;ar[k++]=z-sep*.06}
+      // mảnh B: dải j chạy theo v từ gốc (v=1, thùy phải) xuống đầu dải (v=0); phần chưa luồn vểnh lên khỏi mặt đan
+      ar=mB.geometry.attributes.position.array;k=0;for(const [t,j,p,q,sd] of mB.userData.vs){let x,y,z;
+        if(t==='f'){const u=(j+GP+q*N1)/N,kj=pr[j]||0,sl=p;if(sl<=kj){const v=1-sl,w=-sg(j)*HW(Math.sin(Math.PI*v*N));[x,y]=P2(u,v);z=sd*(1.5*h+.5*h*w+PA*heartBul(x,y))}
+          else{const e=sl-kj,v0=1-kj,[x0,y0]=P2(u,v0);[x,y]=P2(u,v0-e*Math.cos(th));z=e*Math.sin(th)+sd*1.5*h+PA*heartBul(x0,y0)}}
+        else{const s2=p*2-1,t2=q*Math.sqrt(Math.max(0,1-s2*s2))*.5;x=a/2-s2*.5*HA+t2*HA;y=a/2+s2*.5*HA+t2*HA;z=sd*(1.5*h+PA*heartBul(x,y))}
+        ar[k++]=x+sep*.42;ar[k++]=y+sep*.08;ar[k++]=z+sep*.06}
+      for(const m of [mA,mB]){m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere()}};
+    upd(st||{prog:Array(N).fill(1),sep:0,puff:1});
     const hd=new THREE.Mesh(new THREE.TorusGeometry(.17,.022,6,24,Math.PI),xmat(HH[hi==null?0:hi][1]));hd.position.y=.72;hd.visible=hi!=null;g.add(hd);g.userData.handle=hd;
-    g.scale.setScalar(sc0||.18);g.redraw=p=>{heartDraw(cv,ci,N,p);tx.needsUpdate=true};g.userData.dyn=1;return g}
+    g.scale.setScalar(sc0||.18);g.redraw=upd;g.userData.dyn=1;return g}
   const FIRE_ROOM=xRoom({k:'fire',x:570,W:7.1,D:7.1,WH:3.3,name:'Nhà Gỗ Lò Sưởi',icon:'🔥',camY:2.3,li:9,label:'🔥 Vào Nhà Gỗ Lò Sưởi',
     msg:'🔥 Nhà Gỗ Lò Sưởi · chạm giỏ giấy cạnh ghế bành để đan trái tim, chạm ghế bên phải để ngồi nghỉ · 🚪 Ra cửa để ra ngoài',sitMsg:'🔥 Ngồi bên lò sưởi. Củi tí tách, hơi ấm lan dần lên hai bàn tay.',
     q:'Ngồi xuống bên lửa. Bạn muốn làm gì?',how:['Chạm giỏ giấy cạnh ghế bành bên trái để đan trái tim giấy','Chạm ghế bành bên phải để ngồi nghỉ, nghe lửa','Đan xong có thể treo trái tim lên cây thông nhỏ trong phòng hoặc cất vào Túi An Yên'],
@@ -2343,7 +2351,6 @@ body.sn-in #yenInfoBtn{display:none!important}
       M(XG.cyl,'#8a6a3e',1.62,.24,-D/2+.55,.32,.48,.32);for(let i=0;i<5;i++)M(XG.cyl,'#7a4c2c',1.52+(i%3)*.1,.5+(i>2?.1:0),-D/2+.45+(i%2)*.18,.06,.5,.06,Math.PI/2,i*.7);
       // hai ghế bành quay về phía lửa; bên trái là chỗ đan trái tim (bàn nhỏ, giỏ giấy), bên phải để ngồi nghỉ (bàn nhỏ, ly cacao)
       const aL=Math.atan2(.94,-.34),aR=Math.atan2(-.94,-.34),sL=xArmchair(g,-2.15,-1.55,aL,'#8e3a32','#a8483e'),sR=xArmchair(g,2.15,-1.55,aR,'#3f5e4a','#4c6e58');
-      for(const [cx,cz] of [[-2.15,-1.55],[2.15,-1.55]]){M(B,'#d9c7a6',cx-.05,.84,cz-.15,.5,.05,.42,-.15,cx<0?aL:aR);}/* chăn len vắt qua lưng ghế */
       for(const sx of [-1,1]){const tx=sx*3.05,tz=-.55;M(XG.cyl,'#6e4a30',tx,.6,tz,.36,.04,.36);M(XG.cyl,'#5a3a24',tx,.3,tz,.05,.58,.05);M(XG.cyl,'#5a3a24',tx,.02,tz,.22,.04,.22)}
       {const bx=-3.05,bz=-.55;M(XG.cyl,'#b08a56',bx,.75,bz,.2,.26,.2);M(XG.cyl,'#7a5a34',bx,.88,bz,.205,.02,.205);const SC=['#c8323a','#f4eee4','#2f6a45','#e0b44a','#e48aa0','#3e6fa8'];for(let i=0;i<9;i++){const an=i*.7;M(B,SC[i%6],bx+Math.cos(an)*.1,.98,bz+Math.sin(an)*.1,.03,.26,.012,.25*Math.sin(i),an,.25*Math.cos(i))}
         M(B,'#9aa0a8',bx+.18,.63,bz+.2,.16,.01,.03,0,.6);M(B,'#b8322c',bx+.1,.63,bz+.24,.05,.012,.05,0,.6)}
@@ -2371,12 +2378,21 @@ body.sn-in #yenInfoBtn{display:none!important}
     R.cam={p:[s.px-f[0]*.12,1.34,s.pz-f[1]*.12],l:[wp[0],wp[1]-.02,wp[2]]};me.visible=false;/* nhìn như chính mình đang ngồi đan: trái tim trước mặt, lửa và phòng phía sau */
     const A={ci:0,n:1,hi:0,step:'pick',j:0,prog:[],anim:0,obj:null};R.act=A;
     const pick=()=>xPan('<p class="xt">❤️ <b>Đan trái tim giấy</b> · chọn giấy rồi bắt đầu</p>'+xChips('c',HC.map(c=>xSw(c[1],c[2])+c[0]),A.ci,'Màu giấy')+xChips('n',HN.map(n=>n[1]),A.n,'Số dải')+xChips('h',HH.map(h=>xSw(h[1])+h[0]),A.hi,'Quai treo')+'<div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" class="sn-gold" data-x="go">Bắt đầu đan</button></div>');
-    const show=()=>{if(A.obj)R.g.remove(A.obj);const N=HN[A.n][0];A.prog=A.step==='pick'?Array(N).fill(1):A.prog;A.obj=heartObj(A.ci,N,A.step==='pick'||A.step==='done'?A.hi:null,A.prog,.17);A.obj.position.set(...wp);A.obj.rotation.y=s.a+Math.PI;A.obj.rotation.x=-.25;R.g.add(A.obj)};
-    const weaveTxt=()=>{const N=HN[A.n][0];xPan('<p class="xt">❤️ Dải thứ <b>'+Math.min(A.j+1,N)+'/'+N+'</b> · chạm trái tim (hoặc nút dưới) để luồn một dải</p><p class="xb">Hít vào luồn vào, thở ra kéo nhẹ ra</p><div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" class="sn-gold" data-x="weave"'+(A.anim?' disabled':'')+'>Luồn dải</button></div>')};
-    const weave=()=>{const N=HN[A.n][0];if(A.step!=='weave'||A.anim||A.j>=N)return;A.anim=1;A.t0=performance.now();const pe=box.querySelector('.sn-pan .xb');if(pe){pe.textContent='Hít vào… luồn dải giấy qua';pe.className='xb in'}const b=box.querySelector('[data-x="weave"]');if(b)b.disabled=true;
-      setTimeout(()=>{const p2=box.querySelector('.sn-pan .xb');if(p2&&A.anim){p2.textContent='Thở ra… kéo nhẹ cho khít';p2.className='xb out'}},1300)};
-    A.tick=()=>{if(!A.anim||!A.obj)return;const N=HN[A.n][0],k=Math.min(1,(performance.now()-A.t0)/2600);A.prog[A.j]=k;A.obj.redraw(A.prog);
-      if(k>=1){A.anim=0;A.j++;if(A.j>=N){A.step='handle';xPan('<p class="xt">❤️ Đan xong rồi. Chạm trái tim để gắn quai treo</p><div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" class="sn-gold" data-x="handle">Gắn quai treo</button></div>')}else weaveTxt()}};
+    const ST=()=>({prog:A.prog,sep:A.sep,puff:A.puff});
+    const show=()=>{if(A.obj)R.g.remove(A.obj);const N=HN[A.n][0];if(A.step==='pick'){A.prog=Array(N).fill(0);A.sep=1;A.puff=0}A.obj=heartObj(A.ci,N,A.step==='done'?A.hi:null,ST(),.17);A.obj.position.set(...wp);A.obj.rotation.y=s.a+Math.PI;A.obj.rotation.x=-.25;R.g.add(A.obj)};
+    /* thứ tự dải B thứ j đi qua các dải mảnh A: so le luồn vào giữa dải và ôm ra ngoài dải */
+    const patt=j=>{const N=HN[A.n][0],o=[];for(let i=N-1;i>=0;i--)o.push((i+j)%2?'ôm ngoài':'luồn vào');return o.join(' · ')};
+    const weaveTxt=()=>{const N=HN[A.n][0],j=Math.min(A.j,N-1);xPan('<p class="xt">❤️ Dải thứ <b>'+(j+1)+'/'+N+'</b> của mảnh '+HC[A.ci][0].split(' · ')[1]+': '+patt(j)+'</p><p class="xb">Hít vào luồn vào, thở ra kéo nhẹ cho khít</p><div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" class="sn-gold" data-x="weave"'+(A.anim?' disabled':'')+'>Luồn dải</button></div>')};
+    const run=(type,ms)=>{A.anim=type;A.ms=ms;A.t0=performance.now()};
+    const weave=()=>{const N=HN[A.n][0];if(A.step!=='weave'||A.anim||A.j>=N)return;run('weave',3200);const pe=box.querySelector('.sn-pan .xb');if(pe){pe.textContent='Hít vào… mở vòng dải, luồn qua';pe.className='xb in'}const b=box.querySelector('[data-x="weave"]');if(b)b.disabled=true;
+      setTimeout(()=>{const p2=box.querySelector('.sn-pan .xb');if(p2&&A.anim==='weave'){p2.textContent='Thở ra… kéo nhẹ cho khít';p2.className='xb out'}},1600)};
+    const puff=()=>{if(A.step!=='puff'||A.anim)return;run('puff',2200);xPan('<p class="xt">❤️ Bóp nhẹ hai bên cho trái tim phồng lên</p><p class="xb out">Thở ra… trái tim mở thành chiếc giỏ nhỏ</p>')};
+    A.tick=()=>{if(!A.anim||!A.obj)return;const N=HN[A.n][0],k0=Math.min(1,(performance.now()-A.t0)/A.ms),k=k0*k0*(3-2*k0);
+      if(A.anim==='join')A.sep=1-k;else if(A.anim==='weave')A.prog[A.j]=k;else if(A.anim==='puff')A.puff=k;A.obj.redraw(ST());if(k0<1)return;
+      const ty=A.anim;A.anim=0;
+      if(ty==='join')weaveTxt();
+      else if(ty==='weave'){A.j++;if(A.j>=N){A.step='puff';xPan('<p class="xt">❤️ Đan xong cả '+N+' dải. Trái tim còn dẹt, chạm để làm phồng lên</p><div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" class="sn-gold" data-x="puff">Làm phồng</button></div>')}else weaveTxt()}
+      else if(ty==='puff'){A.step='handle';xPan('<p class="xt">❤️ Trái tim đã phồng, thành chiếc giỏ nhỏ. Chạm để gắn quai treo</p><div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" class="sn-gold" data-x="handle">Gắn quai treo</button></div>')}};
     const finish=()=>{A.step='done';const hd=A.obj.userData.handle;hd.material=xmat(HH[A.hi][1]);hd.visible=true;hd.scale.setScalar(.01);const t0=performance.now(),grow=()=>{const k=Math.min(1,(performance.now()-t0)/700);hd.scale.setScalar(.01+k*.99);if(k<1)requestAnimationFrame(grow)};grow();
       xPan('');caption('❤️ Trái tim giấy đã xong. Hơi ấm của lửa, sự kiên nhẫn của đôi tay.',4000);
       setTimeout(()=>{if(R.act!==A)return;const N=HN[A.n][0],nm=HC[A.ci][0];
@@ -2387,12 +2403,12 @@ body.sn-in #yenInfoBtn{display:none!important}
     A.end=cancel=>{if(A.obj){R.g.remove(A.obj);A.obj=null}xPan('');R.cam=null;me.visible=true;if(R.act===A)R.act=null;if(!cancel)caption(R.sitMsg,5000)};
     A.on=(k,b)=>{const [key,i]=k.split(':');if(key==='stop'){A.end(true);caption('Bạn dừng đan. Cứ ngồi nghỉ bên lửa, lúc nào muốn thì chạm giỏ giấy đan tiếp.',4500);return}
       if(A.step==='pick'&&i!=null){if(key==='c')A.ci=+i;if(key==='n')A.n=+i;if(key==='h')A.hi=+i;pick();show();return}
-      if(key==='go'){A.step='weave';A.j=0;A.prog=Array(HN[A.n][0]).fill(0);show();weaveTxt();return}
-      if(key==='weave'){weave();return}if(key==='handle'&&A.step==='handle')finish()};
-    A.tap=()=>{if(A.step==='weave')weave();else if(A.step==='handle')finish();return true};
+      if(key==='go'){A.step='weave';A.j=0;A.prog=Array(HN[A.n][0]).fill(0);A.sep=1;A.puff=0;show();run('join',1600);xPan('<p class="xt">❤️ Hai mảnh giấy gấp đôi, cắt khe thành '+HN[A.n][0]+' dải. Đặt hai mảnh vuông góc…</p><p class="xb in">Hít vào…</p>');return}
+      if(key==='weave'){weave();return}if(key==='puff'){puff();return}if(key==='handle'&&A.step==='handle'&&!A.anim)finish()};
+    A.tap=()=>{if(A.anim)return true;if(A.step==='weave')weave();else if(A.step==='puff')puff();else if(A.step==='handle')finish();return true};
     pick();show();caption('❤️ Ngồi xuống ghế bành, giỏ giấy màu bên cạnh. Chọn giấy rồi bắt đầu đan.',4500)};
   // ---------- Tiệm Bánh: Làm bánh gừng (pepparkakor, Thụy Điển) · chỉ làm bánh, không bẻ bánh ----------
-  // Ấn khuôn trên tấm bột ở quầy (tối đa 3 chiếc), cho vào lò gạch chờ ba hơi thở, rồi trang trí đường và hạt kẹo; bày lên tủ kính hoặc cất vào Túi An Yên.
+  // Ấn khuôn trên tấm bột ở quầy (tối đa 5 chiếc), cho vào lò gạch chờ ba hơi thở, rồi trang trí đường và hạt kẹo; bày lên tủ kính hoặc cất vào Túi An Yên.
   const CK_S=[['man','🧑','Người bánh gừng'],['star','⭐','Ngôi sao'],['heart','❤️','Trái tim'],['tree','🎄','Cây thông'],['house','🏠','Nhà gỗ'],['bell','🔔','Chuông'],['flake','❄️','Bông tuyết'],['moon','🌙','Trăng non']];
   const CK_P=[['line','Viền'],['dots','Chấm bi'],['zig','Zigzag'],['lined','Viền và chấm'],['snow','Hoa văn tuyết'],['none','Để mộc']];
   const CK_C=[['Trắng','#fbf8f2'],['Hồng','#f3b6c4'],['Bạc hà','#bfe6d6'],['Vàng chanh','#f4e1a0']],CK_K=[['Không hạt',null],['Hạt đỏ','#c8323a'],['Hạt vàng','#e8c46a'],['Hạt xanh','#2f8a5a']];
@@ -2493,10 +2509,10 @@ body.sn-in #yenInfoBtn{display:none!important}
     xPan('<p class="xt">🍪 <b>Làm bánh gừng</b></p><p class="xb in">Hít vào…</p><div class="xb2"><button type="button" data-x="stop">Dừng</button></div>');
     caption('🍪 Hít vào thật chậm: mùi quế, mùi gừng, mùi bột ấm…',4500);
     A.stop=xBreath(1,box.querySelector('.sn-pan .xb'),null,()=>{if(R.act===A)cut()});
-    const cutPan=()=>xPan('<p class="xt">🍪 Chọn khuôn rồi chạm tấm bột để ấn · <b>'+A.list.length+'/3</b> chiếc</p>'+xChips('s',CK_S.map(s=>s[1]+' '+s[2]),A.s)+'<div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" data-x="press"'+(A.list.length>=3?' disabled':'')+'>Ấn khuôn</button><button type="button" class="sn-gold" data-x="oven"'+(A.list.length?'':' disabled')+'>Cho vào lò</button></div>');
+    const cutPan=()=>xPan('<p class="xt">🍪 Chọn khuôn rồi chạm tấm bột để ấn · <b>'+A.list.length+'/5</b> chiếc</p>'+xChips('s',CK_S.map(s=>s[1]+' '+s[2]),A.s)+'<div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" data-x="press"'+(A.list.length>=5?' disabled':'')+'>Ấn khuôn</button><button type="button" class="sn-gold" data-x="oven"'+(A.list.length?'':' disabled')+'>Cho vào lò</button></div>');
     const cut=()=>{A.step='cut';cutPan()};
-    const slot=i=>[[-.16,-.12],[.16,-.12],[0,.12]][i];
-    const press=()=>{if(A.step!=='cut'||A.list.length>=3||A.busy)return;A.busy=1;const c={s:CK_S[A.s][0],p:null,c:0,k:0},cutter=new THREE.Mesh(new THREE.ExtrudeGeometry(ckShape(c.s),{depth:.6,bevelEnabled:false,curveSegments:8}),new THREE.MeshLambertMaterial({color:'#c8ccd2',transparent:true,opacity:.85}));
+    const slot=i=>[[-.2,-.13],[.2,-.13],[0,0],[-.2,.13],[.2,.13]][i];/* 02/12 (người dùng dặn): tối đa 5 chiếc */
+    const press=()=>{if(A.step!=='cut'||A.list.length>=5||A.busy)return;A.busy=1;const c={s:CK_S[A.s][0],p:null,c:0,k:0},cutter=new THREE.Mesh(new THREE.ExtrudeGeometry(ckShape(c.s),{depth:.6,bevelEnabled:false,curveSegments:8}),new THREE.MeshLambertMaterial({color:'#c8ccd2',transparent:true,opacity:.85}));
       cutter.rotation.x=-Math.PI/2;cutter.scale.setScalar(.07);cutter.position.set(dx,1.25,dz);cutter.userData.dyn=1;R.g.add(cutter);const t0=performance.now();
       const anim=()=>{const k=(performance.now()-t0)/900;cutter.position.y=1.25-Math.sin(Math.min(1,k)*Math.PI)*.27;if(k<1){requestAnimationFrame(anim);return}R.g.remove(cutter);
         const o=cookieObj(c,0);const [sx,sz]=slot(A.list.length);o.position.set(sx,.012,sz);tr.add(o);A.list.push({c,o});A.busy=0;if(R.act===A)cutPan()};anim()};
@@ -2512,7 +2528,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       +'<div class="xb2"><button type="button" data-x="stop">Dừng</button><button type="button" class="sn-gold" data-x="fin">Xong, bày ra đĩa</button></div>');hilite()};
     const hilite=()=>{A.list.forEach((q,i)=>{q.o.position.y=.012+(i===A.sel&&A.list.length>1?.02:0)})};
     const fin=()=>{A.step='done';xPan('');const cs=A.list.map(q=>Object.assign({},q.c)),names=cs.map(c=>CK_S.find(s=>s[0]===c.s)[2].toLowerCase());
-      const plate=new THREE.Group();xM(plate,XG.cyl,'#ffffff',0,0,0,.2,.012,.2);xM(plate,XG.tor,'#d9c7a6',0,.008,0,.19,.19,.12,Math.PI/2);cs.forEach((c,i)=>{const o=cookieObj(c,1),an=i/cs.length*Math.PI*2;o.scale.setScalar(.068);o.position.set(cs.length>1?Math.cos(an)*.095:0,.012+i*.004,cs.length>1?Math.sin(an)*.088:0);o.rotation.y=an;plate.add(o)});
+      const plate=new THREE.Group();xM(plate,XG.cyl,'#ffffff',0,0,0,.2,.012,.2);xM(plate,XG.tor,'#d9c7a6',0,.008,0,.19,.19,.12,Math.PI/2);cs.forEach((c,i)=>{const o=cookieObj(c,1),an=i/cs.length*Math.PI*2;const rr=cs.length>3?.118:.095;o.scale.setScalar(cs.length>3?.058:.068);o.position.set(cs.length>1?Math.cos(an)*rr:0,.012+i*.004,cs.length>1?Math.sin(an)*rr*.93:0);o.rotation.y=an;plate.add(o)});
       xReview({title:'🍪 Mẻ bánh gừng của bạn',obj:plate,tilt:.75,line:cs.length===1?'Bánh gừng '+names[0]:cs.length+' bánh gừng: '+names.join(', '),sub:'Ở Thụy Điển, cả nhà cùng nướng pepparkakor trong những ngày trước Giáng sinh.',
         quote:'Mang Yên về: hôm nay, ăn một món thật chậm và để ý mùi vị của nó.',bag:{kind:'gingerbread',label:cs.length===1?'Bánh gừng '+names[0]:cs.length+' bánh gừng',data:{cookies:cs,where:'Tiệm Bánh'}},
         extra:[{t:'🧁 Bày lên tủ kính',done:'✓ Đã bày lên tủ kính',go:()=>{const L=xLS('xyCookies',[]);xSave('xyCookies',L.concat(cs).slice(-9));xCaseCookies(R);return 'Bánh của bạn nằm trên hàng trên cùng của tủ kính cạnh cửa sổ.'}}],close:()=>A.end()})};
