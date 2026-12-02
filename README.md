@@ -41,6 +41,8 @@
 
 - **Nút Ra cửa ở hàng trên, bảng chọn không che vật xem trước (02/12, người dùng dặn):** ở trong mọi nhà Xứ Yên, nút 🏠 Trang chính trên hàng nút trên cùng thành 🚪 Ra cửa (bỏ nút Ra cửa riêng dưới đáy), ra ngoài thì trở lại Trang chính; các nhà Rừng Yên, Đảo Yên vốn đã có 🚪 Ra cửa ở góc trên (bản lite vẫn là Trang chính vì không có cảnh ngoài nhà). Lúc bảng chọn của hoạt động đang mở, khung hình được dời và thu vừa vào vùng trống phía trên bảng bằng `camera.setViewOffset` (chạm chọn vẫn đúng chỗ): Xứ Yên (`snUiFrame` trong `snow3d.js`) đặt vật đang làm (`R.act.obj`, không có thì điểm nhìn `R.cam.l`) vào giữa vùng trống, cao khoảng 80% vùng đó; nhà Rừng Yên, Đảo Yên (`rmFit` trong `world3d.js`) thu cả khung hình vào phía trên bảng `.rm-pick`. Trên điện thoại bảng chọn Xứ Yên gọn hơn (cao tối đa 42% màn hình), xuống sát đáy khi không còn nút nào dưới đáy, ẩn nhãn tên nhà và lời chào lúc đang làm.
 
+- **Rạp Xiếc: ba tiết mục (02/12, người dùng chọn):** ngồi vào đệm đỏ trên khán đài thì bảng dưới cho chọn 🤡 Chú hề tung bóng (3 hoặc 5 quả, có lúc lỡ tay làm rơi một quả), 🎩 Ảo thuật mũ hoa (ra hoa, khăn lụa hoặc bông tuyết) hay 🤸 Đi dây (cầm ô giấy hoặc sào), thay cho "Ba quả bóng thở". Tiết mục theo nhịp thở 10 giây, dài khoảng 80 giây, có dòng Hít vào/Thở ra và lời nhắc Mang Yên về đời thực. Nghệ sĩ chỉ ra sân khi có người bấm Bắt đầu xem, đứng dậy là vào sau rèm. Thử: `__circusSit(1)` rồi `__circusShow(tiết mục 0–2, lựa chọn, giây)`.
+
 ## Tính năng
 - Thanh công cụ iPhone chỉ có: **Ngồi thiền · Thiền hành · Gõ chuông · Menu**.
 - Menu mở các tương tác và đường dẫn chọn phòng. Các bảng khác được ẩn trong chế độ 3D trên mobile.

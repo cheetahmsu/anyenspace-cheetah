@@ -2997,26 +2997,185 @@ body.sn-in #yenInfoBtn{display:none!important}
   // ---------- Bên trong Rạp Xiếc (theo ảnh mẫu 28/11): dựng khi vào lần đầu, đặt riêng dưới mặt đất như chòi lửa. Trần bạt sọc đỏ kem, dây đèn bóng nhỏ chăng từ tâm ra,
   // vòng đèn tròn treo giữa; sân diễn tròn thấp màu đỏ có ngôi sao, viền bóng đèn; phía sau cổng sân khấu vòm đỏ viền đèn có biểu tượng lều xiếc và rèm nhung đỏ;
   // khán đài bậc cong hai bên có đệm đỏ, lan can; tường xanh đậm có sao vàng, đèn tường ấm, dây cờ tam giác đỏ kem; đạo cụ: hai vòng vàng, trống xiếc, bục sao, hộp quà, ngựa gỗ bập bênh.
-  // Không có thú biểu diễn. Ngồi xuống khán đài: hai tay ôm ly cacao nóng (giữ hoạt động "Ly ấm" của Nhà Ấm cũ) và xem tiết mục "Ba quả bóng thở":
-  // ba quả bóng sáng bay lên khi hít vào, hạ xuống khi thở ra; thỉnh thoảng một quả lười lên chậm một nhịp. Gộp hình thành vài lưới cho điện thoại chạy nhẹ.
-  const CI={x:520,y:-80,z:420,g:null,floor:null,seats:[],fl:null,light:null,kettle:null,sit:-1,seatTo:-1,camY:2.7,li:0,kp:[0,0,0],RW:7.9,
-    msg:'🎪 Rạp Xiếc · chạm sàn để đi, chạm đệm đỏ trên khán đài để ngồi xem · 🚪 Ra cửa để ra ngoài',sitMsg:'🎪 Ngồi xuống đệm đỏ. Hai tay ôm ly cacao nóng, uống từng ngụm nhỏ. Tiết mục sắp bắt đầu.'};
+  // Không có thú biểu diễn. Ngồi xuống khán đài: hai tay ôm ly cacao nóng (giữ hoạt động "Ly ấm" của Nhà Ấm cũ), bảng dưới màn hình cho chọn tiết mục.
+  // 02/12 (người dùng chọn): thay "Ba quả bóng thở" bằng ba tiết mục, mỗi tiết mục có lựa chọn riêng, tất cả theo nhịp thở 10 giây (hít vào 4, thở ra 6):
+  // 🤡 Chú hề tung bóng (3 hoặc 5 quả; hít vào bóng lên cao, thở ra bóng thấp; giữa chừng lỡ tay làm rơi một quả, gãi đầu, nhặt lên cười),
+  // 🎩 Ảo thuật mũ hoa (trong mũ ra hoa, khăn lụa hoặc bông tuyết; lần đầu chỉ ra một món bé xíu), 🤸 Đi dây (cầm ô giấy hoặc sào; hít vào bước một bước, thở ra đứng yên; chao một chút rồi vững lại).
+  // Nghệ sĩ chỉ ra sân khi có người ngồi xem và bấm Bắt đầu xem, đứng dậy thì vào sau rèm (không có nhân vật tự chạy làm cảnh). Nghệ sĩ diễn giữa sân diễn tròn, chỗ vốn không đi vào được, nên không vướng lối đi.
+  // Lúc xem, máy quay đứng sau lưng chỗ ngồi, nhìn vào giữa sân (dưới mép mái bạt); hết tiết mục nghệ sĩ cúi chào, vào sau rèm, bảng chọn hiện lại.
+  const CI={x:520,y:-80,z:420,g:null,floor:null,seats:[],fl:null,light:null,kettle:null,sit:-1,seatTo:-1,camY:2.7,camMaxY:3.6,li:0,kp:[0,0,0],RW:7.9,act:null,cam:null,
+    msg:'🎪 Rạp Xiếc · chạm sàn để đi, chạm đệm đỏ trên khán đài để ngồi xem · 🚪 Ra cửa để ra ngoài',sitMsg:'🎪 Ngồi xuống đệm đỏ, hai tay ôm ly cacao nóng. Chọn một tiết mục ở bảng bên dưới.'};
   CI.ent=[0,CI.RW-1.3,Math.PI];CI.yaw=.35;CI.build=()=>circusBuild();
   const ciIn=(lx,lz)=>{const r=Math.hypot(lx,lz),th=Math.abs(Math.atan2(lx,lz));return r>4.85&&th>.66&&th<2.48};/* chỗ khán đài */
   CI.clamp=(lx,lz)=>{let r=Math.hypot(lx,lz);const mx=CI.RW-.6;if(r>mx){lx*=mx/r;lz*=mx/r;r=mx}if(ciIn(lx,lz)){lx*=4.85/r;lz*=4.85/r;r=4.85}if(r<3.45){const k=3.45/(r||1);lx*=k;lz*=k}
     for(const [cx,cz,rr] of CI.obs||[]){const ax=lx-cx,az=lz-cz,d=Math.hypot(ax,az);if(d<rr){lx=cx+ax/(d||1)*rr;lz=cz+az/(d||1)*rr}}return [lx,lz]};
   CI.camClamp=(cx,cz)=>{const rr=Math.hypot(cx,cz),mx=CI.RW-.6;return rr>mx?[cx/rr*mx,cz/rr*mx]:[cx,cz]};
   CI.exit=()=>{CI.showOff();const a=Math.atan2(FIRE2.x-RH.x,FIRE2.z-RH.z),dx=Math.sin(a),dz=Math.cos(a);P.x=RH.x+dx*10.6;P.z=RH.z+dz*10.6;P.a=a;P.yaw=a};
-  CI.onSeat=i=>{const s=CI.seats[i];P.yaw=s.th;CI.show={t:0,n:0};cup.visible=true;return false};
-  CI.showOff=()=>{CI.show=null;cup.visible=false;if(CI.balls)CI.balls.forEach(b=>b.visible=false);if(CI.beam)CI.beam.visible=false};
+  CI.onSeat=i=>{const s=CI.seats[i];P.yaw=s.th;CI.show=null;cup.visible=true;setTimeout(()=>{if(RM===CI&&CI.sit===i&&!CI.show)ciPick()},50);return false};
+  CI.showOff=()=>{CI.show=null;cup.visible=false;ciHide();CI.cam=null;me.visible=true;if(CI.act){CI.act=null;xPan('')}};
+  /* ---- ba tiết mục: [mã, biểu tượng, tên, tên lựa chọn, các lựa chọn, tên ngắn trên nút chọn] ---- */
+  const CACT=[['clown','🤡','Chú hề tung bóng','Số bóng',['3 quả','5 quả'],'Chú hề'],['hat','🎩','Ảo thuật mũ hoa','Trong mũ ra',['🌹 Hoa','🧣 Khăn lụa','❄️ Bông tuyết'],'Ảo thuật'],['rope','🤸','Đi dây','Cầm theo',['☂️ Ô giấy','🥢 Sào thăng bằng'],'Đi dây']],CSEL={a:0,o:[0,0,0]};
+  const CCAP={clown:[[.5,'🎪 Đèn dịu xuống. Chú hề lạch bạch bước ra, cúi chào.'],[10,'🤡 Bóng lên cao, hít vào. Bóng xuống thấp, thở ra. Chỉ cần nhìn theo.'],[31.5,'😅 Ối, rơi mất một quả. Chú hề gãi đầu, nhặt lên, cười toe. Rơi thì nhặt lên thôi.'],[50,'☕ Một ngụm cacao ấm. Vai thả lỏng thêm chút nữa.'],[70,'Mang Yên về đời thực: hôm nay lỡ làm rơi điều gì, cứ nhặt lên, mỉm cười rồi làm tiếp.']],
+    hat:[[.5,'🎪 Đèn dịu xuống. Ảo thuật gia ria cong bước ra, đứng sau chiếc bàn nhỏ có chiếc mũ.'],[10,'🎩 Hít vào, đũa phép giơ lên. Thở ra, gõ nhẹ vào mũ…'],[15.5,'🤏 Chỉ ra một chút xíu. Ảo thuật gia vuốt ria, hơi ngượng.'],[20,'✨ Thử lại nào. Hít vào thật sâu… thở ra thật chậm.'],[50,'☕ Một ngụm cacao ấm. Vai thả lỏng thêm chút nữa.'],[70,'Mang Yên về đời thực: hôm nay, tặng ai đó một điều nhỏ bất ngờ, một lời hỏi thăm cũng được.']],
+    rope:[[.5,'🎪 Đèn dịu xuống. Cô nghệ sĩ đi dây bước ra, leo lên bục.'],[10,'🤸 Hít vào, bước một bước. Thở ra, đứng yên giữ thăng bằng.'],[34,'🌬 Chao một chút… rồi lại vững. Không cần hoàn hảo, chỉ cần thở.'],[50,'☕ Một ngụm cacao ấm. Vai thả lỏng thêm chút nữa.'],[60,'👏 Tới đầu dây rồi. Cô cúi chào, khán đài vỗ tay nhè nhẹ.'],[70,'Mang Yên về đời thực: hôm nay thấy chênh vênh thì dừng lại một nhịp thở, rồi bước tiếp từng bước nhỏ.']]};
+  function ciPick(again){CI.act={on:ciOn};const A=CACT[CSEL.a];
+    xPan('<p class="xt">🎪 <b>'+(again?'Xem tiếp một tiết mục?':'Chọn tiết mục')+'</b>'+(again?'':' · ngồi xem, thở theo nhịp')+'</p>'+xChips('a',CACT.map(a=>a[1]+' '+a[5]),CSEL.a)+xChips('o',A[4],CSEL.o[CSEL.a],A[3])
+      +'<div class="xb2"><button type="button" data-x="up">Đứng dậy</button><button type="button" class="sn-gold" data-x="go">Bắt đầu xem</button></div>')}
+  function ciOn(k){if(k==='up'){CI.sit=-1;setSit(false);return}if(k==='go'){ciStart();return}if(k==='stop'){ciEnd();return}
+    const [a,i]=k.split(':');if(a==='a')CSEL.a=+i;else if(a==='o')CSEL.o[CSEL.a]=+i;else return;ciPick()}
+  function ciStart(){const s=CI.seats[CI.sit];if(!s)return;ciBuild();ciHide();const A=CACT[CSEL.a],id=A[0],o=CSEL.o[CSEL.a],fa=s.th;
+    CI.show={id,o,t:0,ci:0,fa,jt:0,ph:-1};CI.beam.visible=true;me.visible=false;cup.visible=false;/* máy quay ở sau chỗ ngồi: ẩn mình và ly cacao (hơi nước bay ngang ống kính thành mảng mờ) */
+    CI.cam={p:[Math.sin(fa)*5.8,id==='rope'?2.1:1.9,Math.cos(fa)*5.8],l:[0,id==='rope'?1.8:1.15,0],k:.85};
+    if(id==='hat'){const T=CA.hat.tbl,c=Math.cos(fa),sn=Math.sin(fa),lx=.46,lz=.36;T.position.set(lx*c+lz*sn,.26,-lx*sn+lz*c);T.rotation.y=fa;T.visible=true;CA.hat.fl.forEach(q=>q.scale.setScalar(.001));CA.hat.sc.forEach(q=>q.visible=false);CA.hat.sn.forEach(q=>{q.s.visible=false;q.t0=-9})}
+    if(id==='rope'){const rr=fa+Math.PI/2-(cam.aspect<1?.95:.25),c=Math.cos(rr),sn=Math.sin(rr),wx=0,wz=-6.8;CI.show.rr=rr;CI.show.vf=fa-rr;CI.show.cb=[wx*c-wz*sn,wx*sn+wz*c];CA.rope.rig.rotation.y=rr;CA.rope.rig.visible=true}
+    xPan('<p class="xt">'+A[1]+' <b>'+A[2]+'</b> · '+A[4][o]+'</p><p class="xb in">Đèn dịu xuống…</p><div class="xb2"><button type="button" data-x="stop">Chọn tiết mục khác</button><button type="button" data-x="up">Đứng dậy</button></div>')}
+  function ciEnd(){CI.show=null;CI.cam=null;me.visible=true;cup.visible=true;ciHide();if(CI.beam)CI.beam.visible=false;ciPick(true)}
   CI.tick=(dt,t)=>{const R=CI;if(R.horse)R.horse.rotation.z=Math.sin(t*1.1)*.12;
-    if(R.sit<0){if(R.show)R.showOff();return}
+    if(R.sit<0){if(R.show||R.act)R.showOff();return}
     const s=R.seats[R.sit];cup.position.set(R.x+s.px+Math.sin(s.a)*.3,R.y+s.y+.7,R.z+s.pz+Math.cos(s.a)*.3);cup.rotation.y=s.a;
-    const S0=R.show;if(!S0)return;S0.t+=dt;R.beam.visible=true;const CY=10,ph=(S0.t%CY),cyc=Math.floor(S0.t/CY),lazy=cyc%3===2;
-    if(cyc!==S0.n){S0.n=cyc;if(cyc===1)caption('🎪 Bóng lên, hít vào. Bóng xuống, thở ra. Chỉ cần nhìn theo.',6000);if(cyc===2)caption('🔵 Quả bóng xanh hơi lười, lên chậm một nhịp. Không sao, ai cũng có lúc như vậy.',6500);if(cyc===4)caption('☕ Một ngụm cacao ấm. Vai thả lỏng thêm chút nữa.',5500);if(cyc===6)caption('Mang Yên về đời thực: hôm nay, khi thấy mình vội, thử thở chậm như ba quả bóng một lần.',8000)}
-    R.balls.forEach((b,i)=>{b.visible=S0.t>1.5;let k=ph<4?(1-Math.cos(ph/4*Math.PI))/2:(1+Math.cos((ph-4)/6*Math.PI))/2;if(lazy&&i===2){const q=Math.max(0,ph-1.2);k=q<4?(1-Math.cos(Math.min(1,q/3.2)*Math.PI))/2:(1+Math.cos(Math.min(1,(q-3.2)/5.6)*Math.PI))/2}
-      const a=t*.35+i*2.094,rr=.9+k*.3;b.position.set(Math.cos(a)*rr,.85+k*1.7+Math.sin(t*1.7+i)*.05,Math.sin(a)*rr);b.scale.setScalar(.16+k*.05)});
-    if(S0.t<1.6&&!S0.c){S0.c=1;caption('🎪 Đèn sân khấu dịu xuống. Tiết mục "Ba quả bóng thở" bắt đầu.',5000)}};
+    const S0=R.show;if(!S0)return;S0.t+=dt;const tt=S0.t,ph=tt%10,inh=ph<4,k=ph<4?(1-Math.cos(ph/4*Math.PI))/2:(1+Math.cos((ph-4)/6*Math.PI))/2;
+    const lab=tt<10?'Đèn dịu xuống…':tt>=70?'Cúi chào 🎉':inh?'Hít vào…':'Thở ra…',xb=box.querySelector('.sn-pan .xb');if(xb&&xb.textContent!==lab){xb.textContent=lab;xb.className='xb '+(inh||tt<10?'in':'out')}
+    const cl=CCAP[S0.id];while(S0.ci<cl.length&&tt>=cl[S0.ci][0]){caption(cl[S0.ci][1],cl[S0.ci][0]===70?9000:6500);S0.ci++}
+    ({clown:clTick,hat:mgTick,rope:rpTick})[S0.id](S0,tt,k,dt,t);
+    if(tt>=79)ciEnd()};
+  /* ---- dựng ba nghệ sĩ (một lần, lúc xem tiết mục đầu tiên), đặt trong nhóm của rạp ---- */
+  const CA={};const ces=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},_la=new THREE.Vector3(),_lb=new THREE.Vector3(),UPV=new THREE.Vector3(0,1,0);
+  /* que nối hai điểm (tay, chân): khối trụ đơn vị đặt giữa a và b */
+  function limb(m,a,b,r){_la.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const L=_la.length()||.001;m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.scale.set(r,L,r);m.quaternion.setFromUnitVectors(UPV,_la.divideScalar(L))}
+  const CBK=[0,-6.8];/* sau rèm sân khấu */
+  /* đi từ sau rèm ra chỗ diễn (0–3,5 giây) và đi vào (74–78 giây); ngoài lúc đó đứng ở dest, quay mặt về phía người xem */
+  function ciWalk(o,tt,dest,fa,dt){let x=dest[0],z=dest[1],mv=0,ry=fa;
+    if(tt<3.5){const u=ces(tt/3.5);x=CBK[0]+(dest[0]-CBK[0])*u;z=CBK[1]+(dest[1]-CBK[1])*u;mv=tt<3.3;ry=Math.atan2(dest[0]-CBK[0],dest[1]-CBK[1])}
+    else if(tt>74){const u=ces((tt-74)/4);x=dest[0]+(CBK[0]-dest[0])*u;z=dest[1]+(CBK[1]-dest[1])*u;mv=tt<77.8;ry=Math.atan2(CBK[0]-dest[0],CBK[1]-dest[1])}
+    o.position.set(x,(Math.hypot(x,z)<3.15?.26:0)+(mv?Math.abs(Math.sin(tt*7))*.04:0),z);
+    if(tt<.1)o.rotation.y=ry;else{let d=ry-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,dt*5)}return mv}
+  function ciBuild(){if(CA.clown)return;const g=CI.g,S=XG.sph,Cy=XG.cyl;
+    // chú hề: giày đỏ to, quần xanh, áo vàng chấm bi, cổ áo xếp nếp trắng, mặt trắng mũi đỏ, tóc cam hai bên, mũ chóp xanh
+    {const c=new THREE.Group(),M=(...a)=>xM(c,...a),bd=new THREE.Group(),hd=new THREE.Group();
+      for(const s of [-1,1]){M(S,'#c8323a',s*.13,.07,.07,.11,.08,.21);M(Cy,'#3a6fb0',s*.12,.32,0,.1,.48,.1)}
+      bd.position.y=.55;c.add(bd);const B=(...a)=>xM(bd,...a);
+      B(S,'#f2c14e',0,.26,0,.28,.34,.23);for(const [x,y,cc] of [[-.1,.36,'#e8463c'],[.11,.24,'#4aa3df'],[-.05,.14,'#6cc070'],[.06,.42,'#4aa3df'],[-.15,.2,'#e8463c'],[.16,.38,'#6cc070']])B(S,cc,x,y,Math.sqrt(Math.max(0,1-(x/.28)**2-((y-.26)/.34)**2))*.225,.035,.035,.015);
+      B(new THREE.TorusGeometry(.16,.06,8,20),'#f7f2e8',0,.58,0,1,1,1,Math.PI/2);
+      hd.position.set(0,.8,0);bd.add(hd);const Hh=(...a)=>xM(hd,...a);
+      Hh(S,'#fbf1e6',0,0,0,.2,.2,.2);Hh(S,'#e0303a',0,-.01,.2,.055,.055,.055);
+      for(const s of [-1,1]){Hh(S,'#2a2420',s*.07,.06,.175,.022,.032,.02);Hh(S,'#f4a6a6',s*.12,-.05,.15,.045,.03,.02);Hh(S,'#f08a3a',s*.18,.02,-.03,.09,.11,.11)}
+      Hh(new THREE.TorusGeometry(.075,.014,6,16,Math.PI),'#c8323a',0,-.08,.175,1,1,1,0,0,Math.PI);
+      Hh(XG.cone,'#3fa36b',.03,.31,-.02,.1,.26,.1,0,0,-.2);Hh(S,'#f7f2e8',.06,.45,-.02,.045,.045,.045);
+      const arm=[],hand=[];for(let j=0;j<2;j++){arm.push(B(Cy,'#f2c14e',0,0,0,1,1,1));hand.push(B(S,'#ffffff',0,0,0,.06,.06,.06))}
+      const balls=['#e8463c','#4aa3df','#6cc070','#f2c14e','#c86cd8'].map(cc=>M(S,cc,0,-5,0,.075,.075,.075));
+      c.visible=false;g.add(c);CA.clown={g:c,bd,hd,arm,hand,balls,hs:[[-.3,.05,.12],[.3,.05,.12]]}}
+    // ảo thuật gia: áo đuôi tôm xanh đậm, sơ mi trắng nơ đỏ, ria cong, mũ chóp đen; bàn tròn phủ khăn đỏ, mũ lật ngửa trên bàn
+    {const c=new THREE.Group(),M=(...a)=>xM(c,...a),bd=new THREE.Group(),hd=new THREE.Group();
+      for(const s of [-1,1]){M(Cy,'#22283a',s*.1,.3,0,.075,.56,.075);M(S,'#1a1a1a',s*.1,.04,.05,.08,.05,.14)}
+      bd.position.y=.56;c.add(bd);const B=(...a)=>xM(bd,...a);
+      B(Cy,'#26304f',0,.3,0,.21,.62,.17);B(XG.box,'#26304f',0,.02,-.14,.3,.42,.03,.15);B(XG.box,'#f4f0e6',0,.4,.16,.12,.32,.012);
+      for(const s of [-1,1])B(S,'#c8262c',s*.035,.56,.172,.04,.025,.02);B(S,'#c8262c',0,.56,.178,.016,.016,.016);for(const y of [.2,.3])B(S,'#d9b26a',.13,y,.15,.018,.018,.012);
+      hd.position.set(0,.78,0);bd.add(hd);const Hh=(...a)=>xM(hd,...a);
+      Hh(S,'#f2d2b6',0,0,0,.17,.18,.17);Hh(S,'#e8b896',0,-.01,.17,.03,.035,.03);
+      for(const s of [-1,1]){Hh(S,'#2a2420',s*.06,.04,.15,.02,.026,.02);Hh(S,'#2a2018',s*.05,-.055,.16,.055,.018,.02,0,0,-s*.25);Hh(S,'#2a2018',s*.1,-.035,.15,.022,.022,.02)}
+      Hh(Cy,'#151515',0,.3,0,.14,.3,.14);Hh(Cy,'#151515',0,.16,0,.23,.02,.23);Hh(Cy,'#8e1c20',0,.19,0,.142,.05,.142);
+      const arm=[],hand=[];for(let j=0;j<2;j++){arm.push(B(Cy,'#26304f',0,0,0,1,1,1));hand.push(B(S,'#ffffff',0,0,0,.055,.055,.055))}
+      const wand=B(Cy,'#111111',0,0,0,1,1,1),tip=B(S,'#ffffff',0,0,0,.025,.025,.025);
+      c.visible=false;g.add(c);
+      const T=new THREE.Group(),TM=(...a)=>xM(T,...a);TM(Cy,'#8e1c20',0,.38,0,.3,.76,.3);TM(new THREE.TorusGeometry(.3,.02,6,28),'#d9b26a',0,.76,0,1,1,1,Math.PI/2);TM(Cy,'#d9b26a',0,.02,0,.34,.04,.34);
+      TM(Cy,'#151515',0,.89,0,.14,.22,.14);TM(Cy,'#151515',0,.775,0,.23,.02,.23);TM(Cy,'#6e1a1e',0,1.0,0,.12,.004,.12);
+      const spk=[];for(let i=0;i<6;i++){const a=i/6*Math.PI*2,m=TM(S,'#fff2b8',Math.cos(a)*.17,1.02,Math.sin(a)*.17,.022,.022,.022,0,0,0,{basic:1});spk.push(m)}
+      const FC=['#e8465a','#f6a5c0','#fff4e6','#f2c14e','#e86a3a','#c86cd8','#ff8f6b'],fl=[];
+      for(let j=0;j<7;j++){const q=new THREE.Group(),a=(j-1)/6*Math.PI*2,lean=j?.38:0,h=j?.3+(j%3)*.07:.42;q.position.set(0,.98,0);q.rotation.set(Math.cos(a)*lean,0,Math.sin(a)*lean);
+        xM(q,Cy,'#3f7a3a',0,h/2,0,.012,h,.012);xM(q,S,'#4f9a48',.035,h*.45,0,.045,.012,.022,0,0,.5);for(let p=0;p<6;p++){const pa=p/6*Math.PI*2;xM(q,S,FC[j],Math.cos(pa)*.045,h,Math.sin(pa)*.045,.045,.026,.045)}xM(q,S,'#f6d36a',0,h+.012,0,.026,.026,.026);
+        q.scale.setScalar(.001);T.add(q);fl.push(q)}
+      const SCC=['#e8465a','#f2c14e','#4aa3df','#6cc070','#c86cd8','#ff8f6b','#f6a5c0','#5ad1c8','#fff4e6'],sc2=SCC.map(cc=>{const m=TM(XG.box,cc,0,1,0,.2,.2,.008,0,0,Math.PI/4);m.visible=false;return m});
+      const ft=new THREE.CanvasTexture((()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.translate(32,32);x.strokeStyle='#ffffff';x.lineWidth=4;x.lineCap='round';
+        for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,0);x.lineTo(0,-27);x.moveTo(0,-15);x.lineTo(-8,-22);x.moveTo(0,-15);x.lineTo(8,-22);x.stroke()}return cv})());
+      const fm=new THREE.SpriteMaterial({map:ft,color:'#e6f4ff',transparent:true,depthWrite:false,fog:false}),sn=[];for(let i=0;i<26;i++){const sp=new THREE.Sprite(fm);sp.visible=false;T.add(sp);sn.push({s:sp,t0:-9,r:i*1.7})}
+      T.scale.setScalar(.8);T.visible=false;g.add(T);CA.hat={g:c,bd,hd,arm,hand,wand,tip,tbl:T,spk,fl,sc:sc2,sn,hs:[[-.28,.05,.12],[.28,.05,.12]],ns:0}}
+    // đi dây: hai cột đỏ có bục và thang, dây căng giữa; cô nghệ sĩ áo đỏ váy xoè, tóc búi, cầm ô giấy hoặc sào
+    {const L=1.75,rig=new THREE.Group(),Mr=(...a)=>xM(rig,...a);rig.position.y=.26;
+      for(const s of [-1,1]){Mr(Cy,'#b8262c',0,1.0,s*L,.05,2.0,.05);Mr(Cy,'#d9b26a',0,.03,s*L,.16,.06,.16);Mr(XG.box,'#8e1c20',0,1.99,s*(L+.06),.42,.05,.42);Mr(XG.box,'#d9b26a',0,2.02,s*(L+.06),.44,.012,.44);
+        for(const x of [-.13,.13])Mr(Cy,'#d9b26a',x,1.0,s*(L+.3),.015,2.0,.015);for(let i=1;i<7;i++)Mr(XG.box,'#d9b26a',0,i*.28,s*(L+.3),.26,.025,.025)}
+      Mr(Cy,'#efe8da',0,2.02,0,.011,2*L,.011,Math.PI/2);
+      const a=new THREE.Group(),A=(...q)=>xM(a,...q),ub=new THREE.Group();rig.add(a);
+      const lg=[-1,1].map(s=>{const q=new THREE.Group();q.position.set(s*.055,.5,0);a.add(q);xM(q,XG.cyl,'#f4e6d4',0,-.25,0,.035,.5,.035);xM(q,S,'#b8262c',0,-.49,.03,.04,.03,.07);return q});
+      ub.position.y=.5;a.add(ub);const U=(...q)=>xM(ub,...q);
+      U(XG.cone,'#e8465a',0,.03,0,.19,.16,.19);U(S,'#c8323a',0,.2,0,.11,.2,.085);U(new THREE.TorusGeometry(.1,.015,6,20),'#d9b26a',0,.1,0,1,.9,1,Math.PI/2);
+      U(S,'#f2d2b6',0,.5,0,.1,.11,.1);U(S,'#3a2418',0,.53,-.025,.105,.1,.1);U(S,'#3a2418',0,.63,-.05,.055,.055,.055);U(S,'#e8465a',0,.6,-.02,.03,.03,.03,0,0,0,{basic:1});
+      for(const s of [-1,1]){U(S,'#2a2420',s*.035,.5,.09,.015,.02,.015);U(S,'#f4a6a6',s*.06,.46,.08,.025,.016,.012)}
+      const arm=[],hand=[];for(let j=0;j<2;j++){arm.push(U(XG.cyl,'#f2d2b6',0,0,0,1,1,1));hand.push(U(S,'#f2d2b6',0,0,0,.03,.03,.03))}
+      const par=new THREE.Group();ub.add(par);xM(par,XG.cyl,'#5a3a24',0,.2,0,.01,.5,.01);xM(par,XG.cone,'#e8465a',0,.5,0,.34,.16,.34);xM(par,new THREE.TorusGeometry(.34,.012,6,28),'#d9b26a',0,.42,0,1,1,1,Math.PI/2);xM(par,S,'#d9b26a',0,.6,0,.025,.025,.025);
+      const pole=new THREE.Group();ub.add(pole);xM(pole,XG.cyl,'#8a5a36',0,0,0,.013,1.7,.013,0,0,Math.PI/2);for(const s of [-1,1])xM(pole,S,'#d9b26a',s*.85,0,0,.03,.03,.03);
+      a.scale.setScalar(1.15);rig.visible=false;g.add(rig);CA.rope={rig,a,ub,lg,arm,hand,par,pole,L}}}
+  function ciHide(){for(const k of ['clown','hat'])if(CA[k])CA[k].g.visible=false;if(CA.hat)CA.hat.tbl.visible=false;if(CA.rope)CA.rope.rig.visible=false;if(CI.beam)CI.beam.visible=false}
+  const _hv=new THREE.Vector3();
+  /* tay: dời mượt tới chỗ cần, vẽ cánh tay từ vai */
+  function ciArms(C,hp,sh,r,dt){for(let j=0;j<2;j++){const h=C.hs[j],q=hp[j],f=Math.min(1,dt*14);for(let i=0;i<3;i++)h[i]+=(q[i]-h[i])*f;limb(C.arm[j],sh[j],h,r);C.hand[j].position.set(h[0],h[1],h[2])}}
+  function clTick(S,tt,k,dt,t){const C=CA.clown,g=C.g,n=S.o?5:3;g.visible=true;const mv=ciWalk(g,tt,[0,0],S.fa,dt);
+    let bow=0,hx=0,hy=0,hz=Math.sin(t*1.3)*.06;const y0=.42,sh=[[-.26,.48,0],[.26,.48,0]],hp=[[-.28,.08,.12],[.28,.08,.12]];
+    const B=C.balls;B.forEach((b,i)=>b.visible=i<n&&tt>3.5&&tt<74);
+    if(mv){for(let j=0;j<2;j++){const s=j?1:-1;hp[j]=[s*.3,.06,.06+s*Math.sin(tt*7)*.12]}}
+    if(tt>4.5&&tt<70&&!(tt>=31&&tt<37.5)){S.jt+=dt;const b0=n===5?.45:.62,H=(n===5?.6:.45)+(n===5?.65:.55)*k,jt=S.jt;
+      for(let i=0;i<n;i++){const u=(jt+i*b0)/(n*b0),m=Math.floor(u),f=u-m,s=(i+m*n)%2?1:-1;let x,y;
+        if(f<.8){const v=f/.8;x=s*(.12-.46*v);y=y0+4*H*v*(1-v)}else{const v=(f-.8)/.2;x=-s*(.34-.22*v);y=y0-.08*Math.sin(Math.PI*v);hp[s<0?1:0]=[x,y-.06,.3]}
+        B[i].position.set(x,y+.55,.3)}
+      for(let j=0;j<2;j++)if(hp[j][2]!==.3)hp[j]=[(j?1:-1)*.3,y0+.02,.3]}
+    else if(tt>=31&&tt<37.5){const d=tt-31,b=B[0];if(!S.dp)S.dp=b.position.toArray();const p0=S.dp;
+      if(d<.55){const v=d/.55;b.position.set(p0[0]+(.3-p0[0])*v,p0[1]+(.09-p0[1])*v*v,p0[2]+(.38-p0[2])*v)}
+      else if(d<2){const v=d-.55;b.position.set(.3+.15*Math.min(1,v/1.2),.09+.28*Math.abs(Math.sin(v*Math.PI/.42))*Math.exp(-v*2.8),.38+.06*Math.min(1,v/1.2))}
+      else if(d<4.3)b.position.set(.45,.09,.44);
+      hp[0]=[-.3,y0-.05,.25];hp[1]=[.3,y0-.05,.25];
+      if(d>.5&&d<4.6){hx=.5;hy=.45}
+      if(d>2&&d<3.2)hp[1]=[.17,.74+Math.sin(d*18)*.03,.12];/* gãi đầu */
+      if(d>=3.2&&d<5){bow=.75*Math.sin(Math.PI*Math.min(1,(d-3.2)/1.8));if(d<4.3)hp[1]=[.24,.05,.45]}
+      if(d>=5.2&&d<6.4)bow=.25*Math.sin(Math.PI*(d-5.2)/1.2);
+      for(let i=1;i<n;i++){if(i>2){B[i].visible=false;continue}const h=C.hs[i===1?0:1];B[i].position.set(h[0],h[1]+.55+.07,h[2])}
+      if(d>=4.3){C.hand[1].getWorldPosition(_hv);g.worldToLocal(_hv);b.position.set(_hv.x,_hv.y+.07,_hv.z)}
+      if(d>6.2)S.jt=0}
+    else if(tt>=70){const q=tt-70;bow=q<4?.5*Math.abs(Math.sin(Math.PI*q/2)):0;hp[0]=[-.32,.15,.2];hp[1]=[.32,.15,.2];B.forEach((b,i)=>{if(i>1)b.visible=false})}
+    if(tt>=70&&tt<74)for(let i=0;i<2;i++){C.hand[i].getWorldPosition(_hv);g.worldToLocal(_hv);B[i].position.set(_hv.x,_hv.y+.07,_hv.z)}
+    if(tt>3.5&&tt<4.5){bow=.4*Math.sin(Math.PI*(tt-3.5));B.forEach(b=>b.visible=false)}
+    C.bd.rotation.x=bow;C.hd.rotation.set(hx,hy,hz);ciArms(C,hp,sh,.055,dt)}
+  function mgTick(S,tt,k,dt,t){const C=CA.hat,g=C.g;g.visible=true;const mv=ciWalk(g,tt,[0,0],S.fa,dt),o=S.o,T=C.tbl;
+    let bow=0,hz=0;const sh=[[-.22,.5,0],[.22,.5,0]],hp=[[-.3,.08,.1],[.3,.08,.1]];let wd=[0,-.3,.6];
+    if(mv)for(let j=0;j<2;j++){const s=j?1:-1;hp[j]=[s*.28,.08,.06+s*Math.sin(tt*7)*.1]}
+    const cyc=Math.floor(tt/10),ph=tt%10;let glow=0;
+    if(tt>=10&&tt<50){if(ph<4){const u=ces(ph/3.5);hp[1]=[.3-.05*u,.08+.65*u,.15+.15*u];wd=[.1,.8,.4];glow=u*.6}else if(ph<5){const u=ces((ph-4)/.5);hp[1]=[.25+.1*u,.73-.33*u,.3];wd=[.2,-.5,.15];glow=1-(ph-4)}
+      if(ph>=4.6&&ph<7.5){const u=Math.sin(Math.PI*(ph-4.6)/2.9);hp[0]=[-.3-.08*u,.08+.42*u,.12+.18*u]}}
+    if(tt>=15.5&&tt<19){hp[0]=[-.07,.7,.2];hz=Math.sin(tt*14)*.06}/* vuốt ria */
+    if(tt>=50&&tt<70){hp[1]=[.3,.08,.15];hp[0]=[-.3+.05*Math.sin(t*1.2),.12,.15]}
+    if(tt>=70&&tt<74){const q=tt-70;bow=.5*Math.abs(Math.sin(Math.PI*q/2));hp[1]=[.2,.12,.25]}
+    if(tt>3.5&&tt<5)bow=.35*Math.sin(Math.PI*(tt-3.5)/1.5);
+    C.bd.rotation.x=bow;C.hd.rotation.set(tt>10&&tt<70&&!mv?.18:0,0,hz);ciArms(C,hp,sh,.05,dt);
+    {const h=C.hs[1],L=Math.hypot(...wd)||1,e=[h[0]+wd[0]/L*.34,h[1]+wd[1]/L*.34,h[2]+wd[2]/L*.34];limb(C.wand,h,e,.012);C.tip.position.set(e[0],e[1],e[2])}
+    C.spk.forEach((m,i)=>{m.visible=glow>.05;m.scale.setScalar(.012+.02*glow*(.6+.4*Math.sin(t*12+i*2)))});
+    T.visible=tt<78;const sw=Math.sin(t*.9)*.06;
+    if(o===0){C.fl.forEach((q,j)=>{const T0=j===0?15:j<3?19.6+j*.6:j<5?29.6+(j-2)*.6:39.6+(j-4)*.6;let s=0;if(j===0){s=tt<15?0:tt<20?.32*ces((tt-15)/.5):.32+.68*ces((tt-20)/3.5)}else s=ces((tt-T0)/3.5);
+      q.scale.setScalar(Math.max(.001,s*1.35));q.rotation.y=sw*(j%2?1:-1)})}
+    else if(o===1){C.sc.forEach((m,j)=>{const T0=j===0?15:20+Math.floor((j-1)/3)*10+((j-1)%3)*1.2;const s=j===0?(tt<15?0:tt<20?.4*ces((tt-15)/.5):.4+.6*ces((tt-20)/2)):ces((tt-T0)/1.5);m.visible=s>.01;
+      m.scale.set(.2*s,.2*s,.008);m.position.set(Math.sin(t*1.3+j*.7)*.035*j,1.08+j*.15*Math.max(s,.4),Math.cos(t*1.1+j*.9)*.02*j);m.rotation.set(Math.sin(t+j)*.25,Math.sin(t*.8+j)*.6,Math.PI/4)})}
+    else{if(tt>=15&&tt<15.1&&C.sn[0].t0<0){C.sn[0].t0=tt;C.sn[0].tiny=1}
+      if(tt>=20&&tt<70&&ph>=4&&tt-C.ns>.32){C.ns=tt;const f=C.sn.find(q=>q.t0<0||tt-q.t0>7);if(f){f.t0=tt;f.tiny=0}}
+      C.sn.forEach(q=>{const a=tt-q.t0;if(q.t0<0||a>6.5||tt>=78){q.s.visible=false;if(a>6.5)q.t0=-9;return}q.s.visible=true;const sp=Math.min(1,a/2),sz=(q.tiny?.09:.24)*Math.min(1,a/.6)*(1-Math.max(0,(a-5)/1.5));
+        q.s.position.set(Math.sin(a*1.1+q.r)*.3*sp,1.05+a*(q.tiny?.08:.3),Math.cos(a*.9+q.r)*.25*sp);q.s.scale.set(sz,sz,1)})}}
+  function rpTick(S,tt,k,dt,t){const R=CA.rope,L=R.L,a=R.a,cb=S.cb,par=S.o===0;R.rig.visible=true;R.par.visible=par;R.pole.visible=!par;
+    let x=0,y=2.02,z=-L,ry=0,mv=0,bow=0,sway=Math.sin(t*1.6)*.02,step=0,fl=0;
+    if(tt<3){const u=ces(tt/3);x=cb[0]*(1-u);z=cb[1]+(-L-.42-cb[1])*u;y=0;ry=Math.atan2(-cb[0],-L-.42-cb[1]);mv=tt<2.9;sway=0}
+    else if(tt<5.5){const u=ces((tt-3)/2.5);z=-L-.42+.42*Math.max(0,u*1.4-.4);y=2.02*u;ry=0;sway=0;step=Math.abs(Math.sin(tt*6))*.5}
+    else if(tt<10){ry=S.vf;if(tt>6.5&&tt<9)bow=.35*Math.sin(Math.PI*(tt-6.5)/2.5)}
+    else if(tt<60){const c=Math.floor((tt-10)/10),ph=(tt-10)%10;z=-L+.7*(c+(ph<4?ces(ph/4):1));ry=0;step=ph<4?Math.sin(ph/4*Math.PI):0;S.lg=c%2;
+      if(c===2&&ph>=4){const q=ph-4;sway=.16*Math.sin(q*4.2)*Math.exp(-q*.5);fl=Math.abs(sway)/.16}}
+    else if(tt<74){z=L;ry=S.vf;const q=tt<66?tt-61:tt<70?-1:tt-70.5;if(q>0&&q<3)bow=.4*Math.sin(Math.PI*q/3)}
+    else if(tt<76){const u=ces((tt-74)/2);z=L+.42*Math.min(1,u*1.6);y=2.02*(1-u);ry=Math.PI;sway=0;step=Math.abs(Math.sin(tt*6))*.5}
+    else{const u=ces((tt-76)/3);x=cb[0]*u;z=L+.42+(cb[1]-L-.42)*u;y=0;ry=Math.atan2(cb[0],cb[1]-L-.42);mv=tt<78.9;sway=0}
+    if(y===0&&Math.hypot(x,z)>3.15)y=-.26;
+    a.position.set(x,y+(mv?Math.abs(Math.sin(tt*7))*.03:0),z);if(tt<.1)a.rotation.y=ry;else{let d=ry-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*5)}
+    a.rotation.z=sway;R.ub.rotation.x=bow;
+    R.lg.forEach((q,j)=>{q.rotation.x=mv?Math.sin(tt*7+j*Math.PI)*.4:(j===(S.lg||0)?-.55*step:0)});
+    const ys=Math.sin(t*9)*.12*fl;let hp;
+    if(par)hp=[[-.46,.3-sway*1.2+ys,0],[.16,.5,.06]];else hp=[[-.16,.26,.2],[.16,.26,.2]];
+    if(mv)hp=[[-.18,.0,Math.sin(tt*7)*.1],[.18,.0,-Math.sin(tt*7)*.1]];
+    if(bow>.05&&par)hp[0]=[-.3,.1,.15];
+    const sh=[[-.11,.34,0],[.11,.34,0]];if(!R.hs)R.hs=hp.map(h=>h.slice());ciArms(R,hp,sh,.025,dt);
+    if(par){const h=R.hs[1];R.par.position.set(h[0],h[1]-.18,h[2]);R.par.rotation.set(0,0,-sway*.8)}else{const h0=R.hs[0],h1=R.hs[1];R.pole.position.set((h0[0]+h1[0])/2,(h0[1]+h1[1])/2,(h0[2]+h1[2])/2);R.pole.rotation.set(0,0,-sway*1.4+ys*.5)}
+    R.pole.visible=!par&&!mv;R.par.visible=par}
   function circusBuild(){if(CI.g)return;const g=new THREE.Group();g.position.set(CI.x,CI.y,CI.z);const RW=CI.RW,N=12,CR='#b8262c',CRD='#8e1c20',CREAM='#f3e8d4',GOLD='#d9b26a',NAVY='#1e2a48',WOOD='#7a4a32';
     const B=new Batch(),C=new Batch(),GL=new Batch();/* B: vật thể thường · C: bạt trần (hai mặt) · GL: bóng đèn luôn sáng trong rạp */
     const box=(c,x,y,z,sx,sy,sz,ry,rx,rz)=>B.b(c,x,y,z,sx,sy,sz,ry,rx,rz),bulbI=(x,y,z,s,c)=>GL.add(G.sphLo,c||'#ffe0a0',MX(x,y,z,s||.06));
@@ -3064,8 +3223,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       HM(bx,'#f4efe6',0,.75,0,.9,.32,.3);HM(bx,'#f4efe6',.5,1.05,0,.22,.5,.2,0,0,-.4);HM(bx,'#f4efe6',.68,1.28,0,.34,.2,.2,0,0,-.2);HM(bx,'#b8262c',.38,1.2,0,.12,.4,.22,0,0,-.4);HM(bx,'#b8262c',-.52,.86,0,.3,.08,.08,0,0,.5);
       HM(bx,'#d9b26a',0,.93,0,.36,.04,.32);for(const [lx,lz] of [[-.32,-.1],[-.32,.1],[.32,-.1],[.32,.1]])HM(bx,'#f4efe6',lx,.5,lz,.08,.36,.08,0,0,lx>0?-.25:.25);
       g.add(h);CI.horse=h;P2(2.9,-5.2,.9)}
-    // ba quả bóng sáng cho tiết mục, chùm sáng dịu chiếu xuống sân diễn
-    CI.balls=['#ffb36b','#ff8f8f','#8fc8ff'].map(c=>{const m=new THREE.Mesh(gSph,new THREE.MeshBasicMaterial({color:c,fog:false}));m.visible=false;g.add(m);return m});
+    // chùm sáng dịu chiếu xuống sân diễn lúc có tiết mục
     CI.beam=new THREE.Mesh(new THREE.CylinderGeometry(.6,3,6.4,24,1,true),new THREE.MeshBasicMaterial({color:'#ffe8b0',transparent:true,opacity:.08,depthWrite:false,side:THREE.DoubleSide,fog:false}));CI.beam.position.y=3.4;CI.beam.visible=false;g.add(CI.beam);
     g.add(B.mesh(LAM));g.add(C.mesh(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));g.add(GL.mesh(GLOW));
     {const l=new THREE.PointLight('#ffcf90',16,16,1.3);l.position.set(0,5,0);g.add(l);const l2=new THREE.PointLight('#ffd9a8',7,10,1.5);l2.position.set(0,3,-4.5);g.add(l2);const l3=new THREE.PointLight('#ffd9a8',5,10,1.5);l3.position.set(0,3,5);g.add(l3)}
@@ -3416,7 +3574,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     const close=()=>{sheet.hidden=true;cur=null;rail.querySelectorAll('button').forEach(b=>b.classList.remove('on'))};
     const head=t=>'<div class="sn-sh"><b>'+t+'</b><button type="button" data-rl="x">✕</button></div>';
     // Hoạt động: chia theo "Hôm nay, bạn cần gì?"; hoạt động đã có thì tới nơi và bắt đầu luôn, hoạt động đang dựng thì đưa tới nơi và báo sắp mở
-    const ACTS=[['🕊 Tìm bình an',[['incense','🪷','Lên núi dâng hương Phật','sit'],['aurora','✨','Ngắm cực quang, thở theo nhịp sáng','aurora'],['fire','🔥','Ngồi bên đống lửa','fire'],['glass','🛖','Nghỉ trong lều kính','aurora'],['cocoa','☕','Ly ấm ở Nhà Ấm trên đỉnh núi','cocoa'],['circus','🎪','Rạp Xiếc: xem bóng thở','circus'],['stars','🌌','Nằm tuyết ngắm sao','stars'],['home','🏡','Về Nhà Mái Cỏ Riêng','home'],['h_fire','❤️','Đan trái tim giấy bên lò sưởi','h_fire',null,'heart']]],
+    const ACTS=[['🕊 Tìm bình an',[['incense','🪷','Lên núi dâng hương Phật','sit'],['aurora','✨','Ngắm cực quang, thở theo nhịp sáng','aurora'],['fire','🔥','Ngồi bên đống lửa','fire'],['glass','🛖','Nghỉ trong lều kính','aurora'],['cocoa','☕','Ly ấm ở Nhà Ấm trên đỉnh núi','cocoa'],['circus','🎪','Rạp Xiếc: chú hề, ảo thuật, đi dây','circus'],['stars','🌌','Nằm tuyết ngắm sao','stars'],['home','🏡','Về Nhà Mái Cỏ Riêng','home'],['h_fire','❤️','Đan trái tim giấy bên lò sưởi','h_fire',null,'heart']]],
       ['🎿 Dạo chơi',[['fair','🎪','Dạo hội chợ Giáng sinh','fair'],['husky','🐕','Dạo xe chó husky','husky'],['sled','🛷','Xe trượt trên Hồ Băng Lớn','sled'],['skate','⛸','Trượt băng','skate'],['gondola','🚡','Đi cáp treo lên đỉnh núi','gondola'],['ski','⛷','Trượt tuyết từ đỉnh núi','ski'],['wheel','🎡','Vòng quay ngắm làng','wheel'],['carousel','🎠','Vòng ngựa gỗ','carousel'],['h_bakery','🍪','Làm bánh gừng ở Tiệm Bánh','h_bakery',null,'bake'],['h_straw','⭐','Kết ngôi sao rơm ở Xưởng Quà Tặng','h_workshop',null,'straw'],['h_gift','🎁','Gói quà kèm câu thơ vui','h_workshop',null,'gift'],['h_pstar','✨','Treo ngôi sao giấy ở Nhà Ông Già Noel','h_main',null,'star'],['h_wheat','🌾','Bó lúa cho chim sẻ ở Nhà chữ A','h_aframe',null,'wheat']]],
       ['💝 Kết nối',[['wtree','🌟','Gửi ước nguyện ở Cây thông ước nguyện','wtree'],['tree','🎄','Gửi lời chúc tới người mình thương','tree'],['gift','🎁','Chuyến xe trao Yên cùng ông già Noel','gift'],['snowman','⛄','Đắp người tuyết','snowman'],['deer','🦌','Cho tuần lộc ăn','deer']]]];
     const goAct=(st,pos,label)=>{close();if(P.mode!=='walk')stand();let x,z;if(st){const s=STATIONS.find(o=>o.id===st);x=s.x;z=s.z}else[x,z]=pos;
@@ -3741,7 +3899,7 @@ body.sn-in #yenInfoBtn{display:none!important}
   cullCollect();snowCleanup.push(()=>{for(const g of GLO.values())g.dispose()});
   window.__snowStream=()=>{const cs=[...GRID.cells.values()];return {cells:cs.filter(c=>c.g).length,of:cs.length,shown:cs.filter(c=>c.g&&c.g.visible).length,pending:GRID.todo?GRID.todo.length:-1,culled:CULL.L.filter(e=>e.hid).length,tracked:CULL.L.length,calls:R.info.render.calls,tris:R.info.render.triangles}};
   window.__snowPos=(x,z,yaw)=>{P.x=x;P.z=z;P.dest=null;if(yaw!=null)P.yaw=yaw;first=true};window.__snowCam=(p,q)=>{camFix=p?[p,q]:null};window.__snowFog=d=>{sc.fog.density=d};window.__snowH=(x,z)=>groundY(x,z);window.__sleds=()=>sleds.map(o=>[o.st,o.rider,+o.s.toFixed(1),+o.v.toFixed(1)]);window.__sledLand=(x,z)=>sledLand(x,z);window.__snowMe=()=>{const p=me.position.clone().setY(groundY(P.x,P.z)+1.05).project(cam);return {x:+((p.x+1)/2).toFixed(3),y:+((1-p.y)/2).toFixed(3),px:+P.x.toFixed(1),pz:+P.z.toFixed(1),mode:P.mode,yaw:+P.yaw.toFixed(2),a:+P.a.toFixed(2),zoom:camZoom,lift:camLift}};window.__snowProject=v=>{const p=new THREE.Vector3(...v).project(cam);return [(p.x+1)/2,(1-p.y)/2]};window.__snowExp=e=>{R.toneMappingExposure=e};window.__snowFov=f=>{cam.fov=f;cam.updateProjectionMatrix();cam.fov0=f};window.__snowGo=id=>{const z=ZONES.find(z=>z.id===id);if(z)goZone(z)};
-  window.__snowBuildT=x=>{if(myMan)myMan.t=x};window.__snowLP=(r,f)=>LP(r,f)/* thử: toạ độ khu đắp người tuyết */;window.__snowBuildPick=k=>buildPick(k);window.__snowFree=(x,z,r)=>colliders.filter(c=>c!==TGH.c&&Math.hypot(x-c[0],z-c[1])<r+c[2]).length;window.__lakeShore=(a,o)=>lakeShore(a,o);window.__snowAct=id=>{const s=STATIONS.find(s=>s.id===id);if(s){if(P.mode!=='walk')stand();P.x=s.x;P.z=s.z;near=s;act()}};window.__snowMap=()=>{drawMap();mapEl.hidden=false};window.__rideT=t=>{if(GOND.ride)GOND.ride.t=t;if(P.mode==='skirun')SKR.s=t};window.__circusSit=(i,t0)=>{const s=CI.seats[i||0];CI.seatTo=-1;CI.sit=i||0;setSit(true);CI.onSeat(i||0);if(t0)CI.show.t=t0;P.dest=null};/* thử: ngồi ghế i, tua tiết mục tới giây t0 */window.__snowMeP=()=>me.position.toArray();window.__snowStand=()=>{if(P.mode!=='walk')stand()};window.__snowBed=()=>{window.__snowAct('aurora');auroraStart()};window.__snowLook=(v,yaw)=>{camLift=v;if(yaw!=null)P.yaw=yaw};
+  window.__snowBuildT=x=>{if(myMan)myMan.t=x};window.__snowLP=(r,f)=>LP(r,f)/* thử: toạ độ khu đắp người tuyết */;window.__snowBuildPick=k=>buildPick(k);window.__snowFree=(x,z,r)=>colliders.filter(c=>c!==TGH.c&&Math.hypot(x-c[0],z-c[1])<r+c[2]).length;window.__lakeShore=(a,o)=>lakeShore(a,o);window.__snowAct=id=>{const s=STATIONS.find(s=>s.id===id);if(s){if(P.mode!=='walk')stand();P.x=s.x;P.z=s.z;near=s;act()}};window.__snowMap=()=>{drawMap();mapEl.hidden=false};window.__rideT=t=>{if(GOND.ride)GOND.ride.t=t;if(P.mode==='skirun')SKR.s=t};window.__circusSit=(i,t0)=>{const s=CI.seats[i||0];CI.seatTo=-1;CI.sit=i||0;setSit(true);CI.onSeat(i||0);P.dest=null};window.__circusShow=(a,o,t0)=>{if(CI.sit<0)return;CSEL.a=a||0;CSEL.o[CSEL.a]=o||0;ciStart();if(t0&&CI.show){CI.show.t=t0;CI.show.jt=t0}};/* thử: ngồi ghế i; xem tiết mục a (lựa chọn o), tua tới giây t0 */window.__snowMeP=()=>me.position.toArray();window.__snowStand=()=>{if(P.mode!=='walk')stand()};window.__snowBed=()=>{window.__snowAct('aurora');auroraStart()};window.__snowLook=(v,yaw)=>{camLift=v;if(yaw!=null)P.yaw=yaw};
   /* 29/11: bấm logo nhà tài trợ ở trang chính → mở Xứ Yên đứng ngay trước gian hàng đó (khu quanh đó được dựng ngay vì đứng gần), đọc giới thiệu rồi tham gia hoạt động */
   if(opts.go){const s=STATIONS.find(o=>o.id===opts.go);if(s){P.x=s.x;P.z=s.z;P.dest=null;first=true;setTimeout(()=>{if(!run||P.mode!=='walk')return;near=s;act()},350)}}/* 29/11: nút Viết ước nguyện, Gửi lời chúc ở trang chính → tới thẳng cây thông */
   if(opts.booth){const s=STATIONS.find(o=>o.id==='booth_'+opts.booth),b=BOOTHS.find(o=>o.th===opts.booth);if(s&&b){P.x=s.x;P.z=s.z;P.dest=null;P.a=Math.atan2(b.x-P.x,b.z-P.z);P.yaw=P.a+Math.PI;first=true;setTimeout(()=>{if(!run||P.mode!=='walk')return;if(opts.back){caption('🎪 Đã về hội chợ, trước gian '+((BINTRO[opts.booth]||{}).name||'hàng')+'. Chạm một gian khác để ghé tiếp',6000);return}near=s;act()},350)}}/* back: vừa từ Nhà Chạm về, chỉ đứng trước gian, không mở lại lời giới thiệu */
