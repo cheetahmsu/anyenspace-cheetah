@@ -1838,7 +1838,15 @@ body.sn-in #yenInfoBtn{display:none!important}
     if(want('bangtuyet')){const s=mk('bangtuyet',{body:c=>mixW(c,.3),lap:c=>mixW(c,.3)}),mg=mat('#9cc6e8',{side:THREE.DoubleSide}),mv=mat('#cfe6f7',{transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}),fur=mat(FUR),wt=mat('#ffffff'),ice=mat('#dff2ff');
       s.main.push([mg,.3],[mv,.55]);add(s.up,new THREE.Mesh(lathe([[.76,.04],[.58,.6],[.42,1.2],[.32,1.6]],28,1.15,Math.PI*2-2.3)).geometry,mv,0,0,0,1,1,1);
       add(s.up,TOR(.29,.07),fur,0,1.61,0,1,1,1,Math.PI/2);flake(s.up,.36,1.55,0,.09,ice);
-      const hair=mat('#efe0b8');add(s.up,new THREE.SphereGeometry(.27,14,8,0,Math.PI*2,0,Math.PI*.55),hair,0,1.86,-.02,1,1,1,-.25,0,0);add(s.up,SPH,hair,0,1.78,-.25,.12,.12,.11);flake(s.up,.24,2.0,.7,.09,ice);
+      const hair=mat('#efe0b8');add(s.up,new THREE.SphereGeometry(.27,14,8,0,Math.PI*2,0,Math.PI*.55),hair,0,1.86,-.02,1,1,1,-.25,0,0);flake(s.up,.24,2.0,.7,.09,ice);
+      // 02/12 (người dùng dặn): tóc dài bạch kim, phần trên chải phồng ra sau, gom ở gáy thành một bím dày tết lỏng vắt qua vai trái buông trước ngực, buộc dây nhỏ, đuôi tóc tỏa nhẹ.
+      // Bím đi phía trên cổ lông (cao hơn mép cổ ≥ 7 cm) rồi buông phía trước, cách áo ≥ 3 cm nên không xuyên cổ lông, áo hay găng; khi ngồi cả bím hạ theo đầu
+      {const h2=mat('#dccb9c');add(s.up,SPH,hair,0,1.96,-.08,.26,.19,.27,-.35,0,0);add(s.up,SPH,hair,-.05,2.06,.07,.19,.09,.16,.25,0,.18);add(s.up,SPH,hair,.1,1.79,-.15,.17,.12,.13,0,.6,0);
+        const V=(x,y,z)=>new THREE.Vector3(x,y,z),cu=new THREE.CatmullRomCurve3([V(.06,1.8,-.21),V(.2,1.77,-.15),V(.32,1.79,-.01),V(.32,1.7,.22),V(.25,1.49,.4),V(.21,1.2,.41),V(.18,.97,.39)]),Y=V(0,1,0),N=26,mx=new THREE.Matrix4(),rz=new THREE.Matrix4();
+        add(s.up,new THREE.TubeGeometry(cu,40,.048,8,false),h2,0,0,0,1,1,1);
+        for(let i=0;i<N;i++){const t=(i+.5)/N,p=cu.getPointAt(t),tg=cu.getTangentAt(t),sd=new THREE.Vector3().crossVectors(tg,Y);if(sd.lengthSq()<1e-4)sd.set(1,0,0);sd.normalize();const nr=new THREE.Vector3().crossVectors(sd,tg).normalize(),r=.074*(1-.3*t),k=i%2?1:-1;
+          const o=new THREE.Mesh(SPH,i%4<2?hair:h2);mx.makeBasis(sd,tg,nr).multiply(rz.makeRotationZ(k*.55));o.quaternion.setFromRotationMatrix(mx);o.position.copy(p).addScaledVector(sd,k*r*.32);o.scale.set(r*.78,r*1.25,r*.72);s.up.add(o)}
+        const e=cu.getPointAt(1);add(s.up,TOR(.042,.016),ice,e.x,e.y-.01,e.z,1,1,1,Math.PI/2+.1,0,0);add(s.up,new THREE.ConeGeometry(.06,.17,8),hair,e.x,e.y-.1,e.z,1,1,.8,Math.PI,0,0)}
       mitt(s.up,'#e8f3fb');
       add(s.low,new THREE.Mesh(lathe([[.68,.02],[.56,.3],[.43,.65],[.32,1.0]],32)).geometry,mg,0,0,0,1,1,1);
       for(const [a,y,r] of [[0,.35,.56],[.9,.2,.62],[-.9,.25,.6],[.45,.62,.45],[-.45,.6,.45],[2.0,.3,.58],[-2.0,.4,.55],[3.1,.25,.6],[0,.75,.4]])flake(s.low,r+.01,y,a,a===0&&y<.4?.2:.11,wt)}
