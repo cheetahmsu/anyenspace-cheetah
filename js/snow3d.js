@@ -63,11 +63,13 @@ const KOTA={x:-52.5,z:-74,R:4.1},SNOWMAN={x:-54,z:86}/* tâm hội chợ, nay l�
 // 29/11 chiều (người dùng dặn): nhà chữ A rời quảng trường, dời ra bãi tuyết giữa bếp lửa và Hồ Băng Lớn, thu nhỏ còn khoảng 70% (AFR).
 // Bốn nhà còn lại dãn đều trên cùng vòng cung (nhà chính lùi sang tây -40°, nhà cuối vẫn dừng 67°), mỗi nhà cách nhau gần 36° thay vì 31°.
 const VFRONT=23,VSTEP=35.7,VA0=-40;
-const VH=[[9,19.8,4.4,'#c99d70','main'],[8,7.5,3.4,'#b8906a','workshop'],[8.5,8,3.6,'#c99d70','bakery'],[7.5,7.5,3.4,'#b8906a','fire']].map(([w,d,h,col,k],i)=>{const a=(VA0+i*VSTEP)*Math.PI/180,r=VFRONT+d/2,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-x,TREE.z-z);return {a,r,x,z,ry,w,d,h,col,k}});
+/* 02/12 (người dùng dặn): đổi chỗ Nhà Ông Già Noel và Xưởng Quà Tặng; VSLOT là vị trí trên vòng cung (0 = phía tây) */
+const VSLOT={workshop:0,main:1,bakery:2,fire:3};
+const VH=[[9,19.8,4.4,'#c99d70','main'],[8,7.5,3.4,'#b8906a','workshop'],[8.5,8,3.6,'#c99d70','bakery'],[7.5,7.5,3.4,'#b8906a','fire']].map(([w,d,h,col,k])=>{const a=(VA0+VSLOT[k]*VSTEP)*Math.PI/180,r=VFRONT+d/2,x=TREE.x+Math.sin(a)*r,z=TREE.z-Math.cos(a)*r,ry=Math.atan2(TREE.x-x,TREE.z-z);return {a,r,x,z,ry,w,d,h,col,k}});
 const AFR=(()=>{const x=34,z=70.5;return {x,z,ry:Math.atan2(TREE.x-x,TREE.z-z),w:5,d:5.6,h:2.4,col:'#a8805c',k:'aframe'}})(),VHA=[...VH,AFR];/* nhà chữ A bên Hồ Băng Lớn, cách mép đường husky và đường ven hồ hơn 10 m. 30/11 (người dùng dặn): cửa và hiên quay thẳng về cây thông trung tâm như các nhà quanh quảng trường */
 // 30/11 (người dùng dặn): bỏ cột biển chỉ đường ở đầu lối đi phía nam quảng trường, đống lửa quảng trường dời về đúng chỗ cột biển (lệch sang tây vài mét, nằm trong góc giữa vòng đường quanh cây thông và lối đi phía nam, ghế ván không lấn mặt đường)
 const FIREC={x:TREE.x+3,z:TREE.z+24.8};
-const SMF=(()=>{const v=VH.find(v=>v.k==='main'),dx=SMB.x-v.x,dz=SMB.z-v.z,l=Math.hypot(dx,dz);return {dx:dx/l,dz:dz/l}})(),LP=(r,f)=>[SMB.x+SMF.dz*r-SMF.dx*f,SMB.z-SMF.dx*r-SMF.dz*f];/* khu đắp người tuyết: hệ trục theo hướng camera nhìn về Nhà Ông Già Noel. r: sang phải màn hình, f: ra xa camera */
+const SMF=(()=>{const v=VH.find(v=>VSLOT[v.k]===0),dx=SMB.x-v.x,dz=SMB.z-v.z,l=Math.hypot(dx,dz);return {dx:dx/l,dz:dz/l}})(),LP=(r,f)=>[SMB.x+SMF.dz*r-SMF.dx*f,SMB.z-SMF.dx*r-SMF.dz*f];/* khu đắp người tuyết: hệ trục theo hướng camera nhìn về Nhà Ông Già Noel. r: sang phải màn hình, f: ra xa camera */
 const CHIMNEYS=[];/* miệng ống khói 5 nhà trên tuyến xe trao Yên */
 const VRING=19,VPATH=[Array.from({length:49},(_,i)=>[TREE.x+Math.cos(i/48*Math.PI*2)*VRING,TREE.z+Math.sin(i/48*Math.PI*2)*VRING]),
   ...VH.map(v=>{const dx=Math.sin(v.ry)*(v.d/2+.6),dz=Math.cos(v.ry)*(v.d/2+.6);return [[v.x+dx,v.z+dz],[TREE.x+Math.sin(v.a)*VRING,TREE.z-Math.cos(v.a)*VRING]]})];
