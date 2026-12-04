@@ -1925,7 +1925,7 @@
         k._fm=[new THREE.MeshStandardMaterial({color:k.col,roughness:.45,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:k.lip,roughness:.4})]}
       const g=new THREE.Group();g.add(new THREE.Mesh(k._fg,k._fm));g.scale.setScalar(k.size);return g}
     function orchid(k,nsp){const g=new THREE.Group(),pot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.24,14),k.hang?mat('#7a5a38'):mat(k.id==='ho_diep'?'#ece6da':'#a4583a'));pot.position.y=.12;g.add(pot);
-      const s=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.02,14),soil);s.position.y=.235;g.add(s);
+      const s=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.02,14),soil);s.position.y=.245;/* 04/12: mặt đất nhô hẳn trên miệng chậu, không trùng nắp chậu nên không chớp */g.add(s);
       const nl=k.cane?0:k.id==='dia_lan'?7:4;for(let i=0;i<nl;i++){const a=i/nl*Math.PI*2+.3,l=new THREE.Mesh(petalG,leafM);if(k.id==='dia_lan'){l.scale.set(.03,.42,.01);l.position.set(Math.sin(a)*.08,.6,Math.cos(a)*.08);l.rotation.set(Math.cos(a)*.35,0,-Math.sin(a)*.35)}else{l.scale.set(.07,.012,.2);l.position.set(Math.sin(a)*.14,.27,Math.cos(a)*.14);l.rotation.y=a;l.rotation.x=-.25}g.add(l)}
       if(k.cane)for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.75,6),stemM);c.position.set((i-1)*.06,.6,(i%2)*.04);c.rotation.z=(i-1)*.12;g.add(c);for(let j=0;j<5;j++){const r=new THREE.Mesh(new THREE.TorusGeometry(.021,.004,4,8),mat('#8a9a5a'));r.rotation.x=Math.PI/2;r.position.set(c.position.x+Math.sin(c.rotation.z)*-(j*.14-.3),.3+j*.14,c.position.z);g.add(r)}}
       if(k.hang)for(let i=0;i<9;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.006,.004,.5+Math.random()*.4,4),mat('#b9b9a0'));r.position.set((Math.random()-.5)*.24,-.25,(Math.random()-.5)*.24);g.add(r)}
@@ -1992,7 +1992,7 @@
     {const t=cvTex(256,256,(c,w,h)=>{c.fillStyle='#cdb88f';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){c.fillStyle=y%8?'rgba(120,95,60,.18)':'rgba(255,245,220,.18)';c.fillRect(0,y,w,2)}c.strokeStyle='#8f7650';c.lineWidth=8;c.strokeRect(8,8,w-16,h-16)});
       /* 01/12 (chị dặn): khoảng thở trước cửa thu lại thành một tấm thảm cói vuông */const r=rAdd(st,new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7),new THREE.MeshStandardMaterial({map:t,roughness:.95})),0,.008,3.55);r.rotation.x=-Math.PI/2}
     for(const [x,z,s] of [[-4.5,4.4,1.25],[4.5,4.4,1.25]]){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);st.sc.add(g);
-      const p=new THREE.Mesh(new THREE.CylinderGeometry(.3,.24,.55,20),mat('#e8e2d4'));p.position.y=.275;g.add(p);const so=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.02,20),soil);so.position.y=.54;g.add(so);
+      const p=new THREE.Mesh(new THREE.CylinderGeometry(.3,.24,.55,20),mat('#e8e2d4'));p.position.y=.275;g.add(p);const so=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.02,20),soil);so.position.y=.558;/* 04/12: trước đây mặt đất trùng nắp chậu (cùng cao .55) nên chớp vệt nâu trắng */g.add(so);
       for(let i=0;i<9;i++){const a=i*2.4,h=.9+(i%3)*.28,st2=new THREE.Mesh(new THREE.CylinderGeometry(.008,.01,h,4),stemM);st2.position.set(Math.cos(a)*.08,.55+h/2,Math.sin(a)*.08);st2.rotation.set(Math.sin(a)*.18,0,-Math.cos(a)*.18);g.add(st2);
         const lf=new THREE.Mesh(petalG,leafM);lf.scale.set(.2,.03,.32);lf.position.set(Math.cos(a)*(.08+h*.18),.55+h,Math.sin(a)*(.08+h*.18));lf.rotation.set(-.35,-a+Math.PI/2,0);g.add(lf)}
       st.blocks.push([x-.35*s,z-.35*s,x+.35*s,z+.35*s])}
