@@ -154,7 +154,7 @@
     function ringMine(g){g.userData.ring=performance.now();g.userData.notes.forEach((k,i)=>setTimeout(()=>{if(st.run)tone(NOTES[k],3.2,.045,[[1,1],[2.76,.25]],(i%2?.4:-.4))},i*230+Math.random()*80))}
     let A=null;/* hoạt động đang làm */
     const T=[];const later=(f,ms)=>{const id=setTimeout(()=>{if(st.run)f()},ms);T.push(id);return id};
-    function stopAct(quiet){if(!A)return;if(A.iv)clearInterval(A.iv);for(const id of T)clearTimeout(id);T.length=0;st.tapAny=null;const was=A.k;A=null;dim(1);if(!quiet&&was)rmHint('Đã dừng · chạm chữ i để chọn hoạt động khác');render()}
+    function stopAct(quiet){if(!A)return;if(A.iv)clearInterval(A.iv);for(const id of T)clearTimeout(id);T.length=0;st.tapAny=null;const was=A.k;A=null;dim(1);if(!quiet&&was)rmHint('Đã dừng · bấm ✦ Hoạt động để chọn việc khác');render()}
     // ánh sáng dịu xuống khi tắm âm thanh
     const lights=[];S.traverse(o=>{if(o.isLight)lights.push([o,o.intensity])});let dimT=1,dimV=1;const dim=v=>{dimT=v};
     st.tick.push(()=>{dimV+=(dimT-dimV)*.02;for(const [l,i0] of lights)l.intensity=i0*dimV});
@@ -238,7 +238,7 @@
         '<div class="rm-acts">'+ITEMS.map(([k,ic,t,s])=>'<button type="button" data-tc="'+k+'"><b>'+ic+' '+t+'</b><small>'+s+'</small></button>').join('')+'</div><p class="rm-note">🕐 Giờ chuông chung kế tiếp lúc '+hh+' · mỗi 15 phút chiêng tự ngân, cùng dừng 3 hơi thở</p>'}
     rmPanel.onclick=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-tc]');if(!b)return;const k=b.dataset.tc;if(k==='stop'){stopAct(false);return}const it=ITEMS.find(x=>x[0]===k);if(it){if(typeof setRoomUi==='function')setRoomUi(false);it[4]()}};
     const chooser=roomChoose(st,'chuong_gio_2','Hôm nay, bạn muốn nghe gì trong Nhà Thanh?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Thanh · chạm chuông, chiêng hay chuông gió để nghe · bấm chữ i để xem cách chơi'));
-    if(!chooser)setTimeout(()=>{if(st.run&&!A)rmHint('Nhà Thanh · chạm chuông, chiêng hay chuông gió để nghe · bấm chữ i để chọn hoạt động')},2600);
+    if(!chooser)setTimeout(()=>{if(st.run&&!A)rmHint('Nhà Thanh · chạm chuông, chiêng hay chuông gió để nghe · bấm ✦ Hoạt động để chọn việc')},2600);
     render();
     st.cleanup=()=>{stopAct(true);clearInterval(bellIv);for(const id of T)clearTimeout(id);if(askBox)askBox.remove();seatsH.dispose();sh.off();if(st.cleanupChoose)st.cleanupChoose()}}
   /* 04/12: chai dầu gội bồ kết (Nhà Hương, kệ đồ Đảo Yên): thân chai màu tinh dầu, nhãn kem ghi "Dầu gội bồ kết thơm", nắp gỗ, nơ nhỏ ở cổ chai */
@@ -379,7 +379,7 @@
     // ---- state and flow
     let S={step:'hub',sel:[],mood:null,info:null,method:null,drops:[],done:0,form:'lo',title:'',wish:'',breath:[4,4,6]};const OWN=S;/* S: bài hương đang hiện (của mình, hoặc của người đang làm khi xem lượt của họ) */
     const tier=id=>AR(id).tier,ordered=()=>S.sel.slice().sort((a,b)=>tier(a)-tier(b));
-    function arTap(id){if(turns.watching()){rmHint('👀 Đang xem '+turns.who(turns.turn())+' làm · chờ tới lượt mình nhé');return}if(S.step==='done'){doA('again')}if(ACT){rmHint('Đang '+ACT_N[ACT.k]+' · bấm Dừng ở bảng dưới nếu muốn pha hương');return}if(S.step==='hub')S.step='pick';if(S.step!=='pick'&&S.step!=='mood'){/* 04/12: bài hương đã chốt, chạm lọ vẫn có lời đáp */rmHint('🌿 Bài hương đã chốt: '+ordered().map(x=>AR(x).name).join(' · ')+' · mời bạn '+(S.step==='drip'?'chạm đèn xông':S.step==='burn'?'chạm lư đất':'làm tiếp')+'; muốn chọn lại thì mở chữ i');return}if(S.step==='mood')S.step='pick';const i=S.sel.indexOf(id);if(i>=0){S.sel.splice(i,1);rmHint('↩️ Bỏ '+AR(id).name+(S.sel.length?' · còn '+ordered().map(x=>AR(x).name).join(' · '):''))}else{if(S.sel.length>=3){rmHint('Tối đa 3 mùi để bài hương thanh tao · chạm lại một lọ đang sáng để bỏ bớt');S.info=id;render();return}S.sel.push(id);rmHint('✨ Đã chọn '+AR(id).name+' ('+S.sel.length+'/3)'+(S.sel.length<3?' · chạm thêm lọ khác hoặc chọn cách xông bên dưới':' · chọn cách xông bên dưới'))}S.mood=null;S.info=id;strike(660+AR(id).tier*-110,1.4,.03,[[1,1],[2,.25]]);render()}
+    function arTap(id){if(turns.watching()){rmHint('👀 Đang xem '+turns.who(turns.turn())+' làm · chờ tới lượt mình nhé');return}if(S.step==='done'){doA('again')}if(ACT){rmHint('Đang '+ACT_N[ACT.k]+' · bấm Dừng ở bảng dưới nếu muốn pha hương');return}if(S.step==='hub')S.step='pick';if(S.step!=='pick'&&S.step!=='mood'){/* 04/12: bài hương đã chốt, chạm lọ vẫn có lời đáp */rmHint('🌿 Bài hương đã chốt: '+ordered().map(x=>AR(x).name).join(' · ')+' · mời bạn '+(S.step==='drip'?'chạm đèn xông':S.step==='burn'?'chạm lư đất':'làm tiếp')+'; muốn chọn lại thì bấm ✦ Hoạt động');return}if(S.step==='mood')S.step='pick';const i=S.sel.indexOf(id);if(i>=0){S.sel.splice(i,1);rmHint('↩️ Bỏ '+AR(id).name+(S.sel.length?' · còn '+ordered().map(x=>AR(x).name).join(' · '):''))}else{if(S.sel.length>=3){rmHint('Tối đa 3 mùi để bài hương thanh tao · chạm lại một lọ đang sáng để bỏ bớt');S.info=id;render();return}S.sel.push(id);rmHint('✨ Đã chọn '+AR(id).name+' ('+S.sel.length+'/3)'+(S.sel.length<3?' · chạm thêm lọ khác hoặc chọn cách xông bên dưới':' · chọn cách xông bên dưới'))}S.mood=null;S.info=id;strike(660+AR(id).tier*-110,1.4,.03,[[1,1],[2,.25]]);render()}
     let glowT=0;st.tick.push(t=>{
       {const br0=S.breathPhase||0;WIN.on+=((ACT&&ACT.k==='tho'?1:0)-WIN.on)*.02;for(const m of winMist){const u=((t*.13+m.userData.k/12)%1);m.position.set(Math.sin(t*.5+m.userData.k)*.12*u,.7+u*1.3*(1+br0*.3),Math.cos(t*.4+m.userData.k)*.1*u);m.scale.setScalar(1+u*2.6);m.material.opacity=.2*WIN.on*(1-u)*(1-u);m.material.color.lerp(WIN.c,.05)}
         const melt=ACT&&ACT.k==='soap'&&ACT.melt>0&&!ACT.poured;for(const m of SP.steam){const u=((t*.25+m.userData.k/8)%1);m.position.set(Math.sin(t+m.userData.k)*.05*u,.2+u*.5,-.55+Math.cos(t*.8+m.userData.k)*.04*u);m.scale.setScalar(1+u*2);m.material.opacity=melt?.18*(1-u):0}
@@ -467,7 +467,7 @@
       if(ACT&&ACT.k==='tram'){TRAM.lit=0;TRAM.sk.visible=TRAM.tip.visible=false}
       if(ACT&&ACT.k==='bk'){if(ACT.bottle)BK.g.remove(ACT.bottle);BK.left=ACT.boil||0;BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)})}
       if(ACT&&ACT.k==='soap'&&!ACT.done)soapReset();
-      ACT=null;st.camOv=false;camK=null;if(!quiet){rmHint('Nhà Hương · chạm đồ vật hay bấm chữ i để chọn hoạt động');render()}}
+      ACT=null;st.camOv=false;camK=null;if(!quiet){rmHint('Nhà Hương · chạm đồ vật hay bấm ✦ Hoạt động để chọn việc');render()}}
     const sitFree=()=>{if(seatsH.mine()>=0)return true;const occ=seatsH.occ();for(let k=0;k<HSEATS.length;k++)if(!occ[k]&&seatsH.tap(k))return true;rmHint('Sáu bồ đoàn đều có người ngồi · bạn đứng thở cùng hương cũng được');return false};
     /* Ngồi thở cùng hương: không phải chọn gì; bài hương theo AnSense (nếu đã làm) hoặc theo giờ trong ngày */
     function autoMood(){let stt=null;try{stt=((JSON.parse(localStorage.getItem('anyen-ansense-v1')||'{}')||{}).result||{}).state}catch(e){}
@@ -562,7 +562,7 @@
     const turns=roomTurns(share,{watch:watchView,own:()=>{S=OWN;pip.visible=S.step==='drip';drawPinch(S.method==='burn'?S.drops:[]);goView('home')},render:()=>render(),resend:()=>turns.share(snapA()),talk:()=>arTalk(S.step)});
     window.__huong={bpos:id=>{const v=new THREE.Vector3();bottleG[id].getWorldPosition(v);return [v.x,v.y,v.z]},bxy:id=>{const v=new THREE.Vector3();bottleG[id||AROMAS[0].id].getWorldPosition(v);v.y+=.2;v.project(st.cam);const rc=rmCanvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},ids:()=>AROMAS.map(a=>a.id),S:()=>({step:S.step,sel:S.sel.slice(),pick:!document.querySelector('.rm-pick').hidden,hint:document.querySelector('#roomHint').className+':'+document.querySelector('#roomHint').textContent}),go:k=>{const it=ITEMS.find(x=>x[0]===k);if(it)it[4]()},soap:w=>soapTap(w),pick:i=>{if(ACT&&ACT.k==='soap'){const b=document.querySelector('.rm-ask [data-rc="'+i+'"]');if(b)b.click()}},bk:()=>bkTap(),tram:()=>tramLight(),act:()=>ACT&&{...ACT}};/* chụp thử */
     const chooser=roomChoose(st,'xong_huong_2','Hôm nay, bạn muốn làm gì trong Nhà Hương?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Hương · chạm tủ, lư trầm, nồi bồ kết hay bàn xà phòng · bấm chữ i để xem cách chơi'));
-    if(!chooser)setTimeout(()=>{if(st.run&&!ACT&&S.step==='hub')rmHint('Nhà Hương · Haromy · bấm chữ i để chọn hoạt động')},2600);
+    if(!chooser)setTimeout(()=>{if(st.run&&!ACT&&S.step==='hub')rmHint('Nhà Hương · Haromy · bấm ✦ Hoạt động để chọn việc')},2600);
     render()}
   // ---- Pha trà 6 bước dùng chung (Nhà Vị; sau này Tư Gia, nhà chính Đảo Yên). Ngoài phiên: mỗi người tự pha như cũ.
   // Trong phiên: người dẫn (Healer) bấm từng bước, cả phòng cùng thấy ấm, khói, chén; người dẫn gửi lời dẫn vào khung chat bằng một chạm;
@@ -860,7 +860,7 @@
     rmPanel.onclick=e=>{const q=e.target.closest('[data-qt]');if(q){tea.click(q.dataset.qt);return}const b=e.target.closest('[data-hx]');if(!b)return;const k=b.dataset.hx;if(k==='stop'){stopAct();return}if(k==='keep'){keepBag();return}const it=ITEMS.find(x=>x[0]===k);if(it)it[4]()};
     window.__vi={go:k=>{const it=ITEMS.find(x=>x[0]===k);if(it)it[4]()},no:()=>noTap(),mc:()=>mcTap(),uop:()=>uopTap(),pick:i=>{const b=document.querySelector('.rm-ask [data-rc="'+i+'"]');if(b)b.click()},act:()=>ACT&&{...ACT},skip:ms=>{if(ACT&&ACT.k==='no'&&ACT.t1)ACT.t1-=ms}};
     const chooser=roomChoose(st,'quan_tra_2','Hôm nay, bạn muốn làm gì trong Nhà Vị?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Vị · chạm bàn trà, tủ hũ trà, ấm thủy tinh, bát matcha hay nong trà · bấm chữ i để xem cách chơi'));
-    if(!chooser)setTimeout(()=>{if(st.run&&!ACT)rmHint('Nhà Vị · Ngũ Thiên Trà · bấm chữ i để chọn hoạt động')},2600);
+    if(!chooser)setTimeout(()=>{if(st.run&&!ACT)rmHint('Nhà Vị · Ngũ Thiên Trà · bấm ✦ Hoạt động để chọn việc')},2600);
     render();
     st.cleanup=()=>{for(const id of T)clearTimeout(id);if(askBox)askBox.remove();sh.off();seatsH.dispose();if(st.cleanupChoose)st.cleanupChoose()}}
   // 3.41: Tư Gia bên trong theo ảnh phối cảnh: sàn gỗ, thảm, bàn trà tròn thấp có ấm 6 chén, 6 bồ đoàn ngồi được (khớp 6 người: chủ nhà + 5 bạn), kệ ô gỗ có đèn,
@@ -927,6 +927,7 @@
     /* 28/11: chạm ấm trà để pha từng bước, chạm chén để nâng chén */rHit(st,TX,.5,TZ,.4,.4,.4,()=>tea.tap('pot'));{const CUPS=cups;for(const c of CUPS){const q=c.g.position;rHit(st,q.x,q.y+.08,q.z,.24,.24,.24,()=>tea.tap('cup'))}}
     rmPanel.onclick=e=>{const q=e.target.closest('[data-qt]');if(q){tea.click(q.dataset.qt);return}const b=e.target.closest('[data-hs]');if(!b)return;if(b.dataset.hs==='sit'){const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🍵 Ngồi bên bàn trà · bấm Đứng lên hoặc đi để rời chỗ');else rmHint('Bàn trà đã kín chỗ');return}apply(b.dataset.hs)};apply(sty);
     rmHint('🏡 Tư Gia · chạm sàn để đi, chạm bồ đoàn để ngồi bên bàn trà · 🚪 Ra cửa để ra hiên');
+    st.acts={items:[{icon:'🍵',t:'Ngồi bên bàn trà',s:'Một bồ đoàn quanh bàn trà tròn',go:()=>{const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🍵 Ngồi bên bàn trà · bấm Đứng lên hoặc đi để rời chỗ');else if(k==null)rmHint('Bàn trà đã kín chỗ')}},{icon:'🫖',t:'Pha trà, mời trà',s:'Trong buổi hẹn, Chủ nhà chạm ấm để pha, khách chạm chén để nâng chén',go:()=>tea.tap('pot')}]};
     st.cleanup=()=>{for(const t of texs)t.dispose();sh.off();seatsH.dispose()}}
   function roomTinhThat(st){rmHint('Nhuộm vải, chọn số điều, rồi khâu từng mảnh · Chạm mảnh đã khâu để đổi màu');st.target.set(0,1.2,0);st.dist=3.6;st.pitch=.08;
     const fr=new THREE.Group();fr.position.set(0,0,-.6);st.sc.add(fr);const wood=mat('#5b3d2a');for(const x of [-1.5,1.5]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,2.3,.1),wood);l.position.set(x,1.15,0);fr.add(l)}for(const y of [.45,2.05]){const b=new THREE.Mesh(new THREE.BoxGeometry(3.1,.09,.09),wood);b.position.set(0,y,0);fr.add(b)}
@@ -990,7 +991,8 @@
     layout();strip.material.color.set(kat.color);st.onKho=drawKho;rTap(st,shelf,()=>{if(kv.on)openArchive('robes');else kvSet(true)});
     /* 28/11: gấp y bằng chạm khay trên bàn nhỏ, khâu bằng chạm khung may */
     const foldY=()=>{if(sewn<pieces.length){rmHint('🪡 Khâu đủ '+pieces.length+' mảnh rồi mới gấp y · còn '+(pieces.length-sewn)+' mảnh');return}doFold()};
-    rHit(st,2.7,.75,1.3,1.05,.45,.65,foldY);rTap(st,fr,()=>{if(kv.on){kvSet(false);return}sewNext()})}
+    rHit(st,2.7,.75,1.3,1.05,.45,.65,foldY);rTap(st,fr,()=>{if(kv.on){kvSet(false);return}sewNext()});
+    st.acts={items:[{icon:'🪡',t:'May y',s:'Nhuộm vải, chọn số điều, khâu từng mảnh trên khung',go:()=>{if(kv.on)kvSet(false);sewNext()}},{icon:'🙏',t:'Gấp y, rước y lên đồi',s:'Khâu đủ mảnh thì chạm khay trên bàn nhỏ để gấp y, đội lên đầu và dâng trước tượng Phật',go:foldY},{icon:'🗄',t:'Xem kho y',s:'Những tấm y mọi người đã dâng',go:()=>openArchive('robes')}]}}
   function roomXuongGom(st){st.target.set(0,.85,0);st.dist=3.5;st.pitch=.16;
     if(gom.phase==='fire'||gom.phase==='spray'){rmHint('🔥 Gốm của bạn đang nung ngoài bãi bên hông nhà');rmPanel.innerHTML='<p>Gốm của bạn đang nằm trong lửa ở bãi nung bên hông nhà. Ra bãi nung để chờ lửa tàn và phun nước tạo màu.</p>';return}
     if(gom.phase==='carry'){setGomCarry(false);refreshGomPill();gom.phase='room';gom.step='xong'}
@@ -1106,7 +1108,8 @@
     rmPanel.onclick=e=>{if(turns.click(e)||turns.watching())return;const sh=e.target.closest('[data-gs]');if(sh){gom.shape=+sh.dataset.gs;render();return}const tl=e.target.closest('[data-gt]');if(tl){gom.pattern=+tl.dataset.gt;render();return}
       const a=e.target.closest('[data-gm]')?.dataset.gm;if(a==='kho'){openArchive('pots');return}act(a)};
     {const hit=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1.3,12),new THREE.MeshBasicMaterial({visible:false})),0,.65,0);
-      rTap(st,hit,()=>{const s=gom.step;act({nhao:'knead',cat:'sand',dang:'start',nan:'round',chuot:gom.polish?'polish1':'polish0',hoavan:'carve',phoi:dryT?null:'dry',xong:'carry'}[s])})}
+      rTap(st,hit,()=>{const s=gom.step;act({nhao:'knead',cat:'sand',dang:'start',nan:'round',chuot:gom.polish?'polish1':'polish0',hoavan:'carve',phoi:dryT?null:'dry',xong:'carry'}[s])});
+      st.acts={items:[{icon:'🏺',t:'Nặn gốm Chăm',s:'Nặn tay, đi lùi quanh đôn, chuốt, khắc hoa văn rồi phơi',go:rGo(st,hit)},{icon:'🔥',t:'Nung gốm ngoài bãi',s:'Gốm phơi khô thì mang ra bãi nung bên hông nhà'},{icon:'🗄',t:'Xem kệ gốm',s:'Gốm Bàu Trúc và gốm mọi người đã nung',go:()=>openArchive('pots')}]}}
     function act(a){if(!a)return;if(turns.watching()){rmHint('👀 Đang xem '+turns.who(turns.turn())+' làm · chờ tới lượt mình nhé');return}if(anim)return;
       if(a==='knead'){gom.kneads++;strike(82,.6,.1,[[1,1],[1.6,.3]]);anim={kind:'knead',t0:performance.now(),dur:600};if(gom.kneads>=5)gom.step='cat';render()}
       else if(a==='sand'){sand.visible=true;strike(2400,.4,.012,[[1,1]]);gom.step='dang';render()}
@@ -1385,6 +1388,7 @@
     rTap(st,cards,()=>{if(preWash())return;S.tab='cards';goView('cards');drawCard();render()});
     {const bt=()=>{if(preWash())return;if(S.tab==='bowl'&&relNow())return;S.tab='bowl';goView('bowl');render()};rTap(st,bowl,bt);rTap(st,water,bt)}
     rTap(st,bell,()=>{if(!S.entered)return;bellSound();if(inSession()&&S.healer)send({k:'bell'})});
+    st.acts={items:[{icon:'💧',t:'Gột bụi đường',s:'Rửa tay ở bồn đá cạnh cửa, tùy ý',go:()=>{if(S.entered||S.washed)rmHint('💧 Tay đã sạch bụi đường');else preWash()}},{icon:'🕯️',t:'Thở cùng Đèn Thở',s:'Thở theo nhịp sáng của Đèn Thở ở tâm phòng',go:rGo(st,lamp)},{icon:'🌙',t:'Khoảng Lặng 18 phút',s:'Ngồi lặng trước cửa vòm Trăng',go:()=>{if(preWash())return;S.tab='silence';goView(S.healer&&inSession()?'seatH':'seat');render()}},{icon:'🚶',t:'Thiền hành',s:'Đi chậm quanh vòng đá',go:rGo(st,stones)},{icon:'📿',t:'Lần chuỗi 108 hạt',s:'Bảng hạt ở tường trái',go:rGo(st,board)},{icon:'💧',t:'Bát Buông Bỏ',s:'Viết điều muốn buông, chữ tan vào nước',go:rGo(st,bowl)},{icon:'🃏',t:'Rút một lá thẻ',s:'Kệ thẻ ở tường phải',go:rGo(st,cards)},{icon:'🖌',t:'Vẽ vòng Enso',s:'Thở ra và vẽ một nét trên giấy dó',go:rGo(st,paper)},{icon:'🪷',t:'Thả đèn hoa đăng',s:'Thả đèn ra Hồ Niệm ngoài cửa vòm Trăng',go:rGo(st,lakeW)}]};
     seats.forEach(s=>rTap(st,s,()=>tapSeat(s.userData.k)));
     const spaceKey=e=>{if(e.code!=='Space'||!S.entered||S.tab!=='beads')return false;const t=e.target;return !(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))};
     on(document,'keydown',e=>{if(!spaceKey(e))return;e.preventDefault();if(!e.repeat)bead()});on(document,'keyup',e=>{if(spaceKey(e))e.preventDefault()});/* nút đang được chọn không nhận thêm một lần bấm */
@@ -1769,6 +1773,7 @@
     rTap(st,gallery,()=>{S.tab='tea';S.sub='gallery';goView('gallery');const h=hitOf(gallery);if(h&&h.uv){const px=h.uv.x*512,py=(1-h.uv.y)*512,col=Math.max(0,Math.min(2,Math.floor((px-16)/162))),row=Math.max(0,Math.min(2,Math.floor((py-36)/158)));S.galSel=row*3+col}if(GAL.state!=='ready')loadGallery();render()});
     rTap(st,wishWall,()=>{if(S.sub==='wall'&&S.tab==='tea'){const inp=rmPanel.querySelector('form[data-vh="wall"] input');if(inp&&inp.value.trim()){inp.form.requestSubmit();return}}S.tab='tea';S.sub='wall';goView('wall');render()});
     rTap(st,counter,()=>{S.tab='tea';S.sub='tea';goView('tea');render()});rTap(st,pot,()=>pourTea());
+    st.acts={items:[{icon:'🎭',t:'Xem sân khấu',s:'Tiết mục người dẫn mở, cả phòng cùng xem',go:()=>{S.tab='stage';S.scrStage=true;S.ask=!S.show;goView('stage');render();stageHint()}},{icon:'❓',t:'Đố vui, hái lộc',s:'Cùng nhau trả lời câu đố trên màn chiếu',go:()=>{S.tab='quiz';S.scrStage=false;goView('stage');render()}},{icon:'🎶',t:'Gõ nhạc cụ cùng nhau',s:'Chạm một bàn nhạc cụ để ngồi, chạm bàn của mình để gõ nhịp'},{icon:'🏮',t:'Thả đèn hoa',s:'Viết một lời chúc ngắn rồi thả đèn lên vòm mái',go:()=>{S.tab='lantern';render();rmHint('🏮 Gõ một lời chúc ngắn trong bảng rồi chạm đèn hoa trên bàn để thả')}},{icon:'🍵',t:'Rót trà ở Quầy Đông',s:'Một chén trà ấm',go:rGo(st,counter)},{icon:'📜',t:'Treo lời chúc',s:'Lên Tường Đông',go:rGo(st,wishWall)},{icon:'🖼',t:'Xem Tường Tây',s:'Ảnh và tranh của mọi người',go:()=>{S.tab='tea';S.sub='gallery';goView('gallery');if(GAL.state!=='ready')loadGallery();render()}},{icon:'🎁',t:'Tặng quà',s:'Một món trong Túi An Yên cho người cùng phòng',go:()=>{S.tab='tea';S.sub='tea';render();document.body.classList.add('zen-sheet-bag');rmHint('🎁 Chọn một vật phẩm trong Túi An Yên rồi chọn người nhận đang cùng phòng')}}]};
     /* 01/12 (người dùng dặn): đang có tiết mục thì thanh cổ vũ luôn nằm dưới màn hình, chạm là gửi cổ vũ, không phải mở nút i; bảng chọn khác hiện thì thanh nhường chỗ */
     const cheerBar=document.createElement('div');cheerBar.className='rm-pick vh-cheer';cheerBar.hidden=true;cheerBar.setAttribute('role','group');cheerBar.setAttribute('aria-label','Cổ vũ');
     cheerBar.innerHTML='<div class="rp-row">'+CHEER.map(([i,l],k)=>'<button type="button" data-e="'+k+'">'+i+' '+l+'</button>').join('')+'</div>';
@@ -1861,12 +1866,14 @@
   }
   /* 01/12 (chị dặn): vừa vào nhà, hiện một bảng nhỏ để chọn hoạt động. Mỗi nhà chỉ hiện một lần trên mỗi máy (localStorage yenRoomChoose),
      sau đó chỉ còn lời nhắc ở trên; muốn xem lại cách chơi thì bấm chữ i cạnh tên nhà. Dùng chung được cho các nhà khác: roomChoose(st,id,câu hỏi,[{icon,t,s,go}]). */
-  function roomChoose(st,id,q,items,after){const K='yenRoomChoose';let seen={};try{seen=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+  /* 05/12: rGo(st,vật) chạy đúng việc như khi chạm vào vật đó (dùng cho danh sách ✦ Hoạt động) */
+  const rGo=(st,o)=>()=>{const p=st.picks.find(x=>x.obj===o);if(p)p.fn()};
+  function roomChoose(st,id,q,items,after){st.acts={items};/* 05/12: nút ✦ Hoạt động góc trên bên phải mở lại danh sách này bất cứ lúc nào */const K='yenRoomChoose';let seen={};try{seen=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
     roomChoose.mem=roomChoose.mem||{};if(seen[id]||roomChoose.mem[id])return null;
     const stage=document.querySelector('#roomBox .rm-stage');if(!stage)return null;
     const box=document.createElement('div');box.className='rm-choose';box.setAttribute('role','dialog');box.setAttribute('aria-label',q);
     const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    box.innerHTML='<b>'+esc(q)+'</b><div class="rc-list">'+items.map((it,i)=>'<button type="button" data-rc="'+i+'"><span class="rc-ic">'+it.icon+'</span><span class="rc-tx"><em>'+esc(it.t)+'</em>'+(it.s?'<small>'+esc(it.s)+'</small>':'')+'</span></button>').join('')+'</div><button type="button" class="rc-skip" data-rc="-1">Để mình tự đi dạo</button><p class="rc-note">Muốn xem lại cách chơi thì bấm chữ <i>i</i> cạnh tên nhà</p>';
+    box.innerHTML='<b>'+esc(q)+'</b><div class="rc-list">'+items.map((it,i)=>'<button type="button" data-rc="'+i+'"><span class="rc-ic">'+it.icon+'</span><span class="rc-tx"><em>'+esc(it.t)+'</em>'+(it.s?'<small>'+esc(it.s)+'</small>':'')+'</span></button>').join('')+'</div><button type="button" class="rc-skip" data-rc="-1">Để mình tự đi dạo</button><p class="rc-note">Muốn chọn lại thì bấm ✦ Hoạt động ở góc trên bên phải</p>';
     const close=()=>{if(!box.isConnected)return;box.remove();roomChoose.mem[id]=1;seen[id]=1;try{localStorage.setItem(K,JSON.stringify(seen))}catch(e){}};
     box.addEventListener('pointerdown',e=>e.stopPropagation());
     box.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rc]');if(!b)return;e.stopPropagation();const i=+b.dataset.rc;close();if(i>=0&&items[i])items[i].go();else if(after)after()});
@@ -2354,6 +2361,7 @@
     const seatsH=roomSeats(st,sh,SEATS,{walkers:true,hint:rmHint});rmPanel.innerHTML='<div id="teaBox"></div>';TH.el=rmPanel.querySelector('#teaBox');tea=roomTea(sh,seatsH,TH);tea.render();
     /* 28/11: chạm ấm trà để pha từng bước, chạm chén để nâng chén */{const q=pot.position;rHit(st,q.x,q.y+.1,q.z,.4,.4,.4,()=>tea.tap('pot'))}{const CUPS=cups;for(const c of CUPS){const q=c.g.position;rHit(st,q.x,q.y+.08,q.z,.24,.24,.24,()=>tea.tap('cup'))}}
     rmPanel.onclick=e=>{const q=e.target.closest('[data-qt]');if(q)tea.click(q.dataset.qt)};
+    {const sitIn=(a,b,t)=>()=>{const O=seatsH.occ();for(let k=a;k<b;k++)if(!O[k]&&seatsH.tap(k)){rmHint(t);return}rmHint('Chỗ ngồi đã kín')};st.acts={items:[{icon:'🛋',t:'Ngồi nghỉ trên sofa',s:'Nhìn ra hiên và biển',go:sitIn(0,8,'🛋 Ngồi nghỉ trên sofa · bấm Đứng lên hoặc đi để rời ghế')},{icon:'🪑',t:'Ngồi bên bàn ăn gỗ',s:'Ngắm bình hoa thiên điểu',go:sitIn(8,SEATS.length,'🪑 Ngồi bên bàn ăn gỗ · ngắm bình hoa thiên điểu')},{icon:'🫖',t:'Pha trà, mời trà',s:'Trong buổi hẹn, Chủ nhà chạm ấm trên bàn ăn để pha, khách chạm chén để nâng chén',go:()=>tea.tap('pot')},{icon:'🎒',t:'Ngắm kệ đồ',s:'Những món trong Túi An Yên của bạn bày trên kệ'}]}}
     st.cleanup=()=>{for(const t of texs)t.dispose();sh.off();seatsH.dispose()}}
   // Nhà Thiền trên Đảo Yên (bên trong): sàn gỗ, vách giấy dó khung gỗ, bàn thờ Phật ngồi thiền, 6 bồ đoàn, chuông lớn; Thỉnh chuông và Nghi thức chỉ có ở đây.
   function roomDaoThien(st){
@@ -2450,6 +2458,7 @@
     const rit=k=>{const r=RIT[k];if(r){r[2]();rmHint('🙏 '+r[1]);playChime&&playChime()}};
     rHit(st,0,.78,AZ+.42,.35,.35,.3,()=>rit('incense'));for(const sx of [-1,1]){rHit(st,sx*.95,.75,AZ+.28,.45,.5,.25,()=>rit('candle'));rHit(st,sx*1.2,.85,AZ-.32,.3,.5,.3,()=>rit('vase'))}rHit(st,0,.25,AZ+.95,.7,.5,.5,()=>rit('flower'));
     function render(){rmPanel.innerHTML='<p>🧘 <b>Nhà Thiền Đảo Yên</b> · ngồi trên bồ đoàn, thỉnh một tiếng chuông, dâng hương hoa trước bàn thờ.</p><ul class="rm-guide"><li>Chạm bồ đoàn để ngồi thiền</li><li>Chạm chuông lớn bên trái bàn thờ để thỉnh chuông</li><li>Chạm lư hương, cây đèn, bình hoa trên bàn thờ để dâng hương, đèn, hoa; chạm trước bàn thờ để dâng hoa sen</li></ul>'}
+    {const sitC=()=>{const W=st.walk,c=cush[1];if(!W||!W.goSeat||!c)return;W.goSeat({x:c[0],z:c[1],a:Math.PI,y:.24,ax:c[0],az:c[1]+.8});rmHint('🧘 Ngồi thiền trên bồ đoàn · bấm Đứng lên hoặc đi để rời chỗ')};st.acts={items:[{icon:'🧘',t:'Ngồi thiền',s:'Trên bồ đoàn trước bàn thờ',go:sitC},{icon:'🥣',t:'Thỉnh chuông',s:'Thở vào, thở ra theo tiếng chuông ngân',go:rGo(st,bell)},{icon:'🪔',t:'Dâng hương',s:'Lư hương trên bàn thờ',go:()=>rit('incense')},{icon:'🕯',t:'Dâng đèn',s:'Hai cây đèn hai bên',go:()=>rit('candle')},{icon:'💐',t:'Dâng hoa',s:'Hai bình hoa trên bàn thờ',go:()=>rit('vase')},{icon:'🪷',t:'Dâng hoa sen',s:'Trước bàn thờ',go:()=>rit('flower')}]}}
     render();rmPanel.onclick=null;
     rmHint('🧘 Nhà Thiền · chạm sàn để đi, chạm bồ đoàn để ngồi, chạm chuông để thỉnh · 🚪 Ra cửa để ra ngoài');
     st.cleanup=()=>{for(const t of texs)t.dispose()}}
