@@ -1880,7 +1880,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
-  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=876be445').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
+  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=808aa1bc').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
   window.anyenLoadRooms=loadRoomsModule;
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */
@@ -2153,7 +2153,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       for(let k=0;k<n;k++){const a=k*2.4,hgt=.9+(k%4)*.22,stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,hgt,5),M('#5d7a44'));stem.position.set(Math.cos(a)*.08,.48+hgt/2,Math.sin(a)*.08);stem.rotation.set(Math.sin(a)*.25,0,Math.cos(a)*.25);g.add(stem);
         const leaf=new THREE.Mesh(new THREE.CircleGeometry(.22,14),k%2?leafMat:leafMat2);leaf.scale.set(.75,1.25,1);leaf.position.set(Math.cos(a)*(.12+hgt*.25),.48+hgt+.05,Math.sin(a)*(.12+hgt*.25));leaf.rotation.set(-1.1+(k%3)*.25,a,0);g.add(leaf)}
       st.tick.push(t=>{g.rotation.y=Math.sin(t*.3+x)*.03});return g};
-    plant(-4.95,4.4,1.15,11);plant(4.95,4.4,1.0,9);plant(-2.75,-4.75,.9,8);plant(2.75,-4.75,.9,8);plant(1.15,-4.95,.42,6).position.y=1.0;
+    plant(4.95,4.4,1.0,9);plant(-2.75,-4.75,.9,8);plant(2.75,-4.75,.9,8);plant(1.15,-4.95,.42,6).position.y=1.0;
     for(const side of [-1,1])for(let k=0;k<7;k++){const lf=new THREE.Mesh(new THREE.CircleGeometry(.07,8),k%2?leafMat:leafMat2);lf.scale.set(.8,1.1,1);lf.position.set(side*5.25,2.38-k*.15-(k%2)*.04,-3.0+k*.55);lf.rotation.y=side*Math.PI/2;W.add(lf)}
     // vòng hoa khô treo tường cạnh cửa sổ
     {const wr=new THREE.Group();wr.position.set(-2.75,2.45,-4.98);W.add(wr);wr.add(new THREE.Mesh(new THREE.TorusGeometry(.28,.025,6,28),M('#b08a5a')));const cs=['#c9a1b8','#e8d9b0','#a8b88e','#d7b58a','#b7a0c9'];for(let k=0;k<16;k++){const a=k/16*Math.PI*2,f=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),M(cs[k%5]));f.position.set(Math.cos(a)*.28,Math.sin(a)*.28,.02);wr.add(f)}}
