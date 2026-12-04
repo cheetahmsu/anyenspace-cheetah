@@ -1880,7 +1880,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
-  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=c7b14716').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
+  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=79ec3971').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
   window.anyenLoadRooms=loadRoomsModule;
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */
@@ -1961,7 +1961,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     dao_yen_thien:{hw:3.55,hd:3.2,cx:0,cz:0,start:[0,.3],cap:2.9,chw:3.7,chd:3.35,maxD:8.5,fov:70},
     dao_yen_nha:{hw:5.75,hd:3.75,cx:0,cz:0,start:[0,1.3],cap:3.0,chw:5.7,chd:3.7,maxD:9.5,fov:70},
     /* 27/11: Nhà Vị: camera cao và lệch phải để thấy bàn trà, không bị nhân vật che */
-    quan_tra:{hw:3.5,hd:3.1,cx:0,cz:0,start:[.9,1.7],cap:3.4,chw:3.7,chd:3.25,maxD:11,fov:66,teaCam:{look:[0,.36,-.1],back:1.9,side:1.3,h:2.9}},
+    /* 04/12: Nhà Vị lòng 10,6 × 10,6 m */quan_tra:{hw:4.9,hd:4.9,cx:0,cz:0,start:[0,3.6],cap:4.0,chw:5.1,chd:5.1,maxD:12,fov:66,teaCam:{look:[0,.36,-.1],back:1.9,side:1.3,h:2.9}},
     /* 01/12: Nhà Sắc trong lòng 10,6 × 10,6 m, khớp nhà kính 11 × 11 m bên ngoài */
     /* 02/12: Nhà Hương lòng 11,6 × 10,2 m */xong_huong:{hw:5.3,hd:4.7,cx:0,cz:0,start:[0,2.9],cap:4.0,chw:5.6,chd:4.95,maxD:12,fov:66},
     nha_hoa_lan:{hw:5.2,hd:5.2,cx:0,cz:0,start:[0,3.3],cap:4.0,chw:5.2,chd:5.2,maxD:12,fov:66},
@@ -2166,7 +2166,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   }
   // ---------------------------------------------------------------- Quán trà
   const TEA_WORDS=['Uống trà là uống cái tĩnh lặng của lá.','Chén trà ấm nhất là chén trà được mời bằng cả tấm lòng.','Hãy uống trà chậm rãi, như thể trái đất đang xoay quanh chén trà của bạn.','Nước sôi rồi lặng, trà mới thơm. Lòng lặng rồi, lời mới hiền.','Một chén trà, một người bạn, đủ cho một buổi chiều an.','Rót trà cho người khác trước, lòng mình cũng ấm theo.'];
-  const ROOM_BUILDERS={nha_hoa_lan:['#dfe7dc','#cdbf9f',st=>roomNhaSac(st),{glassRoof:true,w:10.6,d:10.6,h:4.4}],chuong_gio:['#3f3424','#6b5238',st=>roomChuongGio(st),{bare:true}],xong_huong:['#4a3a2c','#5e4a36',st=>roomXongHuong(st),{w:11.6,d:10.2,h:4}],quan_tra:['#3a3026','#6b5238',st=>roomQuanTra(st)],xuong_gom:['#c9a57a','#7a5636',st=>roomXuongGom(st)],nha_niem:['#4A3C2E','#5a452f',st=>roomNhaNiem(st),{bare:true,solo:true}],van_hoa:['#42362A','#4a3826',st=>roomNhaVanHoa(st),{bare:true,venue:'nha_van_hoa'}]};
+  const ROOM_BUILDERS={nha_hoa_lan:['#dfe7dc','#cdbf9f',st=>roomNhaSac(st),{glassRoof:true,w:10.6,d:10.6,h:4.4}],chuong_gio:['#3f3424','#6b5238',st=>roomChuongGio(st),{bare:true}],xong_huong:['#4a3a2c','#5e4a36',st=>roomXongHuong(st),{w:11.6,d:10.2,h:4}],quan_tra:['#3a3026','#6b5238',st=>roomQuanTra(st),{w:10.6,d:10.6,h:4.2}],xuong_gom:['#c9a57a','#7a5636',st=>roomXuongGom(st)],nha_niem:['#4A3C2E','#5a452f',st=>roomNhaNiem(st),{bare:true,solo:true}],van_hoa:['#42362A','#4a3826',st=>roomNhaVanHoa(st),{bare:true,venue:'nha_van_hoa'}]};
   function openRoom(h){const b=ROOM_BUILDERS[h.id];if(!b||roomOpen||bayMode)return Promise.resolve();
     if(!roomsReady){if(openRoom.waiting)return openRoom.waiting;const hint=document.getElementById('zenHint');if(hint)hint.textContent='Đang mở '+(h.name||'phòng')+'…';
       return openRoom.waiting=loadRoomsModule().then(()=>{openRoom.waiting=null;return openRoom(h)}).catch(()=>{openRoom.waiting=null;if(hint)hint.textContent='Chưa tải được phòng, kiểm tra mạng rồi thử lại nhé'})}

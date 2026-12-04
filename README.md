@@ -130,6 +130,19 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **🗺 Bản đồ** (nút bên phải hoặc Menu → Bản đồ & điểm đến): chạm bản đồ để đi bộ tới, chạm vào một nhà để đi tới trước cửa; chỗ đến luôn tránh khách khác (đến ngay mà chỗ đã có người thì đứng sang ô trống bên cạnh, cách 1,3 m); khi đi bộ, nhân vật vòng qua khách đang đứng trên đường, lối hẹp như cầu thì lách qua sát bên; 14 điểm đến nhanh, mỗi điểm có 🚶 Đi bộ và ✨ Đến ngay.
 - Cao độ địa hình nằm trong `terrainHeight()`; dữ liệu bố cục ghi trong `data/world-pine_forest.json` (`nature` kind `pine_forest`, `buildings`, `props`).
 
+## Nhà Vị · bố cục mới và 5 hoạt động (04/12)
+
+Lòng nhà 10,6 × 10,6 m (`ROOM_BUILDERS.quan_tra` có `w,d,h`; `ROOM_WALK.quan_tra` nới theo). Bàn trà sáu bồ đoàn giữ ở giữa nhà (pha trà sáu bước, phiên Healer dùng `roomTea` như cũ, camera `teaCam` giữ nguyên). Vách sau: tủ hũ trà sáu hũ có nhãn, bảng "Ngũ Thiên Trà". Vách trái: bàn ngắm lá trà nở (ấm thủy tinh, ấm đun). Vách phải: bàn matcha (bát, chổi tre, ca sữa). Góc trước trái: chậu sen và nong ướp trà. Góc trước phải: kệ túi trà mình đã ướp (lưu ở `localStorage.yenViTeaBags`, tối đa 9).
+
+Bảng chọn hoạt động (`roomChoose` khóa `quan_tra_2`):
+1. **Pha trà sáu bước**: tự ngồi vào bồ đoàn trống, bấm từng bước ở bảng như cũ.
+2. **Chọn trà theo lòng mình**: năm tâm trạng, mỗi tâm trạng gợi một loại trà (Lục trà, Trà cúc, Trà mạn, Ô long, Bạch trà); hũ trà sáng lên, nước trong chén đổi màu theo trà rồi tự ngồi vào bàn pha.
+3. **Ướp trà hoa**: chọn trà (Lục trà, Ô long, Trà mạn, Bạch trà) và hoa (Sen, Nhài, Ngâu, Bưởi, Cúc); chạm nong rải bốn lớp trà và hoa xen kẽ, đậy ủ 9 giây, sàng bỏ xác hoa, ra túi trà. Túi màu của trà, mặt trước vẽ hoa đã ướp (mỗi hoa một dáng, `viDrawFlower`), ghi tên trà. Cất vào Túi An Yên với `kind:'teabag'` (data `{tea,flower,col}`), kệ đồ Đảo Yên vẽ bằng `viTeaBag`. Cần chạy `supabase_teabag.sql`.
+4. **Ngắm lá trà nở**: sáu loại, mỗi loại nở một kiểu trong khoảng 22 giây: Lục trà búp xoăn duỗi thành lá, Ô long viên tròn bung hai lá, Bạch trà búp bạc dựng đứng lơ lửng, Trà mạn lá vụn xoáy rồi chìm, Trà cúc bông nở trên mặt nước, Búp trà hoa nở ra bông đỏ và chùm nhài.
+5. **Làm matcha**: rây bột, rót nước, đánh chữ M năm lần cho bọt mịn, chọn hình (trái tim, chiếc lá, bông sen) rồi rót sữa, hình hiện dần trên mặt bọt (canvas).
+
+Chụp thử: `window.__vi = {go(k), no(), mc(), uop(), pick(i), act(), skip(ms)}`.
+
 ## Nhà Hương · bố cục mới và 6 hoạt động (04/12)
 
 - Lòng nhà 11,6 × 10,2 m (`ROOM_BUILDERS.xong_huong` có `w/d`, `ROOM_WALK.xong_huong`), không còn bàn giữa nhà, giữa nhà để trống làm lối đi. Vách sau: cửa sổ lớn nhìn Hồ Hương, bệ gỗ có đèn xông chung, 6 bồ đoàn xếp cung quay ra cửa sổ. Tường trái tủ 18 thảo mộc, tường phải tủ 18 lọ tinh dầu (hạ thấp, đồ to hơn). Gần cửa bên phải: bàn xông hương (đèn xông tinh dầu và lư đất). Gần cửa bên trái: bàn xà phòng hoa khô. Góc trước trái: bếp kiềng nấu bồ kết. Góc sau trái: Góc Trầm. Góc sau phải: Kệ Lưu Hương.
