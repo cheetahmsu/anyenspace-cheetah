@@ -240,6 +240,15 @@
     if(!chooser)setTimeout(()=>{if(st.run&&!A)rmHint('Nhà Thanh · chạm chuông, chiêng hay chuông gió để nghe · bấm chữ i để chọn hoạt động')},2600);
     render();
     st.cleanup=()=>{stopAct(true);clearInterval(bellIv);for(const id of T)clearTimeout(id);if(askBox)askBox.remove();seatsH.dispose();sh.off();if(st.cleanupChoose)st.cleanupChoose()}}
+  /* 04/12: chai dầu gội bồ kết (Nhà Hương, kệ đồ Đảo Yên): thân chai màu tinh dầu, nhãn kem ghi "Dầu gội bồ kết thơm", nắp gỗ, nơ nhỏ ở cổ chai */
+  function shampooBottle(c){const g=new THREE.Group(),ok=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c8df8a';
+    const body=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.05,0],[.055,.012],[.055,.13],[.03,.165],[.018,.18],[.018,.2]].map(([x,y])=>new THREE.Vector2(x,y)),18),new THREE.MeshStandardMaterial({color:new THREE.Color(ok).lerp(new THREE.Color('#ffffff'),.15),roughness:.15,metalness:.05,transparent:true,opacity:.88}));g.add(body);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.04,12),new THREE.MeshStandardMaterial({color:'#8a6646',roughness:.6}));cap.position.y=.215;g.add(cap);
+    const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#f6efdf';x.fillRect(0,0,256,128);x.strokeStyle='#b48d64';x.lineWidth=4;x.strokeRect(8,8,240,112);x.fillStyle='#4a3a2c';x.textAlign='center';x.font='italic 600 30px Georgia,serif';x.fillText('Dầu gội',128,52);x.font='600 26px Georgia,serif';x.fillText('bồ kết thơm',128,92);
+    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const lab=new THREE.Mesh(new THREE.CylinderGeometry(.0565,.0565,.065,20,1,true,-Math.PI*.42,Math.PI*.84),new THREE.MeshStandardMaterial({map:tx,roughness:.8}));lab.position.y=.07;g.add(lab);
+    const rib=new THREE.MeshStandardMaterial({color:'#c0505a',roughness:.6});for(const s of [-1,1]){const l=new THREE.Mesh(new THREE.ConeGeometry(.014,.032,6),rib);l.rotation.z=s*Math.PI/2;l.position.set(s*.018,.17,.03);g.add(l)}
+    const knot=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),rib);knot.position.set(0,.17,.032);g.add(knot);const band=new THREE.Mesh(new THREE.TorusGeometry(.027,.004,6,18),rib);band.rotation.x=Math.PI/2;band.position.y=.168;g.add(band);
+    for(const s of [-1,1]){const t=new THREE.Mesh(new THREE.BoxGeometry(.006,.03,.003),rib);t.position.set(s*.007,.15,.033);t.rotation.z=s*.3;g.add(t)}return g}
   function roomXongHuong(st){
     const W=st.sc,amb=new THREE.PointLight('#ffcf8a',4,10,1.6);amb.position.set(0,2.4,-2.4);W.add(amb);
     /* 02/12 (đề xuất vẽ lại): lòng nhà 11,6 × 10,2 m khớp nhà 12,3 × 10,9 m; không còn bàn giữa nhà. Cửa sổ lớn ở vách sau, 6 bồ đoàn xếp cung quay ra cửa sổ;
@@ -314,7 +323,8 @@
       const sm=[];for(let k=0;k<10;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),new THREE.MeshBasicMaterial({color:'#efeae0',transparent:true,opacity:0,depthWrite:false}));m.userData.k=k;g.add(m);sm.push(m)}
       st.tick.push(t=>{for(const m of sm){const u=(t*.12+m.userData.k/10)%1;m.position.set(Math.sin(t*.9+u*5+m.userData.k)*.05*u,1.22+u*1.1,Math.cos(t*.7+m.userData.k)*.03*u);m.scale.set(.6+u*1.5,1.6+u*2,.6+u*1.5);m.material.opacity=.22*TRAM.lit*(1-u)*(1-u)}if(TRAM.sk&&TRAM.sk.visible){const u=Math.min(1,(performance.now()-TRAM.t0)/60000),h=.34*(1-u*.7);TRAM.sk.scale.y=h/.34;TRAM.sk.position.y=.885+h/2;TRAM.tip.position.y=.885+h;TRAM.tip.material.color.setHSL(.05,1,.55+Math.sin(t*3)*.08)}})}
     /* 04/12: bàn xà phòng hoa khô (sát tường trái, gần cửa): nồi đun cách thủy với phôi xà phòng, khuôn gỗ ba ô, bốn bát hoa khô */
-    const SOAP_F=[['Hoa hồng','#e07a92','#f6d4dc','hoa_hong'],['Oải hương','#9b84cf','#e4dcf2','oai_huong'],['Cúc vàng','#e8b93a','#f6ecc8','cam_ngot'],['Vỏ cam','#e88a3a','#f8e0c4','cam_ngot']];
+    /* 04/12: màu nền xà phòng; hoa ba cánh trên mặt bánh lấy màu của 1–3 tinh dầu đã chọn */const SOAP_F=[['Trắng ngà','#f4efe2'],['Hồng phấn','#f4d3da'],['Xanh bạc hà','#d3ece2'],['Tím oải hương','#e2dbf0'],['Vàng kem','#f5e9c4'],['Xanh rêu nhạt','#dfe6cf']];
+    const soapFlower=(oils,s)=>{const g=new THREE.Group(),cs=oils.map(id=>AR(id)?AR(id).c:'#e07a92'),pc=[0,1,2].map(i=>cs[i%cs.length]);for(let i=0;i<3;i++){const a=i*Math.PI*2/3+Math.PI/2,p=new THREE.Mesh(new THREE.SphereGeometry(.03,10,6),new THREE.MeshStandardMaterial({color:pc[i],roughness:.4}));p.scale.set(1.5,.32,.85);p.position.set(Math.cos(a)*.035,0,-Math.sin(a)*.035);p.rotation.y=a;g.add(p)}const c=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),new THREE.MeshStandardMaterial({color:'#f3d27a',roughness:.4}));c.position.y=.006;g.add(c);g.scale.setScalar(s||1);return g};
     const SP={};{const g=new THREE.Group();g.position.set(-BX,0,BZ);W.add(g);const top=new THREE.Mesh(new THREE.BoxGeometry(.85,.07,1.9),mat('#5a3d2a'));top.position.y=.85;g.add(top);
       const body=new THREE.Mesh(new THREE.BoxGeometry(.75,.6,1.8),mat('#6b4a32'));body.position.y=.45;g.add(body);const kick=new THREE.Mesh(new THREE.BoxGeometry(.7,.15,1.7),mat('#4e3a2a'));kick.position.y=.075;g.add(kick);
       const T=new THREE.Group();T.position.y=.885;T.scale.setScalar(1.25);g.add(T);SP.g=T;
@@ -325,7 +335,7 @@
       SP.cubes=[];for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.BoxGeometry(.075,.075,.075),mat('#f6f2e8'));c.position.set(Math.cos(k*2.1)*.06,.13,-.55+Math.sin(k*2.1)*.06);c.rotation.y=k;T.add(c);SP.cubes.push(c)}
       const mould=new THREE.Mesh(new THREE.BoxGeometry(.3,.06,.62),mat('#9a6c43'));mould.position.set(0,.03,.12);T.add(mould);SP.fill=[];
       for(let k=0;k<3;k++){const hole=new THREE.Mesh(new THREE.BoxGeometry(.22,.005,.16),mat('#5a3d2a'));hole.position.set(0,.062,-.07+k*.19);T.add(hole);const fl=new THREE.Mesh(new THREE.BoxGeometry(.21,.03,.15),mat('#f4efe2'));fl.position.set(0,.07,-.07+k*.19);fl.visible=false;T.add(fl);SP.fill.push(fl)}
-      SP.bowls=SOAP_F.map(([n,c],i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.075,.055,.05,14),mat('#efe6d4'));b.position.set(i%2?.11:-.11,.025,.53+(i>1?.18:0));T.add(b);for(let k=0;k<6;k++){const p=new THREE.Mesh(new THREE.SphereGeometry(.022,6,4),mat(c));p.scale.set(1.4,.4,1);p.position.set(b.position.x+Math.cos(k*1.7)*.035,.055,b.position.z+Math.sin(k*1.7)*.035);T.add(p)}return b});
+      SP.bowls=SOAP_F.slice(1,5).map(([n,c],i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.075,.055,.05,14),mat('#efe6d4'));b.position.set(i%2?.11:-.11,.025,.53+(i>1?.18:0));T.add(b);for(let k=0;k<6;k++){const p=new THREE.Mesh(new THREE.SphereGeometry(.022,6,4),mat(c));p.scale.set(1.4,.4,1);p.position.set(b.position.x+Math.cos(k*1.7)*.035,.055,b.position.z+Math.sin(k*1.7)*.035);T.add(p)}return b});
       SP.bar=new THREE.Group();SP.bar.position.set(0,.09,.12);SP.bar.visible=false;T.add(SP.bar);
       SP.steam=[];for(let k=0;k<8;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.userData.k=k;T.add(m);SP.steam.push(m)}
       rTap(st,pot,()=>soapTap('pot'));rHit(st,-BX,1.05,BZ-.55,.55,.45,.55,()=>soapTap('pot'));rTap(st,mould,()=>soapTap('mould'));rHit(st,-BX,1.0,BZ+.12,.5,.3,.75,()=>soapTap('mould'));rHit(st,-BX,.98,BZ+.7,.5,.25,.5,()=>soapTap('bowls'))}
@@ -393,12 +403,12 @@
       if(s==='mood'){h='<p><b>Hôm nay lòng và cơ thể bạn đang thế nào?</b> <button type="button" data-ar="hub">← Hoạt động khác</button></p><div class="rm-row" data-pick="🌿 Hôm nay lòng bạn đang thế nào?">'+AR_MOODS.map(m=>'<button data-mood="'+m.id+'">'+m.label+'</button>').join('')+'</div><p class="rm-note">Chọn một tâm trạng để được gợi ý, hoặc tự chạm vào bó thảo mộc, lọ tinh dầu trên hai tủ.</p>'}
       else if(s==='pick'){const ids=ordered(),hint=arBalanceHint(ids);h='<p>'+(S.mood?'Gợi ý cho <b>'+AR_MOODS.find(m=>m.id===S.mood).label+'</b>: ':'Chạm 1–3 mùi trên hai tủ: ')+(ids.length?chips(ids):'<i>chưa chọn</i>')+'</p>'
           +(S.info?card(S.info):'')+(hint?'<p class="rm-note">💡 '+hint+'</p>':'')
-          +(ids.length?'<p class="rm-note">Tỷ lệ: '+arRatio(ids).map(([id,d])=>AR(id).name+' '+d+' giọt').join(' + ')+' (hoặc '+(ids.length===1?2:3)+' nhúm thảo mộc)</p><div class="rm-row" data-pick="🌿 Xông bài hương bằng cách nào?"><button data-ar="drip">💧 Nhỏ tinh dầu</button><button data-ar="burn">🔥 Đốt thảo mộc khô</button></div><ul class="rm-guide"><li>💧 Đèn xông trên bàn bên phải, gần cửa</li><li>🔥 Lư đất ngay cạnh đèn xông</li></ul>':'')
+          +(ids.length?'<p class="rm-note">Tỷ lệ: '+arRatio(ids).map(([id,d])=>AR(id).name+' '+d+' giọt').join(' + ')+' (hoặc '+(ids.length===1?2:3)+' nhúm thảo mộc)</p>'+(S.fix==='lo'?'<div class="rm-row" data-pick="🫙 Đã chọn đủ mùi?"><button data-ar="drip">💧 Nhỏ tinh dầu vào đèn xông</button></div>':S.fix==='tui'?'<div class="rm-row" data-pick="👝 Đã chọn đủ thảo mộc?"><button data-ar="burn">🔥 Đặt thảo mộc lên than cho dậy mùi</button></div>':'<div class="rm-row" data-pick="🌿 Xông bài hương bằng cách nào?"><button data-ar="drip">💧 Nhỏ tinh dầu</button><button data-ar="burn">🔥 Đốt thảo mộc khô</button></div>')+'<ul class="rm-guide"><li>💧 Đèn xông trên bàn bên phải, gần cửa</li><li>🔥 Lư đất ngay cạnh đèn xông</li></ul>':'')
           +(ids.length?'':'<div class="rm-row">'+AR_MOODS.map(m=>'<button data-mood="'+m.id+'">'+m.label+'</button>').join('')+'</div>')}
       else if(s==='drip'){const plan=S.plan,n=S.done;h='<p>💧 Nhỏ tinh dầu vào bát nước ấm · '+n+'/'+plan.length+' giọt</p><p class="rm-note">'+plan.map((id,i)=>'<span style="opacity:'+(i<n?1:.45)+'">'+AR(id).name+'</span>').join(' · ')+'</p><p class="rm-note">'+(n<plan.length?'👆 Chạm đèn xông để nhỏ giọt tiếp':'🧘 Chạm tọa cụ hoặc đèn xông để ngồi thở cùng hương')+'</p>'}
       else if(s==='burn'){const plan=S.plan,n=S.done;h='<p>🔥 Đặt thảo mộc khô lên than hồng · '+n+'/'+plan.length+' nhúm</p><p class="rm-note">'+plan.map((id,i)=>'<span style="opacity:'+(i<n?1:.45)+'">'+AR(id).name+'</span>').join(' · ')+'</p><p class="rm-note">'+(n<plan.length?'👆 Chạm lư đất để đặt nhúm tiếp':'🧘 Chạm tọa cụ hoặc lư đất để ngồi thở cùng hương')+'</p>'}
       else if(s==='sit'){const b=S.breath;h='<p>🧘 Ngồi trên tọa cụ, nhìn ra Hồ Hương. Nhịp thở theo bài hương: hít '+b[0]+' · giữ '+b[1]+' · thở '+b[2]+'.</p>'+(S.br?'<p class="rm-note">Chạm '+(S.method==='burn'?'lư đất':'đèn xông')+' để dừng</p>':'<div class="rm-row" data-pick="🌬 Chọn cách thở cùng hương"><button data-brm="b6"'+(S.brm!=='b3'&&S.brm!=='gift'?' class="sel"':'')+'>🌬 6 nhịp (~'+Math.round(6*(b[0]+b[1]+b[2])/60*10)/10+' phút)</button><button data-brm="b3"'+(S.brm==='b3'?' class="sel"':'')+'>🕯 3 phút tĩnh tâm</button><button data-brm="gift"'+(S.brm==='gift'?' class="sel"':'')+'>Bỏ qua · làm quà</button></div><p class="rm-note">Chọn cách thở rồi chạm '+(S.method==='burn'?'lư đất':'đèn xông')+' để bắt đầu</p>')}
-      else if(s==='gift'){h='<p>🎁 Quà mang về Túi An Yên</p><div class="rm-row" data-pick="🎁 Chọn dạng quà mang về"><button data-form="lo"'+(S.form==='lo'?' class="sel"':'')+'>🫙 Lọ Ước tinh dầu</button><button data-form="tui"'+(S.form==='tui'?' class="sel"':'')+'>👝 Túi thảo mộc khô</button><button data-ar="keep">🎒 Cất vào Túi An Yên</button></div>'
+      else if(s==='gift'){h='<p>🎁 Quà mang về Túi An Yên</p>'+(S.fix?'<div class="rm-row" data-pick="'+(S.fix==='lo'?'🫙 Lọ Ước của bạn':'👝 Túi thơm của bạn')+'"><button data-ar="keep">🎒 Cất vào Túi An Yên</button></div>':'<div class="rm-row" data-pick="🎁 Chọn dạng quà mang về"><button data-form="lo"'+(S.form==='lo'?' class="sel"':'')+'>🫙 Lọ Ước tinh dầu</button><button data-form="tui"'+(S.form==='tui'?' class="sel"':'')+'>👝 Túi thảo mộc khô</button><button data-ar="keep">🎒 Cất vào Túi An Yên</button></div>')
           +'<label class="kt-wish">Tên bài hương<input data-ti maxlength="40" value="'+escA(S.title)+'"></label><label class="kt-wish">Một dòng cảm nhận / điều ước (không bắt buộc)<input data-wi maxlength="80" value="'+escA(S.wish)+'" placeholder="Ví dụ: Nguyện đêm nay ngủ ngon"></label>'
           +'<p class="rm-note">🗄 Chạm Kệ Lưu Hương ở góc phải để cất vào Túi An Yên</p>'}
       else if(s==='done'){const mix=S.mix;h='<p>🙏 <b>'+escA(S.title)+'</b> đã vào Túi An Yên, lên Kệ Lưu Hương và được ghi vào Nhật ký An Yên.</p>'
@@ -426,7 +436,7 @@
       const bm=e.target.closest('[data-brm]');if(bm){S.brm=bm.dataset.brm;render();return}
       doA(e.target.closest('[data-ar]')?.dataset.ar)};
     function doA(a){if(!a)return;if(turns.watching()){rmHint('👀 Đang xem '+turns.who(turns.turn())+' làm · chờ tới lượt mình nhé');return}
-      if(a==='hub'){S.step='hub';S.sel=[];S.mood=null;S.info=null;render();return}
+      if(a==='hub'){S.fix=null;S.step='hub';S.sel=[];S.mood=null;S.info=null;render();return}
       if(a==='self'){S.step='pick';S.mood=null;S.sel=[];S.breath=[4,4,6];goView('left');render()}
       else if(a==='look-left')goView('left');else if(a==='look-right')goView('right');else if(a==='look-home')goView('home');
       else if(a==='back'){S.step='mood';S.sel=[];S.mood=null;S.info=null;goView('home');render()}
@@ -438,10 +448,10 @@
       else if(a==='stop'){if(S.br)clearTimeout(S.br.t);S.br=null;brEl.hidden=true;S.breathPhase=0;S.step='gift';render()}
       else if(a==='gift'){S.step='gift';render()}
       else if(a==='keep')keepGift();
-      else if(a==='again'){S.step='hub';S.sel=[];S.mood=null;S.info=null;S.method=null;S.done=0;S.drops=[];for(const p of pinch)p.visible=false;goView('home');render()}
+      else if(a==='again'){S.fix=null;S.step='hub';S.sel=[];S.mood=null;S.info=null;S.method=null;S.done=0;S.drops=[];for(const p of pinch)p.visible=false;goView('home');render()}
       else if(a==='shelf')goView('shelf');else if(a==='kho')openArchive('aromas')}
     /* 28/11: các bước pha hương bắt đầu bằng chạm đồ vật trên bàn và kệ */
-    function tapTool(m){const s=S.step;
+    function tapTool(m){const s=S.step;if(S.fix&&(s==='pick'||s==='mood')&&m!==(S.fix==='lo'?'drip':'burn')){rmHint(S.fix==='lo'?'🫙 Lọ Ước dùng tinh dầu · chạm đèn xông bên cạnh':'👝 Túi thơm dùng thảo mộc khô · chạm lư đất bên cạnh');return}
       if((s==='pick'||s==='mood')){if(!S.sel.length){rmHint('🌿 Chạm 1–3 mùi trên hai tủ trước đã');return}doA(m);return}
       if(s===m){doA(S.done<S.plan.length?(m==='drip'?'drop':'pinch'):'sit');return}
       if(s==='sit'){if(S.br){doA('stop');return}const k=S.brm||'b6';doA(k);return}
@@ -454,7 +464,7 @@
     const ACT_N={tho:'ngồi thở cùng hương',tram:'thắp trầm',soap:'làm xà phòng',bk:'nấu nước bồ kết'};
     function stopAct(quiet){for(const id of T)clearTimeout(id);T.length=0;if(OWN.br){clearTimeout(OWN.br.t);OWN.br=null;brEl.hidden=true;OWN.breathPhase=0}
       if(ACT&&ACT.k==='tram'){TRAM.lit=0;TRAM.sk.visible=TRAM.tip.visible=false}
-      if(ACT&&ACT.k==='bk'){BK.left=ACT.boil||0;BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)})}
+      if(ACT&&ACT.k==='bk'){if(ACT.bottle)BK.g.remove(ACT.bottle);BK.left=ACT.boil||0;BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)})}
       if(ACT&&ACT.k==='soap'&&!ACT.done)soapReset();
       ACT=null;st.camOv=false;camK=null;if(!quiet){rmHint('Nhà Hương · chạm đồ vật hay bấm chữ i để chọn hoạt động');render()}}
     const sitFree=()=>{if(seatsH.mine()>=0)return true;const occ=seatsH.occ();for(let k=0;k<HSEATS.length;k++)if(!occ[k]&&seatsH.tap(k))return true;rmHint('Sáu bồ đoàn đều có người ngồi · bạn đứng thở cùng hương cũng được');return false};
@@ -482,41 +492,55 @@
     function soapTap(w){if(!ACT||ACT.k!=='soap'){startSoap();return}const A=ACT;
       if(A.done){if(w==='mould'){soapKeep();return}rmHint('🧼 Chạm bánh xà phòng trên khuôn để cất vào Túi An Yên');return}
       if(A.melt<3){if(w!=='pot'){rmHint('🧼 Chạm nồi đun trước để làm tan phôi');return}const c=SP.cubes[A.melt];c.visible=false;A.melt++;SP.liq.position.y=.09+A.melt*.025;strike(880,.5,.03);rmHint(A.melt<3?'🫧 Phôi đang tan… chạm nồi lần nữa ('+A.melt+'/3)':'🫧 Phôi đã tan đều · chọn hoa khô thả vào');render();if(A.melt>=3)later(()=>askSoap(),700);return}
-      if(A.fl==null){askSoap();return}
-      if(!A.poured){if(w!=='mould'){rmHint('🧼 Chạm khuôn gỗ để rót xà phòng vào');return}A.poured=true;SP.liq.position.y=.09;SP.fill.forEach((f,i)=>{f.visible=true;f.material=new THREE.MeshStandardMaterial({color:SOAP_F[A.fl][2],roughness:.35,transparent:true,opacity:.92});f.scale.y=.1;later(()=>{f.scale.y=1},300+i*400)});strike(660,.8,.03);
+      if(A.fl==null||!A.oilsDone){askSoap();return}
+      if(!A.poured){if(w!=='mould'){rmHint('🧼 Chạm khuôn gỗ để rót xà phòng vào');return}A.poured=true;SP.liq.position.y=.09;SP.fill.forEach((f,i)=>{f.visible=true;f.material=new THREE.MeshStandardMaterial({color:SOAP_F[A.fl][1],roughness:.35,transparent:true,opacity:.92});f.scale.y=.1;later(()=>{f.scale.y=1},300+i*400)});strike(660,.8,.03);
         rmHint('⏳ Chờ xà phòng đông lại · thở cùng nó ba hơi nhé');render();const L=['Hít vào… 1','Thở ra…','Hít vào… 2','Thở ra…','Hít vào… 3','Thở ra…'];L.forEach((l,i)=>later(()=>rmHint('⏳ '+l),1500+i*2500));
         later(()=>{A.set=true;rmHint('✨ Xà phòng đã đông · chạm khuôn để lấy bánh ra');render()},1500+L.length*2500);return}
       if(!A.set){rmHint('⏳ Xà phòng chưa đông hẳn · thở thêm một hơi');return}
       if(w!=='mould'){rmHint('✨ Chạm khuôn để lấy bánh ra');return}
-      SP.fill.forEach(f=>f.visible=false);SP.bar.clear();const col=SOAP_F[A.fl];const bar=new THREE.Mesh(new THREE.BoxGeometry(.2,.06,.14),new THREE.MeshStandardMaterial({color:col[2],roughness:.35}));bar.position.y=.03;SP.bar.add(bar);
-      for(let k=0;k<7;k++){const p=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),mat(col[1]));p.scale.set(1.5,.35,1);p.position.set(Math.cos(k*2.3)*.06,.062,Math.sin(k*2.3)*.04);SP.bar.add(p)}SP.bar.visible=true;SP.bar.scale.setScalar(1.6);A.done=true;strike(784,3,.05,[[1,1],[2,.3]]);
-      rmHint('🧼 Bánh xà phòng '+col[0].toLowerCase()+' của bạn · không bánh nào giống bánh nào · chạm bánh để cất vào Túi An Yên');render()}
-    function askSoap(){if(!ACT||ACT.k!=='soap')return;hAsk('Thả hoa khô nào vào xà phòng?',SOAP_F.map(([n,c,c2,a],i)=>({icon:'<i style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+c+'"></i>',t:n,s:'kèm vài giọt '+AR(a).name.toLowerCase(),go:()=>{if(!ACT||ACT.k!=='soap')return;ACT.fl=i;SP.liq.material.color.set(c2);strike(1046,.6,.03);rmHint('🌸 Đã thả '+n.toLowerCase()+' và vài giọt '+AR(a).name.toLowerCase()+' · chạm khuôn gỗ để rót');render()}})))}
-    function soapKeep(){const A=ACT;if(!A||A.k!=='soap'||!A.done)return;const col=SOAP_F[A.fl];
-      window.dispatchEvent(new CustomEvent('anyen-bag-add',{detail:{kind:'soap',src:'',label:'Xà phòng '+col[0].toLowerCase(),data:{fl:A.fl,col:col[2],dot:col[1],where:'Nhà Hương'},own:true}}));
-      window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:'Làm xà phòng '+col[0].toLowerCase()+' · ba hơi thở chờ xà phòng đông',at:Date.now()}}));
+      SP.fill.forEach(f=>f.visible=false);SP.bar.clear();const col=SOAP_F[A.fl];const bar=new THREE.Mesh(new THREE.BoxGeometry(.2,.06,.14),new THREE.MeshStandardMaterial({color:col[1],roughness:.35}));bar.position.y=.03;SP.bar.add(bar);
+      const fl=soapFlower(A.oils,1.35);fl.position.y=.064;SP.bar.add(fl);SP.bar.visible=true;SP.bar.scale.setScalar(1.6);A.done=true;strike(784,3,.05,[[1,1],[2,.3]]);
+      rmHint('🧼 Bánh xà phòng '+col[0].toLowerCase()+', hoa ba cánh '+A.oils.map(id=>AR(id).name.toLowerCase()).join(', ')+' · không bánh nào giống bánh nào · chạm bánh để cất vào Túi An Yên');render()}
+    const dot=c=>'<i style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+c+';border:1px solid rgba(0,0,0,.15)"></i>';
+    function askSoap(){const A=ACT;if(!A||A.k!=='soap')return;
+      if(A.fl==null){hAsk('Chọn màu nền xà phòng',SOAP_F.map(([n,c],i)=>({icon:dot(c),t:n,go:()=>{if(ACT!==A)return;A.fl=i;A.oils=[];SP.liq.material.color.set(c);strike(1046,.6,.03);later(()=>askSoap(),350);render()}})));return}
+      if(A.oilsDone)return;const n=A.oils.length,left=AROMAS.filter(a=>!A.oils.includes(a.id));
+      hAsk(n?'Thêm tinh dầu thứ '+(n+1)+'? (mỗi mùi là một màu cánh hoa)':'Chọn tinh dầu · màu tinh dầu là màu cánh hoa trên bánh',(n?[{icon:'✓',t:'Đủ rồi',s:n===1?'hoa ba cánh cùng một màu':'hoa ba cánh hai màu',go:()=>oilsDone()}]:[]).concat(left.map(a=>({icon:dot(a.c),t:a.name,s:a.feel,go:()=>{if(ACT!==A)return;A.oils.push(a.id);strike(1318,.5,.03);rmHint('💧 Vài giọt '+a.name.toLowerCase()+' vào nồi'+(A.oils.length<3?'':' · đủ ba mùi'));if(A.oils.length>=3)oilsDone();else later(()=>askSoap(),350)}}))))
+      function oilsDone(){if(ACT!==A)return;A.oilsDone=true;rmHint('🌸 Màu '+SOAP_F[A.fl][0].toLowerCase()+' · tinh dầu '+A.oils.map(id=>AR(id).name.toLowerCase()).join(', ')+' · chạm khuôn gỗ để rót');render()}}
+    function soapKeep(){const A=ACT;if(!A||A.k!=='soap'||!A.done)return;const col=SOAP_F[A.fl],names=A.oils.map(id=>AR(id).name.toLowerCase()).join(', ');
+      window.dispatchEvent(new CustomEvent('anyen-bag-add',{detail:{kind:'soap',src:'',label:'Xà phòng '+col[0].toLowerCase()+' · '+names,data:{col:col[1],petals:A.oils.map(id=>AR(id).c),oils:A.oils.slice(),where:'Nhà Hương'},own:true}}));
+      window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:'Làm xà phòng '+col[0].toLowerCase()+' · tinh dầu '+names+' · ba hơi thở chờ xà phòng đông',at:Date.now()}}));
       ACT=null;SP.bar.visible=false;rmHint('🎒 Bánh xà phòng đã vào Túi An Yên · Mang Yên về: tối nay rửa mặt chậm lại, cảm nhận nước ấm và mùi thơm');later(()=>soapReset(),400);render()}
     /* Gội đầu bồ kết: cho bồ kết nướng, vỏ bưởi, sả vào nồi (3 chạm) → nhóm lửa → nước sôi, hương bay khắp nhà → thở 3 hơi → mẹo nấu ở nhà */
     const BK_I=[['bồ kết nướng','🌰'],['vỏ bưởi','🍋'],['sả','🌿']];
     function startBk(){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ← Hoạt động khác');return}stopAct(true);S.step='hub';BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)});ACT={k:'bk',n:0,boil:0};goView('bk');rmHint('🌰 Chạm rổ hoặc nồi đất để cho '+BK_I[0][0]+' vào nồi');render()}
-    function bkTap(){if(!ACT||ACT.k!=='bk'){startBk();return}const A=ACT;
+    function bkTap(){if(!ACT||ACT.k!=='bk'){startBk();return}const A=ACT;if(A.bottle){bkKeep();return}if(A.cooked){bkOil();return}
       if(A.n<3){const g=BK.ing[A.n],i=A.n;A.n++;const p0=g.position.clone(),p1=new THREE.Vector3((Math.random()-.5)*.1,.6,(Math.random()-.5)*.1),t0=performance.now();const fly=()=>{const u=Math.min(1,(performance.now()-t0)/600);g.position.lerpVectors(p0,p1,u);g.position.y+=Math.sin(u*Math.PI)*.25;if(u<1)requestAnimationFrame(fly);else g.visible=false};fly();
         setTimeout(()=>strike(330,1.2,.04,[[1,1],[2.2,.2]]),550);rmHint(BK_I[i][1]+' Đã cho '+BK_I[i][0]+' vào nồi'+(A.n<3?' · chạm tiếp để cho '+BK_I[A.n][0]:' · chạm nồi để nhóm lửa'));render();return}
       if(!A.fire){A.fire=true;if(typeof katSwish==='function')katSwish();rmHint('🔥 Lửa đã cháy · chờ nồi sôi lăn tăn…');render();const t0=performance.now();const boil=()=>{if(!ACT||ACT!==A)return;A.boil=Math.min(1,(performance.now()-t0)/8000);BK.wat.material.color.setHSL(.1,.35,.3+A.boil*.08);if(A.boil<1)requestAnimationFrame(boil);else bkBreath()};boil();return}
       rmHint(A.boil<1?'🔥 Nước sắp sôi rồi · chờ chút nhé':'♨️ Hít một hơi hương bồ kết')}
     function bkBreath(){const A=ACT;if(!A||A.k!=='bk')return;rmHint('♨️ Nồi bồ kết sôi, hương bay khắp nhà · hít chậm ba hơi');const L=['Hít vào… mùi bồ kết, vỏ bưởi, sả','Thở ra…','Hít vào… 2','Thở ra…','Hít vào… 3','Thở ra… thả lỏng hai vai'];L.forEach((l,i)=>later(()=>rmHint('♨️ '+l),2200+i*2600));
-      later(()=>{if(ACT!==A)return;A.end=true;rmHint('🙏 Thơm như nhà bà ngoại ngày Tết · Mang Yên về: nướng sơ 5 quả bồ kết, thêm vỏ bưởi, sả, đun 15 phút, để ấm rồi gội chậm, xoa da đầu ba vòng');
-        window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:'Nấu nồi nước bồ kết, vỏ bưởi, sả · ba hơi thở',at:Date.now()}}));render();later(()=>{if(ACT===A){BK.left=1;ACT=null;BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)});render()}},9000)},2200+L.length*2600)}
-    function startPha(){if(ACT)stopAct(true);S.step='mood';S.sel=[];S.mood=null;S.info=null;goView('pha');rmHint('🌿 Chọn một tâm trạng ở bảng dưới, hoặc tự chạm vào bó thảo mộc, lọ tinh dầu trên hai tủ');render()}
+      later(()=>{if(ACT!==A)return;A.cooked=true;rmHint('🫗 Nước bồ kết đã nấu xong · chọn một tinh dầu cho thơm');later(()=>bkOil(),900)},2200+L.length*2600)}
+    /* 04/12: nấu xong chọn một tinh dầu → đóng chai: màu chai là màu tinh dầu, nhãn "Dầu gội bồ kết thơm", nơ nhỏ ở cổ chai → chạm chai để cất vào Túi An Yên */
+    function bkOil(){const A=ACT;if(!A||A.k!=='bk'||!A.cooked||A.bottle)return;const dot=c=>'<i style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+c+';border:1px solid rgba(0,0,0,.15)"></i>';
+      hAsk('Chọn một tinh dầu cho dầu gội thơm',AROMAS.map(a=>({icon:dot(a.c),t:a.name,s:a.feel,go:()=>{if(ACT!==A)return;A.oil=a.id;strike(1318,.5,.03);
+        const b=shampooBottle(a.c);b.position.set(.82,.36,.02);b.scale.setScalar(1.5);BK.g.add(b);A.bottle=b;rTap(st,b,()=>bkTap());
+        rmHint('🎀 Chai dầu gội bồ kết thơm '+a.name.toLowerCase()+' đã đóng xong, có thắt nơ nhỏ · chạm chai để cất vào Túi An Yên');render()}})))}
+    function bkKeep(){const A=ACT;if(!A||A.k!=='bk'||!A.bottle)return;const a=AR(A.oil);
+      window.dispatchEvent(new CustomEvent('anyen-bag-add',{detail:{kind:'shampoo',src:'',label:'Dầu gội bồ kết thơm · '+a.name.toLowerCase(),data:{oil:a.id,col:a.c,where:'Nhà Hương'},own:true}}));
+      window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:'Nấu dầu gội bồ kết (bồ kết, vỏ bưởi, sả) · thêm tinh dầu '+a.name.toLowerCase()+' · ba hơi thở',at:Date.now()}}));
+      BK.g.remove(A.bottle);BK.left=1;ACT=null;BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)});
+      rmHint('🎒 Chai dầu gội đã vào Túi An Yên · thơm như nhà bà ngoại ngày Tết · Mang Yên về: nướng sơ 5 quả bồ kết, thêm vỏ bưởi, sả, đun 15 phút, để ấm rồi gội chậm, xoa da đầu ba vòng');render()}
+    function startPha(f){if(ACT)stopAct(true);S.fix=f||null;S.form=f||'lo';S.step='mood';S.sel=[];S.mood=null;S.info=null;goView(f==='tui'?'left':f==='lo'?'right':'pha');rmHint(f==='tui'?'👝 Chọn một tâm trạng ở bảng dưới, hoặc tự chạm 1–3 bó thảo mộc khô trên tủ trái':f==='lo'?'🫙 Chọn một tâm trạng ở bảng dưới, hoặc tự chạm 1–3 lọ tinh dầu trên tủ phải':'🌿 Chọn một tâm trạng ở bảng dưới, hoặc tự chạm vào bó thảo mộc, lọ tinh dầu trên hai tủ');render()}
     function goShelf(){if(ACT)stopAct(true);goView('shelf');later(()=>openArchive('aromas'),1600)}
     let askBox=null;function hAsk(q,items){const stage=document.querySelector('#roomBox .rm-stage');if(!stage){items[0].go();return}const old=stage.querySelector('.rm-choose.rm-ask');if(old)old.remove();
       const box=document.createElement('div');box.className='rm-choose rm-ask';box.setAttribute('role','dialog');box.setAttribute('aria-label',q);
       box.innerHTML='<b>'+q+'</b><div class="rc-list">'+items.map((it,i)=>'<button type="button" data-rc="'+i+'"><span class="rc-ic">'+it.icon+'</span><span class="rc-tx"><em>'+it.t+'</em>'+(it.s?'<small>'+it.s+'</small>':'')+'</span></button>').join('')+'</div><button type="button" class="rc-skip" data-rc="-1">Để sau</button>';
       box.addEventListener('pointerdown',e=>e.stopPropagation());box.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rc]');if(!b)return;e.stopPropagation();box.remove();const i=+b.dataset.rc;if(i>=0&&items[i])items[i].go()});stage.appendChild(box);askBox=box}
     rHit(st,-4.2,.95,HB+.35,.7,.6,.6,()=>tramLight());
-    const ITEMS=[['pha','🌿','Pha bài hương','Chọn mùi, nhỏ tinh dầu hoặc đốt thảo mộc · làm Lọ Ước, Túi thơm',()=>startPha()],
+    const ITEMS=[['lo','🫙','Làm Lọ Ước thơm','Chọn 1–3 tinh dầu, nhỏ từng giọt, thở cùng hương · Lọ Ước nhiều tầng màu',()=>startPha('lo')],['tui','👝','Làm túi hương thơm','Chọn 1–3 thảo mộc khô, đặt lên than cho dậy mùi · gói thành túi thơm',()=>startPha('tui')],
       ['tram','🕯','Thắp một nén trầm','Góc Trầm · ngắm khói một phút, chỉ thở',()=>startTram()],['soap','🧼','Xà phòng hoa khô','Đun phôi, thả hoa khô, đổ khuôn · cất vào Túi An Yên',()=>startSoap()],
-      ['bk','♨️','Nấu nước gội bồ kết','Bồ kết, vỏ bưởi, sả · hương nhà bà ngoại',()=>startBk()],['shelf','🗄','Kệ Lưu Hương','Xem Lọ Ước, Túi thơm mọi người đã làm',()=>goShelf()]];
+      ['bk','♨️','Dầu gội bồ kết thơm','Nấu bồ kết, vỏ bưởi, sả · thêm tinh dầu, đóng chai thắt nơ',()=>startBk()],['shelf','🗄','Kệ Lưu Hương','Xem Lọ Ước, Túi thơm mọi người đã làm',()=>goShelf()]];
     function hubHtml(){const A=ACT,stt=A?(A.k==='tho'?'🧘 Đang ngồi thở cùng hương':A.k==='tram'?(A.lit?(A.end?'🙏 Nén trầm đã cháy trọn một phút':'🕯 Đang ngắm khói trầm · '+(A.n||0)*10+' giây'):'🕯 Chạm lư đồng để thắp trầm'):A.k==='soap'?'🧼 Đang làm xà phòng hoa khô':'♨️ Đang nấu nước bồ kết'):'';
       return '<p>Nhà Hương · mỗi mùi thơm là một cửa nhỏ để trở về với hơi thở.</p>'+(stt?'<p class="rm-note">'+stt+' · <button type="button" data-hx="stop">Dừng</button></p>':'')+'<div class="rm-acts">'+ITEMS.map(([k,ic,t,s])=>'<button type="button" data-hx="'+k+'"><b>'+ic+' '+t+'</b><small>'+s+'</small></button>').join('')+'</div>'}
     // 27/11: phiên Healer ở Nhà Hương: Healer pha mẫu trước, rồi mời lần lượt từng người (roomTurns); cả phòng thấy mùi đang chọn sáng trên hai tủ, giọt tinh dầu,
@@ -1938,7 +1962,8 @@
         else if(e.made==='pot'){const pts=[];for(let k=0;k<=8;k++){const t=k/8;pts.push(new THREE.Vector2(.06+.1*Math.sin(t*Math.PI*.95)+(t>.85?.02:0),t*.3))}P(new THREE.LatheGeometry(pts,14),M('#b8794a'),0,0,0)}
         else if(e.made==='orchidvase'){const ok=c=>/^#[0-9a-f]{6}$/i.test(c||''),sh=Math.max(0,Math.min(5,d.shape|0)),h=LAN_VASE_H[sh];P(lanVaseGeo(sh),M(ok(d.vase)?d.vase:'#b9a3cf',{side:THREE.DoubleSide}),0,0,0);/* 02/12: cả cành, ba cành nhiều bông */for(let j=0;j<3;j++){const a=j*2.2,hs=1-j*.15,cx=Math.sin(a)*.03,cz=Math.cos(a)*.03;P(new THREE.CylinderGeometry(.006,.006,.34*hs,5),M('#5f7a3a'),cx,h*.55+.17*hs,cz);for(let k=0;k<4-j;k++)P(new THREE.SphereGeometry(.03,8,6),M(ok(d.col)?d.col:'#f6f0f4'),cx+Math.sin(k*1.3+a)*.035,h*.55+(.16+k*.045)*hs,cz+Math.cos(k*1.3+a)*.03)}}
         else if(e.made==='windchime'){/* chuông gió tự làm ở Nhà Thanh */const ok=c=>/^#[0-9a-f]{6}$/i.test(c||''),n=Math.max(3,Math.min(5,Array.isArray(d.notes)?d.notes.length:4)),wd=M(ok(d.cord)?d.cord:'#6b4a32');P(new THREE.CylinderGeometry(.08,.08,.025,12),wd,0,.42,0);for(let k=0;k<n;k++){const a=k*Math.PI*2/n,l=.14+k*.035;P(new THREE.CylinderGeometry(.011,.011,l,6),M('#d2c49a',{metalness:.6,roughness:.3}),Math.cos(a)*.055,.4-l/2,Math.sin(a)*.055)}P(new THREE.BoxGeometry(.05,.08,.008),M('#f3ead6'),0,.12,0)}
-        else if(e.made==='soap'){/* 04/12: bánh xà phòng hoa khô làm ở Nhà Hương */const ok=c=>/^#[0-9a-f]{6}$/i.test(c||'');P(new THREE.BoxGeometry(.2,.06,.14),M(ok(d.col)?d.col:'#f4efe2'),0,.03,0);for(let k=0;k<7;k++){const p=P(new THREE.SphereGeometry(.014,6,4),M(ok(d.dot)?d.dot:'#e07a92'),Math.cos(k*2.3)*.06,.062,Math.sin(k*2.3)*.04);p.scale.set(1.5,.35,1)}}
+        else if(e.made==='shampoo'){g.add(shampooBottle(d.col))}
+        else if(e.made==='soap'){/* 04/12: bánh xà phòng làm ở Nhà Hương, hoa ba cánh màu tinh dầu */const ok=c=>/^#[0-9a-f]{6}$/i.test(c||'');P(new THREE.BoxGeometry(.2,.06,.14),M(ok(d.col)?d.col:'#f4efe2'),0,.03,0);const pc=(Array.isArray(d.petals)?d.petals.filter(ok).slice(0,3):[]);if(!pc.length)pc.push('#e07a92');for(let i=0;i<3;i++){const a=i*Math.PI*2/3+Math.PI/2,p=P(new THREE.SphereGeometry(.03,10,6),M(pc[i%pc.length]),Math.cos(a)*.035,.064,-Math.sin(a)*.035);p.scale.set(1.5,.32,.85);p.rotation.y=a}P(new THREE.SphereGeometry(.013,8,6),M('#f3d27a'),0,.07,0)}
         else if(e.made==='aroma'){P(new THREE.CylinderGeometry(.09,.09,.2,12),M('#d9efe6',{transparent:true,opacity:.75}),0,.1,0);P(new THREE.CylinderGeometry(.06,.06,.05,10),woodD,0,.22,0)}
         else{const id=e.id;
           if(id==='chuong')P(new THREE.SphereGeometry(.14,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M('#b08a3e',{metalness:.6,roughness:.35,side:THREE.DoubleSide}),0,.14,0);
