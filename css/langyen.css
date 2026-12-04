@@ -759,3 +759,12 @@ body.room-open .yen-hint{display:none}
 @keyframes rmActsIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media(max-width:520px){.rm-top .rm-acts{padding:8px 11px;font-size:13px}.rm-top button[data-rm="back"]{padding:8px 12px;font-size:13px}.rm-top .rm-name strong{font-size:14px}}
 .rm-top .rm-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 05/12 (người dùng dặn): tránh bảng che màn hình. Dòng nhắc trong nhà nằm yên ở trên, nhỏ và mờ bớt sau vài giây; bảng chữ i trong nhà chỉ còn việc đang làm:
+   bỏ danh sách hoạt động (đã có nút ✦ Hoạt động, chọn xong tự tắt) và bỏ danh sách cách chơi chung */
+#roomBox .rm-hint.dim{opacity:.78;font-size:12px;padding:4px 10px}
+#roomBox.niem-quiet:not(.peek) .rm-hint.dim{opacity:0}
+#roomBox .rm-drawer .rm-acts,#roomBox .rm-drawer #roomGuide{display:none}
+#roomBox .rm-drawer .rm-now{margin:0 0 10px;font-size:15px;color:#f6e9c8}
+#roomBox .rm-drawer .rm-now:empty{display:none}
+#roomBox:not(.rm-ui-off) .rm-hint{opacity:0}

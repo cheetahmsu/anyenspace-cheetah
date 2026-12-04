@@ -237,7 +237,7 @@
       rmPanel.innerHTML='<p>Âm thanh là một cửa vào tĩnh lặng.'+(n>=2?' · 🔔 '+n+' người cùng nghe chuông trong nhà':'')+(sh.session?' · 🎼 Giờ phiên do '+sh.healerName()+' dẫn':'')+'</p>'+(st1?'<p class="rm-note">'+st1+' · <button type="button" data-tc="stop">Dừng</button></p>':'')+
         '<div class="rm-acts">'+ITEMS.map(([k,ic,t,s])=>'<button type="button" data-tc="'+k+'"><b>'+ic+' '+t+'</b><small>'+s+'</small></button>').join('')+'</div><p class="rm-note">🕐 Giờ chuông chung kế tiếp lúc '+hh+' · mỗi 15 phút chiêng tự ngân, cùng dừng 3 hơi thở</p>'}
     rmPanel.onclick=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-tc]');if(!b)return;const k=b.dataset.tc;if(k==='stop'){stopAct(false);return}const it=ITEMS.find(x=>x[0]===k);if(it){if(typeof setRoomUi==='function')setRoomUi(false);it[4]()}};
-    const chooser=roomChoose(st,'chuong_gio_2','Hôm nay, bạn muốn nghe gì trong Nhà Thanh?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Thanh · chạm chuông, chiêng hay chuông gió để nghe · bấm chữ i để xem cách chơi'));
+    const chooser=roomChoose(st,'chuong_gio_2','Hôm nay, bạn muốn nghe gì trong Nhà Thanh?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Thanh · chạm chuông, chiêng hay chuông gió để nghe · bấm ✦ Hoạt động để chọn việc khác'));
     if(!chooser)setTimeout(()=>{if(st.run&&!A)rmHint('Nhà Thanh · chạm chuông, chiêng hay chuông gió để nghe · bấm ✦ Hoạt động để chọn việc')},2600);
     render();
     st.cleanup=()=>{stopAct(true);clearInterval(bellIv);for(const id of T)clearTimeout(id);if(askBox)askBox.remove();seatsH.dispose();sh.off();if(st.cleanupChoose)st.cleanupChoose()}}
@@ -561,7 +561,7 @@
     const seatsH=roomSeats(st,share,HSEATS,{walkers:true,hint:rmHint});
     const turns=roomTurns(share,{watch:watchView,own:()=>{S=OWN;pip.visible=S.step==='drip';drawPinch(S.method==='burn'?S.drops:[]);goView('home')},render:()=>render(),resend:()=>turns.share(snapA()),talk:()=>arTalk(S.step)});
     window.__huong={bpos:id=>{const v=new THREE.Vector3();bottleG[id].getWorldPosition(v);return [v.x,v.y,v.z]},bxy:id=>{const v=new THREE.Vector3();bottleG[id||AROMAS[0].id].getWorldPosition(v);v.y+=.2;v.project(st.cam);const rc=rmCanvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},ids:()=>AROMAS.map(a=>a.id),S:()=>({step:S.step,sel:S.sel.slice(),pick:!document.querySelector('.rm-pick').hidden,hint:document.querySelector('#roomHint').className+':'+document.querySelector('#roomHint').textContent}),go:k=>{const it=ITEMS.find(x=>x[0]===k);if(it)it[4]()},soap:w=>soapTap(w),pick:i=>{if(ACT&&ACT.k==='soap'){const b=document.querySelector('.rm-ask [data-rc="'+i+'"]');if(b)b.click()}},bk:()=>bkTap(),tram:()=>tramLight(),act:()=>ACT&&{...ACT}};/* chụp thử */
-    const chooser=roomChoose(st,'xong_huong_2','Hôm nay, bạn muốn làm gì trong Nhà Hương?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Hương · chạm tủ, lư trầm, nồi bồ kết hay bàn xà phòng · bấm chữ i để xem cách chơi'));
+    const chooser=roomChoose(st,'xong_huong_2','Hôm nay, bạn muốn làm gì trong Nhà Hương?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Hương · chạm tủ, lư trầm, nồi bồ kết hay bàn xà phòng · bấm ✦ Hoạt động để chọn việc khác'));
     if(!chooser)setTimeout(()=>{if(st.run&&!ACT&&S.step==='hub')rmHint('Nhà Hương · Haromy · bấm ✦ Hoạt động để chọn việc')},2600);
     render()}
   // ---- Pha trà 6 bước dùng chung (Nhà Vị; sau này Tư Gia, nhà chính Đảo Yên). Ngoài phiên: mỗi người tự pha như cũ.
@@ -888,7 +888,7 @@
     rHit(st,-.35,.5,0,.42,.42,.42,()=>tea.tap('pot'));rHit(st,-1.95,.4,-.95,.5,.55,.5,()=>tea.tap('pot'));{const CUPS=cups.concat(seatCups);for(const c of CUPS){const q=c.g.position;rHit(st,q.x,q.y+.08,q.z,.24,.24,.24,()=>tea.tap('cup'))}}
     rmPanel.onclick=e=>{const q=e.target.closest('[data-qt]');if(q){tea.click(q.dataset.qt);return}const b=e.target.closest('[data-hx]');if(!b)return;const k=b.dataset.hx;if(k==='stop'){stopAct();return}if(k==='keep'){keepBag();return}const it=ITEMS.find(x=>x[0]===k);if(it)it[4]()};
     window.__vi={nop:id=>noPick(id),fz:u=>{if(ACT)ACT.fu=u},upk:(k,id)=>uopPick(k,id),sel:()=>({...UOPSEL}),go:k=>{const it=ITEMS.find(x=>x[0]===k);if(it)it[4]()},no:()=>noTap(),mc:()=>mcTap(),uop:()=>uopTap(),pick:i=>{const b=document.querySelector('.rm-ask [data-rc="'+i+'"]');if(b)b.click()},act:()=>ACT&&{...ACT},skip:ms=>{if(ACT&&ACT.k==='no'&&ACT.t1)ACT.t1-=ms}};
-    const chooser=roomChoose(st,'quan_tra_2','Hôm nay, bạn muốn làm gì trong Nhà Vị?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Vị · chạm bàn trà, tủ hũ trà, ấm thủy tinh, bát matcha hay nong trà · bấm chữ i để xem cách chơi'));
+    const chooser=roomChoose(st,'quan_tra_2','Hôm nay, bạn muốn làm gì trong Nhà Vị?',ITEMS.map(([k,icon,t,s,go])=>({icon,t,s,go})),()=>rmHint('Nhà Vị · chạm bàn trà, tủ hũ trà, ấm thủy tinh, bát matcha hay nong trà · bấm ✦ Hoạt động để chọn việc khác'));
     if(!chooser)setTimeout(()=>{if(st.run&&!ACT)rmHint('Nhà Vị · Ngũ Thiên Trà · bấm ✦ Hoạt động để chọn việc')},2600);
     render();
     st.cleanup=()=>{for(const id of T)clearTimeout(id);if(askBox)askBox.remove();sh.off();seatsH.dispose();if(st.cleanupChoose)st.cleanupChoose()}}
@@ -2248,7 +2248,7 @@
       G.vase=true;saveG();act.phase='done';strike(196,7,.08,[[1,1],[2.76,.3]]);vaseView(act.jar);
       rmHint('🎒 Bình lan đã vào Túi An Yên · ngắm lại bình lan của bạn nhé');render();setTimeout(()=>{if(st.run&&act&&act.k==='cam'&&act.phase==='done')reviewCard(k,m)},700)}
     /* lời mời tưới hiện sau lời chào của nhà (lời nhắc trong 1,5 giây đầu chỉ vào bảng hướng dẫn) */
-    const smallHint=()=>{const n=leftSmall();if(st.run&&n&&!G.vase&&!act&&!sess)rmHint('🌱 Hôm nay có '+n+' chậu lan còn nhỏ trong nhà kính · tìm và chạm vào chậu nhỏ để tưới');else if(st.run&&!act&&!sess)rmHint('Nhà Sắc · chạm một chậu lan để ngắm gần · bấm chữ i để xem cách chơi')};
+    const smallHint=()=>{const n=leftSmall();if(st.run&&n&&!G.vase&&!act&&!sess)rmHint('🌱 Hôm nay có '+n+' chậu lan còn nhỏ trong nhà kính · tìm và chạm vào chậu nhỏ để tưới');else if(st.run&&!act&&!sess)rmHint('Nhà Sắc · chạm một chậu lan để ngắm gần · bấm ✦ Hoạt động để chọn việc khác')};
     /* bảng chọn hoạt động lần đầu vào nhà */
     const bigPot=()=>{const L=[0,1,2,3,4,5].filter(i=>!isSmall(i));return L.length?L[Math.floor(Math.random()*L.length)]:0};
     const chooser=roomChoose(st,'nha_hoa_lan_2','Hôm nay, bạn muốn làm gì trong Nhà Sắc?',[
