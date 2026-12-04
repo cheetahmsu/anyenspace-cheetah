@@ -99,7 +99,7 @@
       for(let k=0;k<7;k++){const len=.22+k*.04,x=-.48+k*.16,y0=1.6-len/2,t=new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,len,10),tubeM[k]);t.position.set(x,y0,-.22);t.userData.y0=y0;WG.add(t);tubes.push(t);
         const s2=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,1.66-(y0+len/2),3),mat('#3a2a1e'));s2.position.set(x,(1.66+y0+len/2)/2,-.22);WG.add(s2);t.userData.str=s2}
       cord=new THREE.Mesh(new THREE.TorusGeometry(.08,.028,8,16),mat('#b5452e'));cord.rotation.x=Math.PI/2;cord.position.set(.4,.86,.12);WG.add(cord);
-      {const d=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.03,20),mat('#b07a48'));d.position.set(-.35,.845,.1);WG.add(d);const tg=new THREE.Mesh(new THREE.BoxGeometry(.2,.01,.13),mat('#f3ead6'));tg.position.set(0,.835,.15);WG.add(tg)}}
+      {const d=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.03,20),mat('#b07a48'));d.position.set(-.35,.845,.1);WG.add(d);const tg=new THREE.Mesh(new THREE.BoxGeometry(.2,.01,.13),mat('#f3ead6'));tg.position.set(0,.835,.15);WG.add(tg);d.userData.wcBase=tg.userData.wcBase=true}}
     // góc trước trái: Nghe đến khi tắt hẳn (một chuông trầm lớn trên kệ gỗ thấp) · góc trước phải: điểm nghe Năm âm thanh sát lan can
     const bigBowl=(()=>{const g=new THREE.Group();g.position.set(-2.4,0,2.8);S.add(g);const st2=new THREE.Mesh(new THREE.CylinderGeometry(.36,.4,.45,24),mat('#a77a48'));st2.position.y=.225;g.add(st2);
       const cu=new THREE.Mesh(new THREE.CylinderGeometry(.31,.33,.06,20),mat('#7a2f2f'));cu.position.y=.48;g.add(cu);const b=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.2,.03],[.34,.2],[.36,.28]].map(([a,c])=>new THREE.Vector2(a,c)),28),bowlM);b.position.y=.5;g.add(b);
@@ -155,7 +155,7 @@
     function ringMine(g){g.userData.ring=performance.now();g.userData.notes.forEach((k,i)=>setTimeout(()=>{if(st.run)tone(NOTES[k],3.2,.045,[[1,1],[2.76,.25]],(i%2?.4:-.4))},i*230+Math.random()*80))}
     let A=null;/* hoạt động đang làm */
     const T=[];const later=(f,ms)=>{const id=setTimeout(()=>{if(st.run)f()},ms);T.push(id);return id};
-    function stopAct(quiet){if(!A)return;if(A.iv)clearInterval(A.iv);if(A.k==='wc'){st.camOv=false;wcCamK=null}for(const id of T)clearTimeout(id);T.length=0;st.tapAny=null;const was=A.k;A=null;dim(1);if(!quiet&&was)rmHint('Đã dừng · bấm ✦ Hoạt động để chọn việc khác');render()}
+    function stopAct(quiet){if(!A)return;if(A.iv)clearInterval(A.iv);if(A.k==='wc'){st.camOv=false;wcCamK=null;wcShow(null)}for(const id of T)clearTimeout(id);T.length=0;st.tapAny=null;const was=A.k;A=null;dim(1);if(!quiet&&was)rmHint('Đã dừng · bấm ✦ Hoạt động để chọn việc khác');render()}
     // ánh sáng dịu xuống khi tắm âm thanh
     const lights=[];S.traverse(o=>{if(o.isLight)lights.push([o,o.intensity])});let dimT=1,dimV=1;const dim=v=>{dimT=v};
     st.tick.push(()=>{dimV+=(dimT-dimV)*.02;for(const [l,i0] of lights)l.intensity=i0*dimV});
@@ -204,9 +204,20 @@
     function wcTube(k){if(!A||A.k!=='wc'||A.mesh){tone(NOTES[k],3,.06,[[1,1],[2.76,.2]],0);rmHint('🎐 Ống '+NOTE_N[k]+' · chạm khay để làm chuông gió của bạn');return}const i=A.sel.indexOf(k);tone(NOTES[k],3,.06,[[1,1],[2.76,.2]],0);
       if(i>=0){A.sel.splice(i,1);tubes[k].position.y=tubes[k].userData.y0}else{if(A.sel.length>=5){rmHint('Tối đa 5 ống thôi để tiếng chuông trong trẻo · bỏ bớt một ống trước');return}A.sel.push(k);tubes[k].position.y=tubes[k].userData.y0+.08}
       rmHint(A.sel.length<3?'🎐 Đã chọn '+A.sel.length+' ống · chọn thêm '+(3-A.sel.length)+' ống nữa':'🎐 '+A.sel.length+' ống: '+A.sel.map(x=>NOTE_N[x]).join(', ')+' · chạm cuộn dây đỏ để buộc thành chuông');render()}
-    function wcTie(){if(!A||A.k!=='wc'){startWc();return}if(A.mesh)return;if(A.sel.length<3){rmHint('Chọn ít nhất 3 ống trước đã');return}A.sel.sort((a,b)=>a-b);
-      ask('Chọn màu dây cho chuông gió',CORD.map(([n,c],i)=>({icon:'<i style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+c+'"></i>',t:n,go:()=>{A.col=i;
-        ask('Khắc một chữ lên thẻ gỗ',WORDS.map(w=>({icon:'🪵',t:w,go:()=>{A.word=w;hang()}})))}})))}
+    /* 05/12 (chị dặn: chọn bằng vật thật, không hiện bảng): buộc dây thì trên khay bày 5 cuộn dây màu, chạm một cuộn để chọn; rồi bày 5 thẻ gỗ khắc sẵn chữ, chạm một thẻ để khắc lên chuông */
+    const WCP={cord:new THREE.Group(),word:new THREE.Group()};for(const g of Object.values(WCP)){g.position.y=-20;WG.add(g)}
+    CORD.forEach(([n,c],i)=>{const x=-.48+i*.24,sp=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.1,18),mat(c));sp.position.set(x,.88,.12);WCP.cord.add(sp);
+      for(const y of [.825,.935]){const rim=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.012,18),mat('#c9a676'));rim.position.set(x,y,.12);WCP.cord.add(rim)}
+      const h=hit(WCP.cord,x,.9,.12,.22,.26,.3);rTap(st,h,()=>wcCord(i));rTap(st,sp,()=>wcCord(i))});
+    WORDS.forEach((w,i)=>{const x=-.48+i*.24,cv=document.createElement('canvas');cv.width=256;cv.height=176;const c2=cv.getContext('2d');c2.fillStyle='#e9d6ae';c2.fillRect(0,0,256,176);c2.strokeStyle='#a77a48';c2.lineWidth=8;c2.strokeRect(6,6,244,164);
+      c2.fillStyle='#5a3a22';c2.textAlign='center';c2.textBaseline='middle';c2.font='600 '+(w.length>4?54:72)+'px Georgia,serif';c2.fillText(w,128,92);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
+      const g=new THREE.Group();g.position.set(x,.83,.12);g.rotation.x=-.35;WCP.word.add(g);const bk=new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.012),mat('#b88a55'));bk.position.y=.07;g.add(bk);
+      const f=new THREE.Mesh(new THREE.PlaneGeometry(.19,.13),new THREE.MeshStandardMaterial({map:tx,roughness:.9}));f.position.set(0,.07,.007);g.add(f);rTap(st,f,()=>wcWord(i));rTap(st,bk,()=>wcWord(i));rTap(st,hit(WCP.word,x,.92,.12,.22,.26,.3),()=>wcWord(i))});
+    const wcShow=k=>{WCP.cord.position.y=k==='cord'?0:-20;WCP.word.position.y=k==='word'?0:-20;const base=!k;cord.visible=base;for(const o of WG.children)if(o.userData.wcBase)o.visible=base};
+    function wcTie(){if(!A||A.k!=='wc'){startWc();return}if(A.mesh||A.step)return;if(A.sel.length<3){rmHint('Chọn ít nhất 3 ống trước đã');return}A.sel.sort((a,b)=>a-b);
+      A.step='cord';wcShow('cord');rmHint('🧵 Chạm một cuộn dây trên khay để chọn màu dây');render()}
+    function wcCord(i){if(!A||A.k!=='wc'||A.step!=='cord')return;A.col=i;A.step='word';tone(NOTES[A.sel[0]],2,.04,[[1,1]],0);wcShow('word');rmHint('🪵 Dây '+CORD[i][0].toLowerCase()+' · chạm một thẻ gỗ để khắc chữ lên chuông');render()}
+    function wcWord(i){if(!A||A.k!=='wc'||A.step!=='word')return;A.word=WORDS[i];A.step=null;wcShow(null);hang()}
     function hang(){if(!A||A.k!=='wc')return;for(const t of tubes)t.position.y=t.userData.y0;const slot=beamN++%BEAM_Z.length;if(beamMine[slot])beamMine[slot].position.y=-50;const g=mkChime(H-.3,PH-.2,BEAM_Z[slot],A.sel.length,CORD[A.col][1],A.sel);g.scale.setScalar(1.3);beamMine[slot]=g;g.userData.notes=A.sel.slice();A.mesh=g;A.idx=chimes.length-1;myRing.visible=false;ringMine(g);wcCam('hang');
       sh.send({k:'wc',n:A.sel,c:A.col});rmHint('🎐 Chuông gió "'+A.word+'" đã treo lên xà ngay trên bàn · nghe gió ngân một lúc, rồi chạm vào chuông của bạn để cất vào Túi An Yên');render()}
     function wcStore(){if(!A||A.k!=='wc'||!A.mesh)return false;const label='Chuông gió '+A.sel.length+' ống · dây '+CORD[A.col][0].toLowerCase()+' · chữ '+A.word;
