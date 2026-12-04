@@ -738,3 +738,4 @@ body.room-open .yen-hint{display:none}
 #roomBox .rm-review .rv-quote{margin:0 0 10px;font-size:13px;font-style:italic;color:#f2dca8}
 #roomBox .rm-review .rv-btns{display:flex;gap:10px;justify-content:center}
 #roomBox .rm-review .rv-btns button{border:1px solid #a18a5e;border-radius:12px;background:#19483b;color:#f5e6c9;padding:9px 18px;font-size:14px;cursor:pointer}
+.agt-row{flex-wrap:wrap}.agt-row button{white-space:nowrap}.anyen-bag-wait .anyen-bag-item{flex-wrap:wrap}.anyen-bag-wait .abi-acts{width:100%}
