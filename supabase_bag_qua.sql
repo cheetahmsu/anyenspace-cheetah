@@ -1,4 +1,5 @@
 -- LÀNG YÊN · Tặng quà từ Túi An Yên (01/12/2026, bản 2: người nhận bấm Nhận quà thì quà mới vào túi)
+-- Lưu ý: anyen_bag_give và anyen_bag_accept có bản mới hơn trong supabase_bag_tra_lai.sql (thêm trả lại quà). Chạy lại file này thì chạy tiếp file đó.
 -- File này thay cho bản supabase_bag_qua.sql trước đó: đã chạy bản cũ hay chưa thì cũng chỉ cần chạy toàn bộ file này.
 -- Túi giữ 99 món. Mỗi món trong túi tặng được cho người cùng phòng hoặc thành viên ở xa (qua email), kèm lời chúc.
 -- Quà gửi đi nằm chờ (waiting) bên người nhận. Người nhận bấm Nhận quà thì quà vào túi (túi đủ 99 món thì phải bỏ bớt trước);
