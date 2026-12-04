@@ -967,23 +967,81 @@ body.sn-in #yenInfoBtn{display:none!important}
     for(let i=0;i<12;i++){const q=i/12*6.28+.26,r=i%2?CRR-1.4:CRR-2.6,m=new THREE.Mesh(hgeo[0],LAM);m.position.set(Math.cos(q)*r,1.7,Math.sin(q)*r);m.rotation.y=-q;m.scale.setScalar(1.25);m.userData={q,r,ph:i*1.3};carousel.add(m);horses.push(m)
       const pole=new THREE.Mesh(G.cyl,new THREE.MeshLambertMaterial({color:'#d6b878'}));pole.position.set(Math.cos(q)*r,3.05,Math.sin(q)*r);pole.scale.set(.05,4.9,.05);carousel.add(pole)}
     carousel.position.set(CAR.x,y,CAR.z);sc.add(carousel);block(CAR.x,CAR.z,CRR+.6);warmH(CAR.x,y+3,CAR.z+7,10,18)}
-  // đu quay lớn theo tấm 10: vành champagne, 12 cabin luôn thẳng đứng, quay rất chậm (khoảng 80 giây một vòng)
-  const WR=12.5,WY=15.4,WF=-2.1/* 29/11: sàn cabin đu quay (so với điểm treo trên vành), cabin cao hơn để ngồi ghế không chạm mái; tâm vòng quay nâng 0,9 m giữ khoảng cách cabin thấp nhất với mặt tuyết */,wheel=new THREE.Group(),gondolas=[],wheelMark=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),new THREE.MeshBasicMaterial({color:'#ffd27a',fog:false,toneMapped:false}));/* 29/11: đèn vàng nhỏ trên nóc cabin mình ngồi, chỉ hiện khi ngắm từ xa để dễ nhận ra cabin của mình */{const y=H(WHEEL.x,WHEEL.z);
-    for(const sz of [-1.5,1.5])for(const sx of [-1,1])S.add(G.cyl,'#e9e0cf',MX(WHEEL.x+sx*3.9,y+WY/2,WHEEL.z+sz,.26,WY+.8,.26,0,0,-sx*.27));S.b('#d6b878',WHEEL.x,y+WY,WHEEL.z,.4,.4,3.4);
-    S.b('#a07a56',WHEEL.x,y+.4,WHEEL.z+3.6,3.4,.8,2.2);S.b(SNOW,WHEEL.x,y+.82,WHEEL.z+3.6,3.3,.06,2.1);for(let k=0;k<3;k++)S.b('#b4bbc4',WHEEL.x,y+.12+k*.0,WHEEL.z+5+k*.4,2,.24-k*.07,.45);/* sàn lên cabin */
-    const WB=new Batch(),WL=new Batch();for(const z of [-1.1,1.1]){WB.add(new THREE.TorusGeometry(WR,.12,6,56).toNonIndexed(),'#d6b878',MX(0,0,z,1));WB.add(new THREE.TorusGeometry(WR*.82,.06,5,48).toNonIndexed(),'#efe6d6',MX(0,0,z,1));WB.add(new THREE.TorusGeometry(1.2,.14,6,18).toNonIndexed(),'#c8a96a',MX(0,0,z,1))}
-    for(let i=0;i<24;i++){const a=i/24*6.28;for(const z of [-1.1,1.1])WB.add(G.box,'#efe6d6',MX(Math.cos(a)*WR/2,Math.sin(a)*WR/2,z,WR,.07,.07,0,0,a))}
-    for(let i=0;i<12;i++){const a=i/12*6.28;WB.add(G.box,'#d6b878',MX(Math.cos(a)*WR,Math.sin(a)*WR,0,.1,.1,2.4))}
-    for(let i=0;i<72;i++){const a=i/72*6.28;WL.add(G.sphLo,i%3?'#ffd896':'#fff0c8',MX(Math.cos(a)*WR,Math.sin(a)*WR,1.25,.11))}for(let i=0;i<24;i++){const a=i/24*6.28;for(let k=1;k<6;k++)WL.add(G.sphLo,'#ffe6b0',MX(Math.cos(a)*WR*k/6,Math.sin(a)*WR*k/6,1.2,.07))}
-    WL.add(G.sph,'#fff0c4',MX(0,0,1.3,.5));const wl=WL.mesh(GLOW);xmasOnly.push(wl);wheel.add(WB.mesh(LAM),wl);
-    const GB=new Batch();/* 29/11: cabin mở, thành thấp, bốn cột mảnh đỡ mái, để thấy người ngồi bên trong khi ngắm từ xa. 29/11 (người dùng dặn): ngồi chứ không đứng: hai băng ghế gỗ đối diện, mình ngồi băng phía sau quay mặt ra trước */
-    {const F=WF,RD='#8c2f2a',CR='#efe6d6',GD='#d6b878',WD='#a8774f',WH2=.72;GB.b(RD,0,F-.14,0,1.4,.28,1.5);GB.b(CR,0,F-.005,0,1.36,.01,1.46);
-      for(const sz of [-1,1]){GB.b(RD,0,F+WH2/2,sz*.72,1.4,WH2,.06);GB.b(CR,0,F+WH2+.03,sz*.72,1.46,.06,.12)}for(const sx of [-1,1]){GB.b(RD,sx*.67,F+WH2/2,0,.06,WH2,1.5);GB.b(CR,sx*.67,F+WH2+.03,0,.12,.06,1.56)}/* thành thấp bốn phía, ngang bụng khi ngồi */
-      for(const sz of [-1,1]){GB.b(WD,0,F+.38,sz*.47,1.2,.08,.4);GB.b(WD,0,F+.17,sz*.3,1.2,.34,.05);GB.b(WD,0,F+.64,sz*.66,1.2,.4,.06)}/* băng ghế: mặt ghế cao 0,42 m, tấm chắn chân, tựa lưng */
-      for(const sx of [-1,1])for(const sz of [-1,1])GB.b(GD,sx*.66,(F+WH2-.35)/2,sz*.71,.06,-.35-F-WH2,.06);GB.b(GD,0,.12,0,.07,.36,.07);
-      GB.add(G.cone,CR,MX(0,-.1,0,1.05,.5,1.05));GB.add(G.cone,RD,MX(0,-.08,0,1.07,.5,1.07,0,.45,0));GB.add(G.cone,SNOW,MX(0,0,0,.75,.3,.75))}const gg=GB.geo();
-    for(let i=0;i<12;i++){const g=new THREE.Mesh(gg,LAM);g.userData.a=i/12*6.28;wheel.add(g);gondolas.push(g)}
-    wheel.position.set(WHEEL.x,y+WY,WHEEL.z);sc.add(wheel);wheelMark.visible=false;sc.add(wheelMark);block(WHEEL.x,WHEEL.z,4);warmH(WHEEL.x,y+3,WHEEL.z+5,12,22)}
+  // 04/12 (người dùng dặn, theo ảnh mẫu): vẽ lại đu quay: vành vàng kim hai lớp nối giàn mảnh, dây đèn ấm dọc vành và nan hoa, trục giữa có bông tuyết (sáng đèn ở bản Giáng sinh),
+  // 12 cabin đỏ trắng mái tròn phủ tuyết, vòng nguyệt quế, ô cửa kính ấm đèn; chân chữ A màu kem; bục gỗ có bậc lên, lan can, dây lá thông nơ đỏ, đèn nhỏ trên cột lan can.
+  // Giữ nguyên tâm, bán kính, chỗ ngồi trong cabin, cách quay (khoảng 80 giây một vòng, chỉ quay khi có người chơi). 12 cabin vẽ chung bằng InstancedMesh: 3 lệnh vẽ thay cho 12.
+  const WR=12.5,WY=15.4,WF=-2.1/* sàn cabin so với điểm treo trên vành */,wheel=new THREE.Group(),gondolas=[],wheelMark=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),new THREE.MeshBasicMaterial({color:'#ffd27a',fog:false,toneMapped:false}));/* 29/11: đèn vàng nhỏ trên nóc cabin mình ngồi, chỉ hiện khi ngắm từ xa */
+  let gondSync=()=>{};
+  {const y=H(WHEEL.x,WHEEL.z),X0=WHEEL.x,Z0=WHEEL.z,GD='#d9b56a',GD2='#c49a4e',CR='#efe6d6',RD='#9a2a26',WD='#a8774f',WD2='#7a5638',PG='#2f5b48',PG2='#3d6b52',T0=[S.T,XS.T,XL.T];S.T=XS.T=XL.T=I4;
+    const beam=(B,col,a,b,w,d)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz);if(l<.01)return;B.add(G.box,col,MX((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,w,d==null?w:d,l,-Math.asin(dy/l),Math.atan2(dx,dz),0))};
+    // chân chữ A màu kem (trước đây hai chân choãi ngược thành chữ V), đế bê tông phủ tuyết, trục vàng kim
+    const FX6=6.6,LZ=1.75;
+    for(const sz of [-LZ,LZ]){for(const sx of [-1,1]){const ft=[X0+sx*FX6,y+.45,Z0+sz],tp=[X0+sx*.5,y+WY,Z0+sz];beam(S,CR,ft,tp,.36,.46);
+        S.b('#d9d4ca',X0+sx*FX6,y+.2,Z0+sz,1.2,.5,1);S.b(SNOW,X0+sx*FX6,y+.47,Z0+sz,1.26,.06,1.06);
+        for(let i=1;i<18;i++){const t=i/18;XL.add(G.ico,i%3?'#ffd896':'#fff0c8',MX(ft[0]+(tp[0]-ft[0])*t+sx*.3,ft[1]+(tp[1]-ft[1])*t,ft[2]+Math.sign(sz)*.24,.08))}}/* dây đèn dọc mép ngoài chân */
+      S.add(G.cyl12,GD,MX(X0,y+WY,Z0+sz,.62,.3,.62,Math.PI/2,0,0))}
+    for(const sx of [-1,1])S.b(CR,X0+sx*FX6,y+.42,Z0,.36,.26,LZ*2);
+    S.add(G.cyl12,GD,MX(X0,y+WY,Z0,.3,LZ*2+.5,.3,Math.PI/2,0,0));
+    // bục gỗ lên cabin: mặt sàn thấp (0,42 m) để cabin thấp nhất lướt qua; lan can gỗ, cột có đèn nhỏ, dây lá thông nơ đỏ; ba bậc gỗ phía trước; hai chậu thông nhỏ hai bên bậc
+    const DH=.42,DX=4.4,DZ0=-2.2,DZ1=3.6,DC=(DZ0+DZ1)/2;
+    S.b(WD,X0,y+DH/2-.1,Z0+DC,DX*2,DH+.2,DZ1-DZ0);S.b('#e8dfcf',X0,y+DH-.04,Z0+DZ1+.02,DX*2+.04,.08,.06);
+    for(let i=-4;i<=4;i++)S.b(WD2,X0+i*.98,y+DH+.004,Z0+DC,.035,.01,DZ1-DZ0-.06);/* rãnh ván sàn */
+    const rail=(x1,z1,x2,z2,ends)=>{const n=Math.max(1,Math.round(Math.hypot(x2-x1,z2-z1)/1.1));
+      for(let i=0;i<=n;i++){if(!ends&&(i===0||i===n))continue;const px=X0+x1+(x2-x1)*i/n,pz=Z0+z1+(z2-z1)*i/n;S.b(WD2,px,y+DH+.45,pz,.11,.9,.11);S.b(CR,px,y+DH+.93,pz,.16,.06,.16);XL.add(G.ico,'#ffe2a8',MX(px,y+DH+1.02,pz,.085))}
+      const a=[X0+x1,y+DH+.84,Z0+z1],b=[X0+x2,y+DH+.84,Z0+z2];beam(S,WD2,a,b,.08,.08);beam(S,WD2,[a[0],y+DH+.45,a[2]],[b[0],y+DH+.45,b[2]],.05,.05);
+      const L=Math.hypot(x2-x1,z2-z1),m=Math.max(2,Math.round(L/.3));for(let k=0;k<=m;k++){const t=k/m,px=a[0]+(b[0]-a[0])*t,pz=a[2]+(b[2]-a[2])*t,sag=Math.sin(t*n*Math.PI)*.12;XS.add(G.sphLo,k%2?PG:PG2,MX(px,y+DH+.8-Math.abs(sag),pz,.13,.11,.13));if(k%3===1)XL.add(G.ico,['#ffd27a','#fff0d0','#ffb27a'][k%3],MX(px,y+DH+.74-Math.abs(sag),pz,.06))}
+      for(let i=0;i<=n;i++){if(i%2)continue;const px=X0+x1+(x2-x1)*i/n,pz=Z0+z1+(z2-z1)*i/n,ry=Math.atan2(x2-x1,z2-z1)+Math.PI/2;XS.add(G.sph,'#b8322c',MX(px+Math.sin(ry)*.09,y+DH+.72,pz+Math.cos(ry)*.09,.11,.08,.05,0,ry,.4));XS.add(G.sph,'#b8322c',MX(px+Math.sin(ry)*.09,y+DH+.72,pz+Math.cos(ry)*.09,.11,.08,.05,0,ry,-.4))}};/* nơ đỏ trên cột */
+    rail(-DX,1.2,-DX,DZ1,true);rail(DX,1.2,DX,DZ1,true);/* lan can chỉ ở nửa trước, chừa đường cabin lướt qua phía sau */rail(-DX,DZ1,-1.7,DZ1,true);rail(1.7,DZ1,DX,DZ1,true);
+    for(let k=0;k<3;k++){const h=DH*(3-k)/4;S.b('#b48a60',X0,y+h/2,Z0+DZ1+.27+k*.5,3.2,h,.5);S.b(SNOW,X0,y+h+.01,Z0+DZ1+.07+k*.5,3.2,.02,.1)}
+    for(const sx of [-1,1]){const px=X0+sx*2.35,pz=Z0+DZ1+1.1;S.b(RD,px,y+.25,pz,.6,.5,.6);S.b(GD,px,y+.52,pz,.66,.05,.66);S.add(G.cyl,WD2,MX(px,y+.65,pz,.07,.3,.07));
+      for(const [h,r,cy] of [[.8,.5,1.1],[.65,.38,1.5],[.5,.25,1.85]]){S.add(G.cone12,PG,MX(px,y+cy,pz,r,h,r));S.add(G.cone12,SNOW,MX(px,y+cy+h*.3,pz,r*.5,h*.42,r*.5))}
+      for(let i=0;i<10;i++){const q=i*2.4,hh=.9+i*.1,rr=.5*(1-(hh-.7)/1.5);XL.add(G.ico,i%2?'#ffd896':'#ff9a8a',MX(px+Math.cos(q)*rr,y+hh,pz+Math.sin(q)*rr,.06))}XL.add(G.ico,'#fff0c8',MX(px,y+2.14,pz,.11))}
+    S.T=T0[0];XS.T=T0[1];XL.T=T0[2];
+    // vòng quay (quay cùng wheel): vành ngoài, vành trong vàng kim nối giàn chữ V, vòng giữa mảnh, 24 nan hoa mỗi mặt, trục giữa bông tuyết
+    const WB=new Batch(),WL=new Batch(),RI=WR-.75,TOR=(r,t,n)=>new THREE.TorusGeometry(r,t,5,n).toNonIndexed();
+    const flake=(B,c,zf,s)=>{for(let k=0;k<6;k++){const a=k/6*6.2832+Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);B.add(G.box,c,MX(ca*.5*s,sa*.5*s,zf,s,.11*s,.04,0,0,a));
+        for(const [t,l] of [[.48,.34],[.76,.24]])for(const sd of [-1,1]){const b=a+sd*.8;B.add(G.box,c,MX((ca*t+Math.cos(b)*l/2)*s,(sa*t+Math.sin(b)*l/2)*s,zf,l*s,.08*s,.04,0,0,b))}}
+      B.add(G.cyl6,c,MX(0,0,zf,.17*s,.05,.17*s,Math.PI/2,0,0))};
+    for(const z of [-1.1,1.1]){const zs=Math.sign(z);WB.add(TOR(WR,.15,80),GD,MX(0,0,z,1));WB.add(TOR(RI,.1,72),GD,MX(0,0,z,1));WB.add(TOR(WR*.55,.05,48),CR,MX(0,0,z,1));
+      for(let i=0;i<60;i++){const a1=i/60*6.2832,a2=(i+.5)/60*6.2832,a3=(i+1)/60*6.2832;beam(WB,GD2,[Math.cos(a1)*RI,Math.sin(a1)*RI,z],[Math.cos(a2)*WR,Math.sin(a2)*WR,z],.05);beam(WB,GD2,[Math.cos(a2)*WR,Math.sin(a2)*WR,z],[Math.cos(a3)*RI,Math.sin(a3)*RI,z],.05)}/* giàn chữ V giữa hai vành */
+      for(let i=0;i<24;i++){const a=i/24*6.2832,r0=1.9;WB.add(G.box,CR,MX(Math.cos(a)*(r0+RI)/2,Math.sin(a)*(r0+RI)/2,z,RI-r0,.065,.065,0,0,a));
+        for(let k=0;k<7;k++){const r=2.3+k*1.33;WL.add(G.ico,k%2?'#ffe6b0':'#fff3d6',MX(Math.cos(a)*r,Math.sin(a)*r,z+zs*.09,.075))}}/* nan hoa mảnh có đèn */
+      for(let i=0;i<108;i++){const a=i/108*6.2832;WL.add(G.ico,i%3?'#ffd896':'#fff0c8',MX(Math.cos(a)*WR,Math.sin(a)*WR,z+zs*.17,.1))}
+      for(let i=0;i<84;i++){const a=(i+.5)/84*6.2832;WL.add(G.ico,i%4?'#ffe2a8':'#fff0c8',MX(Math.cos(a)*RI,Math.sin(a)*RI,z+zs*.12,.085))}/* hai lớp dây đèn ấm dọc vành */
+      WB.add(G.cyl12,'#c9b48a',MX(0,0,zs*2.07,1.85,.06,1.85,Math.PI/2,0,0));WB.add(TOR(1.95,.13,32),GD,MX(0,0,zs*2.09,1));flake(WB,'#fffaf0',zs*2.11,1.45);flake(WL,'#fff4d6',zs*2.14,1.45);
+      for(let i=0;i<32;i++){const a=i/32*6.2832;WL.add(G.ico,'#fff0c8',MX(Math.cos(a)*1.95,Math.sin(a)*1.95,zs*2.24,.1))}}/* trục giữa: mặt đĩa, viền vàng, bông tuyết, vòng đèn */
+    for(let i=0;i<30;i++){const a=i/30*6.2832;WB.add(G.box,GD2,MX(Math.cos(a)*WR,Math.sin(a)*WR,0,.07,.07,2.2))}/* thanh giằng hai mặt vành */
+    WB.add(G.cyl12,CR,MX(0,0,0,1.5,4.1,1.5,Math.PI/2,0,0));/* trục giữa nhô ra trước chân chữ A, mặt bông tuyết không bị chân che */
+    for(let i=0;i<12;i++){const a=i/12*6.2832;WB.add(G.box,GD,MX(Math.cos(a)*WR,Math.sin(a)*WR,0,.12,.12,2.4))}/* trục treo cabin */
+    const wl=WL.mesh(GLOW);xmasOnly.push(wl);wheel.add(WB.mesh(LAM),wl);
+    // cabin: thân đỏ thành thấp như cũ (ngồi băng ghế, nhìn ra không vướng), khung cửa sổ màu kem, kính ấm đèn (chỉ ở bản Giáng sinh), mái tròn trắng phủ tuyết, vòng nguyệt quế nơ đỏ hai mặt
+    const GB=new Batch(),GL=new Batch(),GW=new Batch(),DOME=new THREE.SphereGeometry(1,12,5,0,Math.PI*2,0,Math.PI/2).toNonIndexed();
+    {const F=WF,WH2=.72,RB=-.4,top=F+WH2+.06,wh=RB-top;
+      GB.b(RD,0,F-.14,0,1.4,.28,1.5);GB.b(CR,0,F-.005,0,1.36,.01,1.46);GB.b(GD,0,F-.27,0,1.46,.05,1.56);
+      for(const sz of [-1,1]){GB.b(RD,0,F+WH2/2,sz*.72,1.4,WH2,.06);GB.b(CR,0,F+WH2+.03,sz*.72,1.46,.06,.12);GB.b(GD,0,F+.12,sz*.755,1.4,.04,.02)}
+      for(const sx of [-1,1]){GB.b(RD,sx*.67,F+WH2/2,0,.06,WH2,1.5);GB.b(CR,sx*.67,F+WH2+.03,0,.12,.06,1.56);GB.b(GD,sx*.705,F+.12,0,.02,.04,1.5)}/* thành thấp bốn phía, chỉ vàng */
+      for(const sz of [-1,1]){GB.b(WD,0,F+.38,sz*.47,1.2,.08,.4);GB.b(WD,0,F+.17,sz*.3,1.2,.34,.05);GB.b(WD,0,F+.64,sz*.66,1.2,.4,.06)}/* băng ghế như cũ */
+      for(const sx of [-1,1])for(const sz of [-1,1])GB.b(CR,sx*.67,top+wh/2,sz*.72,.08,wh,.08);
+      for(const sx of [-1,1])GB.b(CR,sx*.68,top+wh/2,0,.04,wh,.04);/* song cửa mảnh hai bên hông; mặt trước, mặt sau để trống cho người ngồi nhìn ra */
+      for(const sz of [-1,1])GB.b(CR,0,RB,sz*.74,1.46,.08,.08);for(const sx of [-1,1])GB.b(CR,sx*.69,RB,0,.08,.08,1.56);
+      GB.b(RD,0,RB+.1,0.79,1.52,.12,.04);GB.b(RD,0,RB+.1,-.79,1.52,.12,.04);GB.b(RD,.75,RB+.1,0,.04,.12,1.6);GB.b(RD,-.75,RB+.1,0,.04,.12,1.6);/* đai đỏ dưới mái */
+      GB.b(CR,0,RB+.04,0,1.6,.05,1.7);GB.add(DOME,CR,MX(0,RB+.06,0,.8,.34,.86));GB.add(DOME,SNOW,MX(0,RB+.2,0,.68,.24,.72));
+      for(let i=0;i<10;i++){const q=i/10*6.2832;GB.add(G.sphLo,SNOW,MX(Math.cos(q)*.74,RB+.06,Math.sin(q)*.8,.12,.07,.12))}/* tuyết đọng mép mái */
+      GB.add(G.cyl,GD,MX(0,-.02,0,.05,.3,.05));GB.add(G.sph,GD,MX(0,RB+.48,0,.07));
+      GB.add(G.sph,'#b8322c',MX(-.09,RB+.2,.8,.1,.07,.04,0,0,.4));GB.add(G.sph,'#b8322c',MX(.09,RB+.2,.8,.1,.07,.04,0,0,-.4));GB.add(G.sph,GD,MX(0,RB+.1,.82,.045));/* nơ đỏ chuông vàng trước mái */
+      for(const sz of [-1,1]){GB.add(WREATH,PG,MX(0,F+.4,sz*.79,.38,.38,.5));for(let k=0;k<6;k++){const q=k/6*6.2832+.3;GB.add(G.sphLo,'#c0392b',MX(Math.cos(q)*.16,F+.4+Math.sin(q)*.16,sz*.83,.03))}
+        GB.add(G.sph,'#b8322c',MX(-.06,F+.25,sz*.84,.07,.05,.03,0,0,.4));GB.add(G.sph,'#b8322c',MX(.06,F+.25,sz*.84,.07,.05,.03,0,0,-.4))}/* vòng nguyệt quế hai mặt */
+      GL.add(G.sph,'#ffe2a8',MX(0,RB-.06,0,.09));for(let i=0;i<16;i++){const q=i/16*6.2832;GL.add(G.ico,i%2?'#ffd896':'#fff0c8',MX(Math.cos(q)*.82,RB+.02,Math.sin(q)*.88,.05))}GL.add(G.ico,'#fff0c8',MX(0,RB+.48,0,.075));/* đèn trong cabin, dây đèn viền mái */
+      for(const sz of [-1,1])GW.b('#fff',0,top+wh/2,sz*.735,1.3,wh,.01);for(const sx of [-1,1])GW.b('#fff',sx*.685,top+wh/2,0,.01,wh,1.4)}
+    const WGL=new THREE.MeshBasicMaterial({color:'#ffc870',transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}),
+      GI=[new THREE.InstancedMesh(GB.geo(),LAM,12),new THREE.InstancedMesh(GL.geo(),GLOW,12),new THREE.InstancedMesh(GW.geo(),WGL,12)];GI[2].renderOrder=2;
+    for(const m of GI){m.frustumCulled=false;wheel.add(m)}xmasOnly.push(GI[1],GI[2]);
+    for(let i=0;i<12;i++){const g=new THREE.Object3D();g.userData.a=i/12*6.2832;g.matrixAutoUpdate=false;wheel.add(g);gondolas.push(g)}
+    const Z=new THREE.Matrix4().makeScale(0,0,0);let lastR=NaN,lastH=null;
+    gondSync=hide0=>{const r=gondolas[0].rotation.z;if(r===lastR&&hide0===lastH)return;lastR=r;lastH=hide0;
+      for(let i=0;i<12;i++){const g=gondolas[i];g.updateMatrix();GI[0].setMatrixAt(i,g.matrix);GI[1].setMatrixAt(i,g.matrix);GI[2].setMatrixAt(i,hide0&&i===0?Z:g.matrix)}for(const m of GI)m.instanceMatrix.needsUpdate=true};/* ngồi trong cabin nhìn ra thì cabin mình bỏ kính cho nhìn rõ */
+    wheel.position.set(X0,y+WY,Z0);sc.add(wheel);wheelMark.visible=false;sc.add(wheelMark);
+    blockBox(X0,Z0+DC,0,DX+.1,(DZ1-DZ0)/2+.05);for(const sx of [-1,1])blockBox(X0+sx*FX6,Z0,0,.65,LZ+.55);warmH(X0,y+3,Z0+5,12,22)}
   function deerFig(B,col){const T0=B.T.clone(),add=(g,c,m)=>{B.T=T0;B.add(g,c,m)};add(G.sph,col,MX(0,.9,0,.3,.3,.62));add(G.cyl,col,MX(0,1.3,.45,.1,.6,.1,-.5,0,0));add(G.sph,col,MX(0,1.6,.62,.13,.13,.24));for(const sx of [-1,1]){for(const sz of [-.35,.35])add(G.cyl,col,MX(sx*.14,.45,sz,.05,.8,.05));add(G.cyl,'#c8a96a',MX(sx*.12,1.85,.55,.025,.45,.025,-.3,0,-sx*.4))}add(G.box,'#8c2f2a',MX(0,1.18,0,.5,.06,.4));B.T=new THREE.Matrix4()}
   // Khu Vui Chơi theo tấm 03: cổng vòm đỏ, sân khấu vòm gỗ bông tuyết
   // cổng đỏ Giáng sinh giữa cây thông và hồ trượt băng (vẽ lại 28/11): cột sọc kẹo gậy đỏ trắng trên bệ đá phủ tuyết, chóp cột quả cầu vàng;
@@ -3853,7 +3911,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     if(P.mode==='husky'||HK.run){HK.d+=dt*6.5;if(HK.d>=HK.len){HK.d=0;HK.run=false;if(P.mode==='husky'){stand(true)}}}const [hx,hz,hr]=along(HL,false,HK.d/HK.len);huskyG.position.set(hx,H(hx,hz),hz);{let dr=hr-huskyG.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));huskyG.rotation.y+=dr*Math.min(1,dt*3)}/* xe chạy hết vòng thì về trại; khách xuống giữa đường thì đàn chó tự chạy tiếp về trại */
     dogs.forEach((d,i)=>{d.position.y=P.mode==='husky'?Math.abs(Math.sin(t*9+i))*.08:0});
     sledTick(dt);santaTick(dt);if(santaGlow)santaGlow.visible=santaG.position.y-H(santaG.position.x,santaG.position.z)<.6;/* ánh ấm dưới xe chỉ khi xe đỗ trên tuyết */feedTick(dt);fxTick(dt);fxClock+=dt;if(fxClock>.22){fxClock=0;if(cup.visible)puff(cup.position.x+(Math.random()-.5)*.05,cup.position.y+.1,cup.position.z+(Math.random()-.5)*.05,{r:.05,vy:.3,life:2,g:1.7});if(TI.medit&&P.mode==='kota'&&RM===TI)puff(TI.x+(Math.random()-.5)*.04,TI.y+.86,TI.z-.05,{r:.015,vy:.4,vx:Math.sin(t*.7)*.06,life:2.6,g:1.25})}
-    skatersTick(t);singerTick(t);tripTick();CUNG.tick(dt,t);CUNG.decor(dt);XUYEN.tick(dt,t);if(P.mode==='carousel')carT+=dt;carousel.rotation.y=-carT*.18;/* 29/11 tối (người dùng dặn): ngựa gỗ, đu quay đứng yên khi trống, chỉ quay khi khách lên chơi */if(carOn&&P.mode!=='carousel')carShow(false);/* rời vòng ngựa gỗ bằng bất cứ đường nào: tắt nhạc thiếu nhi, cất nút *//* 29/11: quay theo hướng đầu ngựa, ngựa đi tới chứ không đi lùi */for(const h of horses)h.position.y=1.7+Math.sin(carT*1.6+h.userData.ph)*.35;if(P.mode==='wheel')wheelT+=dt;wheel.rotation.z=-wheelT*.08;for(const g of gondolas){const a=g.userData.a;g.position.set(Math.cos(a)*WR,Math.sin(a)*WR,0);g.rotation.z=wheelT*.08}if(fireFl&&Math.hypot(P.x-FIRE2.x,P.z-FIRE2.z)<10){/* lửa trại chỉ bập bùng khi nhân vật trong 10 m */fireFl.scale.set(1+Math.sin(t*13)*.08,1+Math.sin(t*7.3)*.18,1+Math.cos(t*11)*.08);fireLight.intensity=12+Math.sin(t*9)*2+Math.sin(t*23)*1.2}
+    skatersTick(t);singerTick(t);tripTick();CUNG.tick(dt,t);CUNG.decor(dt);XUYEN.tick(dt,t);if(P.mode==='carousel')carT+=dt;carousel.rotation.y=-carT*.18;/* 29/11 tối (người dùng dặn): ngựa gỗ, đu quay đứng yên khi trống, chỉ quay khi khách lên chơi */if(carOn&&P.mode!=='carousel')carShow(false);/* rời vòng ngựa gỗ bằng bất cứ đường nào: tắt nhạc thiếu nhi, cất nút *//* 29/11: quay theo hướng đầu ngựa, ngựa đi tới chứ không đi lùi */for(const h of horses)h.position.y=1.7+Math.sin(carT*1.6+h.userData.ph)*.35;if(P.mode==='wheel')wheelT+=dt;wheel.rotation.z=-wheelT*.08;for(const g of gondolas){const a=g.userData.a;g.position.set(Math.cos(a)*WR,Math.sin(a)*WR,0);g.rotation.z=wheelT*.08}gondSync(P.mode==='wheel'&&!farView);if(fireFl&&Math.hypot(P.x-FIRE2.x,P.z-FIRE2.z)<10){/* lửa trại chỉ bập bùng khi nhân vật trong 10 m */fireFl.scale.set(1+Math.sin(t*13)*.08,1+Math.sin(t*7.3)*.18,1+Math.cos(t*11)*.08);fireLight.intensity=12+Math.sin(t*9)*2+Math.sin(t*23)*1.2}
     if(P.mode==='walk'){let mvx=0,mvz=0;if(keys.size){const f=(keys.has('f')?1:0)-(keys.has('b')?1:0),s=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);mvx=-sy*f+cy*s;mvz=-cy*f-sy*s}
       else if(P.dest){const dx=P.dest.x-P.x,dz=P.dest.z-P.z,d=Math.hypot(dx,dz);if(d<.15)P.dest=null;else{mvx=dx/d;mvz=dz/d}}
       if(mvx||mvz){const l=Math.hypot(mvx,mvz),spd=(P.dest&&Math.hypot(P.dest.x-P.x,P.dest.z-P.z)>30?6.5:3.5)*wdt;/* 01/12 (người dùng báo đi hơi chậm): gần 2.6 → 3.5, xa hơn 30 m 6 → 6.5 m/giây */mvx/=l;mvz/=l;let nx=P.x+mvx*spd,nz=P.z+mvz*spd;
