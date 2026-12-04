@@ -1856,13 +1856,13 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   function rmPickSync(){const rows=[...rmPanel.querySelectorAll('[data-pick]')],keys=new Set(rows.map(r=>r.dataset.pick));for(const k of [...rmPickDone])if(!keys.has(k))rmPickDone.delete(k);/* bước đó qua rồi: lần sau tới lại thì hỏi lại */
     const todo=rows.filter(r=>!rmPickDone.has(r.dataset.pick)&&r.querySelector('button'));
     if(!todo.length||roomBox.hidden||!roomBox.classList.contains('rm-ui-off')){rmPick.hidden=true;rmPickSig='';if(window.yenAuto6)window.yenAuto6(rmPick,null);return}
-    const sig=todo.map(r=>r.dataset.pick+'|'+r.innerHTML).join('#');if(sig===rmPickSig&&!rmPick.hidden)return;rmPickSig=sig;rmPick.replaceChildren();
+    /* 04/12: hàng chọn có data-sig (vd. các mùi đang chọn) thì mỗi lần đổi là đếm lại; data-ms: chờ lâu hơn 6 giây */const sig=todo.map(r=>r.dataset.pick+'|'+(r.dataset.sig||'')+'|'+r.innerHTML).join('#');if(sig===rmPickSig&&!rmPick.hidden)return;rmPickSig=sig;rmPick.replaceChildren();
     for(const r of todo){const k=r.dataset.pick,t=document.createElement('b');t.textContent=k;const row=document.createElement('div');row.className='rp-row';
       r.querySelectorAll('button').forEach((src,i)=>{const c=document.createElement('button');c.type='button';c.innerHTML=src.innerHTML;if(src.classList.contains('sel'))c.classList.add('sel');if(src.classList.contains('rm-gold'))c.classList.add('rm-gold');
         c.addEventListener('click',e=>{e.stopPropagation();rmPickDone.add(k);const live=[...rmPanel.querySelectorAll('[data-pick]')].find(x=>x.dataset.pick===k),b=live&&live.querySelectorAll('button')[i];if(b)b.click();rmPickSync()});row.appendChild(c)});
       rmPick.append(t,row)}
     rmPick.hidden=false;/* 29/11: 6 giây chưa chọn thì tự chọn phương án đang đánh dấu (mặc định của nhà) hay phương án gợi ý; không có thì chọn ngẫu nhiên */
-    if(window.yenAuto6)window.yenAuto6(rmPick,()=>{const r=rmPick.querySelector('.rp-row');if(!r)return;const L=[...r.querySelectorAll('button')],b=r.querySelector('button.sel')||r.querySelector('button.rm-gold')||L[Math.floor(Math.random()*L.length)];if(b)b.click()})}
+    if(window.yenAuto6)window.yenAuto6(rmPick,()=>{const r=rmPick.querySelector('.rp-row');if(!r)return;const L=[...r.querySelectorAll('button')],b=r.querySelector('button.sel')||r.querySelector('button.rm-gold')||L[Math.floor(Math.random()*L.length)];if(b)b.click()},Math.max(0,...todo.map(r=>+r.dataset.ms||0))||6000)}
   new MutationObserver(()=>rmPickSync()).observe(rmPanel,{childList:true,subtree:true,characterData:true});
   // 28/11: trong nhà dùng cùng kiểu với ngoài bản đồ: nút chữ i cạnh tên nhà, bấm mới hiện bảng thông tin trượt từ bên phải; nút mũi tên ở mép trái bảng để đóng. Mọi hoạt động bắt đầu bằng cách chạm đồ vật trong nhà.
   const rmInfo=roomBox.querySelector('#roomInfoBtn'),rmDrawer=roomBox.querySelector('.rm-drawer');
@@ -1880,7 +1880,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
-  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=d3e4f678').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
+  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=80580557').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
   window.anyenLoadRooms=loadRoomsModule;
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */

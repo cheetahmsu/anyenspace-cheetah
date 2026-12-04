@@ -130,6 +130,12 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **🗺 Bản đồ** (nút bên phải hoặc Menu → Bản đồ & điểm đến): chạm bản đồ để đi bộ tới, chạm vào một nhà để đi tới trước cửa; chỗ đến luôn tránh khách khác (đến ngay mà chỗ đã có người thì đứng sang ô trống bên cạnh, cách 1,3 m); khi đi bộ, nhân vật vòng qua khách đang đứng trên đường, lối hẹp như cầu thì lách qua sát bên; 14 điểm đến nhanh, mỗi điểm có 🚶 Đi bộ và ✨ Đến ngay.
 - Cao độ địa hình nằm trong `terrainHeight()`; dữ liệu bố cục ghi trong `data/world-pine_forest.json` (`nature` kind `pine_forest`, `buildings`, `props`).
 
+## Nhà Hương · chạm lọ tinh dầu thấy rõ đã chọn (04/12, góp ý người dùng)
+
+- Chạm lọ là hiện ngay dòng "✨ Đã chọn Hoa nhài (2/3)", chạm lại thì "↩️ Bỏ …"; vòng sáng quanh lọ dày gấp đôi; mỗi lọ có vùng chạm rộng hơn thân lọ.
+- Bảng nhỏ "Xông bài hương bằng cách nào?" không còn tự chọn sau 6 giây khi đang chọn mùi: chờ 20 giây, và mỗi lần đổi mùi là đếm lại (thuộc tính `data-ms`, `data-sig` của hàng `data-pick`, xử lý trong `rmPickSync`). Trước đây bảng tự chốt cách xông nên các lần chạm lọ sau bị bỏ qua.
+- Bài hương đã chốt mà chạm lọ thì có lời nhắc chạm đèn xông / lư đất hoặc mở chữ i để chọn lại. Chụp thử: `__huong.bxy(id)`, `__huong.S()`.
+
 ## Nhà Niệm · vào là thư giãn ngay (04/12, góp ý người dùng)
 
 - Bỏ bước Gột bụi bắt buộc: vào nhà là ở chế độ Solo luôn (vào từ Lịch trị liệu thì vẫn hỏi Phiên 1+5). Mọi hoạt động chạm được ngay.
