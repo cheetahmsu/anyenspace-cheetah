@@ -130,6 +130,12 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **🗺 Bản đồ** (nút bên phải hoặc Menu → Bản đồ & điểm đến): chạm bản đồ để đi bộ tới, chạm vào một nhà để đi tới trước cửa; chỗ đến luôn tránh khách khác (đến ngay mà chỗ đã có người thì đứng sang ô trống bên cạnh, cách 1,3 m); khi đi bộ, nhân vật vòng qua khách đang đứng trên đường, lối hẹp như cầu thì lách qua sát bên; 14 điểm đến nhanh, mỗi điểm có 🚶 Đi bộ và ✨ Đến ngay.
 - Cao độ địa hình nằm trong `terrainHeight()`; dữ liệu bố cục ghi trong `data/world-pine_forest.json` (`nature` kind `pine_forest`, `buildings`, `props`).
 
+## Nhà Niệm · vào là thư giãn ngay (04/12, góp ý người dùng)
+
+- Bỏ bước Gột bụi bắt buộc: vào nhà là ở chế độ Solo luôn (vào từ Lịch trị liệu thì vẫn hỏi Phiên 1+5). Mọi hoạt động chạm được ngay.
+- Bồn đá rửa tay (vòi tre, gáo, vòng sáng nhấp nháy) đặt ngay trước mặt, chếch trái cửa vào (x -1,1, z 2,6), nằm trong khung hình đầu tiên. Rửa tay là tùy ý.
+- Vẽ Enso: giữ ngón thẳng trên tờ giấy dó là vẽ được (nút "Giữ để vẽ" vẫn còn). Chụp thử: `__niem.paperXY()`, `__niem.ensoDone()`.
+
 ## Nhà Niệm · ba hoạt động mới (04/12)
 
 Giữ nguyên Gột bụi, Solo / Phiên 1+5, Đèn Thở, Khoảng Lặng, 108 hạt, Bát Buông Bỏ, Kệ thẻ. Thêm:
