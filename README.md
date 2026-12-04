@@ -43,6 +43,7 @@
 
 - **Rạp Xiếc: ba tiết mục (02/12, người dùng chọn):** ngồi vào đệm đỏ trên khán đài thì bảng dưới cho chọn 🤡 Chú hề tung bóng (3 hoặc 5 quả, có lúc lỡ tay làm rơi một quả), 🎩 Ảo thuật mũ hoa (ra hoa, khăn lụa hoặc bông tuyết) hay 🤸 Đi dây (cầm ô giấy hoặc sào), thay cho "Ba quả bóng thở". Tiết mục theo nhịp thở 10 giây, dài khoảng 80 giây, có dòng Hít vào/Thở ra và lời nhắc Mang Yên về đời thực. Nghệ sĩ chỉ ra sân khi có người bấm Bắt đầu xem, đứng dậy là vào sau rèm. Thử: `__circusSit(1)` rồi `__circusShow(tiết mục 0–2, lựa chọn, giây)`.
 
+- **Một cơ sở dữ liệu (05/12):** trang thử cheetahmsu.github.io và anyen.space dùng chung Supabase anyen-space (`config.js`). Đã bỏ dự án Supabase thử Langyen-chaythu cùng workflow đồng bộ và các tệp đi kèm. SQL mới chỉ cần chạy một lần trên anyen-space.
 ## Tính năng
 - Thanh công cụ iPhone chỉ có: **Ngồi thiền · Thiền hành · Gõ chuông · Menu**.
 - Menu mở các tương tác và đường dẫn chọn phòng. Các bảng khác được ẩn trong chế độ 3D trên mobile.
