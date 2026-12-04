@@ -133,6 +133,13 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **🗺 Bản đồ** (nút bên phải hoặc Menu → Bản đồ & điểm đến): chạm bản đồ để đi bộ tới, chạm vào một nhà để đi tới trước cửa; chỗ đến luôn tránh khách khác (đến ngay mà chỗ đã có người thì đứng sang ô trống bên cạnh, cách 1,3 m); khi đi bộ, nhân vật vòng qua khách đang đứng trên đường, lối hẹp như cầu thì lách qua sát bên; 14 điểm đến nhanh, mỗi điểm có 🚶 Đi bộ và ✨ Đến ngay.
 - Cao độ địa hình nằm trong `terrainHeight()`; dữ liệu bố cục ghi trong `data/world-pine_forest.json` (`nature` kind `pine_forest`, `buildings`, `props`).
 
+## Nhà Vị · chọn bằng kệ, không hiện bảng (05/12, góp ý người dùng)
+
+- Ướp trà hoa: kệ hai bậc sát vách trái, bậc trên 5 giỏ hoa, bậc dưới 4 khay trà (lục, ô long, bạch, mạn). Chạm khay trà rồi giỏ hoa (vòng vàng đánh dấu) là bắt đầu, không còn bảng chọn.
+- Ngắm lá trà nở: kệ treo 6 hũ trà sau bàn, chạm hũ để chọn. Vòi ấm đun quay về ấm thủy tinh; khi rót ấm được nhấc lên, nghiêng vòi, có dòng nước rơi vào ấm. Lá trà mạn xoay chậm.
+- Matcha: ba thẻ hình (tim, lá, sen) cạnh bát, chạm thẻ để chọn hình rót sữa.
+- Chụp thử: `__vi.upk('tea'|'fl', id)`, `__vi.nop(id)`, `__vi.fz(u)` (giữ ấm ở một thời điểm rót).
+
 ## Nhà Hương · chạm lọ tinh dầu thấy rõ đã chọn (04/12, góp ý người dùng)
 
 - Chạm lọ là hiện ngay dòng "✨ Đã chọn Hoa nhài (2/3)", chạm lại thì "↩️ Bỏ …"; vòng sáng quanh lọ dày gấp đôi; mỗi lọ có vùng chạm rộng hơn thân lọ.
