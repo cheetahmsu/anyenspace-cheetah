@@ -1158,7 +1158,7 @@
       g=c.createLinearGradient(0,262,0,h);g.addColorStop(0,'#7fa5a2');g.addColorStop(1,'#3c6466');c.fillStyle=g;c.fillRect(0,262,w,h-262);c.fillStyle='rgba(255,255,255,.18)';for(let k=0;k<9;k++)c.fillRect(60+k*41%380,290+k*22,90-k*5,2);
       for(const [x,y,r] of [[170,372,30],[330,410,38],[240,452,24],[400,350,20]]){c.fillStyle='#4f7d5c';c.beginPath();c.ellipse(x,y,r,r*.35,0,.3,Math.PI*2-.1);c.fill()}
       for(const [x,y] of [[178,360],[338,396]]){c.fillStyle='#fbfaf3';for(let k=-2;k<=2;k++){c.beginPath();c.ellipse(x+k*7,y-6,6,14,k*.35,0,Math.PI*2);c.fill()}c.fillStyle='#d8a73a';c.beginPath();c.arc(x,y-4,4,0,Math.PI*2);c.fill()}});
-    add(new THREE.PlaneGeometry(4.4,4.4),new THREE.MeshBasicMaterial({map:viewT}),0,MY,-R-.4);
+    add(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({map:viewT}),0,MY,-R-2.7);/* 04/12: lùi xa để có mặt hồ thật cho đèn hoa đăng trôi */
     add(new THREE.BoxGeometry(3.8,.4,.5),M(C.basalt),0,.2,-R+.25);/* bậu cửa đá bazan */
     // trần gỗ tối mở giếng trời tròn, đĩa trời sáng phía trên, xà và cột góc
     {const s=new THREE.Shape();s.moveTo(-R,-R);s.lineTo(R,-R);s.lineTo(R,R);s.lineTo(-R,R);s.lineTo(-R,-R);const hole=new THREE.Path();hole.absarc(0,0,MR,0,Math.PI*2,true);s.holes.push(hole);add(new THREE.ShapeGeometry(s,8),M(C.col),0,H,0,Math.PI/2)}
@@ -1207,6 +1207,58 @@
     const bowl=add(new THREE.LatheGeometry([[0,0],[.3,.02],[.46,.14],[.52,.3],[.5,.32]].map(([a,b])=>new THREE.Vector2(a,b)),10),M(C.basalt,{roughness:.75}),R-.8,.72,0);
     const waterT=tex(256,256,()=>{});const water=add(new THREE.CircleGeometry(.47,20),new THREE.MeshBasicMaterial({map:waterT}),R-.8,.72+.27,0);water.rotation.set(-Math.PI/2,0,-Math.PI/2);
     const ripple=add(new THREE.RingGeometry(.9,1,24),glow('#d8f0ee',0),R-.8,.72+.28,0,-Math.PI/2);
+    // ---- 04/12 (người dùng chốt): ba hoạt động mới · Thiền hành quanh Đèn Thở · Vẽ vòng tròn Enso · Thả đèn hoa đăng trên Hồ Niệm (không thêm PointLight, không lưu lên máy chủ)
+    // vòng 18 viên đá lát (r 3,75 m) để thiền hành, dấu hoa sen hiện dưới chân rồi mờ dần
+    const WR=3.75,WN=18,stoneA=i=>Math.PI+i/WN*Math.PI*2;
+    const stones=new THREE.InstancedMesh(new THREE.CircleGeometry(.26,7),M('#6a665c',{roughness:.95}),WN);for(let i=0;i<WN;i++){const a=stoneA(i);dummy.position.set(Math.sin(a)*WR,.016,Math.cos(a)*WR);dummy.rotation.set(-Math.PI/2,0,i*.7);dummy.scale.set(1,.82+(i%3)*.08,1);dummy.updateMatrix();stones.setMatrixAt(i,dummy.matrix)}sc.add(stones);
+    const lotusT=tex(64,64,(c,w)=>{c.translate(32,34);for(const [a,l,col] of [[-1.15,20,'#f3c9d6'],[1.15,20,'#f3c9d6'],[-.55,25,'#f7dbe3'],[.55,25,'#f7dbe3'],[0,28,'#fbeef2']]){c.save();c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,4);c.quadraticCurveTo(10,-l*.5,0,-l);c.quadraticCurveTo(-10,-l*.5,0,4);c.fill();c.restore()}c.fillStyle='#e8c24a';c.beginPath();c.arc(0,0,4,0,7);c.fill()});
+    const feet=[];for(let i=0;i<WN;i++){const f=add(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({map:lotusT,transparent:true,opacity:0,depthWrite:false}),0,.03,0,-Math.PI/2);f.visible=false;f.userData.t0=-1e9;feet.push(f)}
+    // bàn viết thấp sát tường trái (gần cửa vào): giấy dó, nghiên mực, cọ; vòng Enso gần nhất treo trên vách phía trên
+    const EX=-R+.55,EZ=3.3;add(new THREE.BoxGeometry(.7,.32,1.2),M(C.wood),EX,.16,EZ);add(new THREE.BoxGeometry(.06,.05,.12),M('#1d1712'),EX+.05,.345,EZ-.48);
+    const brush=add(new THREE.CylinderGeometry(.012,.006,.26,5),M('#7a5a34'),EX+.22,.34,EZ-.42);brush.rotation.x=Math.PI/2;
+    add(new THREE.CylinderGeometry(.38,.42,.12,8),M(C.pine),EX+.85,.06,EZ);
+    const paperT=tex(512,512,()=>{}),scrollT=tex(256,384,()=>{});
+    const paper=add(new THREE.PlaneGeometry(.56,.56),M('#fff',{map:paperT,roughness:1,side:THREE.FrontSide}),EX,.325,EZ+.12,-Math.PI/2);paper.rotation.z=Math.PI/2;
+    add(new THREE.BoxGeometry(.04,1.5,1.0),M(C.col),-R+.03,2.25,EZ);const scroll=add(new THREE.PlaneGeometry(.86,1.3),new THREE.MeshBasicMaterial({map:scrollT}),-R+.07,2.25,EZ,0,Math.PI/2);
+    const paperBase=(c,w,h)=>{c.fillStyle='#f3ead6';c.fillRect(0,0,w,h);for(let i=0;i<220;i++){c.fillStyle='rgba(150,120,80,'+(Math.random()*.06)+')';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1)}};
+    const clearPaper=()=>{paperBase(paperT.c,512,512);paperT.needsUpdate=true};
+    const drawScroll=img=>{const c=scrollT.c;paperBase(c,256,384);c.fillStyle='#4a3a2a';c.fillRect(0,0,256,10);c.fillRect(0,374,256,10);if(img)c.drawImage(img,8,50,240,240);else{c.fillStyle='rgba(60,45,30,.35)';c.textAlign='center';c.font='italic 18px Georgia,serif';c.fillText('Enso của bạn',128,180);c.fillText('sẽ treo ở đây',128,206)}
+      c.fillStyle='#b8352a';c.fillRect(196,318,30,30);c.fillStyle='#f3ead6';c.font='bold 16px Georgia,serif';c.textAlign='center';c.fillText('念',211,339);scrollT.needsUpdate=true};
+    clearPaper();drawScroll(null);{const u=LS('yen_niem_enso');if(u&&/^data:image\/png;base64,/.test(u)){const im=new Image();im.onload=()=>{if(st.run)drawScroll(im)};im.src=u}}
+    // Hồ Niệm ngoài cửa vòm Trăng: mặt nước thật để đèn hoa đăng trôi ra
+    const lakeW=add(new THREE.PlaneGeometry(9,2.6),new THREE.MeshStandardMaterial({color:'#7fa5a2',emissive:'#3c6466',emissiveIntensity:.35,roughness:.2}),0,.16,-R-1.35,-Math.PI/2);
+    const flameT=tex(32,32,(c,w)=>{const g=c.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,240,190,1)');g.addColorStop(.4,'rgba(255,170,70,.6)');g.addColorStop(1,'rgba(255,150,50,0)');c.fillStyle=g;c.fillRect(0,0,w,w)});
+    const lanterns=[];const lanternMesh=col=>{const g=new THREE.Group(),pm=M(col,{emissive:'#ffb070',emissiveIntensity:.25,roughness:.8});const base=new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.04,6),M('#7a9a5a'));g.add(base);
+      for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=new THREE.Mesh(new THREE.ConeGeometry(.055,.16,4),pm);p.position.set(Math.cos(a)*.07,.08,Math.sin(a)*.07);p.rotation.set(Math.sin(a)*.45,0,-Math.cos(a)*.45);g.add(p)}
+      const cd=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.06,5),M('#f6efe0'));cd.position.y=.05;g.add(cd);const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:flameT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));fl.position.y=.12;fl.scale.setScalar(.22);g.add(fl);g.userData.fl=fl;return g};
+    const NGUYEN=['Bình an cho gia đình','Sức khỏe cho người thương','Mình dịu dàng với mình hơn','Biết ơn những gì đang có','Hồi hướng cho muôn loài'];
+    function releaseLantern(wish){if(lanterns.length>=5){const o=lanterns.shift();sc.remove(o.g)}const g=lanternMesh(['#f7d6df','#fbf3ea','#f3c9a8'][lanterns.length%3]);g.position.set(0,.42,-R+.25);g.scale.setScalar(1.6);sc.add(g);
+      lanterns.push({g,t0:performance.now(),dx:(Math.random()-.5)*1.6,ph:Math.random()*6});S.denWish=wish;softBell();splash();goView('den');
+      if(!S.denJ){S.denJ=1;journal('Thả một đèn hoa đăng trên Hồ Niệm')}rmHint('🪷 Đèn hoa đăng đang trôi ra Hồ Niệm · lời nguyện chỉ ở trong lòng bạn');render()}
+    // Enso: giữ nút (hoặc giữ tay trên giấy) khi thở ra, thả tay là dừng nét; tròn hay hở đều là một vòng Enso
+    let ensoRnd=Math.random;const E={on:false,done:false,a:0,last:0,a0:0,seed:0};
+    function ensoStart(){if(E.done){clearPaper();E.done=false}if(E.on)return;E.on=true;E.t0=performance.now();E.a0=-Math.PI*.65+(Math.random()-.5)*.4;E.a=0;E.last=0;E.seed=Math.random()*9;E.r=150+Math.random()*20;clearPaper();if(S.tab!=='enso'){S.tab='enso';render()}}
+    function ensoStroke(a1){const c=paperT.c,cx=256,cy=256;for(let a=E.last;a<a1;a+=.006){const p=a/(Math.PI*2),ang=E.a0+a,rr=E.r+Math.sin(a*2.3+E.seed)*7+Math.sin(a*5.1+E.seed*2)*3,w=30*(1-p*.55)+Math.sin(a*7+E.seed)*3,x=cx+Math.cos(ang)*rr,y=cy+Math.sin(ang)*rr,nx=Math.cos(ang),ny=Math.sin(ang);
+        for(let k=0;k<14;k++){const off=(k/13-.5)*w;if(p>.55&&ensoRnd()<(p-.55)*1.6*(.4+Math.abs(off)/w))continue;c.fillStyle='rgba(24,18,14,'+(.5+ensoRnd()*.3)+')';c.beginPath();c.arc(x+nx*off,y+ny*off,1.6+ensoRnd()*1.4,0,7);c.fill()}}E.last=a1;paperT.needsUpdate=true}
+    function ensoEnd(){if(!E.on)return;E.on=false;const full=E.a/(Math.PI*2);if(full<.2){clearPaper();rmHint('🖌 Nét còn ngắn · giữ lâu hơn một hơi thở ra nhé');render();return}
+      E.done=true;const out=document.createElement('canvas');out.width=out.height=256;out.getContext('2d').drawImage(paperT.image,0,0,256,256);drawScroll(out);try{LS('yen_niem_enso',out.toDataURL('image/png'))}catch(e){}
+      strike(523,2.4,.03,[[1,1],[2,.25]]);if(!S.ensoJ){S.ensoJ=1;journal('Vẽ một vòng Enso bằng một hơi thở ra')}S.ensoMsg=full>.97?'Vòng tròn khép lại, trọn một hơi thở.':full>.75?'Vòng tròn hở một chút, chỗ hở là khoảng để hơi thở đi qua.':'Một nét cong ngắn, cũng là một vòng Enso của phút này.';render()}
+    on(rmPanel,'pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-nm="enso-hold"]')){e.preventDefault();ensoStart()}});on(window,'pointerup',()=>ensoEnd());on(window,'pointercancel',()=>ensoEnd());
+    // Thiền hành: mỗi hơi thở một bước sang viên đá kế tiếp
+    function startWalk(){stopAct(true,true);const W=st.walk;let i0=0;if(W){let best=1e9;for(let i=0;i<WN;i++){const a=stoneA(i),d=Math.hypot(W.x-Math.sin(a)*WR,W.z-Math.cos(a)*WR);if(d<best){best=d;i0=i}}if(W.sit&&W.stand)W.stand()}
+      const a={kind:'walk',i:i0,n:0,ph:0,t0:Date.now()};S.act=a;S.tab='walk';brEl.hidden=false;brTxt.textContent='Đi tới viên đá đầu tiên';goView('walk');softBell();
+      const go=i=>{const W2=st.walk,an=stoneA(i);if(W2&&W2.goTo)W2.goTo(Math.sin(an)*WR,Math.cos(an)*WR)};go(i0);
+      a.iv=setInterval(()=>{if(S.act!==a)return;a.ph^=1;if(a.ph===1){brTxt.textContent='Hít vào · đứng yên';return}a.i=(a.i+1)%WN;a.n++;go(a.i);brTxt.textContent='Thở ra · bước · '+a.n+'/'+WN;strike(392,1.6,.015,[[1,1],[2,.2]]);
+        setTimeout(()=>{if(S.act!==a)return;const f=feet[a.n%WN],an=stoneA(a.i);f.position.set(Math.sin(an)*WR,.03,Math.cos(an)*WR);f.rotation.z=-an;f.visible=true;f.userData.t0=performance.now()},1100);
+        if(a.n>=WN){clearInterval(a.iv);setTimeout(()=>{if(S.act!==a)return;S.act=null;brEl.hidden=true;bellSound();journal('Thiền hành một vòng quanh Đèn Thở');S.tab='walkDone';render()},1800)}else if(S.tab==='walk'&&a.n%3===0)render()},2600);render()}
+    rTap(st,stones,()=>{if(preWash())return;if(S.act&&S.act.kind==='walk'){stopAct(false);return}S.tab='walk';goView('walk');render()});
+    {const et=()=>{if(preWash())return;if(S.tab!=='enso'){S.tab='enso';goView('enso');render()}};rTap(st,paper,et);rTap(st,scroll,et)}
+    rTap(st,lakeW,()=>{if(preWash())return;S.tab='den';goView('den');render()});
+    st.tick.push(()=>{const now=performance.now();if(E.on){E.a=Math.min(Math.PI*2*1.02,(now-E.t0)/1000*Math.PI*2/3.6);ensoStroke(E.a)}
+      for(const f of feet){if(!f.visible)continue;const u=(now-f.userData.t0)/1000;if(u>12){f.visible=false;continue}f.material.opacity=u<.5?u*2*.95:.95*(1-(u-.5)/11.5);f.scale.setScalar(.6+Math.min(1,u*1.5)*.5)}
+      for(let i=lanterns.length-1;i>=0;i--){const L=lanterns[i],u=(now-L.t0)/1000,g=L.g;if(u<2.2){const k=u/2.2,e=k*k*(3-2*k);g.position.set(0,.42+(.18-.42)*e+Math.sin(k*Math.PI)*.12,-R+.25+(-R-.35-(-R+.25))*e)}
+        else{const v=u-2.2;g.position.set(L.dx*(1-Math.exp(-v/12))+Math.sin(v*.35+L.ph)*.08,.18+Math.sin(v*1.3+L.ph)*.012,-R-.35-v*.04);g.rotation.y=v*.05+L.ph;const far=Math.max(0,(v-40)/12);g.scale.setScalar(Math.max(.01,1.6*(1-far)));if(far>=1){sc.remove(g);lanterns.splice(i,1);continue}}
+        const fl=g.userData.fl;fl.scale.setScalar(.2+Math.sin(now/90+L.ph*9)*.025+Math.sin(now/37)*.01)}});
     // ---- âm thanh
     const ac=audio();
     const knock=()=>{strike(1150,.09,.07,[[1,1],[1.6,.4]]);strike(380,.14,.05,[[1,1]])};
@@ -1222,8 +1274,8 @@
       const drip=setInterval(()=>{if(Math.random()<.5)strike(1700+Math.random()*900,.3,.006,[[1,1]])},2600);amb={g,srcs:[wind.s,wat.s,lfo],drip}}
     function ambientOff(){if(!amb)return;const a=amb;amb=null;clearInterval(a.drip);try{const t=ac.currentTime;a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+1.2)}catch(e){}setTimeout(()=>{for(const s of a.srcs)try{s.stop()}catch(e){}a.g.disconnect()},1400)}
     // ---- góc nhìn từng trạm (trượt mềm)
-    const VIEWS={overview:[0,1.4,.6,0,.2,4.3],gate:[0,2.1,-3.2,0,.06,3.6],beads:[-R+.1,BY,0,Math.PI/2,.02,2.9],cards:[R-.1,2.95,0,-Math.PI/2,.04,2.7],bowl:[R-.8,1.0,0,-Math.PI/2,.62,2.1]};
-    let tw=null;function goView(k){if(k==='seat'||k==='seatH'){const a=seatA(S.mySeat==null?3:S.mySeat);VIEWS.seat=[0,.45,0,a,.62,4.4];/* sau lưng mình, cao vừa đủ thấy cả vòng tọa cụ */k='seat'}const v=VIEWS[k];tw={a:[st.target.x,st.target.y,st.target.z,st.yaw,st.pitch,st.dist],b:v,t0:performance.now()};st.yawC=v[3]}
+    const VIEWS={overview:[0,1.4,.6,0,.2,4.3],gate:[0,2.1,-3.2,0,.06,3.6],beads:[-R+.1,BY,0,Math.PI/2,.02,2.9],cards:[R-.1,2.95,0,-Math.PI/2,.04,2.7],bowl:[R-.8,1.0,0,-Math.PI/2,.62,2.1],walk:[0,.3,-.4,0,.8,6.0],enso:[-R+.55,.5,3.3,Math.PI/2,.68,1.7],den:[0,.5,-R-.9,0,.3,4.0]};
+    let tw=null;function goView(k){if(k==='seat'||k==='seatH'){const a=seatA(S.mySeat==null?3:S.mySeat);VIEWS.seat=[0,.45,0,a,.62,4.4];/* sau lưng mình, cao vừa đủ thấy cả vòng tọa cụ */k='seat'}const v=VIEWS[k];tw={a:[st.target.x,st.target.y,st.target.z,st.yaw,st.pitch,st.dist],b:v,t0:performance.now()};st.yawC=v[3];/* 04/12: cận cảnh bàn Enso và mặt hồ hoa đăng: giữ máy quay ở góc này tới khi bước đi */if(k==='enso'||k==='den')st.camOv=true;else if(k==='walk')st.camOv=false}
     st.minD=1.8;st.maxD=4.5;st.target.set(0,1.6,-1.2);st.yaw=0;st.pitch=.1;st.dist=4.4;goView('gate');
     // ---- trạng thái
     const S={entered:false,mode:'solo',pending:false,healer:false,healerHere:false,people:0,mySeat:3,occ:{},therapist:null,me:null,list:[],act:null,tab:'home',beads:0,mark:{},card:null,rel:null,dim:0,quiet:false};
@@ -1259,12 +1311,12 @@
       drawCards(S.card);strike(880,1.2,.025,[[1,1],[2,.2]]);goView('cards')}
     // ---- Thở cùng Đèn Thở · Khoảng Lặng 18 phút
     const brEl=roomBox.querySelector('#roomBreath'),brTxt=brEl.querySelector('span');
-    function stopAct(remote,silent){const a=S.act;if(!a)return;S.act=null;brEl.hidden=true;brTxt.textContent='';setQuiet(false);ambientOff();if(!remote&&a.shared)send({k:'stop'});if(!silent&&a.kind==='breath')rmHint('🕯️ Đã thở '+Math.max(1,Math.round((Date.now()-a.t0)/60000))+' phút cùng Đèn Thở');render()}
+    function stopAct(remote,silent){const a=S.act;if(!a)return;S.act=null;if(a.iv)clearInterval(a.iv);brEl.hidden=true;brTxt.textContent='';setQuiet(false);ambientOff();if(!remote&&a.shared)send({k:'stop'});if(!silent&&a.kind==='breath')rmHint('🕯️ Đã thở '+Math.max(1,Math.round((Date.now()-a.t0)/60000))+' phút cùng Đèn Thở');render()}
     function startBreath(p,m,el,remote){stopAct(true,true);S.act={kind:'breath',p:BREATH[p]?p:'446',m:[3,6,10].includes(+m)?+m:3,t0:Date.now()-(el||0)*1000,ph:-1,shared:inSession()&&S.healer&&!remote};
       if(S.act.shared)send({k:'breath',p:S.act.p,m:S.act.m,el:0});brEl.hidden=false;goView(S.healer&&inSession()?'seatH':'seat');softBell();S.tab='breath';render()}
     function startSilence(el,remote){stopAct(true,true);S.act={kind:'silence',m:18,t0:Date.now()-(el||0)*1000,bells:{},shared:inSession()&&S.healer&&!remote};if(S.act.shared)send({k:'silence',el:0});
       ambientOn();goView(S.healer&&inSession()?'seatH':'seat');S.tab='silence';render();setQuiet(true)}
-    function tickAct(){const a=S.act;if(!a)return 0;const el=(Date.now()-a.t0)/1000;
+    function tickAct(){const a=S.act;if(!a)return 0;if(a.kind==='walk')return .5+.5*Math.sin(Date.now()/1000*Math.PI*2/5.2);const el=(Date.now()-a.t0)/1000;
       if(a.kind==='silence'){for(const [m,k] of [[0,'a'],[9,'b'],[18,'c']])if(el>=m*60&&!a.bells[k]){a.bells[k]=1;bellSound()}
         if(el>=18*60){S.act=null;ambientOff();setQuiet(false);S.tab='silenceDone';render()}return .5+.5*Math.sin(el*2*Math.PI/10)}
       const pat=BREATH[a.p],cyc=pat[0]+pat[1]+pat[2];if(el>=a.m*60){S.act=null;brEl.hidden=true;bellSound();S.tab='breathDone';render();return 0}
@@ -1317,7 +1369,7 @@
     const actOn=k=>S.act&&S.act.kind===k&&!(S.act.shared&&!S.healer);
     rTap(st,lamp,()=>{if(preWash())return;if(actOn('breath')||actOn('silence')){stopAct(false);return}if(S.tab==='breath'&&!S.act){startBreath(S.bp||'446',S.bm||3,0,false);return}S.tab='breath';goView(S.healer&&inSession()?'seatH':'seat');render()});
     rHit(st,0,MY,-R+.15,MR*2,MR*2,.2,()=>{if(preWash())return;if(actOn('silence')){stopAct(false);return}if(S.tab==='silence'&&!S.act){startSilence(0,false);return}S.tab='silence';goView(S.healer&&inSession()?'seatH':'seat');render()});
-    rHit(st,0,.25,-R+.3,3.8,.5,.6,()=>{if(preWash())return;rmHint('Bậu đá bazan dưới cửa vòm Trăng')});/* ngồi tại tọa cụ của mình */
+    rHit(st,0,.25,-R+.3,3.8,.5,.6,()=>{if(preWash())return;S.tab='den';goView('den');render()});/* 04/12: bậu đá là chỗ thả đèn hoa đăng *//* ngồi tại tọa cụ của mình */
     rTap(st,board,()=>{if(!S.entered)return;if(S.tab!=='beads'){S.tab='beads';goView('beads');render()}else bead()});rTap(st,counter,()=>{if(S.entered){if(S.tab!=='beads'){S.tab='beads';goView('beads');render()}else bead()}});
     rTap(st,cards,()=>{if(preWash())return;S.tab='cards';goView('cards');drawCard();render()});
     {const bt=()=>{if(preWash())return;if(S.tab==='bowl'&&relNow())return;S.tab='bowl';goView('bowl');render()};rTap(st,bowl,bt);rTap(st,water,bt)}
@@ -1338,7 +1390,7 @@
       /* 28/11: không còn thanh chọn mục và nút bắt đầu; mọi chặng mở bằng chạm đồ vật trong phòng */
       if(inSession()&&S.healer)h+='<p class="rm-note">🔔 Chạm chuông đồng để thỉnh chuông cho cả phòng cùng nghe</p>';
       {const names=Object.entries(S.occ).filter(([k,o])=>!o.me).map(([k,o])=>(+k===0?'Healer ':'K'+k+' ')+esc(o.name));h+='<p class="rm-note">🧘 Bạn ngồi ở '+(S.mySeat===0?'tọa cụ Healer':'K'+(S.mySeat==null?'…':S.mySeat))+(names.length?' · cùng ngồi: '+names.join(' · '):'')+' · chạm một tọa cụ trống để đổi chỗ</p>'}
-      if(t==='home')h+='<ul class="rm-guide"><li>🕯️ Chạm Đèn Thở ở tâm phòng để thở</li><li>🌙 Chạm cửa vòm Trăng để ngồi Khoảng Lặng</li><li>📿 Chạm bảng 108 hạt ở tường trái</li><li>💧 Chạm Bát Buông Bỏ, 🃏 Kệ thẻ ở tường phải</li></ul>';
+      if(t==='home')h+='<ul class="rm-guide"><li>🕯️ Chạm Đèn Thở ở tâm phòng để thở</li><li>🌙 Chạm cửa vòm Trăng để ngồi Khoảng Lặng</li><li>📿 Chạm bảng 108 hạt ở tường trái</li><li>💧 Chạm Bát Buông Bỏ, 🃏 Kệ thẻ ở tường phải</li><li>🚶 Chạm vòng đá quanh Đèn Thở để thiền hành</li><li>🖌 Chạm giấy dó ở bàn viết (góc trái, gần cửa) để vẽ vòng Enso</li><li>🪷 Chạm bậu đá hay mặt hồ ngoài cửa vòm Trăng để thả đèn hoa đăng</li></ul>';
       else if(t==='breath'){if(a&&a.kind==='breath')h+='<p>Quả cầu sáng và cột nắng giếng trời co giãn theo nhịp '+a.p.split('').join('–')+' · '+a.m+' phút. Không chấm điểm, chỉ cần có mặt.</p><p class="rm-note">Chạm Đèn Thở để dừng</p>';
         else{const sel=S.bp||'446',sm=S.bm||3,follow=inSession()&&!S.healer;h+='<p><b>01 · Thở Chánh Niệm cùng Đèn Thở</b>'+(follow?' · Healer sẽ bắt đầu cho cả phòng; bạn cũng có thể thở riêng.':'')+'</p><div class="rm-row" data-pick="🌬 Chọn nhịp thở">Nhịp: '+[['446','4–4–6'],['478','4–7–8']].map(([k,l])=>'<button type="button" data-bp="'+k+'"'+(k===sel?' class="sel"':'')+'>'+l+'</button>').join('')+'</div><div class="rm-row" data-pick="⏳ Chọn thời gian">Thời gian: '+[3,6,10].map(m=>'<button type="button" data-bm="'+m+'"'+(m===sm?' class="sel"':'')+'>'+m+' phút</button>').join('')+'</div><p class="rm-note">👆 Chọn nhịp và thời gian, rồi chạm Đèn Thở để '+(inSession()&&S.healer?'bắt đầu cho cả phòng':'bắt đầu')+'</p>'}}
       else if(t==='breathDone')h+='<p class="rm-quote">Bạn vừa thở cùng Đèn Thở. Mang nhịp thở này theo bạn ra khỏi Nhà Niệm.</p><p class="rm-note">Chạm Đèn Thở nếu muốn thở thêm</p>';
@@ -1349,9 +1401,15 @@
       else if(t==='bowl')h+='<p><b>04 · Bát Nước Buông Bỏ</b> · Gõ một nỗi lo rồi thả vào bát. Chữ tan thành gợn sóng và biến mất hẳn: chỉ ở trên máy bạn trong vài giây, không lưu, không gửi đi đâu.</p><form class="rm-row" data-nm="rel"><input type="text" maxlength="80" autocomplete="off" placeholder="Một nỗi lo (tối đa 80 ký tự)" aria-label="Nỗi lo muốn buông" style="flex:1;min-width:0;border:1px solid #a18a5e;border-radius:10px;background:#0b2d28;color:#f6e3b4;padding:8px 10px;font-size:16px"></form><p class="rm-note">Gõ xong, chạm vào bát nước để thả (hoặc bấm Enter)</p>';
       else if(t==='cards'){if(S.card==null)h+='<p><b>Kệ 9 thẻ chánh niệm</b> · Rút một lời nhắc an tĩnh cho hôm nay'+(ansense()?' (gợi ý theo trạng thái AnSense của bạn)':'')+'.</p><p class="rm-note">🃏 Chạm kệ thẻ để rút thẻ hôm nay</p>';
         else h+='<p class="rm-quote">“'+esc(CARDS[S.card][0])+'”</p><p class="rm-note">'+(S.cardAgain?'Đây là thẻ bạn đã rút hôm nay. Mai kệ sẽ có lời nhắc mới.':'Thẻ của hôm nay. Mai kệ sẽ có lời nhắc mới.')+'</p>'}
-      rmPanel.innerHTML=h;const f=rmPanel.querySelector('form[data-nm="rel"]');if(f){const inp=f.querySelector('input');f.onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';inp.blur();release(v)}}}
+      else if(t==='walk'){if(a&&a.kind==='walk')h+='<p><b>05 · Thiền hành</b> · Hít vào đứng yên, thở ra bước sang viên đá kế tiếp. Dấu sen nở dưới chân rồi tan.</p><p class="rm-note">Bước '+a.n+'/18 · <button type="button" data-nm="stop">Dừng</button></p>';
+        else h+='<p><b>05 · Thiền hành</b> · Một vòng 18 viên đá quanh Đèn Thở, mỗi hơi thở một bước, chừng một phút. Đi chậm, cảm nhận bàn chân chạm đất.</p><div class="rm-row" data-pick="🚶 Thiền hành"><button type="button" data-nm="walk">🚶 Bắt đầu đi</button></div>'}
+      else if(t==='walkDone')h+='<p class="rm-quote">Một vòng chân đi chậm. Mỗi bước là một lần trở về.</p><div class="rm-row"><button type="button" data-nm="walk">🚶 Đi thêm một vòng</button></div>';
+      else if(t==='enso')h+='<p><b>06 · Vẽ vòng tròn Enso</b> · Hít vào thật sâu. Khi thở ra, giữ nút bên dưới để cọ đi một vòng trên giấy dó, hết hơi thì thả tay. Tròn hay méo đều đẹp.</p><div class="rm-row"><button type="button" data-nm="enso-hold" style="touch-action:none;user-select:none;-webkit-user-select:none">🖌 Giữ để vẽ · thả khi hết hơi</button></div>'+(E.done?'<p class="rm-quote">'+esc(S.ensoMsg||'')+'</p><p class="rm-note">Vòng Enso đã treo lên vách. Giữ nút lần nữa để vẽ vòng mới.</p>':'');
+      else if(t==='den')h+='<p><b>07 · Thả đèn hoa đăng</b> · Chọn một lời nguyện, đèn sen nhỏ sẽ trôi ra Hồ Niệm qua cửa vòm Trăng.</p><div class="rm-row" data-pick="🪷 Chọn lời nguyện">'+NGUYEN.map((w,i)=>'<button type="button" data-den="'+i+'">'+w+'</button>').join('')+'</div><form class="rm-row" data-nm="den"><input type="text" maxlength="60" autocomplete="off" placeholder="Hoặc lời nguyện riêng (chỉ ở trên máy bạn)" aria-label="Lời nguyện riêng" style="flex:1;min-width:0;border:1px solid #a18a5e;border-radius:10px;background:#0b2d28;color:#f6e3b4;padding:8px 10px;font-size:16px"></form>'+(S.denWish?'<p class="rm-quote">🪷 '+esc(S.denWish)+'</p>':'');
+      rmPanel.innerHTML=h;{const fd=rmPanel.querySelector('form[data-nm="den"]');if(fd){const inp=fd.querySelector('input');fd.onsubmit=e=>{e.preventDefault();const v=inp.value.trim().slice(0,60);inp.value='';inp.blur();if(v)releaseLantern(v)}}}const f=rmPanel.querySelector('form[data-nm="rel"]');if(f){const inp=f.querySelector('input');f.onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';inp.blur();release(v)}}}
     on(rmPanel,'click',e=>{const b=e.target.closest('button');if(!b)return;const tab=b.dataset.tab,a=b.dataset.nm;
       if(tab){S.tab=tab;if(tab==='beads')goView('beads');else if(tab==='bowl')goView('bowl');else if(tab==='cards'){goView('cards');if(S.card==null){try{const s=JSON.parse(LS('yen_niem_the')||'null');if(s&&s.d===today()&&CARDS[s.i]){S.card=s.i;S.cardAgain=true;drawCards(s.i)}}catch(e){}}}else if(tab==='breath'||tab==='silence')goView(S.healer&&inSession()?'seatH':'seat');render();return}
+      if(b.dataset.den!=null){releaseLantern(NGUYEN[+b.dataset.den]||NGUYEN[0]);return}if(a==='walk'){startWalk();return}if(a==='enso-hold')return;
       if(b.dataset.bp){S.bp=b.dataset.bp;render();return}if(b.dataset.bm){S.bm=+b.dataset.bm;render();return}
       if(a==='wash'){S.washed=true;splash();setTimeout(bamboo,700);render()}
       else if(a==='go-solo'){chooseSolo();ritualDone()}else if(a==='go-session'){ritualDone();chooseSession()}
@@ -1383,7 +1441,7 @@
     // kiểm tra: số tam giác nội thất, số PointLight, trạng thái; tua nhanh hoạt động
     window.__niem={tris:()=>{let n=0;sc.traverse(o=>{if(!o.isMesh&&!o.isSprite)return;const g=o.geometry;if(!g)return;const c=(g.index?g.index.count:g.attributes.position.count)/3;n+=c*(o.isInstancedMesh?o.count:1)});return n},
       points:()=>{let n=0;sc.traverse(o=>{if(o.isPointLight)n++});return n},state:()=>({mySeat:S.mySeat,entered:S.entered,mode:S.mode,healer:S.healer,people:S.people,act:S.act&&S.act.kind,tab:S.tab,beads:S.beads,card:S.card,rel:!!S.rel,quiet:S.quiet}),
-      skip:sec=>{if(S.act)S.act.t0-=sec*1000},seats:()=>Object.fromEntries(Object.entries(S.occ).map(([k,o])=>[k,(o.me?'*':'')+o.name])),tap:k=>tapSeat(k),
+      skip:sec=>{if(S.act)S.act.t0-=sec*1000},walk:()=>{S.entered=true;startWalk()},feet:()=>feet.filter(f=>f.visible).map(f=>[+f.position.x.toFixed(2),+f.position.z.toFixed(2),+f.material.opacity.toFixed(2)]),enso:ms=>{S.entered=true;S.tab='enso';goView('enso');ensoStart();setTimeout(ensoEnd,ms||3000)},den:i=>{S.entered=true;releaseLantern(NGUYEN[i||0])},view:k=>goView(k),seats:()=>Object.fromEntries(Object.entries(S.occ).map(([k,o])=>[k,(o.me?'*':'')+o.name])),tap:k=>tapSeat(k),
       people:(list,me)=>window.dispatchEvent(new CustomEvent('anyen-space-people',{detail:{id:'nha_niem',n:list.length,me,healer:list.some(p=>p.id===S.therapist),list}})),enter:mode=>{S.washed=true;if(mode==='session'){ritualDone();chooseSession()}else{chooseSolo();ritualDone()}}};
   }
   // ---------------------------------------------------------------- Nhà Văn Hóa · 36 người · Ca Múa Nhạc & 5 hoạt động tập thể

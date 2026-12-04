@@ -130,6 +130,15 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **🗺 Bản đồ** (nút bên phải hoặc Menu → Bản đồ & điểm đến): chạm bản đồ để đi bộ tới, chạm vào một nhà để đi tới trước cửa; chỗ đến luôn tránh khách khác (đến ngay mà chỗ đã có người thì đứng sang ô trống bên cạnh, cách 1,3 m); khi đi bộ, nhân vật vòng qua khách đang đứng trên đường, lối hẹp như cầu thì lách qua sát bên; 14 điểm đến nhanh, mỗi điểm có 🚶 Đi bộ và ✨ Đến ngay.
 - Cao độ địa hình nằm trong `terrainHeight()`; dữ liệu bố cục ghi trong `data/world-pine_forest.json` (`nature` kind `pine_forest`, `buildings`, `props`).
 
+## Nhà Niệm · ba hoạt động mới (04/12)
+
+Giữ nguyên Gột bụi, Solo / Phiên 1+5, Đèn Thở, Khoảng Lặng, 108 hạt, Bát Buông Bỏ, Kệ thẻ. Thêm:
+- **05 · Thiền hành**: vòng 18 viên đá (r 3,75 m) quanh Đèn Thở. Hít vào đứng yên, thở ra bước sang viên kế tiếp (2,6 giây mỗi nửa nhịp); dấu hoa sen hiện dưới chân rồi tan trong 12 giây. Đi trọn vòng thì chuông ngân và ghi nhẹ vào Nhật ký An Yên. Chạm vòng đá để mở.
+- **06 · Vẽ vòng tròn Enso**: bàn viết thấp sát tường trái gần cửa vào. Giữ nút "Giữ để vẽ" khi thở ra, cọ đi một vòng trên giấy dó (trọn vòng trong khoảng 3,6 giây, nét khô dần), thả tay là dừng nét. Vòng gần nhất treo trên vách phía trên bàn, lưu ở `localStorage.yen_niem_enso`.
+- **07 · Thả đèn hoa đăng**: bức tranh Hồ Niệm lùi ra 2,7 m sau cửa vòm Trăng, giữa là mặt hồ thật. Chọn một trong năm lời nguyện hoặc gõ lời riêng (chỉ ở trên máy, không lưu, không gửi); đèn sen trượt từ bậu đá ra hồ rồi trôi xa, tối đa 5 đèn cùng lúc. Chạm bậu đá hoặc mặt hồ để mở.
+
+Không thêm PointLight, không thêm kind Túi An Yên, không cần SQL. Lưới nội thất khoảng 3.700 tam giác (`__niem.tris()`). Chụp thử: `__niem.walk()`, `__niem.enso(ms)`, `__niem.den(i)`, `__niem.feet()`, `__niem.view(k)`.
+
 ## Nhà Chạm · vẽ lại bên trong (04/12)
 
 Giữ một hoạt động nặn gốm Bàu Trúc như cũ, chỉ vẽ lại xưởng: lòng nhà 10,6 × 9 m. Vách sau là kệ gốm (hai tầng dưới bày gốm mọi người đã nung, bốn tầng trên gốm bày sẵn), diềm hoa văn Chăm và hai tấm thổ cẩm. Giữa nhà là đôn nặn trên chiếu cói tròn viền hoa văn. Bên trái có đôn thứ hai với gốm đang nặn dở, bệ ba lu gốm hoa văn, chum nước có gáo, rổ đất và khay cát. Bên phải là giàn tre phơi gốm mộc dưới ô cửa nắng và bàn dụng cụ (vỏ sò, hạt cườm, que tre, bát nước). Góc trước có củi rơm cho bãi nung, hai đèn gốm Bàu Trúc thắp sáng hai bên kệ và ba đèn mây treo.
