@@ -2097,8 +2097,8 @@
     function render(){const k=PK(cur);
       if(act&&act.k==='tuoi'){const n=leftSmall();rmPanel.innerHTML='<p>🚿 <b>Chăm lan</b> · '+(n?'Hôm nay còn '+n+' chậu lan nhỏ. Tìm chậu nào còn nhỏ, chạm vào để tưới chậm rồi nhìn lan vươn lên.':'Lan đã lớn đều.')+'</p>'+note('Chạm bình tưới trên đài lan để dừng');return}
       if(act&&act.k==='cam'){const kk=PK(act.kind),ph=act.phase;
-        rmPanel.innerHTML='<p>💐 <b>Cắm bình lan</b> · '+(ph==='pick'?'Chạm một chậu lan đang nở để chọn một cành hoa.':ph==='vase'?'Chạm một trong sáu chiếc bình trên bàn Sắc để cắm cành '+kk.name+'.':ph==='store'?'Cành '+kk.name+' trong '+LAN_VASE_N[act.jar].toLowerCase()+' màu '+MAU[act.col][0]+'. Chọn màu bình, rồi chạm bình lần nữa để cất vào Túi An Yên; chạm bình khác để đổi dáng.':'Bình lan đã vào Túi An Yên. Mang Yên về đời thực: hôm nay tưới một chậu cây thật, hoặc cắm một cành hoa nhỏ nơi bàn làm việc.')+'</p>'+
-          (ph==='store'?'<div class="rm-row" data-pick="🎨 Chọn màu bình">'+MAU.map((m,c)=>'<button type="button" data-vc="'+c+'"'+(c===act.col?' class="sel"':'')+'>'+dot(m[1])+m[0]+'</button>').join('')+'</div>':'');return}
+        rmPanel.innerHTML='<p>💐 <b>Cắm bình lan</b> · '+(ph==='pick'?'Chạm một chậu lan đang nở để chọn một cành hoa.':ph==='vase'?'Chạm một trong sáu chiếc bình trên bàn Sắc để cắm cành '+kk.name+'.':ph==='store'?'Cành '+kk.name+' trong '+LAN_VASE_N[act.jar].toLowerCase()+' màu '+MAU[act.col][0]+'. Chạm đĩa màu trước bình để đổi màu, rồi chạm bình lần nữa để cất vào Túi An Yên; chạm bình khác để đổi dáng.':'Bình lan đã vào Túi An Yên. Mang Yên về đời thực: hôm nay tưới một chậu cây thật, hoặc cắm một cành hoa nhỏ nơi bàn làm việc.')+'</p>'+
+          '';return}
       if(act&&act.k==='nam'){rmPanel.innerHTML='<p>🎨 <b>Tìm năm sắc</b> · '+(act.done?'Năm sắc của bạn lúc này. Lát nữa ra ngoài, thử tìm lại vài màu trong số này quanh mình.':'Nhìn chậm quanh nhà kính, chạm vào năm màu khác nhau mà bạn thấy: cánh hoa, chậu đất, chiếc lá, sàn gỗ…')+'</p>'+
         '<div class="rm-row">'+[0,1,2,3,4].map(i=>{const f=act.found[i];return '<span style="font-size:13px;padding:3px 8px;border-radius:999px;border:1px solid #c8a96a44">'+(f?dot(f.hex)+f.n:dot('',1)+'<span style="opacity:.5">…</span>')+'</span>'}).join('')+'</div>'+
         note(act.done?'Chạm bảng màu trên bàn Sắc để tìm lại':'Chạm bảng màu trên bàn Sắc để dừng');return}
@@ -2142,11 +2142,13 @@
     {const pal=new THREE.Group(),sh=new THREE.Shape();sh.absellipse(0,0,.3,.21,0,Math.PI*2);const hole=new THREE.Path();hole.absarc(-.17,.06,.04,0,Math.PI*2,true);sh.holes.push(hole);
       const pg=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false});pg.rotateX(-Math.PI/2);pal.add(new THREE.Mesh(pg,mat('#c9a77c')));
       ['#d0507a','#f0c93a','#4f7a3a','#7f6ac0','#f6f0f4'].forEach((c,i)=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.02,14),mat(c));d.position.set(-.02+Math.cos(i*1.1-.6)*.17,.025,-Math.sin(i*1.1-.6)*.11);pal.add(d)});
-      const PZ=TBZ+TBL/2-.45;pal.scale.setScalar(1.15);pal.position.set(TBX,.8,PZ);pal.rotation.y=Math.PI/2+.2;st.sc.add(pal);rTap(st,pal,tapPalette);rHit(st,TBX,.95,PZ,.6,.35,.8,tapPalette)}
+      const PZ=TBZ+TBL/2-.3;pal.position.set(TBX,.8,PZ);pal.rotation.y=Math.PI/2+.2;st.sc.add(pal);rTap(st,pal,tapPalette);rHit(st,TBX,.95,PZ,.55,.35,.6,tapPalette)}
     /* sáu bình sáu dáng, mỗi bình một màu (vẫn là bình màu của Một màu hôm nay); khi cắm lan thì chọn được màu bình trong sáu màu */
-    const JZ=TBZ-.15,JARS=MAU.map((m,i)=>[TBX-.15+Math.floor(i/3)*.3,JZ-.3+(i%3)*.3]),jarM=[],jarMs=[];
+    /* 05/12 (chị dặn): sáu bình xếp một hàng ngang dọc bàn, cách đều 25 cm, không che nhau; trước mỗi bình là một đĩa men màu để chạm đổi màu bình khi cắm lan */
+    const JZ=TBZ-.025,JARS=MAU.map((m,i)=>[TBX+.08,TBZ-.65+i*.25]),jarM=[],jarMs=[],discs=[];
     MAU.forEach((m,i)=>{const mt=new THREE.MeshStandardMaterial({color:m[1],roughness:i===5?.6:.25,metalness:.05,emissive:m[1],emissiveIntensity:.15,side:THREE.DoubleSide});jarM.push(mt);
-      const j=new THREE.Mesh(lanVaseGeo(i),mt);const [x,z]=JARS[i];j.position.set(x,.8,z);j.scale.setScalar(1.15);st.sc.add(j);jarMs.push(j);rTap(st,j,()=>tapJar(i));rHit(st,x,.95,z,.28,.36,.27,()=>tapJar(i))});
+      const j=new THREE.Mesh(lanVaseGeo(i),mt);const [x,z]=JARS[i];j.position.set(x,.8,z);j.scale.setScalar(1.05);st.sc.add(j);jarMs.push(j);rTap(st,j,()=>tapJar(i));rHit(st,x,.95,z,.28,.36,.24,()=>tapJar(i));
+      const d=new THREE.Mesh(new THREE.CylinderGeometry(.06,.052,.018,20),new THREE.MeshStandardMaterial({color:m[1],roughness:.3}));d.position.set(TBX-.24,.81,z);d.visible=false;st.sc.add(d);discs.push(d);rTap(st,d,()=>setCol(i));rHit(st,TBX-.24,.86,z,.16,.12,.22,()=>setCol(i))});
     {const BZ=TBZ-TBL/2+.35,bk=new THREE.Mesh(new THREE.BoxGeometry(.28,.04,.22),mat('#8a3b2e'));bk.position.set(TBX+.2,.82,BZ+.12);bk.rotation.y=-.2;st.sc.add(bk);rTap(st,bk,tapBook);rHit(st,TBX+.2,.9,BZ+.12,.3,.2,.26,tapBook);
       /* kéo cắt cành bằng đồng: chạm để bắt đầu Cắm bình lan */const sc=new THREE.Group(),br=new THREE.MeshStandardMaterial({color:'#b48a52',roughness:.35,metalness:.6});
       for(const sg of [-1,1]){const bl=new THREE.Mesh(new THREE.BoxGeometry(.02,.012,.16),br);bl.position.set(sg*.012,0,-.06);bl.rotation.y=sg*.12;sc.add(bl);const ring=new THREE.Mesh(new THREE.TorusGeometry(.035,.008,6,14),br);ring.rotation.x=Math.PI/2;ring.position.set(sg*.04,0,.06);sc.add(ring)}
@@ -2220,14 +2222,14 @@
           f.position.copy(p);f.position.x+=sa*.02;f.position.z+=ca*.02;f.scale.multiplyScalar(i===n-1&&n>3?.48:.72);f.rotation.y=Math.sin(i)*.4+ang;g.add(f)}
         if(n===1){const bd=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),mat(k.col));bd.scale.set(1,1.5,1);bd.position.copy(curve.getPoint(.62));bd.position.x+=sa*.012;bd.position.z+=ca*.012;g.add(bd)}}
       for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4,lf=new THREE.Mesh(petalG,leafM);lf.scale.set(.02,.085,.006);lf.position.set(Math.sin(a)*.035,.07,Math.cos(a)*.035);lf.rotation.order='YXZ';lf.rotation.y=a;lf.rotation.x=.75;g.add(lf)}return g}
-    function pickBranch(i){const prev=act;if(prev&&prev.mesh)st.sc.remove(prev.mesh);act={k:'cam',phase:'vase',kind:i};stopSess();cur=-1;camTo(TBX,.95,JZ,1.6,-Math.PI/2,.4);
+    function pickBranch(i){const prev=act;if(prev&&prev.mesh)st.sc.remove(prev.mesh);act={k:'cam',phase:'vase',kind:i};stopSess();cur=-1;camTo(TBX,.95,JZ,1.7,-Math.PI/2,.42);
       strike(659,2.5,.05,[[1,1],[2.76,.2]]);rmHint('✂️ Đã chọn một cành '+PK(i).name+' · chạm một chiếc bình trên bàn để cắm');render()}
     function putVase(i){if(act.phase==='store'&&act.jar===i){storeVase();return}if(act.mesh)st.sc.remove(act.mesh);
       if(act.jar!=null)jarCol(act.jar,act.jar);const b=branch(PK(act.kind));b.position.set(JARS[i][0],.805+LAN_VASE_H[i]*.55,JARS[i][1]);b.rotation.y=-.6;st.sc.add(b);act.mesh=b;act.jar=i;if(act.col==null)act.col=i;jarCol(i,act.col);act.phase='store';
-      vaseView(i);strike(523,3,.05,[[1,1],[2.76,.2]]);rmHint('💐 '+PK(act.kind).name+' trong '+LAN_VASE_N[i].toLowerCase()+' · chọn màu bình ở bảng dưới, rồi chạm bình lần nữa để cất vào Túi An Yên');render()}
+      camTo(TBX,.95,JZ,1.7,-Math.PI/2,.42);strike(523,3,.05,[[1,1],[2.76,.2]]);rmHint('💐 '+PK(act.kind).name+' trong '+LAN_VASE_N[i].toLowerCase()+' · chạm đĩa màu trước bình để đổi màu, rồi chạm bình lần nữa để cất vào Túi An Yên');render()}
     /* 01/12 (chị dặn): cắm xong thì xem lại: máy quay lại gần bình, bình lan xoay chậm cho ngắm trọn các phía */
     function vaseView(i){camTo(JARS[i][0],.86+LAN_VASE_H[i]*.9,JARS[i][1],.95,-Math.PI/2,.22)}
-    st.tick.push(t=>{const on=act&&act.k==='cam'&&act.jar!=null&&(act.phase==='store'||act.phase==='done');jarMs.forEach((j,i)=>{const sp=on&&i===act.jar;j.rotation.y=sp?t*.45:0});if(on&&act.mesh)act.mesh.rotation.y=-.6+t*.45});
+    st.tick.push(t=>{const on=act&&act.k==='cam'&&act.jar!=null&&(act.phase==='store'||act.phase==='done'),dv=!!(act&&act.k==='cam'&&act.phase==='store');discs.forEach((d,i)=>{d.visible=dv;d.position.y=.81+(dv&&i===act.col?.012:0)});jarMs.forEach((j,i)=>{const sp=on&&i===act.jar;j.rotation.y=sp?t*.45:0});if(on&&act.mesh)act.mesh.rotation.y=-.6+t*.45});
     /* 02/12 (chị dặn): xem lại riêng bình lan, xoay chậm như xem bó hoa dâng Phật; kéo ngang để tự xoay */
     let pvw=null;function stopVasePreview(){if(!pvw)return;pvw.run=false;try{pvw.r.dispose();pvw.r.forceContextLoss()}catch(e){}pvw=null}
     function vasePreview(cv,k,m,sh){stopVasePreview();let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){cv.remove();return}
