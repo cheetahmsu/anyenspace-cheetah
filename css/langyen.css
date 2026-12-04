@@ -743,3 +743,19 @@ body.room-open .yen-hint{display:none}
 /* 05/12: bảng chữ i chỉ ra việc làm được ngay lúc này */
 .yen-drawer .yd-now{margin:2px 0 6px;font-size:13px;letter-spacing:.3px;color:#f2dca8}
 .yen-drawer .yd-view{margin:12px 0 0;padding-top:10px;border-top:1px solid #c8a96a33;font-size:12.5px;opacity:.7}
+/* 05/12: nút ✦ Hoạt động trong nhà (góc trên bên phải, cạnh Ra cửa) và danh sách hoạt động thả xuống từ góc đó */
+.rm-tr{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.rm-top .rm-acts{background:rgba(9,43,38,.72);color:#f3e2b8;border:1.5px solid #e2c98fcc;padding:8px 14px}
+.rm-top .rm-acts[aria-expanded="true"]{background:rgba(30,72,60,.92);border-color:#f2d9a0}
+.rm-top .rm-acts[hidden]{display:none}
+#roomBox .rm-choose.rm-acts-sheet{left:auto;right:12px;top:8px;transform:none;width:min(calc(100% - 24px),360px);max-height:calc(100% - 24px);padding:14px 12px 8px;text-align:left;animation:rmActsIn .3s ease-out}
+#roomBox .rm-acts-sheet>b{font-size:15px;margin:0 4px 10px}
+#roomBox .rm-acts-sheet .rc-list{gap:6px}
+#roomBox .rm-acts-sheet .rc-list button{padding:8px 10px;gap:10px}
+#roomBox .rm-acts-sheet .rc-ic{font-size:20px;width:26px}
+#roomBox .rm-acts-sheet .rc-tx em{font-size:14px}
+#roomBox .rm-acts-sheet .rc-tx small{font-size:12px}
+#roomBox .rm-acts-sheet .rc-skip{display:block;margin:6px auto 0}
+@keyframes rmActsIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(max-width:520px){.rm-top .rm-acts{padding:8px 11px;font-size:13px}.rm-top button[data-rm="back"]{padding:8px 12px;font-size:13px}.rm-top .rm-name strong{font-size:14px}}
+.rm-top .rm-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

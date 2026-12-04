@@ -122,7 +122,7 @@ export function openSnow(THREE,opts){opts=opts||{};
   const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),LOW=coarse||!!opts.low;
   // ---------- khung trang ----------
   const box=document.createElement('section');box.id='snowBox';box.setAttribute('role','dialog');box.setAttribute('aria-label','Xứ Yên');
-  box.innerHTML='<canvas id="snowCanvas"></canvas><div class="sn-top"><strong>✧ LÀNG YÊN - XỨ YÊN</strong><span class="sn-sp"></span><button type="button" data-sn="xmas" aria-pressed="false" title="Bật tắt đèn và trang trí Giáng sinh">🎄<span class="sn-lb"> Giáng sinh</span></button><button type="button" data-sn="snow" aria-pressed="false" title="Bật tắt tuyết rơi">❄<span class="sn-lb"> Tuyết rơi</span></button><button type="button" data-sn="map">🗺<span class="sn-lb"> Bản đồ</span></button><button type="button" data-sn="home">🏠 Trang chính</button></div>'
+  box.innerHTML='<canvas id="snowCanvas"></canvas><div class="sn-top"><strong>✧ LÀNG YÊN - XỨ YÊN</strong><span class="sn-sp"></span><button type="button" data-sn="xmas" aria-pressed="false" title="Bật tắt đèn và trang trí Giáng sinh">🎄<span class="sn-lb"> Giáng sinh</span></button><button type="button" data-sn="snow" aria-pressed="false" title="Bật tắt tuyết rơi">❄<span class="sn-lb"> Tuyết rơi</span></button><button type="button" data-sn="map">🗺<span class="sn-lb"> Bản đồ</span></button><button type="button" data-sn="acts" class="sn-actb" aria-expanded="false" hidden>✦ Hoạt động</button><button type="button" data-sn="home">🏠 Trang chính</button></div>'
     +'<div class="sn-cap" aria-live="polite"></div><div class="sn-breath" hidden><div class="sn-orb"></div><span></span></div>'
     +'<div class="sn-lace" hidden aria-live="polite"><svg viewBox="0 0 120 96" aria-hidden="true"><path class="bt" d="M30 10h30l4 34c14 3 30 9 34 20v8H24z"/><path class="ln" d="M40 20l14 6M38 30l18 6M38 40l20 6M40 20l14-2M38 30l18-4M38 40l20-4"/><path class="bl" d="M20 80h84M30 72v8M92 72v8"/></svg><span>⛸ Xỏ giày trượt, buộc dây thật chậm. Hít vào… thở ra…</span></div>'
     +'<div class="sn-bottom"><button type="button" class="sn-act" hidden></button><button type="button" class="sn-view" hidden></button><button type="button" class="sn-far" hidden>🔭 Ngắm xe từ xa</button><button type="button" class="sn-bback" hidden>↶ Chọn lại</button><button type="button" class="sn-bok" hidden>✓ Xong</button><button type="button" class="sn-song" hidden>🎼 Đổi bài</button><button type="button" class="sn-mute" hidden>🔊 Tắt nhạc</button><button type="button" class="sn-stop" hidden>↩ Đứng dậy</button><button type="button" class="sn-trip" hidden>🏔 Rời khu trượt tuyết</button></div>'
@@ -168,7 +168,7 @@ body.snow-open .shell,body.snow-open .scene{visibility:hidden}
 #snowBox .sn-sheet article{border-top:1px solid #d6b87833;padding:8px 2px}#snowBox .sn-sheet article b{display:block;font-size:13px;color:#f1e2bf}#snowBox .sn-sheet article small{font-size:11px;opacity:.7}#snowBox .sn-sheet article p{margin:4px 0 0;font-size:14px}
 #snowBox .sn-gift{position:absolute;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:min(560px,94vw);background:#0b1424dd;border:1px solid #d6b87866;border-radius:16px;padding:10px;z-index:3}#snowBox .sn-gift[hidden]{display:none}#snowBox .sn-gq{width:100%;text-align:center;font-size:13px;color:#f1e2bf}#snowBox .sn-gift button{font-size:14px;padding:8px 12px}#snowBox .sn-skip{opacity:.75}
 @media(max-width:520px){#snowBox .sn-rail{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:none}#snowBox .sn-rail button{width:52px}#snowBox .sn-sheet{left:10px;right:72px;width:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:none;max-height:62vh}#snowBox .sn-pv{max-height:118px}#snowBox .sn-grid.wear button{padding:6px 8px}}
-#snowBox .sn-rmp{position:absolute;left:12px;top:calc(108px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:#0b1424d9;border:1px solid #d6b87866;z-index:4;font-size:14px;color:#f1e2bf}
+#snowBox .sn-rmp{position:absolute;left:12px;top:calc(108px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#0b1424d9;border:1px solid #d6b87866;z-index:4;font-size:14px;color:#f1e2bf}
 #snowBox .sn-rmp .ri{width:32px;height:32px;padding:0;border-radius:50%;font:italic 600 17px/1 Cambria,Georgia,serif;color:#f3e2b8;display:inline-flex;align-items:center;justify-content:center}#snowBox .sn-rmp b{font-weight:600}
 body.sn-in #yenInfoBtn{display:none!important}
 @media(max-width:700px){body.sn-busy #snowBox .sn-rail{display:none}}
@@ -181,6 +181,12 @@ body.sn-in #yenInfoBtn{display:none!important}
 #snowBox .sn-choose .rc-skip{margin-top:10px;background:none;border:0;color:#f2dca8;text-decoration:underline;text-underline-offset:3px;padding:8px}
 #snowBox .sn-choose .rc-note{margin:4px 0 0;font-size:12px;opacity:.7}
 #snowBox .sn-choose .rc-how{text-align:left;margin:12px 4px 0;padding-left:20px;font-size:13px;line-height:1.5;opacity:.9}
+#snowBox .sn-top button[hidden]{display:none}
+#snowBox .sn-choose.sn-acts{left:auto;right:calc(12px + env(safe-area-inset-right));top:calc(56px + env(safe-area-inset-top));transform:none;width:min(calc(100vw - 24px),360px);max-height:calc(100vh - 150px);padding:14px 12px 8px;text-align:left;animation:snActsIn .3s ease-out}
+#snowBox .sn-acts>b{font-size:15px;margin:0 4px 10px}#snowBox .sn-acts .rc-list{gap:6px}#snowBox .sn-acts .rc-list button{padding:8px 10px;min-height:0;gap:10px}#snowBox .sn-acts .rc-ic{font-size:20px;width:26px}#snowBox .sn-acts .rc-tx em{font-size:14px}#snowBox .sn-acts .rc-tx small{font-size:12px}#snowBox .sn-acts .rc-how{font-size:12.5px;margin-top:10px}#snowBox .sn-acts .rc-skip{display:block;margin:6px auto 0}
+#snowBox.sn-kota .sn-rail [data-rl="act"]{display:none}/* trong nhà: chỉ còn ✦ Hoạt động của nhà ở góc trên, không lẫn với 🧭 Hoạt động của cả Xứ Yên */
+@media(max-width:700px){#snowBox .sn-choose.sn-acts{top:calc(98px + env(safe-area-inset-top));max-height:calc(100vh - 190px)}}
+@keyframes snActsIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #snowBox .sn-rev .rv-cv{display:block;width:min(240px,62vw,34vh);height:auto;aspect-ratio:1;margin:6px auto 2px;border-radius:14px;background:radial-gradient(#4a3a2a,#1a1410)}
 #snowBox .sn-rev .rv-hint{margin:0 0 8px;font-size:12px;opacity:.7}#snowBox .sn-rev .rv-line{margin:0 0 6px;font-size:15px;font-weight:600}#snowBox .sn-rev .rv-sub{margin:0 0 8px;font-size:13px;opacity:.85}#snowBox .sn-rev .rv-quote{margin:10px 0 8px;font-size:13px;font-style:italic;color:#f2dca8}
 #snowBox .rv-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#snowBox .rv-btns button{border-radius:12px;padding:10px 14px;min-height:44px}
@@ -2326,9 +2332,8 @@ body.sn-in #yenInfoBtn{display:none!important}
     return {px:x,pz:z,ax:x+Math.sin(a)*.78,az:z+Math.cos(a)*.78,a,y:.3,hit:null}}
   // ---------- giao diện chung: tên nhà + nút i, bảng chọn, bảng hoạt động, màn xem lại ----------
   let xUI=null,xCard=null;
-  function xUi(){if(xUI)return xUI;const p=document.createElement('div');p.className='sn-rmp';p.hidden=true;p.innerHTML='<button type="button" class="ri" aria-label="Cách chơi trong nhà">i</button><b></b>';
+  function xUi(){if(xUI)return xUI;const p=document.createElement('div');p.className='sn-rmp';p.hidden=true;p.innerHTML='<b></b>';/* 05/12: bỏ nút i cạnh tên nhà, danh sách hoạt động và cách chơi nay ở nút ✦ Hoạt động góc trên bên phải */
     const pan=document.createElement('div');pan.className='sn-pan';pan.hidden=true;box.append(p,pan);for(const el of [p,pan])el.addEventListener('pointerdown',e=>e.stopPropagation());
-    p.querySelector('.ri').addEventListener('click',e=>{e.stopPropagation();if(P.mode==='kota'&&XHR['h_'+RM.k]===RM&&!RM.act)xChoose(RM,true)});
     pan.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x]');if(!b||b.disabled)return;e.stopPropagation();const R=RM;if(R&&R.act&&R.act.on)R.act.on(b.dataset.x,b)});
     snowCleanup.push(()=>{document.body.classList.remove('sn-in','sn-busy');xStopPv()});xUI={p,pan};return xUI}
   const xCloseCard=()=>{if(xCard){xCard.remove();xCard=null}xStopPv()};
@@ -2336,10 +2341,32 @@ body.sn-in #yenInfoBtn{display:none!important}
   function xChoose(R,force){const K='yenRoomChoose',seen=xLS(K,{}),id='xy_'+R.k;if(!force&&seen[id])return;xCloseCard();
     const c=document.createElement('div');c.className='sn-choose';c.setAttribute('role','dialog');c.setAttribute('aria-label',R.q);
     c.innerHTML='<b>'+xEsc(R.q)+'</b><div class="rc-list">'+R.items.map((it,i)=>'<button type="button" data-rc="'+i+'"><span class="rc-ic">'+it.icon+'</span><span class="rc-tx"><em>'+xEsc(it.t)+'</em><small>'+xEsc(it.s)+'</small></span></button>').join('')+'</div>'
-      +(force&&R.how?'<ul class="rc-how">'+R.how.map(t=>'<li>'+xEsc(t)+'</li>').join('')+'</ul>':'')+'<button type="button" class="rc-skip" data-rc="-1">'+(force?'Đóng':'Để mình tự đi dạo')+'</button>'+(force?'':'<p class="rc-note">Muốn xem lại cách chơi thì bấm chữ <i>i</i> cạnh tên nhà</p>');
+      +(force&&R.how?'<ul class="rc-how">'+R.how.map(t=>'<li>'+xEsc(t)+'</li>').join('')+'</ul>':'')+'<button type="button" class="rc-skip" data-rc="-1">'+(force?'Đóng':'Để mình tự đi dạo')+'</button>'+(force?'':'<p class="rc-note">Muốn chọn lại thì bấm ✦ Hoạt động ở góc trên bên phải</p>');
     c.addEventListener('pointerdown',e=>e.stopPropagation());
     c.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rc]');if(!b)return;e.stopPropagation();xCloseCard();seen[id]=1;xSave(K,seen);const i=+b.dataset.rc;if(i>=0&&R.items[i])R.items[i].go()});
     box.appendChild(c);xCard=c}
+  /* 05/12 (người dùng dặn): trong mỗi nhà, nút ✦ Hoạt động ở góc trên bên phải mở danh sách việc làm được trong nhà đó; chạm một việc là đi tới và bắt đầu luôn.
+     Nhà có bảng chọn riêng (R.items) dùng đúng danh sách đó kèm cách chơi; các nhà còn lại (chòi lửa, Nhà Mái Cỏ, Rạp Xiếc, Chánh điện, lều kính) khai ở xActsOf. */
+  const xNear=(R,f)=>{let b=-1,bd=1e9;R.seats.forEach((q,i)=>{if(f&&!f(q))return;const d=Math.hypot(R.x+q.ax-P.x,R.z+q.az-P.z);if(d<bd){bd=d;b=i}});return b};
+  const xSeatGo=(R,f,msg)=>()=>{if(R.sit>=0&&(!f||f(R.seats[R.sit]))){caption(msg||R.sitMsg,4000);return}const i=xNear(R,f);if(i<0)return;if(R.sit>=0){R.sit=-1;setSit(false)}const q=R.seats[i];P.dest={x:R.x+q.ax,z:R.z+q.az};R.seatTo=i;R.arrive=null};
+  function xActsOf(R){if(!R)return null;if(R.items&&R.items.length)return {n:R.icon+' '+R.name,items:R.items,how:R.how};
+    if(R===KI)return {n:'🔥 Chòi lửa',items:[{icon:'🔥',t:'Ngồi quây quanh bếp lửa',s:'Ghế da tuần lộc, nghe củi tí tách, ấm trà reo khẽ',go:xSeatGo(KI)}]};
+    if(R===HI)return {n:'🏡 Nhà Mái Cỏ Riêng',items:[{icon:'🪑',t:'Ngồi bên bàn gỗ',s:'Lửa lò sưởi ấm, ngoài cửa sổ là hồ băng',go:xSeatGo(HI)}]};
+    if(R===CI)return {n:'🎪 Rạp Xiếc',items:CACT.map((A,i)=>({icon:A[1],t:A[2],s:i===0?'Ngồi đệm đỏ trên khán đài, xem theo nhịp thở':i===1?'Trong mũ ra hoa, khăn lụa hay bông tuyết':'Nghệ sĩ cầm ô giấy hoặc sào thăng bằng',go:()=>{CSEL.a=i;if(CI.sit>=0){if(!CI.show)ciPick()}else xSeatGo(CI)()}}))};
+    if(R===TI)return {n:'🪷 Chánh điện Chùa Tuyết Yên',items:[{icon:'🧘',t:'Ngồi thiền trước Phật',s:'Bồ đoàn trước tượng, thở theo vòng sáng',go:xSeatGo(TI)}]};
+    if(R===GI)return {n:'✨ Lều kính',items:[{icon:'🌌',t:'Nằm ngắm cực quang',s:'Nằm trên giường, nhìn qua vòm kính',go:xSeatGo(GI,q=>q.bed)},{icon:'🛋',t:'Ngồi ghế bành',s:'Nhìn ra mặt hồ đêm',go:xSeatGo(GI,q=>!q.bed)}]};
+    return null}
+  let xActsEl=null;
+  function xActsClose(){if(xActsEl){if(xCard===xActsEl)xCard=null;xActsEl.remove();xActsEl=null}if(snActsB)snActsB.setAttribute('aria-expanded','false')}
+  function xActsOpen(){if(xActsEl){xActsClose();return}const R=RM,A=P.mode==='kota'&&xActsOf(R);if(!A)return;xCloseCard();capEl.classList.remove('on');
+    const c=document.createElement('div');c.className='sn-choose sn-acts';c.setAttribute('role','dialog');c.setAttribute('aria-label','Hoạt động trong nhà');
+    c.innerHTML='<b>Trong '+xEsc(A.n)+' có thể</b><div class="rc-list">'+A.items.map((it,i)=>'<button type="button" data-rc="'+i+'"><span class="rc-ic">'+it.icon+'</span><span class="rc-tx"><em>'+xEsc(it.t)+'</em>'+(it.s?'<small>'+xEsc(it.s)+'</small>':'')+'</span></button>').join('')+'</div>'
+      +(A.how&&A.how.length?'<ul class="rc-how">'+A.how.map(t=>'<li>'+xEsc(t)+'</li>').join('')+'</ul>':'')+'<button type="button" class="rc-skip" data-rc="-1">Đóng</button>';
+    c.addEventListener('pointerdown',e=>e.stopPropagation());
+    c.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rc]');if(!b)return;e.stopPropagation();const it=A.items[+b.dataset.rc];xActsClose();
+      if(it&&R.items===A.items){const K='yenRoomChoose',sn=xLS(K,{});sn['xy_'+R.k]=1;xSave(K,sn)}if(it&&it.go)it.go()});
+    box.appendChild(c);xCard=xActsEl=c;if(snActsB)snActsB.setAttribute('aria-expanded','true')}
+  let snActsB=null;
   function xEnter(R){const u=xUi();u.p.querySelector('b').textContent=R.icon+' '+R.name;u.p.hidden=false;document.body.classList.add('sn-in');R.act=null;R.cam=null;R.arrive=null;
     if(xPend&&XHR[xPend.r]===R){const sp=xPend.s;xPend=null;const K='yenRoomChoose',sn=xLS(K,{});sn['xy_'+R.k]=1;xSave(K,sn);setTimeout(()=>{if(P.mode==='kota'&&RM===R&&!R.act)xGoSpot(R,sp)},600);return}xPend=null;
     const seen=xLS('yenRoomChoose',{})['xy_'+R.k];if(!seen)setTimeout(()=>{if(P.mode==='kota'&&RM===R&&!R.act)xChoose(R)},700)}
@@ -2373,8 +2400,9 @@ body.sn-in #yenInfoBtn{display:none!important}
     let last=performance.now();const loop=()=>{if(!me2.run||!run){if(xPv===me2)xStopPv();return}const now=performance.now();if(me2.spin)me2.yaw+=(now-last)/1000*.55;last=now;hold.rotation.y=me2.yaw;r.render(s2,c2);requestAnimationFrame(loop)};loop()}
   // 02/12 (người dùng dặn): ở trong nhà, nút 🏠 Trang chính trên hàng nút trên cùng thành 🚪 Ra cửa (bỏ nút Ra cửa riêng dưới đáy); ra ngoài thì trở lại Trang chính.
   // Bảng chọn của hoạt động (màu, hoa văn…) không che vật đang xem trước: dời khung hình để điểm camera nhìn (R.cam.l) nằm giữa vùng trống từ hàng nút trên tới mép trên bảng, thu nhỏ vừa đủ (setViewOffset, chạm chọn vẫn đúng chỗ).
+  snActsB=box.querySelector('[data-sn="acts"]');
   const snHome=box.querySelector('[data-sn="home"]'),snBot=box.querySelector('.sn-bottom'),snTopEl=box.querySelector('.sn-top'),PO={s:1,x:0,y:0,r:0,bb:new THREE.Box3(),v:new THREE.Vector3(),w:new THREE.Vector3()};
-  function snUiFrame(dt){const inR=P.mode==='kota',lb=inR?'🚪 Ra cửa':'🏠 Trang chính';if(snHome.textContent!==lb){snHome.textContent=lb;snHome.setAttribute('aria-label',inR?'Ra khỏi nhà':'Về trang chính Làng Yên')}
+  function snUiFrame(dt){const inR=P.mode==='kota',lb=inR?'🚪 Ra cửa':'🏠 Trang chính';{const has=inR&&!!xActsOf(RM);if(snActsB.hidden===has){snActsB.hidden=!has;box.classList.toggle('sn-kota',has)}if(!has&&xActsEl)xActsClose();else if(xActsEl&&!xActsEl.isConnected)xActsClose()}if(snHome.textContent!==lb){snHome.textContent=lb;snHome.setAttribute('aria-label',inR?'Ra khỏi nhà':'Về trang chính Làng Yên')}
     if(inR&&!stopBtn.hidden)stopBtn.hidden=true;let nb=true;for(const b of snBot.children)if(!b.hidden){nb=false;break}if(box.classList.contains('sn-nobot')!==nb)box.classList.toggle('sn-nobot',nb);
     const W=box.clientWidth,Hh=box.clientHeight,pan=xUI&&!xUI.pan.hidden?xUI.pan:null;let s=1,ox=0,oy=0,on=false;
     if(pan&&inR&&RM&&RM.cam&&W&&Hh){const ob=RM.act&&RM.act.obj&&RM.act.obj.parent?RM.act.obj:null,l=RM.cam.l;
@@ -3711,7 +3739,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       if(t.dataset.jn==='save'){const ta=sheet.querySelector('.sn-ta'),v=ta&&ta.value.trim();if(!v)return;window.__xuyenJournal(v);caption('📔 Đã ghi vào Nhật ký An Yên.',3000)}});
     window.__snowRail=k=>k?open(k,1):close();snowCleanup.push(()=>stopMusic())}
   mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*MS,v=(e.clientY-r.top)/r.height*MS;let best=null,bd=40;for(const z of ZONES){const [a,b]=toM(z.x,z.z),d=Math.hypot(a-u,b-v);if(d<bd){bd=d;best=z}}if(best)goZone(best)});
-  box.addEventListener('click',e=>{const a=e.target.closest('[data-sn]')?.dataset.sn;if(a==='xmas'||a==='snow'){FX[a]=!FX[a];applyFx()}else if(a==='map'){drawMap();mapEl.hidden=false}else if(a==='mapx')mapEl.hidden=true;else if(a==='home'){if(P.mode==='kota')stand(true);else close()}});/* 02/12: trong nhà nút này là 🚪 Ra cửa */
+  box.addEventListener('click',e=>{const a=e.target.closest('[data-sn]')?.dataset.sn;if(a==='xmas'||a==='snow'){FX[a]=!FX[a];applyFx()}else if(a==='map'){drawMap();mapEl.hidden=false}else if(a==='mapx')mapEl.hidden=true;else if(a==='home'){xActsClose();if(P.mode==='kota')stand(true);else close()}else if(a==='acts')xActsOpen()});/* 02/12: trong nhà nút này là 🚪 Ra cửa */
   mapEl.addEventListener('click',e=>{if(e.target===mapEl)mapEl.hidden=true});
 
   // ---------- vòng lặp ----------
