@@ -130,6 +130,10 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **🗺 Bản đồ** (nút bên phải hoặc Menu → Bản đồ & điểm đến): chạm bản đồ để đi bộ tới, chạm vào một nhà để đi tới trước cửa; chỗ đến luôn tránh khách khác (đến ngay mà chỗ đã có người thì đứng sang ô trống bên cạnh, cách 1,3 m); khi đi bộ, nhân vật vòng qua khách đang đứng trên đường, lối hẹp như cầu thì lách qua sát bên; 14 điểm đến nhanh, mỗi điểm có 🚶 Đi bộ và ✨ Đến ngay.
 - Cao độ địa hình nằm trong `terrainHeight()`; dữ liệu bố cục ghi trong `data/world-pine_forest.json` (`nature` kind `pine_forest`, `buildings`, `props`).
 
+## Nhà Chạm · vẽ lại bên trong (04/12)
+
+Giữ một hoạt động nặn gốm Bàu Trúc như cũ, chỉ vẽ lại xưởng: lòng nhà 10,6 × 9 m. Vách sau là kệ gốm (hai tầng dưới bày gốm mọi người đã nung, bốn tầng trên gốm bày sẵn), diềm hoa văn Chăm và hai tấm thổ cẩm. Giữa nhà là đôn nặn trên chiếu cói tròn viền hoa văn. Bên trái có đôn thứ hai với gốm đang nặn dở, bệ ba lu gốm hoa văn, chum nước có gáo, rổ đất và khay cát. Bên phải là giàn tre phơi gốm mộc dưới ô cửa nắng và bàn dụng cụ (vỏ sò, hạt cườm, que tre, bát nước). Góc trước có củi rơm cho bãi nung, hai đèn gốm Bàu Trúc thắp sáng hai bên kệ và ba đèn mây treo.
+
 ## Nhà Vị · bố cục mới và 5 hoạt động (04/12)
 
 Lòng nhà 10,6 × 10,6 m (`ROOM_BUILDERS.quan_tra` có `w,d,h`; `ROOM_WALK.quan_tra` nới theo). Bàn trà sáu bồ đoàn giữ ở giữa nhà (pha trà sáu bước, phiên Healer dùng `roomTea` như cũ, camera `teaCam` giữ nguyên). Vách sau: tủ hũ trà sáu hũ có nhãn, bảng "Ngũ Thiên Trà". Vách trái: bàn ngắm lá trà nở (ấm thủy tinh, ấm đun). Vách phải: bàn matcha (bát, chổi tre, ca sữa). Góc trước trái: chậu sen và nong ướp trà. Góc trước phải: kệ túi trà mình đã ướp (lưu ở `localStorage.yenViTeaBags`, tối đa 9).
