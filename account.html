@@ -250,7 +250,7 @@ $('#f-signup').addEventListener('submit',async function(e){e.preventDefault();
   if(r.error)throw r.error;
   if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){msg('#sMsg','err','Email này đã đăng ký. Hãy đăng nhập hoặc dùng "Quên mật khẩu".');return}
   if(r.data.session){await loadProfile(true);return}
-  pending={email:email,kind:'signup'};openVerify('Chúng tôi đã gửi mã 6 chữ số tới '+email+'. Nhập mã để hoàn tất đăng ký.');
+  pending={email:email,kind:'signup'};openVerify('Chúng tôi đã gửi mã xác thực tới '+email+'. Nhập mã để hoàn tất đăng ký.');
  }catch(err){msg('#sMsg','err',vi(err))}finally{busy($('#sBtn'),false,'Tạo tài khoản')}
 });
 
@@ -258,7 +258,7 @@ $('#f-signup').addEventListener('submit',async function(e){e.preventDefault();
 function openVerify(info){$('#vInfo').textContent=info;$('#vCode').value='';msg('#vMsg');show('verify');startCooldown(60);$('#vCode').focus()}
 function startCooldown(s){cooldown=s;clearInterval(cdTimer);var b=$('#vResend');var t=function(){if(cooldown>0){b.disabled=true;b.textContent='Gửi lại mã ('+cooldown+'s)';cooldown--}else{clearInterval(cdTimer);b.disabled=false;b.textContent='Gửi lại mã'}};t();cdTimer=setInterval(t,1000)}
 $('#f-verify').addEventListener('submit',async function(e){e.preventDefault();
- var code=$('#vCode').value.replace(/\s/g,'');if(code.length<6)return msg('#vMsg','err','Hãy nhập đủ 6 chữ số.');
+ var code=$('#vCode').value.replace(/\s/g,'');if(code.length<6)return msg('#vMsg','err','Hãy nhập đủ mã trong email (6 đến 8 chữ số).');
  msg('#vMsg');busy($('#vBtn'),true,'Đang xác nhận...');
  try{var r=await client.auth.verifyOtp({email:pending.email,token:code,type:pending.kind==='signup'?'signup':'email'});if(r.error)throw r.error;await loadProfile(true)}
  catch(err){msg('#vMsg','err',vi(err))}finally{busy($('#vBtn'),false,'Xác nhận')}
@@ -294,7 +294,7 @@ $('#f-reset').addEventListener('submit',async function(e){e.preventDefault();
  var pass=$('#rPass').value;if(pass.length<8)return msg('#rMsg','err','Mật khẩu cần ít nhất 8 ký tự.');
  msg('#rMsg');busy($('#rBtn'),true,'Đang lưu...');
  try{
-  if(!recovering){var code=$('#rCode').value.replace(/\s/g,'');if(code.length<6)throw {message:'Hãy nhập đủ 6 chữ số.'};var v=await client.auth.verifyOtp({email:pending.email,token:code,type:'recovery'});if(v.error)throw v.error}
+  if(!recovering){var code=$('#rCode').value.replace(/\s/g,'');if(code.length<6)throw {message:'Hãy nhập đủ mã trong email (6 đến 8 chữ số).'};var v=await client.auth.verifyOtp({email:pending.email,token:code,type:'recovery'});if(v.error)throw v.error}
   var u=await client.auth.updateUser({password:pass});if(u.error)throw u.error;recovering=false;await loadProfile(true);
  }catch(err){if(recovering&&(err&&(err.code==='session_not_found'||/auth session missing/i.test(err.message||'')))){recovering=false;$('#rCodeRow').hidden=false;try{show('forgot');msg('#fMsg','err',vi(err))}catch(_){msg('#rMsg','err',vi(err))}}else msg('#rMsg','err',vi(err))}finally{busy($('#rBtn'),false,'Lưu mật khẩu')}
 });
