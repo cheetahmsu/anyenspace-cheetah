@@ -758,15 +758,16 @@
       const nong=new THREE.Mesh(new THREE.CylinderGeometry(.62,.6,.06,28),mat('#c8a46a'));nong.position.y=.58;g.add(nong);const nr=new THREE.Mesh(new THREE.TorusGeometry(.62,.025,6,28),mat('#a8824a'));nr.rotation.x=Math.PI/2;nr.position.y=.61;g.add(nr);
       UP.layers=new THREE.Group();UP.layers.position.y=.615;g.add(UP.layers);UP.lid=new THREE.Mesh(new THREE.SphereGeometry(.6,24,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#b8945a',roughness:.95,side:THREE.DoubleSide}));UP.lid.scale.y=.3;UP.lid.position.y=.62;UP.lid.visible=false;g.add(UP.lid);
       const bench=new THREE.Mesh(new THREE.BoxGeometry(1.3,.32,.4),mat('#7a5438'));/* 05/12 (người dùng dặn): kệ hai bậc sát vách trái, bậc trên 5 giỏ hoa, bậc dưới 4 khay trà; chạm thẳng để chọn, không hiện bảng chọn */
-      const lo=new THREE.Mesh(new THREE.BoxGeometry(.34,.34,1.62),mat('#7a5438'));lo.position.set(-1.07,.17,0);g.add(lo);const hi=new THREE.Mesh(new THREE.BoxGeometry(.3,.64,1.62),mat('#6b4a30'));hi.position.set(-1.39,.32,0);g.add(hi);
+      /* 05/12 (người dùng dặn): nâng kệ lên cao hơn mặt nong (bậc khay trà .34 → .8 m, bậc giỏ hoa .64 → 1.12 m) để khay trà không bị nong che, chạm chọn được; vùng chạm của nong hạ thấp sát mặt nong để không chắn tia chạm tới kệ phía sau */
+      const lo=new THREE.Mesh(new THREE.BoxGeometry(.34,.8,1.62),mat('#7a5438'));lo.position.set(-1.07,.4,0);g.add(lo);const hi=new THREE.Mesh(new THREE.BoxGeometry(.3,1.12,1.62),mat('#6b4a30'));hi.position.set(-1.39,.56,0);g.add(hi);
       UP.pk={tea:{},fl:{}};const selRing=(x,y,z)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.15,.016,6,22),new THREE.MeshBasicMaterial({color:'#ffd27a',transparent:true,opacity:0}));r.rotation.x=Math.PI/2;r.position.set(x,y,z);g.add(r);return r};
-      UOP_TEAS.forEach((t,i)=>{const z=-.57+i*.38,x=-1.07,tg=new THREE.Group();tg.position.set(x,.345,z);g.add(tg);tg.add(new THREE.Mesh(new THREE.BoxGeometry(.24,.035,.28),mat('#c8a46a')));
+      UOP_TEAS.forEach((t,i)=>{const z=-.57+i*.38,x=-1.07,tg=new THREE.Group();tg.position.set(x,.805,z);g.add(tg);tg.add(new THREE.Mesh(new THREE.BoxGeometry(.24,.035,.28),mat('#c8a46a')));
         for(let k=0;k<14;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.045,.012,.018),mat(t.leaf));m.position.set(Math.cos(k*2.4)*.08*((k%3)+1)/3,.025,Math.sin(k*2.4)*.1*((k%3)+1)/3);m.rotation.y=k;tg.add(m)}
-        const hb=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,.34),new THREE.MeshBasicMaterial({visible:false}));hb.position.y=.05;tg.add(hb);UP.pk.tea[t.id]={g:tg,r:selRing(x,.37,z)};rTap(st,tg,()=>uopPick('tea',t.id))});
-      VI_FLOWERS.forEach((f,i)=>{const z=-.6+i*.3,x=-1.39,fg=new THREE.Group();fg.position.set(x,.68,z);g.add(fg);fg.add(viAt(new THREE.Mesh(new THREE.CylinderGeometry(.11,.08,.08,12,1,true),mat('#b48d64')),0,0,0));
+        const hb=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.38),new THREE.MeshBasicMaterial({visible:false}));hb.position.y=.08;tg.add(hb);UP.pk.tea[t.id]={g:tg,r:selRing(x,.83,z)};rTap(st,tg,()=>uopPick('tea',t.id))});
+      VI_FLOWERS.forEach((f,i)=>{const z=-.6+i*.3,x=-1.39,fg=new THREE.Group();fg.position.set(x,1.16,z);g.add(fg);fg.add(viAt(new THREE.Mesh(new THREE.CylinderGeometry(.11,.08,.08,12,1,true),mat('#b48d64')),0,0,0));
         for(let k=0;k<5;k++){const p=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),mat(f.c));p.position.set(Math.cos(k*1.3)*.05,.03,Math.sin(k*1.3)*.05);fg.add(p)}
-        const hb=new THREE.Mesh(new THREE.BoxGeometry(.26,.2,.28),new THREE.MeshBasicMaterial({visible:false}));fg.add(hb);UP.pk.fl[f.id]={g:fg,r:selRing(x,.65,z)};rTap(st,fg,()=>uopPick('fl',f.id))});
-      UP.bag=null;rHit(st,UX,.75,UZ,1.3,.5,1.3,()=>uopTap());rHit(st,-4.45,.6,1.55,1.4,.8,1.4,()=>{if(!ACT)startUop()})}
+        const hb=new THREE.Mesh(new THREE.BoxGeometry(.26,.2,.28),new THREE.MeshBasicMaterial({visible:false}));fg.add(hb);UP.pk.fl[f.id]={g:fg,r:selRing(x,1.13,z)};rTap(st,fg,()=>uopPick('fl',f.id))});
+      UP.bag=null;rHit(st,UX,.64,UZ,1.3,.2,1.3,()=>uopTap());rHit(st,-4.45,.6,1.55,1.4,.8,1.4,()=>{if(!ACT)startUop()})}
     // ---- kệ túi trà (trước phải): túi trà mình đã ướp
     const SX=4.6,SZ=3.4,shelfG=new THREE.Group();{const g=new THREE.Group();g.position.set(SX,0,SZ);g.rotation.y=-Math.PI/2;W.add(g);const wd=mat('#5a3b24');for(const y of [.05,.6,1.15,1.7])g.add(viAt(new THREE.Mesh(new THREE.BoxGeometry(1.5,.05,.4),wd),0,y,0));for(const x of [-.75,.75])g.add(viAt(new THREE.Mesh(new THREE.BoxGeometry(.05,1.75,.4),wd),x,.875,0));g.add(viAt(new THREE.Mesh(new THREE.BoxGeometry(1.5,1.75,.03),mat('#3e2a1c')),0,.875,-.19));g.add(shelfG);
       const pl=new THREE.Mesh(new THREE.CylinderGeometry(.2,.16,.34,12),mat('#f4f1ea'));pl.position.set(0,.22,0);pl.visible=false;rHit(st,SX,.9,SZ,.5,1.8,1.6,()=>goShelf())}
@@ -862,7 +863,7 @@
     const UOP=['🍃 Chạm nong để rải lớp trà thứ nhất','🌸 Chạm nong để rải một lớp hoa','🍃 Chạm nong để rải lớp trà thứ hai','🌸 Chạm nong để rải lớp hoa cuối','🧺 Chạm nong để đậy lại, ủ hương','','🪺 Chạm nong để sàng bỏ xác hoa','🎁 Chạm túi trà để cất vào Túi An Yên'];
     /* 05/12 (người dùng dặn): chọn trà, hoa bằng cách chạm khay trên kệ hai bậc, không hiện bảng chọn */
     const UOPSEL={tea:null,fl:null};
-    function uopSync(){for(const k of ['tea','fl'])for(const id in UP.pk[k]){const on=UOPSEL[k]===id,o=UP.pk[k][id];o.r.material.opacity=on?.9:0;o.g.position.y=(k==='tea'?.345:.68)+(on?.04:0)}}
+    function uopSync(){for(const k of ['tea','fl'])for(const id in UP.pk[k]){const on=UOPSEL[k]===id,o=UP.pk[k][id];o.r.material.opacity=on?.9:0;o.g.position.y=(k==='tea'?.805:1.16)+(on?.04:0)}}
     function uopNext(){if(!UOPSEL.tea)return '🍃 Chạm một khay trà ở bậc dưới của kệ sát vách';if(!UOPSEL.fl)return '🌸 Chạm một giỏ hoa ở bậc trên của kệ';return ''}
     function uopPick(k,id){if(ACT&&ACT.k==='uop'&&ACT.n>0&&ACT.n<8){rmHint('🪷 Mẻ trà đang ướp dở · '+(UOP[ACT.n]||'chờ trà ngấm hương'));return}if(ACT&&ACT.k!=='uop')stopAct(true);
       UOPSEL[k]=id;uopSync();const t=UOPSEL.tea&&VI_T(UOPSEL.tea),f=UOPSEL.fl&&VI_F(UOPSEL.fl);strike(k==='tea'?988:1318,.8,.015,[[1,1],[2.4,.2]]);
