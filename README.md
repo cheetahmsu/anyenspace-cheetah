@@ -130,16 +130,16 @@ Nút **⏸️ Ngắm cảnh** trên hàng trên: thuyền dừng giữa hành tr
 - **🗺 Bản đồ** (nút bên phải hoặc Menu → Bản đồ & điểm đến): chạm bản đồ để đi bộ tới, chạm vào một nhà để đi tới trước cửa; chỗ đến luôn tránh khách khác (đến ngay mà chỗ đã có người thì đứng sang ô trống bên cạnh, cách 1,3 m); khi đi bộ, nhân vật vòng qua khách đang đứng trên đường, lối hẹp như cầu thì lách qua sát bên; 14 điểm đến nhanh, mỗi điểm có 🚶 Đi bộ và ✨ Đến ngay.
 - Cao độ địa hình nằm trong `terrainHeight()`; dữ liệu bố cục ghi trong `data/world-pine_forest.json` (`nature` kind `pine_forest`, `buildings`, `props`).
 
-## Nhà Hương · bố cục mới và 5 hoạt động (04/12)
+## Nhà Hương · bố cục mới và 6 hoạt động (04/12)
 
 - Lòng nhà 11,6 × 10,2 m (`ROOM_BUILDERS.xong_huong` có `w/d`, `ROOM_WALK.xong_huong`), không còn bàn giữa nhà, giữa nhà để trống làm lối đi. Vách sau: cửa sổ lớn nhìn Hồ Hương, bệ gỗ có đèn xông chung, 6 bồ đoàn xếp cung quay ra cửa sổ. Tường trái tủ 18 thảo mộc, tường phải tủ 18 lọ tinh dầu (hạ thấp, đồ to hơn). Gần cửa bên phải: bàn xông hương (đèn xông tinh dầu và lư đất). Gần cửa bên trái: bàn xà phòng hoa khô. Góc trước trái: bếp kiềng nấu bồ kết. Góc sau trái: Góc Trầm. Góc sau phải: Kệ Lưu Hương.
 - Lần đầu vào nhà hiện bảng chọn (`roomChoose`, khoá `xong_huong_2`); bấm chữ i cũng thấy danh sách hoạt động. Chọn hoạt động thì nhân vật tự đi tới góc đó, quay mặt vào đồ vật, tới nơi thì máy quay chuyển sang góc nhìn cận lệch một bên (`CAMS`, `st.camOv`); bước đi là trả về sau lưng.
 - 04/12 (người dùng dặn): bỏ hoạt động Ngồi thở cùng hương khỏi bảng chọn; 6 bồ đoàn vẫn ngồi được, ngồi thở vẫn là một bước của Pha bài hương.
-- **Pha bài hương** (giữ như cũ): chọn tâm trạng hoặc tự chọn mùi trên hai tủ → nhỏ tinh dầu hoặc đốt thảo mộc ở bàn xông → ngồi thở → Lọ Ước / Túi thơm vào Túi An Yên và Kệ Lưu Hương. Các bước chọn hiện ở bảng dưới (`data-pick`) nên không cần mở chữ i.
+- **Làm Lọ Ước thơm** và **Làm túi hương thơm** (04/12, tách từ Pha bài hương; `S.fix` = `lo` / `tui`): Lọ Ước chỉ nhỏ tinh dầu, túi thơm chỉ đặt thảo mộc lên than; chạm thẳng vào tủ khi chưa chọn hoạt động thì vẫn chọn được cả hai cách như cũ. Luồng chung: chọn tâm trạng hoặc tự chọn mùi trên hai tủ → nhỏ tinh dầu hoặc đốt thảo mộc ở bàn xông → ngồi thở → Lọ Ước / Túi thơm vào Túi An Yên và Kệ Lưu Hương. Các bước chọn hiện ở bảng dưới (`data-pick`) nên không cần mở chữ i.
 - **Thắp một nén trầm**: ngồi bồ đoàn trước Góc Trầm, chạm lư đồng để thắp; nén trầm cháy ngắn dần trong 60 giây, khói bay lên, sáu câu nhắc thở; ghi Nhật ký An Yên.
-- **Xà phòng hoa khô**: chạm nồi đun 3 lần cho phôi tan → chọn hoa khô (hồng, oải hương, cúc vàng, vỏ cam) → chạm khuôn để rót → chờ đông 3 hơi thở → chạm khuôn lấy bánh → chạm bánh để cất vào Túi An Yên (kind `soap`, cần chạy `supabase_soap.sql`; chưa chạy thì món vẫn nằm trong túi trên máy). Kệ đồ ở nhà chính Đảo Yên có bày bánh xà phòng.
-- **Nấu nước gội bồ kết**: chạm rổ hoặc nồi để cho bồ kết nướng, vỏ bưởi, sả vào nồi → nhóm lửa → nước sôi, hơi bay lên → thở 3 hơi → mẹo nấu ở nhà.
-- Thử: `__huong.go('pha'|'tram'|'soap'|'bk'|'shelf')`, `__huong.soap('pot'|'mould')`, `__huong.pick(0–3)`, `__huong.bk()`, `__huong.tram()`. Bản 2D ở `?lite` chưa có ba hoạt động mới.
+- **Xà phòng hoa khô**: chạm nồi đun 3 lần cho phôi tan → chọn màu nền (6 màu) → chọn 1–3 tinh dầu, màu mỗi tinh dầu là màu một cánh của bông hoa ba cánh trên mặt bánh (1 mùi: ba cánh một màu, 2 mùi: hai màu, 3 mùi: ba màu) → chạm khuôn để rót → chờ đông 3 hơi thở → chạm khuôn lấy bánh → chạm bánh để cất vào Túi An Yên (kind `soap`, cần chạy `supabase_soap.sql`; chưa chạy thì món vẫn nằm trong túi trên máy). Kệ đồ ở nhà chính Đảo Yên có bày bánh xà phòng.
+- **Dầu gội bồ kết thơm**: chạm rổ hoặc nồi để cho bồ kết nướng, vỏ bưởi, sả vào nồi → nhóm lửa → nước sôi, hơi bay lên → thở 3 hơi → chọn một tinh dầu → đóng chai (`shampooBottle`: màu chai là màu tinh dầu, nhãn "Dầu gội bồ kết thơm", nơ nhỏ) → chạm chai để cất vào Túi An Yên (kind `shampoo`, cần chạy `supabase_soap.sql`) → mẹo nấu ở nhà.
+- Thử: `__huong.go('lo'|'tui'|'tram'|'soap'|'bk'|'shelf')`, `__huong.soap('pot'|'mould')`, `__huong.pick(0–3)`, `__huong.bk()`, `__huong.tram()`. Bản 2D ở `?lite` chưa có ba hoạt động mới.
 
 ## Nhà Niệm · nội thất và 4 hoạt động (House of Mindfulness · Đ1)
 
