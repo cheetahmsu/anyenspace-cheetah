@@ -1053,10 +1053,10 @@
     st.sc.add(potter);let ang=1.9;const placePotter=()=>{potter.position.set(Math.sin(ang)*.95,0,Math.cos(ang)*.95);potter.rotation.set(0,ang,0);potter.rotateX(-.32)};placePotter();
     const LT=!!window.anyenLite;potter.visible=false;roomBox.classList.add('cham-lite');/* không vẽ người thợ sẵn: chính người chơi chạm vào đất để nặn như ở các nhà khác (lite và full) */
     /* 04/12 (người dùng: vẽ lại cho đẹp, giữ một hoạt động): xưởng gốm Bàu Trúc lòng 10,6 × 9 m. Vách sau: kệ gốm của mọi người, diềm hoa văn Chăm, hai tấm thổ cẩm;
-       giữa nhà: đôn nặn trên chiếu cói tròn; trái: đôn thứ hai có gốm đang nặn, bệ bày ba lu gốm hoa văn, chum nước; phải: giàn phơi gốm mộc dưới ô cửa nắng, bàn dụng cụ;
-       góc trước: củi rơm cho bãi nung, hai đèn gốm Bàu Trúc thắp sáng, đèn mây treo. */
+       giữa nhà: đôn nặn trên chiếu cói tròn, khay dụng cụ khắc bên cạnh; trái: đôn thứ hai có gốm đang nặn, kệ đứng bày dáng gốm mẫu sát vách, chum nước; phải: giàn phơi gốm mộc dưới ô cửa nắng;
+       hai đèn gốm Bàu Trúc thắp sáng, đèn mây treo. (04/12 chiều: dọn bớt bàn dụng cụ, rổ đất, củi rơm cho nhà gọn.) */
     const HB=-4.5;const shelf=new THREE.Group();shelf.position.set(0,0,HB+.35);st.sc.add(shelf);for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(4,.06,.45),mat('#5a3b24'));b.position.y=.12+k*.44;shelf.add(b)}
-    const drawShelf=()=>{while(shelf.children.length>6)gomDispose(shelf.children[6],shelf);gomRows.filter(r=>gomAge(r)>=GOM_FIRE_SEC).slice(0,9).forEach((r,i)=>{const m=gomMesh(r,.72);m.position.set(-1.65+(i%6)*.66,.15+Math.floor(i/6)*.44,0);shelf.add(m)})};drawShelf();st.onPots=drawShelf;rTap(st,shelf,()=>openArchive('pots'));
+    const drawShelf=()=>{while(shelf.children.length>6)gomDispose(shelf.children[6],shelf);gomRows.filter(r=>gomAge(r)>=GOM_FIRE_SEC).slice(0,9).forEach((r,i)=>{const m=gomMesh(r,.72);m.position.set(-1.65+(i%6)*.66,.15+Math.floor(i/6)*.44,0);shelf.add(m)})};drawShelf();st.onPots=drawShelf;rTap(st,shelf,()=>openArchive('pots'));let gomSel=()=>{};
     {const sc=st.sc,A=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);sc.add(o);return o},Lt=(pts,seg=14)=>new THREE.LatheGeometry(pts.map(([a,b])=>new THREE.Vector2(a,b)),seg);
       const texs=[],tex=(w,h,draw,rep)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}texs.push(t);return t};
       const wood=mat('#7a5232'),woodD=mat('#4e3422'),cush=mat('#e9dcc0'),straw=mat('#d8b46a');
@@ -1082,13 +1082,25 @@
       const seat=(cx,cz,a,r)=>{const x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;A(new THREE.CylinderGeometry(.27,.29,.13,16),cush,x,.065,z);A(new THREE.TorusGeometry(.27,.02,6,20),mat('#8a3a2a'),x,.13,z).rotation.x=Math.PI/2;const h=A(seatHit,seatM,x,.3,z);const face=Math.atan2(cx-x,cz-z),ax=x+Math.sin(a)*.65,az=z+Math.cos(a)*.65;st.gomSeats.push([x,z]);const k=CSEATS.length;CSEATS.push({x,z,a:face,y:.14,ax,az});
         rTap(st,h,()=>{if(seatsH.tap(k))rmHint('🏺 Ngồi bồ đoàn bên đôn nặn · bấm Đứng lên hoặc đi để rời chỗ')})};
       for(const a of [0,-Math.PI/2,Math.PI])seat(W2[0],W2[1],a,1.05);for(const a of [Math.PI*.35,0,-Math.PI*.35])seat(0,0,a,1.55);
-      // bệ bày ba lu gốm hoa văn (vách trái) và chum nước góc trước trái
-      const LX=-4.75,LZ=-1.6;A(new THREE.BoxGeometry(.7,.45,2.2),wood,LX,.225,LZ);A(new THREE.BoxGeometry(.75,.05,2.25),woodD,LX,.47,LZ);
-      [[0,-.7,1.5,11],[2,.05,1.6,23],[1,.75,1.5,35]].forEach(([shp,dz,s,seed],i)=>{const m=A(gomGeo(shp,1),gomMaterial(shp,i,seed,'fired',true),LX,.5,LZ+dz);m.scale.setScalar(s)});
+      // 04/12: kệ đứng sát vách trái bày bốn dáng gốm mẫu, chạm một dáng để chọn (thay bảng chọn); chum nước góc trước trái
+      const LX=-5.02,LZ=-1.6;A(new THREE.BoxGeometry(.06,2.45,2.7),woodD,-5.25,1.225,LZ);for(const dz of [-1.35,1.35])A(new THREE.BoxGeometry(.5,2.5,.08),woodD,LX,1.25,LZ+dz);for(const y of [.85,1.55])A(new THREE.BoxGeometry(.5,.05,2.7),wood,LX,y,LZ);A(new THREE.BoxGeometry(.56,.08,2.8),woodD,LX,2.52,LZ);
+      for(let k=0;k<3;k++){const l=A(new THREE.DodecahedronGeometry(.16,0),mat('#7f604c'),LX,.98,LZ-.75+k*.75);l.scale.y=.7}
+      {const gold=new THREE.MeshBasicMaterial({color:'#f2c94c'}),minis=[],rings=[];GOM_SHAPES.forEach((g,i)=>{const z=LZ-.96+i*.64;const m=A(gomGeo(i,1,20),gomMaterial(i,-1,31+i*7,'fired',true),LX,1.58,z);m.scale.setScalar(1.4);minis.push(m);const r=A(new THREE.TorusGeometry(.29,.024,8,28),gold,LX,1.59,z);r.rotation.x=Math.PI/2;rings.push(r);
+          const lb=tex(256,64,(c,w,h)=>{c.fillStyle='#f3ead6';c.fillRect(0,0,w,h);c.strokeStyle='#8a3a2a';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#3a2a1c';c.font='600 30px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(g.name,w/2,h/2+2)});const pq=A(new THREE.PlaneGeometry(.5,.125),new THREE.MeshBasicMaterial({map:lb}),LX+.26,1.46,z);pq.rotation.y=Math.PI/2;
+          rHit(st,LX+.05,1.9,z,.6,1.05,.62,()=>pickShape(i))});
+        // khay dụng cụ khắc hoa văn trên đôn thấp cạnh đôn nặn: que tre, răng lược, vỏ sò
+        const TX=1.15,TZ=-1.05;A(new THREE.CylinderGeometry(.2,.26,.5,10),woodD,TX,.25,TZ);A(new THREE.BoxGeometry(1.02,.04,.5),wood,TX,.52,TZ);for(const dz of [-.24,.24])A(new THREE.BoxGeometry(1.02,.05,.03),woodD,TX,.555,TZ+dz);for(const dx of [-.5,.5])A(new THREE.BoxGeometry(.03,.05,.5),woodD,TX+dx,.555,TZ);
+        const tools=[],pads=[];GOM_TOOLS.forEach((t,i)=>{const x=TX-.32+i*.32,g=new THREE.Group();g.position.set(x,.56,TZ);sc.add(g);const P=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);g.add(o);return o};
+          if(i===0){for(const d of [-.035,.035])P(new THREE.CylinderGeometry(.012,.006,.4,5),mat('#c8a46a'),d,.012,0).rotation.x=Math.PI/2}
+          else if(i===1){P(new THREE.BoxGeometry(.2,.02,.1),mat('#8a6238'),0,.012,-.08);for(let k=0;k<6;k++)P(new THREE.BoxGeometry(.016,.016,.2),mat('#8a6238'),-.085+k*.034,.012,.07)}
+          else{const s=P(new THREE.SphereGeometry(.1,14,8,0,Math.PI*2,0,Math.PI/2),mat('#f1e6d2'),0,0,0);s.scale.set(1,.4,1.25);for(let k=0;k<5;k++){const r=P(new THREE.BoxGeometry(.006,.006,.13),mat('#c9b596'),0,.03,0);r.rotation.y=(k-2)*.38;r.position.set(Math.sin((k-2)*.38)*.05,.03,.02)}}
+          tools.push(g);const pd=A(new THREE.BoxGeometry(.29,.012,.44),gold,x,.546,TZ);pads.push(pd);rHit(st,x,.72,TZ,.32,.4,.56,()=>pickTool(i))});
+        gomSel=()=>{const v=V,pre=['nhao','cat','dang'].includes(v.step);minis.forEach((m,i)=>{const on=v.shape===i;rings[i].visible=on;m.scale.setScalar(on?1.55:1.4)});tools.forEach((g,i)=>{const on=v.pattern===i&&v.step==='hoavan';pads[i].visible=on;g.position.y=on?.6:.56})}}
+
       {const ch=A(Lt([[0,0],[.26,.02],[.42,.3],[.36,.62],[.24,.72],[.27,.77]],18),gomMaterial(0,1,51,'fired',true),-4.55,0,3.3);ch.scale.setScalar(1.05);const w=A(new THREE.CircleGeometry(.24,18),new THREE.MeshStandardMaterial({color:'#4f6a6a',roughness:.1}),-4.55,.78,3.3);w.rotation.x=-Math.PI/2;
         const gao=A(new THREE.SphereGeometry(.08,10,6,0,Math.PI*2,0,Math.PI/2),mat('#6b4a32'),-4.42,.84,3.24);gao.rotation.x=Math.PI;const cn=A(new THREE.CylinderGeometry(.012,.012,.5,5),mat('#6b4a32'),-4.3,.98,3.2);cn.rotation.z=.9}
-      {const bk=A(new THREE.CylinderGeometry(.3,.24,.22,16,1,true),mat('#b48d64'),-3.6,.11,3.6);for(let k=0;k<6;k++){const l=A(new THREE.DodecahedronGeometry(.09,0),mat('#7f604c'),-3.6+Math.cos(k)*.13,.2+(k%2)*.04,3.6+Math.sin(k)*.13);l.scale.y=.7}
-        const sand2=A(new THREE.CylinderGeometry(.28,.28,.08,16),mat('#a8865a'),-2.9,.04,3.85);A(new THREE.CylinderGeometry(.25,.25,.01,16),mat('#ece2c8'),-2.9,.085,3.85)}
+
+
       // giàn phơi gốm mộc dưới ô cửa nắng (vách phải)
       {const RX=4.85,RZ=-1.2;const win=tex(256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff4d6');g.addColorStop(1,'#f1d9a0');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#5a3b24';c.fillRect(w/2-4,0,8,h);c.fillRect(0,h/2-4,w,8)});
         const wp=A(new THREE.PlaneGeometry(1.5,1.3),new THREE.MeshBasicMaterial({map:win}),5.27,2.05,RZ);wp.rotation.y=-Math.PI/2;for(const [dy,dz,w,h] of [[.69,0,.12,1.7],[-.69,0,.12,1.7],[0,.79,1.5,.12],[0,-.79,1.5,.12]]){const f=A(new THREE.BoxGeometry(.1,dy?.12:1.5,dy?1.7:.12),woodD,5.24,2.05+dy,RZ+dz)}
@@ -1096,21 +1108,21 @@
         for(const y of [.35,.9]){for(let k=0;k<9;k++)A(new THREE.BoxGeometry(.6,.025,.05),straw,RX-.05,y,RZ-1+k*.25);for(const dz of [-1.05,1.05])A(new THREE.BoxGeometry(.6,.04,.05),woodD,RX-.05,y-.02,RZ+dz)}
         for(const dz of [-1.05,1.05])for(const dx of [-.28,.28])A(new THREE.BoxGeometry(.05,1.0,.05),woodD,RX-.05+dx,.5,RZ+dz);
         [[1,.37,-.6,5],[3,.37,.1,9],[0,.37,.7,13],[2,.92,-.5,17],[1,.92,.45,21]].forEach(([shp,y,dz,seed])=>{const m=A(gomGeo(shp,1),gomMaterial(shp,seed%3,seed,'dry',false),RX-.05,y,RZ+dz);m.scale.setScalar(.95)})}
-      // bàn dụng cụ: vỏ sò, hạt cườm, que tre, vải ướt, bát nước
-      {const TX=4.55,TZ=1.85;A(new THREE.BoxGeometry(.8,.06,1.3),wood,TX,.62,TZ);for(const a of [-1,1])for(const b of [-1,1])A(new THREE.BoxGeometry(.06,.6,.06),woodD,TX+a*.33,.3,TZ+b*.57);
-        const bowl=A(Lt([[0,0],[.1,.01],[.15,.07],[.16,.09]]),gomMaterial(1,-1,61,'fired',true),TX,.65,TZ-.35);A(new THREE.CircleGeometry(.14,16),new THREE.MeshStandardMaterial({color:'#6f8f8a',roughness:.1}),TX,.73,TZ-.35).rotation.x=-Math.PI/2;
-        for(let k=0;k<3;k++){const s=A(new THREE.SphereGeometry(.045,10,6,0,Math.PI*2,0,Math.PI/2),mat('#f1e6d2'),TX-.15+k*.12,.65,TZ+.1);s.scale.set(1,.4,1.2)}
-        for(let k=0;k<4;k++)A(new THREE.CylinderGeometry(.006,.006,.34,4),mat('#c8a46a'),TX+.18,.66,TZ+.25+k*.03).rotation.x=Math.PI/2;
-        A(new THREE.BoxGeometry(.26,.03,.2),mat('#efe6d4'),TX-.12,.66,TZ+.42);for(let k=0;k<7;k++)A(new THREE.SphereGeometry(.018,6,5),mat('#3a2a22'),TX+.05+Math.cos(k)*.04,.66,TZ+.45+Math.sin(k)*.04)}
-      // củi và rơm cho bãi nung (góc trước phải)
-      {for(let k=0;k<7;k++){const l=A(new THREE.CylinderGeometry(.06,.06,1.1,7),mat(k%2?'#6b4a32':'#7a5838'),3.9+(k%4)*.14,.07+Math.floor(k/4)*.12,3.8);l.rotation.z=Math.PI/2}
-        const hay=A(new THREE.CylinderGeometry(.45,.5,.5,14),straw,4.7,.25,3.1);for(let k=0;k<20;k++){const s=A(new THREE.BoxGeometry(.01,.01,.5),mat('#e8c87a'),4.7+Math.cos(k)*.4,.5+(k%3)*.02,3.1+Math.sin(k*1.7)*.3);s.rotation.y=k}}
+
+
+
+
+
+
+
+
+
       // hai đèn gốm Bàu Trúc trên đôn gỗ, ánh lửa qua lỗ hoa văn
       for(const [x,z,sd] of [[-1.6,-3.2,41],[1.6,-3.2,43]]){A(new THREE.CylinderGeometry(.2,.24,.5,10),woodD,x,.25,z);const lm=A(gomGeo(3,1),gomMaterial(3,1,sd,'fired',true),x,.5,z);lm.scale.setScalar(1.6);const pl=new THREE.PointLight('#ffb35a',.9,3.2,1.8);pl.position.set(x,.85,z);sc.add(pl)}
       // đèn mây treo
       for(const [x,z] of [[-2.6,.6],[0,-1.4],[2.6,.6]]){const l=A(new THREE.SphereGeometry(.26,12,8,0,Math.PI*2,0,Math.PI*.75),new THREE.MeshStandardMaterial({color:'#c89a5a',emissive:'#ffb86a',emissiveIntensity:.55,roughness:.9,side:THREE.DoubleSide}),x,3.1,z);l.rotation.x=Math.PI;A(new THREE.SphereGeometry(.1,8,6),new THREE.MeshBasicMaterial({color:'#ffe0a0'}),x,2.98,z);A(new THREE.CylinderGeometry(.006,.006,.9,4),woodD,x,3.75,z)}
       const pl=new THREE.PointLight('#ffd49a',1.2,9,1.6);pl.position.set(0,2.6,0);sc.add(pl);
-      st.blocks=[[-.45,-.45,.45,.45],[W2[0]-.45,W2[1]-.45,W2[0]+.45,W2[1]+.45],[LX-.4,LZ-1.15,-4.3,LZ+1.15],[-5.1,2.8,-4.0,3.8],[-3.95,3.25,-2.55,4.2],[4.2,-2.3,5.3,-.1],[4.1,1.15,5.0,2.55],[3.7,2.55,5.3,4.4],[-2.2,HB,2.2,HB+.65],[-1.85,-3.45,-1.35,-2.95],[1.35,-3.45,1.85,-2.95]];
+      st.blocks=[[-.45,-.45,.45,.45],[W2[0]-.45,W2[1]-.45,W2[0]+.45,W2[1]+.45],[-5.3,LZ-1.4,-4.72,LZ+1.4],[.6,-1.35,1.7,-.75],[-5.1,2.8,-4.0,3.8],[4.2,-2.3,5.3,-.1],[-2.2,HB,2.2,HB+.65],[-1.85,-3.45,-1.35,-2.95],[1.35,-3.45,1.85,-2.95]];
       const oldClean=()=>{for(const t of texs)t.dispose()};st.__chamTex=oldClean}
     let anim=null,dryT=null;
     const setPot=(frac,shp)=>{pot.geometry.dispose();pot.geometry=gomGeo(shp==null?V.shape:shp,frac);pot.visible=frac>0;lump.visible=frac<1;const k=Math.max(.15,1-frac);lump.scale.set(k,.75*k,k);lump.position.y=.57+.15*k};
@@ -1125,25 +1137,25 @@
     /* 28/11: không còn nút hành động, chỉ hướng dẫn chạm vào đồ vật */
     const GOBJ={knead:'khối đất',sand:'đôn gỗ',start:'khối đất',round:'khối đất',polish0:'thân gốm',polish1:'thân gốm',carve:'thân gốm',dry:'thân gốm',carry:'thân gốm'};
     const btn=(k,label)=>anim?'':'<p class="rm-note">👆 Chạm '+GOBJ[k]+' · '+label+'</p>';
-    function render(){if(turns.watching()){const v=V;rmPanel.innerHTML=turns.bar()+'<p>👀 <b>'+esc(turns.who(turns.turn()))+'</b> đang nặn gốm'+(v.step==='nan'?' · vòng '+v.rounds+'/'+GOM_ROUNDS:'')+'</p><p>'+talkOf(v.step)+'</p>';return}
+    function render(){gomSel();if(turns.watching()){const v=V;rmPanel.innerHTML=turns.bar()+'<p>👀 <b>'+esc(turns.who(turns.turn()))+'</b> đang nặn gốm'+(v.step==='nan'?' · vòng '+v.rounds+'/'+GOM_ROUNDS:'')+'</p><p>'+talkOf(v.step)+'</p>';return}
       const s=gom.step;let h='';
       if(s==='nhao')h='<p>Đất sét ven sông được đập nhỏ, trộn cát rồi nhào kỹ. Mỗi lần nhào là một hơi thở.</p><div class="rm-row">'+btn('knead','👐 Nhào đất · '+gom.kneads+'/5',1)+'</div>';
       else if(s==='cat')h='<p>Rắc một lớp cát trắng mỏng lên mặt đôn để đất không dính, rồi đặt khối đất lên.</p><div class="rm-row">'+btn('sand','🤲 Rắc cát, đặt đất lên đôn',1)+'</div>';
-      else if(s==='dang')h='<p>Chọn dáng gốm. Ở Bàu Trúc không dùng khuôn: mỗi món là một độc bản.</p><div class="rm-row" data-pick="🏺 Chọn dáng gốm">'+GOM_SHAPES.map((g,i)=>'<button data-gs="'+i+'"'+(gom.shape===i?' class="sel"':'')+'>'+g.name+'</button>').join('')+'</div><div class="rm-row">'+btn('start','🚶 Bắt đầu nặn',1)+'</div>';
+      else if(s==='dang')h='<p>Chọn dáng gốm. Ở Bàu Trúc không dùng khuôn: mỗi món là một độc bản.</p><p class="rm-note">🏺 Chạm một dáng gốm mẫu trên kệ sát vách trái · đang chọn <b>'+GOM_SHAPES[gom.shape].name+'</b></p><div class="rm-row">'+btn('start','🚶 Bắt đầu nặn',1)+'</div>';
       else if(s==='nan')h='<p>Không có bàn xoay: người thợ cúi xuống, đôi tay vuốt đất, chân đi lùi quanh đôn. Mỗi vòng thân gốm cao thêm một chút. Bước theo hơi thở.</p><div class="rm-row">'+btn('round','🚶 Đi lùi một vòng · '+gom.rounds+'/'+GOM_ROUNDS,1)+'</div>';
       else if(s==='chuot')h='<p>Chuốt láng thân gốm: vuốt bằng miếng vải ướt, rồi làm bóng bằng cật tre.</p><div class="rm-row">'+(gom.polish?btn('polish1','🎋 Làm bóng bằng cật tre'):btn('polish0','💧 Vuốt vải ướt'))+'</div>';
-      else if(s==='hoavan')h='<p>Khắc hoa văn bằng những dụng cụ mộc mạc.</p><div class="rm-row" data-pick="✍️ Chọn dụng cụ khắc hoa văn">'+GOM_TOOLS.map((t,i)=>'<button data-gt="'+i+'"'+(gom.pattern===i?' class="sel"':'')+'>'+t[0]+' · '+t[1]+'</button>').join('')+'</div><div class="rm-row">'+btn('carve','✍️ Khắc hoa văn',1)+'</div>';
+      else if(s==='hoavan')h='<p>Khắc hoa văn bằng những dụng cụ mộc mạc.</p><p class="rm-note">✍️ Chạm một dụng cụ trên khay cạnh đôn · đang chọn <b>'+GOM_TOOLS[gom.pattern][0]+' · '+GOM_TOOLS[gom.pattern][1]+'</b></p><div class="rm-row">'+btn('carve','✍️ Khắc hoa văn',1)+'</div>';
       else if(s==='phoi')h='<p>Phơi gốm dưới nắng cho khô. <span class="rm-note">Thực tế ở Bàu Trúc gốm phơi nắng khoảng 4–6 giờ; trong Rừng Yên rút lại '+GOM_DRY_SEC+' giây.</span></p><div class="rm-row">'+(dryT?'<span class="rm-note">☀️ Đang phơi nắng · còn '+gom.dryLeft+' giây</span>':btn('dry','☀️ Phơi nắng',1))+'</div>';
       else if(s==='xong')h='<p>Gốm mộc đã khô. Đội gốm lên đầu như các bà, các mẹ ở làng gốm, mang ra bãi nung bên hông nhà.</p><div class="rm-row">'+btn('carry','🏺 Đội gốm ra bãi nung',1)+'</div>';
       if(s==='xong'&&window.anyenLite)h='<p>Gốm mộc đã khô. Ở bản nhẹ, gốm được nung ngay, có áo gốm hỏa biến và vào kho gốm luôn.</p><div class="rm-row">'+btn('carry','🔥 Nung gốm',1)+'</div>';
-      if(!anim){const LH={nhao:'👐 Chạm khối đất để nhào · '+gom.kneads+'/5',cat:'🤲 Chạm đôn để rắc cát, đặt đất lên',dang:'Chọn dáng gốm ở bảng phía dưới, rồi chạm khối đất để bắt đầu nặn',nan:'🚶 Chạm đất, đi lùi một vòng quanh đôn · '+gom.rounds+'/'+GOM_ROUNDS,chuot:gom.polish?'🎋 Chạm gốm để làm bóng bằng cật tre':'💧 Chạm gốm để vuốt vải ướt',hoavan:'✍️ Chọn dụng cụ ở bảng phía dưới, rồi chạm gốm để khắc',phoi:dryT?'☀️ Đang phơi nắng · còn '+gom.dryLeft+' giây':'☀️ Chạm gốm để đem phơi nắng',xong:LT?'🔥 Chạm gốm để nung':'🏺 Chạm gốm để đội ra bãi nung'};if(LH[s])rmHint(LH[s])}
+      if(!anim){const LH={nhao:'👐 Chạm khối đất để nhào · '+gom.kneads+'/5',cat:'🤲 Chạm đôn để rắc cát, đặt đất lên',dang:'🏺 Chạm một dáng gốm trên kệ sát vách trái (đang chọn '+GOM_SHAPES[gom.shape].name+'), rồi chạm khối đất để nặn',nan:'🚶 Chạm đất, đi lùi một vòng quanh đôn · '+gom.rounds+'/'+GOM_ROUNDS,chuot:gom.polish?'🎋 Chạm gốm để làm bóng bằng cật tre':'💧 Chạm gốm để vuốt vải ướt',hoavan:'✍️ Chạm một dụng cụ trên khay cạnh đôn (đang chọn '+GOM_TOOLS[gom.pattern][0]+'), rồi chạm gốm để khắc',phoi:dryT?'☀️ Đang phơi nắng · còn '+gom.dryLeft+' giây':'☀️ Chạm gốm để đem phơi nắng',xong:LT?'🔥 Chạm gốm để nung':'🏺 Chạm gốm để đội ra bãi nung'};if(LH[s])rmHint(LH[s])}
       rmPanel.innerHTML=turns.bar()+h+'<p class="rm-note">📜 Kệ gốm bày 36 chiếc gần nhất · chạm kệ để xem kho gốm đầy đủ.</p>';turns.share(snap())}
     // 27/11: phiên Healer ở Nhà Chạm: Healer nặn mẫu trước, rồi mời lần lượt từng người (roomTurns); cả phòng thấy khối gốm của người đang làm lớn dần trên đôn
     // và thấy họ đi lùi quanh đôn (roomSeats walkers). Lời dẫn từng bước Healer gửi vào khung chat bằng một chạm.
     const GOM_TALK={nhao:'Đất sét ven sông được đập nhỏ, trộn cát rồi nhào kỹ. Mỗi lần nhào là một hơi thở.',cat:'Rắc một lớp cát trắng mỏng lên mặt đôn để đất không dính, rồi đặt khối đất lên.',dang:'Ở Bàu Trúc không dùng khuôn: mỗi món là một độc bản. Chọn dáng gốm hợp với lòng mình.',nan:'Không có bàn xoay: người thợ cúi xuống, đôi tay vuốt đất, chân đi lùi quanh đôn. Mỗi vòng thân gốm cao thêm một chút. Bước theo hơi thở.',chuot:'Chuốt láng thân gốm: vuốt bằng miếng vải ướt, rồi làm bóng bằng cật tre.',hoavan:'Khắc hoa văn bằng những dụng cụ mộc mạc: que tre, răng lược, vỏ sò.',phoi:'Phơi gốm dưới nắng cho khô. Chờ đợi cũng là một phần của việc làm gốm.',xong:'Gốm mộc đã khô, sẵn sàng vào lửa. Hỏa biến sẽ để lại những sắc màu không lặp lại.'};
     const talkOf=step=>GOM_TALK[step]||'';
     const snap=()=>({step:gom.step,kneads:gom.kneads,shape:gom.shape,pattern:gom.pattern,rounds:gom.rounds,polish:gom.polish,seed:gom.seed});
-    function paint(s){sand.visible=!['nhao','cat'].includes(s.step);if(['nan','chuot','hoavan','phoi','xong'].includes(s.step)){setPot(s.rounds/GOM_ROUNDS,s.shape);retex(s.step==='xong'?'dry':'wet',s)}else{setPot(0,s.shape);lump.scale.set(1,.75,1);lump.position.y=.72}}
+    function paint(s){gomSel();sand.visible=!['nhao','cat'].includes(s.step);if(['nan','chuot','hoavan','phoi','xong'].includes(s.step)){setPot(s.rounds/GOM_ROUNDS,s.shape);retex(s.step==='xong'?'dry':'wet',s)}else{setPot(0,s.shape);lump.scale.set(1,.75,1);lump.position.y=.72}}
     function watchView(v){const prev=V;anim=null;const s=v&&typeof v.step==='string'&&GOM_TALK[v.step]?{step:v.step,kneads:+v.kneads||0,shape:Math.max(0,Math.min(GOM_SHAPES.length-1,+v.shape||0)),pattern:Math.max(0,Math.min(GOM_TOOLS.length-1,+v.pattern||0)),rounds:Math.max(0,Math.min(GOM_ROUNDS,+v.rounds||0)),polish:+v.polish||0,seed:+v.seed||1}:{step:'nhao',kneads:0,shape:0,pattern:0,rounds:0,polish:0,seed:1};
       V=s;paint(s);const same=prev!==gom&&prev.shape===s.shape;if(same&&s.step==='nan'&&s.rounds===prev.rounds+1){setPot(prev.rounds/GOM_ROUNDS);anim={kind:'vround',t0:performance.now(),dur:4800,from:prev.rounds,to:s.rounds}}
       else if(same&&s.step==='nhao'&&s.kneads>prev.kneads){anim={kind:'knead',t0:performance.now(),dur:600};strike(82,.6,.1,[[1,1],[1.6,.3]])}}
@@ -1151,15 +1163,22 @@
     const seatsH=roomSeats(st,share,CSEATS,{walkers:true,hint:rmHint});
     const turns=roomTurns(share,{watch:watchView,own:()=>{anim=null;V=gom;paint(gom)},render:()=>render(),resend:()=>turns.share(snap()),talk:()=>talkOf((turns.watching()?V:gom).step)});
     render();
-    rmPanel.onclick=e=>{if(turns.click(e)||turns.watching())return;const sh=e.target.closest('[data-gs]');if(sh){gom.shape=+sh.dataset.gs;render();return}const tl=e.target.closest('[data-gt]');if(tl){gom.pattern=+tl.dataset.gt;render();return}
+    rmPanel.onclick=e=>{if(turns.click(e)||turns.watching())return;
       const a=e.target.closest('[data-gm]')?.dataset.gm;if(a==='kho'){openArchive('pots');return}act(a)};
     {const hit=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1.3,12),new THREE.MeshBasicMaterial({visible:false})),0,.65,0);
       rTap(st,hit,()=>{const s=gom.step;act({nhao:'knead',cat:'sand',dang:'start',nan:'round',chuot:gom.polish?'polish1':'polish0',hoavan:'carve',phoi:dryT?null:'dry',xong:'carry'}[s])});
       st.acts={items:[{icon:'🏺',t:'Nặn gốm Chăm',s:'Nặn tay, đi lùi quanh đôn, chuốt, khắc hoa văn rồi phơi',go:rGo(st,hit)},{icon:'🔥',t:'Nung gốm ngoài bãi',s:'Gốm phơi khô thì mang ra bãi nung bên hông nhà'},{icon:'🗄',t:'Xem kệ gốm',s:'Gốm Bàu Trúc và gốm mọi người đã nung',go:()=>openArchive('pots')}]}}
+    /* tới bước chọn dáng: nhân vật bước tới trước kệ dáng gốm và góc nhìn quay về kệ (điện thoại màn hẹp không thấy vách trái); chọn xong bước về bên đôn */
+    let lookT=null;const lookTo=(x,z,gx,gz)=>{const W=st.walk;if(!W||W.sit)return;if(W.goTo)W.goTo(gx,gz);lookT={x,z,t0:performance.now()}};
+    st.tick.push(()=>{if(!lookT||!st.walk)return;const W=st.walk;let d=Math.atan2(W.x-lookT.x,W.z-lookT.z)-(W.cy0+W.yo);d=Math.atan2(Math.sin(d),Math.cos(d));W.yo+=d*.07;if(performance.now()-lookT.t0>1500&&!W.dest)lookT=null});
+    function pickShape(i){if(turns.watching()){rmHint('👀 Đang xem '+turns.who(turns.turn())+' làm · chờ tới lượt mình nhé');return}if(anim)return;if(!['nhao','cat','dang'].includes(gom.step)){rmHint('🏺 Gốm đang nặn theo dáng '+GOM_SHAPES[gom.shape].name+' · nặn xong món này rồi chọn dáng khác nhé');return}
+      gom.shape=i;strike(660,.5,.02,[[1,1]]);render();if(gom.step==='dang')lookTo(0,0,-1.45,-.45);if(gom.step!=='dang')rmHint('🏺 Đã chọn dáng '+GOM_SHAPES[i].name+' · '+(gom.step==='nhao'?'chạm khối đất để nhào tiếp':'chạm đôn để rắc cát'))}
+    function pickTool(i){if(turns.watching()){rmHint('👀 Đang xem '+turns.who(turns.turn())+' làm · chờ tới lượt mình nhé');return}if(anim)return;if(gom.step!=='hoavan'){rmHint(['nhao','cat','dang','nan','chuot'].includes(gom.step)?'✍️ '+GOM_TOOLS[i][0]+' khắc hoa văn '+GOM_TOOLS[i][1]+' · chuốt láng gốm xong rồi mới khắc nhé':'✍️ Hoa văn đã khắc xong rồi');return}
+      gom.pattern=i;strike(900,.4,.02,[[1,1]]);render()}
     function act(a){if(!a)return;if(turns.watching()){rmHint('👀 Đang xem '+turns.who(turns.turn())+' làm · chờ tới lượt mình nhé');return}if(anim)return;
       if(a==='knead'){gom.kneads++;strike(82,.6,.1,[[1,1],[1.6,.3]]);anim={kind:'knead',t0:performance.now(),dur:600};if(gom.kneads>=5)gom.step='cat';render()}
-      else if(a==='sand'){sand.visible=true;strike(2400,.4,.012,[[1,1]]);gom.step='dang';render()}
-      else if(a==='start'){gom.step='nan';gom.rounds=0;pot.geometry.dispose();pot.geometry=gomGeo(gom.shape,.01);render()}
+      else if(a==='sand'){sand.visible=true;strike(2400,.4,.012,[[1,1]]);gom.step='dang';render();lookTo(-5,-1.6,-2.8,-1.65)}
+      else if(a==='start'){lookT=null;gom.step='nan';gom.rounds=0;pot.geometry.dispose();pot.geometry=gomGeo(gom.shape,.01);render()}
       else if(a==='round'){gom.rounds++;anim={kind:'round',t0:performance.now(),dur:4800,a0:ang,y0:st.yaw};render()}
       else if(a==='polish0'){gom.polish=Math.max(1,gom.polish);retex('wet');strike(520,.8,.02,[[1,1]]);render()}
       else if(a==='polish1'){if(!gom.polish)return;gom.polish=2;retex('wet');strike(700,.8,.02,[[1,1]]);gom.step='hoavan';render()}
