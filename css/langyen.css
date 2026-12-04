@@ -739,3 +739,7 @@ body.room-open .yen-hint{display:none}
 #roomBox .rm-review .rv-btns{display:flex;gap:10px;justify-content:center}
 #roomBox .rm-review .rv-btns button{border:1px solid #a18a5e;border-radius:12px;background:#19483b;color:#f5e6c9;padding:9px 18px;font-size:14px;cursor:pointer}
 .agt-row{flex-wrap:wrap}.agt-row button{white-space:nowrap}.anyen-bag-wait .anyen-bag-item{flex-wrap:wrap}.anyen-bag-wait .abi-acts{width:100%}
+
+/* 05/12: bảng chữ i chỉ ra việc làm được ngay lúc này */
+.yen-drawer .yd-now{margin:2px 0 6px;font-size:13px;letter-spacing:.3px;color:#f2dca8}
+.yen-drawer .yd-view{margin:12px 0 0;padding-top:10px;border-top:1px solid #c8a96a33;font-size:12.5px;opacity:.7}

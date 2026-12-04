@@ -3905,6 +3905,38 @@ body.sn-in #yenInfoBtn{display:none!important}
     return {tick,leave,state:()=>({joined:S.joined,me:S.me,away:S.away,peers:S.peers.size,drawn:[...S.peers.values()].filter(r=>r.g&&r.g.visible).length})};
   })();
   snowCleanup.push(()=>XUYEN.leave());window.__xuyen=XUYEN.state;window.__snowMode=()=>P.mode;snowCleanup.push(()=>{window.__snowMode=null});
+  /* 05/12 (người dùng dặn): bảng chữ i chỉ ra việc làm được ngay lúc này ở Xứ Yên, theo việc đang làm và những nơi gần chỗ đang đứng (js/yen-info.js đọc window.YenNow.snow) */
+  {const Y=window.YenNow=window.YenNow||{},vis=el=>el&&!el.hidden&&el.offsetParent?el.textContent.trim().replace(/\s+/g,' '):'';
+    const nearList=()=>{const L=[];for(const q of STATIONS){if(/^(isle|bridge|isteps|ski|gondola_dn)$/.test(q.id))continue;L.push([q.id,q.label,q.x,q.z])}
+      for(const b of BOOTHS)if(b.th)L.push(['booth_'+b.th,'🎪 Ghé gian '+((BINTRO[b.th]||{}).name||'hàng'),b.x,b.z]);
+      if(!SR.on&&!SR.ret)L.push(['gift','🎅 Lên xe ông già Noel đi trao quà',santaG.position.x,santaG.position.z]);
+      return L.map(q=>[...q,Math.hypot(q[2]-P.x,q[3]-P.z)]).filter(q=>q[4]<70).sort((a,b)=>a[4]-b[4]).slice(0,4)};
+    Y.snow=()=>{const m=P.mode,g=[],ex=vis(stopBtn),far=vis(farBtn);let t='Xứ Yên';
+      if(m==='walk'){
+        if(FEED.on){t='🦌 Cho tuần lộc ăn';g.push(FEED.hold?'Chạm một chú tuần lộc để đưa nắm rêu trên tay':'Chạm thùng rêu để lấy thêm một nắm')}
+        else if(treeView&&!wishEl.hidden){t=treeView==='greet'?'🎄 Cây thông lời chúc':'🌟 Cây thông ước nguyện';g.push('Viết vài chữ vào ô nếu muốn, không vội','Chạm một lời ở bảng để treo lên cây','Bấm Thôi nếu chưa muốn treo')}
+        else if(boothView&&(!baEl.hidden||boothView.keep)){t='🎪 Gian '+((BINTRO[boothView.th]||{}).name||'hàng');const h=baEl.hidden?null:baEl.querySelector('.ba-tap');g.push(h?h.textContent.replace(/^👆\s*/,''):'Chạm vào quầy, chiếc lá hay xấp thẻ để làm tiếp','Bấm ✕ trên bảng hoặc chạm mặt tuyết để dạo tiếp')}
+        else{const a=vis(actBtn);if(a)g.push('Bấm nút «'+a+'» ở phía dưới để bắt đầu');
+          for(const [id,label,,,d] of nearList()){if(near&&near.id===id&&a)continue;g.push(label+' · cách chừng '+Math.max(1,Math.round(d))+' m: chạm vào đó để đi tới'+(d<ARRIVE_R+2?', chạm lần nữa để bắt đầu':ONE_TAP.includes(id)?'':', tới nơi chạm lần nữa để bắt đầu'))}
+          g.push('Chạm mặt tuyết để đi tới chỗ đó','Bấm 🧭 Hoạt động hoặc 🗺 Bản đồ để tới nơi xa hơn');if(TRIP.on)g.push('Bấm 🏔 Rời khu trượt tuyết để về làng')}}
+      else if(m==='sit'){const S=P.sitAt||{};
+        if(S.stage){t='🎵 Sân khấu';g.push(stEl.hidden?'Bấm 🎼 Đổi bài để chọn bài khác':'Chạm một bài ở bảng phía dưới','Ngồi nghe, thả lỏng vai, gõ nhẹ ngón tay theo nhịp')}
+        else if(S.cup){t='☕ Ly ấm trên đỉnh núi';g.push('Uống từng ngụm nhỏ, nhìn xuống cả Xứ Yên','Kéo để nhìn quanh')}
+        else{t='🔥 Bên bếp lửa';g.push(wishEl.hidden?'Hơ tay bên lửa, thở ra thật dài':'Viết điều muốn buông nếu muốn, rồi chạm một điều ở bảng để thả vào lửa')}}
+      else if(m==='build'&&myMan){t='⛄ Đắp người tuyết';const n=myMan.stack.length;if(myMan.fin!=null)g.push('Người tuyết đã xong, ngắm thành quả một chút');else{if(n<BSTEP.length)g.push('Bước '+(n+1)+'/8: chạm chọn '+BSTEP[n][1]+' trên bãi');if(n)g.push('Bấm ↶ Chọn lại để đổi món vừa chọn');if(n>=3)g.push('Bấm ✓ Xong khi bạn ưng ý')}}
+      else if(m==='santa'){t='🎅 Xe ông già Noel';g.push(SR.wait?'Chạm một lời chúc ở bảng, hoặc chạm ống khói để thả quà (6 giây chưa chọn thì ông chọn giúp)':'Ngồi yên ngắm làng, xe tự bay tới nhà kế tiếp')}
+      else if(m==='husky'){t='🐕 Xe husky';g.push('Ngồi yên, thở chậm, ngắm rừng thông','Kéo để nhìn quanh')}
+      else if(m==='sled'){t='🛷 Xe trượt trên hồ băng';g.push('Xe chạy vòng sát bờ hồ, cứ ngồi ngắm','Chạm vào bờ chỗ bạn thích để xe ghé vào')}
+      else if(m==='skate'){t='⛸ Sân băng';g.push('Chạm mặt băng để lướt tới đó','Lướt dài, thở dài, để cơ thể tự cân bằng')}
+      else if(m==='carousel'){t='🎠 Vòng ngựa gỗ';g.push('Ngồi yên nghe nhạc hộp, nhìn đèn lướt qua','Vuốt để đổi góc nhìn')}
+      else if(m==='wheel'||m==='gondola'){t=m==='wheel'?'🎡 Vòng quay':'🚡 Cáp treo';g.push('Kéo ngang để ngắm quanh')}
+      else if(m==='skirun'){t='⛷ Trượt tuyết';g.push('Thả lỏng đầu gối, để dốc tuyết đưa mình xuống','Thở ra ở mỗi khúc cua')}
+      else if(m==='bridge'){t='🌉 Trên cầu';g.push('Chạm chỗ khác trên cầu để đi tới đó','Chạm bờ hay đảo để rời cầu')}
+      else if(m==='aurora'||m==='stars'){t='✨ Ngắm trời đêm';g.push('Kéo để nhìn quanh bầu trời','Đếm mười hơi thở chậm')}
+      else if(m==='kota'){t='🏡 Trong nhà';const R=RM||{};g.push(R.sit>=0?'Đang ngồi: thả lỏng, nghe tiếng lửa và nhìn quanh':'Chạm ghế, bồ đoàn hay đệm để ngồi xuống','Chạm đồ vật trong nhà để xem hoặc dùng','Chạm sàn để đi tới chỗ đó');const pk=[...box.querySelectorAll('.sn-wish')].find(e=>!e.hidden&&e.querySelector('.wr button'));if(pk)g.unshift('Chạm một lựa chọn ở bảng phía dưới')}
+      if(far)g.push('Bấm «'+far+'» để đổi góc nhìn');if(ex&&m!=='walk')g.push('Bấm «'+ex+'» ở phía dưới khi muốn rời');else if(ex)g.push('Bấm «'+ex+'» khi muốn thôi');
+      return {t,g}};
+    snowCleanup.push(()=>{Y.snow=null})}
   let auroraT=0,carT=0,wheelT=0;/* đồng hồ riêng: ngựa gỗ, đu quay, cực quang chỉ chạy khi có người chơi */
   const loop=()=>{if(!run)return;requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-tl)/1000),wdt=Math.min(.1,(now-tl)/1000)/* 01/12: thời gian thật cho việc đi bộ, điện thoại ít khung hình (dưới 20 hình/giây) vẫn đi đúng tốc độ thay vì chậm lại */;tl=now;const t=now/1000;if((P.mode==='kota'&&RM===GI)||P.mode==='aurora')auroraT+=dt;U.time.value=auroraT;/* 29/11 tối (người dùng dặn): cực quang đứng yên, chỉ chuyển động khi ngồi trong lều kính ngắm trời */U.camP.value.copy(cam.position);
     // đàn husky và xe trượt chạy vòng (kể cả khi không ngồi trên xe)

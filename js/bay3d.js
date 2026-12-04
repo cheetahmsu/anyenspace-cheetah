@@ -2247,6 +2247,22 @@
     if(near&&near.d<900)return{ico:'⚓',text:'Đang neo · gần '+shortName(near.p.name),short:'Neo · gần '+nm,moving:false};
     return{ico:'⚓',text:'Đang neo giữa vịnh',short:'Neo giữa vịnh',moving:false};
   }
+  /* 05/12 (người dùng dặn): bảng chữ i chỉ ra việc làm được ngay lúc này ở Vịnh Yên và Đảo Yên (js/yen-info.js đọc window.YenNow.bay / .island) */
+  {const Y=window.YenNow=window.YenNow||{},tl=g=>{const x=Y.tools&&Y.tools();if(x)g.push(x);return g};
+    Y.bay=()=>{const st=bayStatus(),g=[];
+      if(typeof bayOutfitOpen!=='undefined'&&bayOutfitOpen)return {t:'⛵ Lên Du thuyền Yên',g:['Chọn kiểu trang phục, màu sắc và phụ kiện ở bảng','Bấm ⛵ Lên tàu khi ưng ý, hoặc Để sau để giữ trang phục cũ']};
+      if(st.paused)g.push('Tàu đang dừng: vuốt để ngắm quanh, bấm 📷 để chụp ảnh','Bấm ▶ để tàu đi tiếp');
+      else if(st.tour)g.push('Đang đi tour: ngồi ngắm cảnh, tàu tự tới từng điểm','Bấm ⏸ để dừng ngắm ở chỗ đang đi qua','Bấm vào dòng trạng thái ở trên để đổi tour hoặc kết thúc');
+      else if(st.moving)g.push('Tàu đang đi tới nơi bạn chọn: vuốt để ngắm quanh','Bấm ⏸ để dừng ngắm, hoặc chạm mặt nước khác để đổi hướng');
+      else g.push('Chạm mặt nước thoáng để tàu đi tới đó','Chạm Đảo Yên hay một danh thắng để ghé thăm','Bấm vào dòng trạng thái ở trên để chọn Tour, Dạo vịnh hoặc Điểm đến');
+      return {t:st.ico+' '+st.text,g:tl(g)}};
+    Y.island=()=>{const A=TD_ACT,I=bayIsland,g=[];let t='Đảo Yên';if(!I)return null;
+      if(I.look360){t='🔭 Chòi ngắm cảnh';g.push('Vuốt để nhìn hướng khác, hít một hơi thật chậm','Chạm bãi cát để xuống chòi');return {t,g}}
+      if(A.art){t='🎨 Xếp hình vỏ sò';g.push('Chạm vỏ sò trong giỏ để đặt vào hình, hoặc bấm «Tự xếp»','Chạm một chấm nhỏ trên cát để chọn chỗ đặt')}
+      else if(A.hand){t='🐚 Vỏ sò trên tay';g.push(A.hand.clean?'Chọn ở bảng: xếp vào đồ đựng, cất Túi An Yên, thả biển hoặc đặt lại':'Vỏ còn phủ cát: chọn Nhúng rửa cát ở bảng, hoặc Đặt lại')}
+      else if(A.carry!=null||A.mode==='pick'){t='🐚 Nhặt vỏ sò';const b=A.bins[A.carry],n=b?b.items.length:0;g.push('Chạm một vỏ sò trên bãi cát để ngồi xuống nhặt'+(b?' (đã có '+n+'/'+SH_CAP+')':''),'Bấm Ngừng nhặt khi đủ, rồi chọn cất vào Túi An Yên hoặc xếp hình trên cát')}
+      else g.push('Chạm bãi cát để đi tới chỗ đó','Chạm Nhà Thiền, nhà nghỉ hay chòi ngắm cảnh để đi tới, chạm lần nữa để vào','Chạm một vỏ sò trên bãi để bắt đầu nhặt','Chạm những viên đá màu trên bãi để xếp đá cân bằng');
+      g.push('Bấm ⛵ Về tàu khi muốn rời đảo');return {t,g:tl(g)}}}
   let bayStatusKey='';
   function refreshBayHud(){
     const st=bayStatus(),narrow=innerWidth<760,txt=narrow&&st.short?st.short:st.text,key=st.ico+txt+st.moving;

@@ -1407,7 +1407,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.anyenCachedText=cachedText;
   /* Trang lite: tải trước song song phần cần cho nơi vừa chọn (xếp sò/đá: mã vịnh + dữ liệu; vào nhà: mã phòng) trong lúc dựng 3D */
   if(window.anyenLite){if(window.anyenPendingBay||window.__liteWant==='bay'){loadBayModule().catch(()=>{});cachedText('data/world-halong_bay.json?v=1f1c8525').catch(()=>{})}}
-  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=6cb513c9').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
+  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=360eed96').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
   window.anyenLoadBay=loadBayModule;
   {const pre=()=>{if(!bayModuleP&&!window.anyenLite)loadBayModule().catch(()=>{});/* lite: không tải sẵn Vịnh Yên */if(!roomsP)loadRoomsModule().catch(()=>{})};const idle=window.requestIdleCallback||(f=>setTimeout(f,1));
    const later=()=>setTimeout(()=>idle(pre,{timeout:8000}),6000);if(document.body.classList.contains('immersive'))later();else window.addEventListener('anyen-3d-enter',later,{once:true});
@@ -1845,7 +1845,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Nhà gốm: nặn gốm Chăm đi lùi quanh đôn (không bàn xoay), chuốt, khắc hoa văn, phơi, rồi nung lộ thiên ngoài bãi.
   let roomOpen=false,room=null;
   const roomBox=document.createElement('section');roomBox.id='roomBox';roomBox.setAttribute('role','dialog');roomBox.hidden=true;
-  roomBox.innerHTML='<div class="rm-top"><span class="rm-name"><strong id="roomTitle"></strong><button type="button" class="yen-info-btn rm-info" id="roomInfoBtn" aria-label="Thông tin" aria-expanded="false">i</button></span><button type="button" data-rm="back">🚪 Ra cửa</button></div><div class="rm-stage"><canvas id="roomCanvas"></canvas><div class="rm-hint" id="roomHint"></div><div class="rm-breath" id="roomBreath" hidden><div class="rm-orb"></div><span></span></div><aside class="yen-drawer rm-drawer" aria-label="Thông tin" aria-hidden="true"><button type="button" class="yd-close" aria-label="Đóng bảng thông tin">›</button><div class="yd-body"><h3 id="roomDrTitle"></h3><ul class="rm-guide" id="roomGuide"></ul><div class="rm-panel" id="roomPanel"></div></div></aside></div>';
+  roomBox.innerHTML='<div class="rm-top"><span class="rm-name"><strong id="roomTitle"></strong><button type="button" class="yen-info-btn rm-info" id="roomInfoBtn" aria-label="Thông tin" aria-expanded="false">i</button></span><button type="button" data-rm="back">🚪 Ra cửa</button></div><div class="rm-stage"><canvas id="roomCanvas"></canvas><div class="rm-hint" id="roomHint"></div><div class="rm-breath" id="roomBreath" hidden><div class="rm-orb"></div><span></span></div><aside class="yen-drawer rm-drawer" aria-label="Thông tin" aria-hidden="true"><button type="button" class="yd-close" aria-label="Đóng bảng thông tin">›</button><div class="yd-body"><h3 id="roomDrTitle"></h3><p class="yd-now">Lúc này bạn có thể</p><div class="rm-panel" id="roomPanel"></div><ul class="rm-guide" id="roomGuide"></ul></div></aside></div>';
   document.body.appendChild(roomBox);
   const rmCanvas=roomBox.querySelector('#roomCanvas'),rmPanel=roomBox.querySelector('#roomPanel'),rmHint=t=>{const el=roomBox.querySelector('#roomHint'),early=t&&performance.now()-rmOpenT<1500;if(early&&rmGuide.length&&!rmGuide.includes(t)){rmGuide.push(t);rmGuideFill();return}/* vừa vào nhà: giữ lời nhắc riêng của nhà, lời nhắc đi lại chung chỉ ghi vào bảng */el.textContent=t;/* 28/11: lời nhắc trong nhà hiện rồi tự tắt (Nhà Chạm lite luôn hiện); vài lời nhắc đầu tiên lúc vừa vào nhà là cách chơi của nhà, ghi vào bảng thông tin */clearTimeout(rmHintT);el.classList.toggle('on',!!t);if(t)rmHintT=setTimeout(()=>el.classList.remove('on'),Math.max(5000,Math.min(9000,String(t).length*90)));if(t&&performance.now()-rmOpenT<1500&&!rmGuide.includes(t)){rmGuide.push(t);rmGuideFill()}};let rmHintT=0,rmOpenT=0;const rmGuide=[];const rmGuideFill=()=>{roomBox.querySelector('#roomGuide').innerHTML=rmGuide.map(x=>'<li>'+String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</li>').join('')};
   /* 29/11 (người dùng dặn): trong nhà, chỗ nào bắt buộc phải chọn mà không có đồ vật để chạm (dáng gốm, dụng cụ khắc, cách thở, nhịp thở, màu nhuộm, đáp án đố vui...) thì hiện một bảng chọn nhỏ phía dưới;
@@ -1870,6 +1870,23 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   rmInfo.addEventListener('click',e=>{e.stopPropagation();setRoomUi(roomBox.classList.contains('rm-ui-off'))});
   rmDrawer.querySelector('.yd-close').addEventListener('click',e=>{e.stopPropagation();setRoomUi(false)});
   rmDrawer.addEventListener('pointerdown',e=>e.stopPropagation());
+  /* 05/12 (người dùng dặn): bảng chữ i chỉ ra việc làm được ngay lúc này ở Rừng Yên: theo việc đang làm (trên thuyền, đang ngồi, đang mang hoa, rước y, đội gốm) và những nơi gần chỗ đang đứng (js/yen-info.js đọc window.YenNow.forest) */
+  {const Y=window.YenNow=window.YenNow||{};
+    const tools=()=>{const L=[...document.querySelectorAll('#zenToolbar [data-zen]')].filter(b=>b.offsetParent&&!b.hidden&&!b.disabled).map(b=>(b.getAttribute('title')||'').trim()).filter(Boolean);return L.length?'Thanh nút phía dưới: '+L.join(', '):''};Y.tools=tools;
+    const how=(name,kind)=>kind==='orchid'?'chạm cổng để mở':/^garden:/.test(kind||'')?'chạm vườn hoa để hái hoa dâng Phật':kind?'chạm ngôi nhà để tới trước cửa, chạm lần nữa vào cửa để vào':/^Bến Sen/.test(name)?'chạm chiếc thuyền để dạo hồ sen':/^Tượng Phật/.test(name)?(carriedBouquet?'bấm nút 💐 để dâng hoa':'chạm tọa cụ để ngồi thiền'):/^Hồ sen/.test(name)?'chạm bờ hồ để tới ngắm sen':/^Hồ /.test(name)?'tới bờ hồ rồi bấm 🪙 Ném xu để gửi một lời nguyện':'chạm mặt đất để đi tới';
+    Y.forest=()=>{const g=[];let t='Rừng Yên';const px=mePosition.x,pz=mePosition.z,pill=el=>el&&!el.hidden?el.textContent.trim():'';
+      if(boatRide){t='🚣 Dạo hồ sen';g.push('Ngồi yên trên thuyền, ngắm sen và thở chậm','Bấm ⏸ Dừng ngắm để thuyền đứng yên','Bấm ⏹ Về bến khi muốn lên bờ');return {t,g}}
+      const kp=pill(katPill),gp=pill(gomPill),fp=pill(flPill);
+      if(kp){t='🟧 Nghi thức dâng y';g.push(katPill.disabled?kp+' · đi chậm, thở theo bước chân':'Bấm nút «'+kp+'» để làm bước tiếp')}
+      else if(gp){t='🏺 Gốm của bạn';g.push('Bấm nút «'+gp+'» để làm bước tiếp')}
+      else if(typeof gom!=='undefined'&&(gom.phase==='fire'||gom.phase==='spray')){t='🔥 Bãi nung gốm';g.push(gom.phase==='fire'?'Ngồi yên nhìn lửa, theo dõi hơi thở tới khi lửa tàn':'Bấm 💧 Phun nước tạo màu ở bảng')}
+      if(fp)g.push(carriedBouquet?'Đang mang bó hoa: bấm nút «'+fp+'» để lên đồi dâng tượng Phật':'Giỏ có '+flowerBasket.length+' bông: chạm vườn hoa khác để hái thêm, hoặc bấm nút «'+fp+'» để bó hoa');
+      if(meActivity==='sit'){t='🧘 Đang ngồi thiền';g.push('Thả lỏng vai, theo dõi hơi thở','Chạm mặt đất hoặc bấm Ra ngoài khi muốn đứng dậy')}
+      else if(meActivity==='walk'){t='🚶 Đang thiền hành';g.push('Bước chậm, thở theo bước chân','Bấm Thiền hành lần nữa để dừng')}
+      else{const L=quickPlaces().map(q=>[q[1],q[5],Math.hypot(q[2]-px,q[3]-pz)]).filter(q=>q[2]<45&&!/^(Cổng Yên|Sân đón|Sân chân đồi|Cầu vòm|Bậc đá)/.test(q[0])).sort((a,b)=>a[2]-b[2]).slice(0,4);
+        for(const [name,kind,d] of L)g.push(name+' · cách chừng '+Math.max(1,Math.round(d))+' m: '+how(name,kind));
+        g.push('Chạm mặt đất để đi tới chỗ đó','Mở 🗺 Bản đồ để tới nơi xa hơn')}
+      const tl=tools();if(tl)g.push(tl);return {t,g}}}
   if(window.YenInfo)window.YenInfo.roomIdle=()=>{if(roomBox.classList.contains('rm-ui-off')&&rmGuide.length)rmHint(rmGuide.join(' · '))};/* đứng yên chưa chạm gì: nhắc lại cách chơi một lần rồi tự tắt */
   // ---- sound: a small synth on the shared audio context (unlocked by the tap that opened the room)
   function audio(){unlockChime();return chimeCtx}
