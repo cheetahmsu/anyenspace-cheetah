@@ -1,7 +1,7 @@
 /* LÀNG YÊN · Quản lý quà Giáng sinh 2026, dùng chung cho admin.html (admin) và account.html (nhà tài trợ).
    Kho quà: thêm, sửa số lượng, nạp mã e-voucher (mỗi dòng một mã), ẩn món quà.
    Admin gốc nhập, sửa, xoá quà và số lượng cho kho của từng nhà tài trợ; admin thường chỉ xem kho nhà tài trợ.
-   Quà chờ duyệt: quà người chơi tự nhận ở gian chờ nhà tài trợ (hoặc admin gốc) duyệt, duyệt xong mã và cách nhận mới hiện ở trang Tài khoản.
+   Quà chờ duyệt: quà người chơi nhận ở gian nằm trong Túi An Yên chờ nhà tài trợ hoặc admin duyệt, duyệt xong tự sang thông báo nhận quà ở trang Tài khoản.
    Trao quà: chọn món trong kho cho một người. Mỗi email chỉ giữ một món quà.
    Danh sách đã tặng từng món: tên người chơi và trạng thái, xuất Excel (CSV). Nhà tài trợ không thấy email; admin thấy thêm email.
    Mọi quyền kiểm tra ở máy chủ (supabase_gifts.sql). */
@@ -56,7 +56,7 @@
     if(opt.admin){try{root=(await call(c,'anyen_my_role'))==='root_admin'}catch(e){}
       if(root){try{(await call(c,'anyen_admin_list_sponsors',{p_filter:'all'})||[]).filter(x=>x.user_id&&(x.status==='approved'||x.status==='pending')).forEach(x=>owners.push({v:'sponsor:'+x.user_id,t:'🤝 Kho quà '+x.org_name}))}catch(e){}}}
     opt=Object.assign({},opt,{owners:root?owners:null});
-    if(!opt.admin||root){const ap=el('div');box.append(ap);approvals(ap,c,()=>reload())}
+    {const ap=el('div');box.append(ap);approvals(ap,c,()=>reload())}
     m.className='qg-msg qg-top-msg';box.append(m);
     box.append(el('p','qg-mut',opt.admin?(root?'Kho quà Làng Yên đứng tên Ông già Noel, dùng để trao theo ước nguyện. Là admin gốc, bạn cũng thêm, sửa số lượng và xoá quà trong kho của từng nhà tài trợ: chọn kho ở khung thêm quà bên dưới. Nhà tài trợ vẫn thấy và sửa được quà bạn nhập. Mùa quà kết thúc ngày 6/1/2027.':'Quà admin nhập vào Kho quà Làng Yên, đứng tên Ông già Noel, dùng để trao theo ước nguyện. Bên dưới là kho của từng nhà tài trợ để bạn theo dõi; quà của nhà tài trợ do nhà tài trợ hoặc admin gốc thiết lập. Mùa quà kết thúc ngày 6/1/2027.'):'Kho quà của bạn. Người chơi làm trọn hoạt động ở gian hàng của bạn tự nhận một món còn trong kho. Mùa quà kết thúc ngày 6/1/2027.'));
     if(!list.length)box.append(el('p','qg-mut','Kho đang trống.'));
@@ -102,7 +102,7 @@
     style();let r;try{r=await call(c,'anyen_gift_approvals')}catch(e){return}
     if(!r||!r.length){host.replaceChildren();return}
     const f=el('div','qg-row');f.style.borderColor='#d8b56b';
-    f.append(el('h4','','🔔 Quà chờ duyệt ('+r.length+')'),el('p','qg-mut','Người chơi đã nhận quà ở gian hàng. Duyệt thì mã và cách nhận quà hiện ở trang Tài khoản của họ. Không duyệt thì quà về lại kho.'));
+    f.append(el('h4','','🔔 Quà chờ duyệt ('+r.length+')'),el('p','qg-mut','Quà người chơi nhận ở gian hàng đang nằm trong Túi An Yên. Duyệt thì quà chuyển sang thông báo nhận quà ở trang Tài khoản của họ, kèm mã và cách nhận. Không duyệt thì quà về lại kho.'));
     const m=el('p','qg-msg');
     const go=async(ids,ok,btn)=>{if(!ok&&!confirm('Không duyệt quà này? Quà sẽ rời Túi An Yên của người chơi và về lại kho.'))return;btn.disabled=true;
       try{await call(c,'anyen_gift_approve',{p_ids:ids,p_ok:ok});after&&after()}catch(e){btn.disabled=false;m.textContent=errText(e)}};
