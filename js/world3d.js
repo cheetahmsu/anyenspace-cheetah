@@ -2573,8 +2573,8 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       const img=gomSnapshot(r);if(img)gomPanel.querySelector('.gom-preview').appendChild(img);drawRack();say('🏺 Gốm nung xong · chọn cách giữ ở thẻ bên dưới');
       /* 05/12 (người dùng dặn): nung xong hiện ngay thẻ xem trước chung với năm lựa chọn; không có thẻ thì cất túi như trước */
       const keepOld=()=>{gomSave(r);bagTake('pots',r,true)};
-      if(window.yenMade){gomPanel.hidden=true;if(!window.yenMade({bag:bagDetail('pots',r,true),img:img&&img.src,place:{t:'🏺 Đội gốm lên kệ cạnh bãi nung',go:()=>{gomPill.click()}},redo:()=>say('🏺 Ghé lại Nhà Gốm để nặn một chiếc khác nhé'),
-        after:k=>{if(gom.row!==r)return;if(k==='redo'||k==='drop'){if(gom.phase==='toRack'){setGomCarry(false);gom.hold=null;gom.phase='idle'}gomRows=gomRows.filter(x=>x!==r);drawRack();refreshGomPill()}else{gomSave(r);if(k!=='place')say('🏺 Gốm đã vào Túi An Yên · chiếc đang đội thì mang lên kệ cho mọi người cùng ngắm')}}}))keepOld()}else keepOld();return}
+      if(window.yenMade){gomPanel.hidden=true;if(!window.yenMade({bag:bagDetail('pots',r,true),img:img&&img.src,place:{t:'🏺 Đội gốm lên kệ cạnh bãi nung',go:()=>{gomPill.click()}},
+        after:k=>{if(gom.row!==r)return;if(k==='drop'){if(gom.phase==='toRack'){setGomCarry(false);gom.hold=null;gom.phase='idle'}gomRows=gomRows.filter(x=>x!==r);drawRack();refreshGomPill()}else{gomSave(r);if(k!=='place')say('🏺 Gốm đã vào Túi An Yên · chiếc đang đội thì mang lên kệ cho mọi người cùng ngắm')}}}))keepOld()}else keepOld();return}
     if(a==='rack'){gomPanel.hidden=true;gomPill.click();return}
     if(a==='close')gomPanel.hidden=true});
   let gomSnapR=null;
