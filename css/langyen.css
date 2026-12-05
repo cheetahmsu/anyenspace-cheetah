@@ -768,3 +768,8 @@ body.room-open .yen-hint{display:none}
 #roomBox .rm-drawer .rm-now{margin:0 0 10px;font-size:15px;color:#f6e9c8}
 #roomBox .rm-drawer .rm-now:empty{display:none}
 #roomBox:not(.rm-ui-off) .rm-hint{opacity:0}
+
+/* 05/12: nút Dừng thay nút Hoạt động khi đang làm một hoạt động */
+#roomBox [data-rm="acts"].rm-stop{background:#b5452e;border-color:#e9b7a6;color:#fff7ee;font-weight:700}
+#roomBox [data-rm="acts"].rm-nudge{animation:rmNudge .5s ease}
+@keyframes rmNudge{0%,100%{transform:scale(1)}30%{transform:scale(1.14)}60%{transform:scale(.96)}}
