@@ -3,7 +3,8 @@
    Lần vào trang kế tiếp: cảnh ông già Noel hoặc nhà tài trợ trao quà. Mở quà là chốt: quà rời khỏi túi, mã và cách nhận
    hiện thành thông báo ở trang Tài khoản (account.html#thong-bao) và ở mục "Quà đã nhận" của Nhật ký. Không gửi email:
    email chỉ dùng để đăng ký và đặt lại mật khẩu (05/12/2026). Quà chưa mở thì trả lại được.
-   Quà nhận ở gian của nhà tài trợ: mã và cách nhận chỉ hiện sau khi nhà tài trợ (hoặc admin gốc) duyệt (approved=false là đang chờ).
+   Quà nhận ở gian của nhà tài trợ nằm trong túi chờ duyệt (approved=false, không có nút Nhận quà, vẫn trả lại được);
+   nhà tài trợ hoặc admin duyệt thì quà tự rời túi sang thông báo nhận quà ở trang Tài khoản.
    Có quà mới chưa xem ở trang Tài khoản: nút tài khoản có một chấm vàng nhỏ (đánh dấu đã xem lưu trên máy, khoá anyen-noti-seen).
    Cần supabase_gifts.sql. Thiếu thì tệp này lặng lẽ không làm gì. */
 (function(){
@@ -80,12 +81,12 @@
     top.append(t);d.append(top);
     if(g.message)d.append(el('p','margin:8px 0 0;font-size:13px;font-style:italic;color:#ecdcbc','“'+g.message+'”'));
     if(g.description)d.append(el('p','margin:6px 0 0;font-size:13px;color:#e2cda0',g.description));
-    const note=el('p','margin:8px 0 0;font-size:12px;color:#d9c39a','Nhận quà là chốt quà này: quà rời khỏi túi, mã (nếu có) và cách nhận quà hiện ở trang Tài khoản của bạn, mục Thông báo, và trong Nhật ký'+(g.approved===false?', sau khi '+g.giver+' duyệt. ':'. ')+(g.giver===SANTA?'':g.giver+' chỉ thấy tên hiển thị của bạn. ')+'Nếu chưa muốn nhận, bạn có thể trả lại để nhận một món khác.');
+    const note=el('p','margin:8px 0 0;font-size:12px;color:#d9c39a',(g.approved===false?'Quà đang chờ '+g.giver+' duyệt. Duyệt xong, quà tự rời túi sang trang Tài khoản của bạn, mục Thông báo, kèm mã (nếu có) và cách nhận quà. ':'Nhận quà là chốt quà này: quà rời khỏi túi, mã (nếu có) và cách nhận quà hiện ở trang Tài khoản của bạn, mục Thông báo, và trong Nhật ký. ')+(g.giver===SANTA?'':g.giver+' chỉ thấy tên hiển thị của bạn. ')+'Nếu chưa muốn nhận, bạn có thể trả lại để nhận một món khác.');
     const row=el('div','display:flex;gap:8px;flex-wrap:wrap;margin-top:10px');
     const open=el('button',btnMain,'🎁 Nhận quà');open.type='button';
     const back=el('button',btnCss,'Trả lại quà');back.type='button';
     const msg=el('p','margin:8px 0 0;font-size:12px;color:#f3d38a');msg.setAttribute('role','status');
-    row.append(open,back);d.append(note,row,msg);
+    if(g.approved!==false)row.append(open);row.append(back);d.append(note,row,msg);
     let armed=null;
     open.onclick=async()=>{
       if(busy)return;

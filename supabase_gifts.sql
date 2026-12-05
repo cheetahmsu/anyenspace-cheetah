@@ -305,7 +305,7 @@ create or replace function public.anyen_open_gift(p_id uuid) returns jsonb langu
 as $$
 begin
  update public.anyen_gift_awards set status = 'opened', opened_at = now(), shown_at = coalesce(shown_at, now())
-  where id = p_id and user_id = auth.uid() and status = 'pending';
+  where id = p_id and user_id = auth.uid() and status = 'pending' and approved_at is not null; -- quà chưa duyệt nằm yên trong Túi An Yên
  return (select x from jsonb_array_elements(public.anyen_my_gifts()) x where x->>'id' = p_id::text);
 end $$;
 
@@ -523,10 +523,12 @@ grant execute on function public.anyen_list_sponsors_info() to anon, authenticat
 -- =====================================================================
 -- Phần 3 (05/12/2026): nhà tài trợ duyệt quà người chơi nhận ở gian
 -- =====================================================================
--- Danh sách quà đang chờ duyệt: nhà tài trợ thấy quà của kho mình, admin gốc thấy quà của mọi nhà tài trợ. Chỉ tên hiển thị, không email.
+-- Quy tắc (05/12/2026): mỗi tài khoản một quà từ mỗi nhà tài trợ và một quà từ Làng Yên. Quà nhận ở gian nằm trong Túi An Yên chờ duyệt;
+-- duyệt xong quà tự rời túi sang thẻ Thông báo nhận quà (trang Tài khoản) kèm mã và cách nhận. Quà admin hoặc nhà tài trợ tự tay trao là đã duyệt.
+-- Danh sách quà đang chờ duyệt: nhà tài trợ thấy quà của kho mình, admin (cả admin thường) thấy quà của mọi nhà tài trợ. Chỉ tên hiển thị, không email.
 create or replace function public.anyen_gift_approvals() returns jsonb language plpgsql stable security definer set search_path to ''
 as $$
-declare v_root boolean := public.anyen_is_root_admin(); v_sp uuid := public.anyen_my_sponsor_id();
+declare v_root boolean := public.anyen_is_admin(); v_sp uuid := public.anyen_my_sponsor_id();
 begin
  if not v_root and v_sp is null then raise exception 'Không có quyền'; end if;
  return coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'name',coalesce(nullif(btrim(p.display_name),''),'Người Yên'),'gift',a.gift_emoji||' '||a.gift_name,
@@ -541,10 +543,11 @@ as $$
 declare r record; v_n int := 0;
 begin
  for r in select a.id, a.stock_id from public.anyen_gift_awards a join public.anyen_gift_stock s on s.id = a.stock_id
-   where a.id = any(coalesce(p_ids,'{}')) and a.approved_at is null and a.status in ('pending','opened') and public.anyen_gift_can_edit(s.sponsor_id, s.created_by)
+   where a.id = any(coalesce(p_ids,'{}')) and a.approved_at is null and a.status in ('pending','opened') and (public.anyen_is_admin() or public.anyen_gift_can_edit(s.sponsor_id, s.created_by))
    for update of a loop
   if coalesce(p_ok,true) then
-   update public.anyen_gift_awards set approved_at = now(), approved_by = auth.uid() where id = r.id;
+   -- duyệt: quà rời Túi An Yên, sang thẻ Thông báo nhận quà
+   update public.anyen_gift_awards set approved_at = now(), approved_by = auth.uid(), status = 'opened', opened_at = coalesce(opened_at, now()) where id = r.id;
   else
    update public.anyen_gift_awards set status = 'cancelled', cancelled_at = now() where id = r.id;
    update public.anyen_gift_codes set award_id = null where award_id = r.id;

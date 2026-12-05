@@ -214,7 +214,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/qua-quan-ly.js?v=7c5b1956"></script>
+<script src="js/qua-quan-ly.js?v=591130b4"></script>
 <script>
 (function(){
 'use strict';
@@ -434,6 +434,8 @@ async function loadNoti(){
    if(g.code){d.appendChild(nEl('span','lbl','MÃ QUÀ'));d.appendChild(nEl('span','code',g.code))}
    d.appendChild(nEl('span','lbl','CÁCH NHẬN QUÀ'));
    d.appendChild(nEl('p',null,g.redeem||((santa?'Làng Yên':g.giver)+' chưa ghi cách nhận quà. Thông tin sẽ hiện ở đây khi có.')));
+  }else if(g.approved===false){
+   d.appendChild(nEl('p',null,'Món quà đang nằm trong Túi An Yên, chờ '+g.giver+' duyệt. Duyệt xong, mã và cách nhận quà sẽ hiện ngay tại đây.'));
   }else{
    d.appendChild(nEl('p',null,'Món quà đang chờ trong Túi An Yên. Bấm nhận để xem mã và cách nhận quà. Nhận quà là chốt quà này; nếu chưa muốn nhận, bạn có thể trả lại trong Túi An Yên ở trang chính.'));
    var ob=nEl('button','btn','🎁 Nhận quà'),armed=false;ob.type='button';
