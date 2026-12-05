@@ -2678,12 +2678,12 @@
       '<div class="bo-label">Phụ kiện (chọn nhiều)</div><div class="bo-row">'+d.accessories.map(a=>'<button type="button" class="bo-chip bo-check" role="checkbox" data-acc="'+a.id+'" aria-checked="'+bayOutfit.acc.includes(a.id)+'" aria-pressed="'+bayOutfit.acc.includes(a.id)+'"><b>'+(bayOutfit.acc.includes(a.id)?'✓':'')+'</b>'+a.label+'</button>').join('')+'</div>'+
       '<div class="row"><button type="button" class="cta" data-bo="save">⛵ Lên tàu</button></div>';
     const slot=bayOutfitBox.querySelector('.bo-preview');let cv=keep;if(!cv){cv=document.createElement('canvas');cv.id='bayPreview';cv.width=544;cv.height=340;cv.setAttribute('aria-label','Xem trước trang phục: dáng đứng và dáng ngồi thiền')}slot.appendChild(cv);slot.insertAdjacentHTML('beforeend','<div class="preview-caption" aria-hidden="true"><span>Đứng</span><span>Ngồi thiền</span></div>');bayPreview(true);
-    const inp=bayOutfitBox.querySelector('#bayName');inp.value=typed!=null?typed:(name==='Khách Yên'?'':name);
+    const inp=bayOutfitBox.querySelector('#bayName');inp.value=typed!=null?typed:(name==='Khách Yên'?'':name);if(window.anyenMemberName){inp.value=window.anyenMemberName;inp.readOnly=true;inp.title='Tên tài khoản, đổi ở trang Tài khoản'}
   }
   function openBayOutfit(){if(!bayMode)return;if(bayPlay){bayCaption('🦺 Đang mặc đồ bơi · về tàu rồi mới thay trang phục nhé',3000);return}bayOutfitOpen=true;renderOutfit();bayOutfitBox.classList.add('open');document.body.classList.add('bay-outfit-open');closeSheet();closeMapBox()}
   function closeBayOutfit(save){
     if(save){bayOutfitSaved={...bayOutfit,acc:[...bayOutfit.acc]};try{localStorage.setItem(BAY_OUTFIT_KEY,JSON.stringify(bayOutfit))}catch(e){}
-      const nm=(bayOutfitBox.querySelector('#bayName')?.value||'').trim().replace(/[<>]/g,'').slice(0,24);
+      const nm=(window.anyenMemberName||bayOutfitBox.querySelector('#bayName')?.value||'').trim().replace(/[<>]/g,'').slice(0,24);
       if(nm){try{if(typeof guestProfile==='object'&&guestProfile){guestProfile.name=nm;localStorage.setItem('yenGuestProfile17',JSON.stringify(guestProfile));if(typeof refreshGuest==='function')refreshGuest()}else{const p=JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}');p.name=nm;localStorage.setItem('yenGuestProfile17',JSON.stringify(p))}}catch(e){}window.dispatchEvent(new CustomEvent('yen-profile'))}
       bayCaption('⛵ Chào '+(nm||'bạn')+' · Chúc chuyến đi biển an yên',4500)}
     else if(bayOutfitSaved)bayOutfit={...bayOutfitSaved,acc:[...bayOutfitSaved.acc]};

@@ -796,3 +796,4 @@ body.yen-bag-top #zenBagSheet{display:block;z-index:10020;bottom:calc(env(safe-a
 #zenBagSheet .abg-x{padding:4px 9px;font-size:13px;border-radius:10px;flex:none}
 .abg-detail .abi-acts{justify-content:flex-start;margin-top:8px}
 #yenMadeCard .ymc-pv svg{width:110px;height:110px;display:block;margin:0 auto}
+.member-name-hint{font-size:12.5px;color:#d7c9a8;margin-top:6px;line-height:1.5}.member-name-hint a{color:#f3dba7}#guestName[readonly]{opacity:.85;cursor:default}

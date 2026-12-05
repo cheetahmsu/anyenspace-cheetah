@@ -222,6 +222,7 @@ var ERR={
 };
 function vi(e){var m=(e&&e.message)||String(e||'');var c=e&&(e.code||'');
  if(ERR[m])return ERR[m];
+ if(/đã có người dùng/.test(m))return m;
  if(c==='session_not_found'||/auth session missing|session.*(missing|expired)/i.test(m))return 'Liên kết đặt lại mật khẩu đã hết hạn. Hãy bấm "Quên mật khẩu" để nhận mã mới.';
  if(c==='over_email_send_rate_limit'||/rate limit/i.test(m))return 'Gửi email quá nhanh. Hãy đợi vài phút rồi thử lại.';
  if(c==='weak_password'||/password/i.test(m)&&/(least|weak|short)/i.test(m))return 'Mật khẩu quá yếu. Dùng ít nhất 8 ký tự.';
@@ -229,6 +230,9 @@ function vi(e){var m=(e&&e.message)||String(e||'');var c=e&&(e.code||'');
  return 'Có lỗi: '+m}
 /* Cùng tên cho thẻ trên đầu nhân vật 3D (hồ sơ khách lưu trong trình duyệt). */
 function syncGuestName(n){try{n=String(n||'').replace(/[<>]/g,'').trim().slice(0,24);if(!n)return;var p=JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}');if(p.name===n)return;p.name=n;localStorage.setItem('yenGuestProfile17',JSON.stringify(p))}catch(e){}}
+/* Tên thành viên không trùng (không phân biệt hoa thường, bỏ dấu cách thừa). Chưa chạy SQL thì coi như còn trống. */
+async function nameFree(n){try{var r=await client.rpc('anyen_name_available',{p_name:n});return !(r&&!r.error&&r.data&&r.data.ok===false)}catch(e){return true}}
+var NAME_TAKEN=function(n){return 'Tên "'+n+'" đã có người dùng. Bạn chọn một tên khác nhé.'};
 function okEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)}
 
 /* ---- Tab ---- */
@@ -246,6 +250,7 @@ $('#f-signup').addEventListener('submit',async function(e){e.preventDefault();
  if(!$('#sAgree').checked)return msg('#sMsg','err','Hãy tick đồng ý để tiếp tục.');
  msg('#sMsg');busy($('#sBtn'),true,'Đang tạo...');
  try{
+  name=name.replace(/\s+/g,' ');if(!(await nameFree(name))){msg('#sMsg','err',NAME_TAKEN(name));$('#sName').focus();return}
   var r=await client.auth.signUp({email:email,password:pass,options:{data:{account_type:kind,display_name:name},emailRedirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')+'account.html'}});
   if(r.error)throw r.error;
   if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){msg('#sMsg','err','Email này đã đăng ký. Hãy đăng nhập hoặc dùng "Quên mật khẩu".');return}
@@ -331,11 +336,13 @@ async function loadProfile(fromAuth){
  var ul=$('#pSoonList');ul.textContent='';items.forEach(function(t){var li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
  msg('#pMsg');show('profile');
  loadSponsor();
+ if(profile.display_name&&!(await nameFree(profile.display_name)))msg('#pMsg','err','Tên "'+profile.display_name+'" đang trùng với một thành viên khác. Bạn đổi sang tên khác rồi bấm Lưu hồ sơ nhé, để bạn bè tặng quà không nhầm người.');
 }
 $('#f-profile').addEventListener('submit',async function(e){e.preventDefault();
  var name=$('#pName').value.trim();if(!name)return msg('#pMsg','err','Tên hiển thị không được trống.');
  msg('#pMsg');busy($('#pBtn'),true,'Đang lưu...');
- try{var r=await client.rpc('anyen_update_my_profile',{p_display_name:name,p_bio:$('#pBio').value,p_specialty:$('#pSpec').value,p_prefs:null});if(r.error)throw r.error;profile=r.data;$('#pTitle').textContent=profile.display_name;syncGuestName(profile.display_name);msg('#pMsg','ok','Đã lưu.')}
+ try{name=name.replace(/\s+/g,' ');if(!(await nameFree(name))){msg('#pMsg','err',NAME_TAKEN(name));return}
+  var r=await client.rpc('anyen_update_my_profile',{p_display_name:name,p_bio:$('#pBio').value,p_specialty:$('#pSpec').value,p_prefs:null});if(r.error)throw r.error;profile=r.data;$('#pTitle').textContent=profile.display_name;syncGuestName(profile.display_name);msg('#pMsg','ok','Đã lưu.')}
  catch(err){msg('#pMsg','err',vi(err))}finally{busy($('#pBtn'),false,'Lưu hồ sơ')}
 });
 $('#f-pass').addEventListener('submit',async function(e){e.preventDefault();
