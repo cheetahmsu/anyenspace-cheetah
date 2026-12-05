@@ -503,12 +503,14 @@
     function defaultTitle(){const m=S.mood&&AR_MOODS.find(x=>x.id===S.mood);if(m&&m.mix.every(([id])=>S.sel.includes(id))&&S.sel.length===m.mix.length)return m.title;return 'Hương '+ordered().map(id=>AR(id).name).join(' · ')}
     async function keepGift(){S.title=String(S.title||defaultTitle()).trim().slice(0,40)||defaultTitle();S.wish=String(S.wish||'').trim().slice(0,80);const mix=S.method==='drip'?arRatio(ordered()):ordered().map(id=>[id,1]);S.mix=mix;
       const now=new Date(),row={id:'local-'+Date.now(),form:S.form,aromas:mix.map(x=>x[0]),drops:mix.map(x=>x[1]),title:S.title,wish:S.wish,name:guestName(),picks:0,created_at:now.toISOString()};
-      aromaRows.unshift(row);aromaRows=aromaRows.slice(0,9);drawShelf2();goView('shelf');strike(784,3,.05,[[1,1],[2,.3]]);
-      window.__bagTake&&window.__bagTake('aromas',row,true);
-      const moodL=S.mood?AR_MOODS.find(m=>m.id===S.mood).label:'Tự chọn';
-      window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:S.title+' — '+(S.form==='lo'?'Lọ Ước tinh dầu':'Túi thảo mộc khô')+' · Tâm trạng: '+moodL+' · Cách xông: '+(S.method==='drip'?'nhỏ tinh dầu':'đốt thảo mộc')+' · '+mix.map(([id,d])=>AR(id).name+(S.method==='drip'?' '+d+' giọt':'')).join(' + ')+(S.wish?' · “'+S.wish+'”':''),at:Date.now()}}));
-      S.step='done';render();
-      if(typeof flowerDb!=='undefined'&&flowerDb){try{const {error}=await flowerDb.from('anyen_aroma_gifts').insert({form:row.form,aromas:row.aromas,drops:row.drops,title:row.title,wish:row.wish,name:row.name,method:S.method});if(!error)loadAromas()}catch(e){}}}
+      strike(784,3,.05,[[1,1],[2,.3]]);const moodL=S.mood?AR_MOODS.find(m=>m.id===S.mood).label:'Tự chọn',method=S.method,
+        jq=S.title+' — '+(S.form==='lo'?'Lọ Ước tinh dầu':'Túi thảo mộc khô')+' · Tâm trạng: '+moodL+' · Cách xông: '+(method==='drip'?'nhỏ tinh dầu':'đốt thảo mộc')+' · '+mix.map(([id,d])=>AR(id).name+(method==='drip'?' '+d+' giọt':'')).join(' + ')+(S.wish?' · “'+S.wish+'”':'');
+      /* 05/12 (người dùng dặn): chỉ khi chọn giữ (tặng, bày lên kệ, bỏ túi) món mới lên kệ chung và vào Nhật ký; làm lại hay buông bỏ thì không lưu */
+      const keep=async()=>{aromaRows.unshift(row);aromaRows=aromaRows.slice(0,9);drawShelf2();window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:jq,at:Date.now()}}));
+        if(typeof flowerDb!=='undefined'&&flowerDb){try{const {error}=await flowerDb.from('anyen_aroma_gifts').insert({form:row.form,aromas:row.aromas,drops:row.drops,title:row.title,wish:row.wish,name:row.name,method});if(!error)loadAromas()}catch(e){}}};
+      S.step='done';render();const det=window.__bagDetail&&window.__bagDetail('aromas',row,true);
+      if(!(det&&window.yenMade&&window.yenMade({bag:det,place:{t:'🏡 Bày lên kệ Nhà Hương',go:()=>(row.form==='tui'?'👝 Túi thơm':'🫙 Lọ Ước')+' đã nằm trên kệ Nhà Hương cho người ghé sau'},redo:()=>{if(st.run)startPha(row.form)},
+        after:k=>{if(k==='redo'||k==='drop')return;keep();if(st.run)goView('shelf')}}))){goView('shelf');window.__bagTake&&window.__bagTake('aromas',row,true);keep()}}
     rmPanel.oninput=e=>{if(e.target.matches('[data-ti]'))S.title=e.target.value;if(e.target.matches('[data-wi]'))S.wish=e.target.value};
     rmPanel.onclick=e=>{if(turns.click(e)||turns.watching())return;const hx=e.target.closest&&e.target.closest('[data-hx]');if(hx){const k=hx.dataset.hx;if(k==='stop'){stopAct(false);return}const it=ITEMS.find(x=>x[0]===k);if(it){if(typeof setRoomUi==='function')setRoomUi(false);it[4]()}return}const md=e.target.closest('[data-mood]');if(md){const m=AR_MOODS.find(x=>x.id===md.dataset.mood);S.mood=m.id;S.sel=[];S.breath=m.breath;S.info=null;S.step='pick';goView(S.fix==='tui'?'left':'right');strike(523,2,.04);render();rmHint('🌿 Gợi ý: '+m.mix.map(x=>AR(x[0]).name).join(' · ')+' đang có vòng đứt nét trên tủ · chạm để chọn, hoặc chọn mùi khác tùy bạn');return}
       const sc=e.target.closest('[data-sc]');if(sc){arTap(sc.dataset.sc);return}

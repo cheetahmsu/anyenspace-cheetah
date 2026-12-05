@@ -1916,7 +1916,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
-  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=fa512ca0').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
+  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=37604131').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
   window.anyenLoadRooms=loadRoomsModule;
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */
@@ -2549,7 +2549,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   function refreshGomPill(){gomPill.hidden=!(gom.phase==='carry'||gom.phase==='toRack');gomPill.textContent=gom.phase==='toRack'?'🏺 Đội gốm lên kệ':'🏺 Đội gốm ra bãi nung';gomFairPill.hidden=!(gom.fair&&['carry','fire','spray','toRack'].includes(gom.phase))}
   /* Rời bãi nung về hội chợ: dọn sạch gốm đang đội, lửa đang nung, đường đi; gốm đã vào lửa thì vẫn lên kệ chung như mọi chiếc khác */
   function gomBackToFair(){const f=gom.fair;if(!f||typeof window.anyenOpenFair!=='function')return;gom.fair=null;walkRoute.length=0;walkingKeys.clear();if(pendingKathina==='kiln'||pendingKathina==='rack')pendingKathina=null;clearInterval(gom.timer);gomPanel.hidden=true;
-    if(gom.phase==='fire'||gom.phase==='spray'){window.__bagTake&&gom.row&&window.__bagTake('pots',gom.row,true);gom.hold=null;gom.phase='idle';drawRack()}
+    if(gom.phase==='fire'||gom.phase==='spray'){gomSave(gom.row);window.__bagTake&&gom.row&&window.__bagTake('pots',gom.row,true);gom.hold=null;gom.phase='idle';drawRack()}
     refreshGomPill();window.anyenOpenFair(f)}
   gomFairPill.addEventListener('click',gomBackToFair);
   function setGomCarry(on){if(gom.carry){me.remove(gom.carry);gom.carry=null}if(on){gom.carry=new THREE.Mesh(gomGeo(gom.shape,1,16),gomMaterial(gom.shape,gom.pattern,gom.seed,on==='fired'?'fired':'dry',true));gom.carry.scale.setScalar(1.3);gom.carry.position.set(0,2.08,0);me.add(gom.carry)}}
@@ -2559,25 +2559,29 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     if(gomDb){gomDb.from('anyen_pottery').insert({shape:row.shape,pattern:row.pattern,seed:row.seed,name:row.name}).then(({error})=>{if(!error)loadPots()},()=>{})}
     window.__bagTake&&window.__bagTake('pots',row,true);Object.assign(gom,{phase:'room',step:'nhao',kneads:0,rounds:0,polish:0,pattern:0,hold:null,seed:Math.floor(Math.random()*9999)});drawRack();strike(330,2.2,.05,[[1,1],[2.1,.3]]);
     return {fired:GOM_FIRED[row.seed%GOM_FIRED.length][0],name:GOM_SHAPES[row.shape].name,img:gomSnapshot(row)}};
+  function gomSave(row){if(!row||row.saved)return;row.saved=true;if(gomDb){gomDb.from('anyen_pottery').insert({shape:row.shape,pattern:row.pattern,seed:row.seed,name:row.name}).then(({error})=>{if(!error)loadPots()},()=>{})}}
   function startKiln(){if(gom.phase!=='carry')return;gom.phase='fire';setGomCarry(false);refreshGomPill();walkRoute.length=0;
     walkYaw=Math.atan2(GOM_YARD[0]-mePosition.x,GOM_YARD[1]-mePosition.z);viewYaw=walkYaw;
-    const row={id:'local-'+Date.now(),shape:gom.shape,pattern:gom.pattern,seed:gom.seed,name:guestName(),created_at:new Date().toISOString()};gomRows.unshift(row);gom.row=row;gom.f0=performance.now();
-    if(gomDb){gomDb.from('anyen_pottery').insert({shape:row.shape,pattern:row.pattern,seed:row.seed,name:row.name}).then(({error})=>{if(!error)loadPots()},()=>{})}
+    const row={id:'local-'+Date.now(),shape:gom.shape,pattern:gom.pattern,seed:gom.seed,name:guestName(),created_at:new Date().toISOString()};gomRows.unshift(row);gom.row=row;gom.f0=performance.now();/* 05/12: gốm chỉ vào kho chung khi người làm chọn giữ (gomSave), buông bỏ hay làm lại thì không lưu */
     strike(150,3,.05,[[1,1],[1.5,.3]]);gomPanel.hidden=false;renderKiln();clearInterval(gom.timer);gom.timer=setInterval(renderKiln,1000);syncGomYard()}
   function renderKiln(){const left=Math.max(0,Math.ceil(GOM_FIRE_SEC-(performance.now()-gom.f0)/1000));
     if(gom.phase==='fire'&&left>0){gomPanel.innerHTML='<div class="fl-head"><strong>🔥 Nung lộ thiên · 0:'+String(left).padStart(2,'0')+'</strong></div><p class="fl-note">Gốm mộc được xếp trên lớp củi, phủ rơm và trấu cho kín rồi châm lửa. Ở làng Bàu Trúc, mẻ nung lộ thiên kéo dài khoảng 4–6 giờ; trong Rừng Yên rút lại một phút.</p><p class="fl-note">Lửa và khói không đều tạo nên hỏa biến trên áo gốm: đỏ hồng, vàng đỏ, những vệt đen xám. Ngồi yên, nhìn lửa, theo dõi hơi thở.</p>';return}
     if(gom.phase==='fire'){clearInterval(gom.timer);gom.phase='spray';gomPanel.innerHTML='<div class="fl-head"><strong>🔥 Lửa đã tàn</strong></div><p class="fl-note">Khi gốm còn nóng, người thợ phun nước để tạo màu cho áo gốm.</p><div class="fl-row"><button type="button" class="fl-gold" data-gp="spray">💧 Phun nước tạo màu</button></div>';syncGomYard();return}}
   gomPanel.addEventListener('click',e=>{const a=e.target.closest('[data-gp]')?.dataset.gp;if(!a)return;
-    if(a==='spray'){strike(1900,1.2,.02,[[1,1],[1.3,.5]]);window.__bagTake&&window.__bagTake('pots',gom.row,true);const r=gom.row,fired=GOM_FIRED[r.seed%GOM_FIRED.length][0];gom.phase='toRack';gom.step='nhao';gom.hold=r.seed+'|'+r.name;setGomCarry('fired');refreshGomPill();
+    if(a==='spray'){strike(1900,1.2,.02,[[1,1],[1.3,.5]]);const r=gom.row,fired=GOM_FIRED[r.seed%GOM_FIRED.length][0];gom.phase='toRack';gom.step='nhao';gom.hold=r.seed+'|'+r.name;setGomCarry('fired');refreshGomPill();
       gomPanel.innerHTML='<div class="fl-head"><strong>🏺 '+GOM_SHAPES[r.shape].name+' · áo gốm '+fired+'</strong><button type="button" data-gp="close">✕ Đóng</button></div><div class="gom-preview"></div><p class="fl-note">Hỏa biến đã để lại trên gốm của bạn những sắc màu không lặp lại. Đội gốm lên đầu, mang tới kệ cạnh bãi nung (kệ 6 × 6 = 36 chỗ; khi đầy, chiếc cũ nhất nhường chỗ).</p><div class="fl-row"><button type="button" class="fl-gold" data-gp="rack">🏺 Đội gốm lên kệ</button></div>';
-      const img=gomSnapshot(r);if(img)gomPanel.querySelector('.gom-preview').appendChild(img);drawRack();say('🏺 Gốm nung xong · Đội gốm lên kệ');return}
+      const img=gomSnapshot(r);if(img)gomPanel.querySelector('.gom-preview').appendChild(img);drawRack();say('🏺 Gốm nung xong · chọn cách giữ ở thẻ bên dưới');
+      /* 05/12 (người dùng dặn): nung xong hiện ngay thẻ xem trước chung với năm lựa chọn; không có thẻ thì cất túi như trước */
+      const keepOld=()=>{gomSave(r);bagTake('pots',r,true)};
+      if(window.yenMade){gomPanel.hidden=true;if(!window.yenMade({bag:bagDetail('pots',r,true),img:img&&img.src,place:{t:'🏺 Đội gốm lên kệ cạnh bãi nung',go:()=>{gomPill.click()}},redo:()=>say('🏺 Ghé lại Nhà Gốm để nặn một chiếc khác nhé'),
+        after:k=>{if(gom.row!==r)return;if(k==='redo'||k==='drop'){if(gom.phase==='toRack'){setGomCarry(false);gom.hold=null;gom.phase='idle'}gomRows=gomRows.filter(x=>x!==r);drawRack();refreshGomPill()}else{gomSave(r);if(k!=='place')say('🏺 Gốm đã vào Túi An Yên · chiếc đang đội thì mang lên kệ cho mọi người cùng ngắm')}}}))keepOld()}else keepOld();return}
     if(a==='rack'){gomPanel.hidden=true;gomPill.click();return}
     if(a==='close')gomPanel.hidden=true});
   let gomSnapR=null;
   function gomSnapshot(r){try{const R=gomSnapR||(gomSnapR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));R.setPixelRatio(1);R.setSize(360,300,false);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;
       const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#fff1d6','#3a2c20',1.5));const k=new THREE.DirectionalLight('#ffd9a8',2.2);k.position.set(2,3,3);sc.add(k);const m=gomMesh(r,1);sc.add(m);const H=GOM_SHAPES[r.shape].pts.at(-1)[1];
       const cam=new THREE.PerspectiveCamera(30,360/300,.01,10);cam.position.set(0,H*.75,1.55);cam.lookAt(0,H*.45,0);R.render(sc,cam);const img=new Image();img.src=R.domElement.toDataURL('image/png');img.className='gom-img';m.geometry.dispose();return img}catch(e){return null}}
-  function placeOnRack(){if(gom.phase!=='toRack')return;gom.phase='placing';refreshGomPill();walkRoute.length=0;walkYaw=Math.atan2(GOM_RACK[0]-mePosition.x,GOM_RACK[1]-mePosition.z);
+  function placeOnRack(){if(gom.phase!=='toRack')return;gom.phase='placing';gomSave(gom.row);document.getElementById('yenMadeCard')?.remove();refreshGomPill();walkRoute.length=0;walkYaw=Math.atan2(GOM_RACK[0]-mePosition.x,GOM_RACK[1]-mePosition.z);
     const pot=gom.carry;gom.carry=null;me.remove(pot);const from=new THREE.Vector3(mePosition.x,groundHeight(mePosition.x,mePosition.z)+2.08,mePosition.z),slot=new THREE.Vector3(-1.45,.155,-3.1);gomYard.localToWorld(slot);pot.scale.setScalar(.8);scene.add(pot);
     const t0=performance.now(),step=()=>{const u=Math.min(1,(performance.now()-t0)/1600),e=u*u*(3-2*u);pot.position.lerpVectors(from,slot,e);pot.position.y+=Math.sin(u*Math.PI)*.35;if(u<1){requestAnimationFrame(step);return}
       scene.remove(pot);pot.geometry.dispose();gom.hold=null;gom.phase='idle';drawRack();strike(330,2.2,.05,[[1,1],[2.1,.3]]);refreshGomPill();
@@ -2623,13 +2627,14 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     if(flowerDb&&!String(r.id).startsWith('local-')&&!String(r.id).startsWith('t'))flowerDb.rpc('anyen_take',{kind,item:r.id}).then(()=>{},()=>{})});
   window.addEventListener('anyen-bag-note',e=>{const h=document.getElementById('zenHint');if(h)h.textContent=String(e.detail||'')});
   // Put a made item into the Túi An Yên (own = made by this guest, straight after finishing it).
-  function bagTake(kind,r,own){const mk=kind==='robes'?'robe':kind==='flowers'?'flower':kind==='aromas'?'aroma':'pot';let label='',data={};
+  function bagDetail(kind,r,own){const mk=kind==='robes'?'robe':kind==='flowers'?'flower':kind==='aromas'?'aroma':'pot';let label='',data={};
     if(mk==='robe'){label=(Number(r.dieu)||5)+' điều';data={color:r.color,pieces:r.pieces||'',dieu:r.dieu}}
     else if(mk==='flower'){label=(r.flowers||[]).length+' bông · '+String(BOUQUET_LAYOUTS[r.layout]||'').replace(/^\S+\s/,'');data={flowers:r.flowers,layout:r.layout}}
     else if(mk==='aroma'){label=(r.form==='tui'?'Túi thơm':'Lọ Ước')+' · '+String(r.title||'');data={form:r.form,aromas:r.aromas,drops:r.drops,title:r.title,wish:r.wish}}
     else{label=(GOM_SHAPES[r.shape]||GOM_SHAPES[0]).name+' · áo gốm '+GOM_FIRED[(Number(r.seed)||0)%GOM_FIRED.length][0];data={shape:r.shape,pattern:r.pattern,seed:r.seed}}
-    window.dispatchEvent(new CustomEvent('anyen-bag-add',{detail:{kind:mk,src:own?'':kind+':'+r.id,label,maker:r.name||'',data,own}}))}
-  window.__bagTake=bagTake;
+    return {kind:mk,src:own?'':kind+':'+r.id,label,maker:r.name||'',data,own}}
+  function bagTake(kind,r,own){window.dispatchEvent(new CustomEvent('anyen-bag-add',{detail:bagDetail(kind,r,own)}))}
+  window.__bagTake=bagTake;window.__bagDetail=bagDetail;
   window.addEventListener('anyen-3d-exit',()=>{archPanel.hidden=true});
   // taps in the forest: the bouquets before the statue, the robes at its feet, the pottery rack and firing yard
   window.__archTap=ray=>{const hit=(objs)=>objs.length&&ray.intersectObjects(objs,true).length;
