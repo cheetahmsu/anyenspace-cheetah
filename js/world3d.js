@@ -2386,7 +2386,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     if(a==='close'){closeKatPanel();return}
     if(a==='walk'){closeKatPanel();standUpForTravel();goToHouse(TINH_THAT);return}
     if(a==='tp'){closeKatPanel();if(teleportTo(...TINH_THAT.door,TINH_THAT.rot+Math.PI))setTimeout(()=>openRoom(TINH_THAT),300);return}
-    if(a==='end'){endChant(true);return}
+    if(a==='end'){/* 05/12 (người dùng dặn): Kết thúc sớm = dừng hẳn nghi thức, bỏ qua Hồi hướng, y tự thỉnh về kho, người chơi tự do */standUpForTravel();katFinishNow();return}
     if(a==='fetch'){closeKatPanel();katPill.click()}
     });
   // a soft sound of thread pulled through cloth
@@ -2434,7 +2434,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   const RECITE={pali:['Namo tassa Bhagavato Arahato Sammāsambuddhassa','Namo tassa Bhagavato Arahato Sammāsambuddhassa','Namo tassa Bhagavato Arahato Sammāsambuddhassa','Kính lễ Đức Thế Tôn, bậc A-la-hán, đấng Chánh Biến Tri.']};
   function renderChant(){const m=Math.floor(kat.chantLeft/60),s=String(kat.chantLeft%60).padStart(2,'0'),lines=RECITE.pali;
     katPanel.innerHTML='<div class="fl-head"><strong>🙏 Niệm sau khi dâng y · '+m+':'+s+'</strong></div><div class="kt-recite">'+lines.map(l=>'<div>'+l+'</div>').join('')+'</div>'
-      +'<p class="fl-note">Đọc thầm ba lần, rồi ngồi yên lặng theo dõi hơi thở. Mỗi phút có một tiếng chuông.</p><div class="fl-row"><button type="button" data-kt="end" class="kt-quiet">Kết thúc sớm</button></div>'}
+      +'<p class="fl-note">Đọc thầm ba lần, rồi ngồi yên lặng theo dõi hơi thở. Mỗi phút có một tiếng chuông.</p><div class="fl-row"><button type="button" data-kt="end" class="kt-quiet">■ Dừng · thỉnh y về kho</button></div>'}
   function startChant(){kat.chantLeft=KAT_CHANT_SEC;window.dispatchEvent(new CustomEvent('langyen-audio-stop',{detail:{except:null}}));katPanel.hidden=false;document.body.classList.add('kat-chant');renderChant();strike(196,7,.12);
     clearInterval(kat.chantTimer);kat.chantTimer=setInterval(()=>{kat.chantLeft--;if(kat.chantLeft>0&&kat.chantLeft%60===0)strike(196,7,.1);if(kat.chantLeft<=0){endChant(false);return}renderChant()},1000)}
   function endChant(early){clearInterval(kat.chantTimer);kat.phase='fetch';document.body.classList.remove('kat-chant');strike(98,9,.14,[[1,1],[1.48,.5]]);
