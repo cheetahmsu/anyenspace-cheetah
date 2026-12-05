@@ -748,6 +748,7 @@ body.room-open .yen-hint{display:none}
 .rm-top .rm-acts{background:rgba(9,43,38,.72);color:#f3e2b8;border:1.5px solid #e2c98fcc;padding:8px 14px}
 .rm-top .rm-acts[aria-expanded="true"]{background:rgba(30,72,60,.92);border-color:#f2d9a0}
 .rm-top .rm-acts[hidden]{display:none}
+/* 05/12: mở bảng Hoạt động thì dòng hướng dẫn phía trên tạm ẩn, không còn chữ đè lên nhau */#roomBox:has(.rm-acts-sheet) .rm-hint{opacity:0!important}
 #roomBox .rm-choose.rm-acts-sheet{left:auto;right:12px;top:8px;transform:none;width:min(calc(100% - 24px),360px);max-height:calc(100% - 24px);padding:14px 12px 8px;text-align:left;animation:rmActsIn .3s ease-out}
 #roomBox .rm-acts-sheet>b{font-size:15px;margin:0 4px 10px}
 #roomBox .rm-acts-sheet .rc-list{gap:6px}
@@ -797,3 +798,4 @@ body.yen-bag-top #zenBagSheet{display:block;z-index:10020;bottom:calc(env(safe-a
 .abg-detail .abi-acts{justify-content:flex-start;margin-top:8px}
 #yenMadeCard .ymc-pv svg{width:88px;height:88px;display:block;margin:0 auto}
 .member-name-hint{font-size:12.5px;color:#d7c9a8;margin-top:6px;line-height:1.5}.member-name-hint a{color:#f3dba7}#guestName[readonly]{opacity:.85;cursor:default}
+.ag-login a.ag-send{text-decoration:none;color:#f5f1e6;display:inline-flex;align-items:center;justify-content:center}.ag-login .ag-note{font-size:13px;line-height:1.5;margin:6px 0 10px}
