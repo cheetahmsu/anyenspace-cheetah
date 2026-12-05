@@ -2477,15 +2477,15 @@
   const LM_SIZE={big_island:[2.2,1.15],titop:[2.4,1.5],pair:[2.6,1],incense:[2.2,1],dog:[2.4,1],arch:[2.6,1.35],trio:[2,1],beach:[2.4,1],island_beach:[2.3,1],cove:[2.6,1.25]};
   const VP_CACHE=new Map();
   function viewPoint(p,asp){const key=p.id+'|'+(asp?'a'+asp:camera.aspect<1?'n':'w');if(VP_CACHE.has(key))return VP_CACHE.get(key).slice();const v=viewPointCalc(p,asp);VP_CACHE.set(key,v);return v.slice()}
-  /* 05/12: neo sát cửa hang (Hang Luồn, Hang Sáng Tối, Hồ Ba Hầm): tàu song song trục hang, lệch sang một bên đúng bằng tầm cầu trượt phao, mũi cách vách ~16 m;
+  /* 05/12: neo sát cửa hang (Hang Luồn, Hang Sáng Tối, Hồ Ba Hầm): tàu song song trục hang, lệch sang một bên đúng bằng tầm cầu trượt phao, mũi cách vách ~32 m;
      khách trượt xuống nước là nằm ngay trên trục hang, nhìn thẳng vào cửa hang */
   const LM_POSE=new Map();
   /* hướng camera khi tàu neo ở một thắng cảnh: nhìn từ mũi tàu về tâm thắng cảnh (Hang Luồn: nhìn vào cửa hang) */
   function lmCamYaw(p,S){const ps=lmPose(p),[bx,bz]=shipBow(S);if(ps)return Math.atan2(ps.T.b[0]-bx,ps.T.b[1]-bz);return Math.atan2(p.x-bx,p.z-bz)}
   function lmPose(p){if(!p||p.params?.shape!=='arch')return null;if(LM_POSE.has(p.id))return LM_POSE.get(p.id);let pose=null;
     try{const A=archLayout(p),T=A.tunnels.find(t=>t.zb===-1),ox=T.dx,oz=T.dz,h=Math.atan2(-ox,-oz),ux=Math.cos(h),uz=-Math.sin(h),B=(bayShip.ex?.beam||10)/2,off=B+12.8;
-      /* mũi tàu dừng cách mép núi 16 m (cửa hang nhỏ 40 m), xét cả hai mạn tàu */let e=0;for(let d=0;d<A.R+40;d+=1)for(const w of [off-B-1,off,off+B+1]){const x=T.b[0]+ox*d-ux*w,z=T.b[1]+oz*d-uz*w;if(A.hull.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]))e=d}
-      const cd=e+(T.hw>=8?16:40)+shipBowLen(bayShip);/* cửa hang nhỏ (Sáng Tối, Ba Hầm): lùi xa hơn cho thấy cả vách và miệng hang */pose={x:T.b[0]+ox*cd-ux*off,z:T.b[1]+oz*cd-uz*off,h,T}}catch(e){}LM_POSE.set(p.id,pose);return pose}
+      /* mũi tàu dừng cách mép núi 32 m (cửa hang nhỏ 72 m) cho cửa hang không bị nhân vật che, xét cả hai mạn tàu */let e=0;for(let d=0;d<A.R+40;d+=1)for(const w of [off-B-1,off,off+B+1]){const x=T.b[0]+ox*d-ux*w,z=T.b[1]+oz*d-uz*w;if(A.hull.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]))e=d}
+      const cd=e+(T.hw>=8?32:72)+shipBowLen(bayShip);/* cửa hang nhỏ (Sáng Tối, Ba Hầm): lùi xa hơn cho miệng hang nằm cao hơn đầu nhân vật, thấy cả vách */pose={x:T.b[0]+ox*cd-ux*off,z:T.b[1]+oz*cd-uz*off,h,T}}catch(e){}LM_POSE.set(p.id,pose);return pose}
   function viewPointCalc(p,aspO){const q=p.params||{},sh=q.shape,r=q.radius||20,h=q.height||20,f=lmFacing(p);
     let vx=Math.cos(f),vz=Math.sin(f);
     if(sh==='pair'){const A=.78+Math.PI/2;let px=Math.cos(A),pz=Math.sin(A);if(px*vx+pz*vz<0){px=-px;pz=-pz}vx=px;vz=pz}// Trống Mái: nhìn ngang trục hai hòn
