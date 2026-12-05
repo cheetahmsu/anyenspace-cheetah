@@ -471,9 +471,9 @@
       else if(a==='look-left')goView('left');else if(a==='look-right')goView('right');else if(a==='look-home')goView('home');
       else if(a==='back'){S.step='mood';S.sel=[];S.mood=null;S.info=null;goView('home');render()}
       else if(a==='drip'||a==='burn'){S.method=a;S.done=0;S.drops=[];S.form=a==='drip'?'lo':'tui';S.title=defaultTitle();const r=arRatio(ordered());S.plan=a==='drip'?r.flatMap(([id,d])=>Array(d).fill(id)):ordered().slice(0,3).concat(ordered().length===1?[ordered()[0]]:[]);S.step=a;goView(a);if(a==='drip')pip.visible=true;render()}
-      else if(a==='drop'){if(drip)return;const id=S.plan[S.done++];S.drops.push(id);drip={t0:performance.now()};drop.material.color.set(AR(id).c);setTimeout(()=>{strike(1568,.35,.05,[[1,1],[2.4,.4]]);strike(1046,.6,.025)},700);rmHint('💧 '+AR(id).name+' · giọt '+S.done+'/'+S.plan.length);render()}
-      else if(a==='pinch'){const id=S.plan[S.done],p=pinch[S.done];S.done++;S.drops.push(id);p.clear();for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.SphereGeometry(.02,5,3),mat(new THREE.Color(AR(id).c).lerp(new THREE.Color('#6a5a3a'),.4)));l.scale.set(1.6,.4,1);l.position.set(Math.cos(k)*.04+(S.done-2)*.05,.175,Math.sin(k)*.04);p.add(l)}p.visible=true;if(typeof katSwish==='function')katSwish();setTimeout(()=>strike(1318,3,.04,[[1,1],[2.76,.3]]),300);rmHint('🔥 '+AR(id).name+' trên than hồng');render()}
-      else if(a==='sit'){pip.visible=false;S.step='sit';if(sitFree())camSeat('tho');render()}
+      else if(a==='drop'){if(drip)return;const id=S.plan[S.done++];S.drops.push(id);drip={t0:performance.now()};drop.material.color.set(AR(id).c);setTimeout(()=>{strike(1568,.35,.05,[[1,1],[2.4,.4]]);strike(1046,.6,.025)},700);rmHint('💧 '+AR(id).name+' · giọt '+S.done+'/'+S.plan.length+(S.done<S.plan.length?' · chạm đèn xông để nhỏ giọt tiếp':' · đủ giọt rồi, chạm tọa cụ hoặc đèn xông để ngồi thở cùng hương'));render()}
+      else if(a==='pinch'){const id=S.plan[S.done],p=pinch[S.done];S.done++;S.drops.push(id);p.clear();for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.SphereGeometry(.02,5,3),mat(new THREE.Color(AR(id).c).lerp(new THREE.Color('#6a5a3a'),.4)));l.scale.set(1.6,.4,1);l.position.set(Math.cos(k)*.04+(S.done-2)*.05,.175,Math.sin(k)*.04);p.add(l)}p.visible=true;if(typeof katSwish==='function')katSwish();setTimeout(()=>strike(1318,3,.04,[[1,1],[2.76,.3]]),300);rmHint('🔥 '+AR(id).name+' trên than hồng'+(S.done<S.plan.length?' · chạm lư đất để đặt nhúm tiếp':' · đủ rồi, chạm tọa cụ hoặc lư đất để ngồi thở cùng hương'));render()}
+      else if(a==='sit'){pip.visible=false;S.step='sit';if(sitFree())camSeat('tho');render();rmHint('🧘 Chạm '+(S.method==='burn'?'lư đất':'đèn xông')+' để thở một hơi cùng hương, rồi làm quà mang về')}
       else if(a==='b6'||a==='b3')startBreath(1,0);
       else if(a==='stop'){if(S.br)clearTimeout(S.br.t);S.br=null;brEl.hidden=true;S.breathPhase=0;S.step='gift';render()}
       else if(a==='gift'){S.step='gift';render()}
@@ -502,7 +502,7 @@
     /* Ngồi thở cùng hương: không phải chọn gì; bài hương theo AnSense (nếu đã làm) hoặc theo giờ trong ngày */
     function autoMood(){let stt=null;try{stt=((JSON.parse(localStorage.getItem('anyen-ansense-v1')||'{}')||{}).result||{}).state}catch(e){}
       const byS={khoi:'tinh',giao:'buon',an:'tai',hoa:'tai',tinh:'thien'}[stt];if(byS)return [byS,true];const h=new Date().getHours();return [h>=21||h<5?'ngu':h<11?'tinh':h<17?'tai':'met',false]}
-    function startTho(k){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ← Hoạt động khác');return}stopAct(true);S.step='hub';
+    function startTho(k){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ■ Dừng');return}stopAct(true);S.step='hub';
       if(k!=null){if(!seatsH.tap(k))return}else sitFree();camSeat('tho');
       const [mid,fromA]=autoMood(),m=AR_MOODS.find(x=>x.id===mid);ACT={k:'tho',m:mid};S.breath=m.breath;const c=new THREE.Color(0,0,0);m.mix.forEach(([id])=>c.add(new THREE.Color(AR(id).c)));c.multiplyScalar(1/m.mix.length);WIN.c.set('#f2efe6').lerp(c,.6);
       rmHint('🌿 Đèn xông dưới cửa sổ đang lan bài "'+m.title+'" ('+m.mix.map(([id])=>AR(id).name).join(' · ')+')'+(fromA?' · hợp với trạng thái AnSense của bạn':'')+' · ngồi yên, thở theo vòng tròn');render();
@@ -510,7 +510,7 @@
         window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:'Ngồi thở cùng hương · '+m.title+' · một hơi thở',at:Date.now()}}));render()}),2600)}
     /* Thắp một nén trầm (Góc Trầm): ngồi bồ đoàn trước lư đồng, chạm lư để thắp, ngắm khói một phút, chỉ thở */
     const TRAM_SEAT={x:-4.2,z:HB+1.4,a:Math.PI,y:.1,ax:-4.2,az:HB+2.05};
-    function startTram(){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ← Hoạt động khác');return}stopAct(true);S.step='hub';ACT={k:'tram',lit:false};if(st.walk&&st.walk.goSeat){st.walk.goSeat(TRAM_SEAT);camSeat('tram')}
+    function startTram(){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ■ Dừng');return}stopAct(true);S.step='hub';ACT={k:'tram',lit:false};if(st.walk&&st.walk.goSeat){st.walk.goSeat(TRAM_SEAT);camSeat('tram')}
       rmHint('🕯 Ngồi xuống trước Góc Trầm · chạm lư đồng để thắp một nén trầm');render()}
     const TRAM_L=['Nhìn đầu nén trầm đỏ lên, rồi khói bắt đầu bay.','Hít vào… thấy làn khói đi lên.','Thở ra… thấy làn khói tan.','Không cần nghĩ gì, chỉ nhìn khói và thở.','Nếu có ý nghĩ đến, để nó bay lên cùng khói.','Hít vào, biết mình đang ở đây. Thở ra, mỉm cười.'];
     function tramLight(){if(!ACT||ACT.k!=='tram'){startTram();return}if(ACT.lit){rmHint('🕯 Nén trầm đang cháy · cứ ngồi ngắm khói');return}ACT.lit=true;TRAM.lit=1;TRAM.t0=performance.now();TRAM.sk.visible=TRAM.tip.visible=true;strike(392,6,.07,[[1,1],[2.4,.3],[4.1,.12]]);render();
@@ -519,7 +519,7 @@
         window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Hương · Haromy',quote:'Thắp một nén trầm ở Góc Trầm · một phút ngắm khói',at:Date.now()}}));later(()=>{if(ACT&&ACT.k==='tram'){ACT=null;TRAM.lit=0;TRAM.sk.visible=TRAM.tip.visible=false;render()}},8000);ACT.end=true;render()},60000)}
     /* Xà phòng hoa khô: đun phôi (3 chạm) → chọn hoa khô → đổ khuôn → chờ đông 3 hơi thở → lấy bánh → cất vào Túi An Yên */
     function soapReset(){SP.cubes.forEach(c=>{c.visible=true;c.scale.setScalar(1)});SP.liq.position.y=.09;SP.liq.material.color.set('#f4efe2');SP.fill.forEach(f=>{f.visible=false;f.scale.y=1});SP.bar.visible=false;SP.bar.clear()}
-    function startSoap(){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ← Hoạt động khác');return}stopAct(true);S.step='hub';soapReset();ACT={k:'soap',melt:0};goView('soap');rmHint('🧼 Chạm nồi đun để làm tan phôi xà phòng (3 lần)');render()}
+    function startSoap(){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ■ Dừng');return}stopAct(true);S.step='hub';soapReset();ACT={k:'soap',melt:0};goView('soap');rmHint('🧼 Chạm nồi đun để làm tan phôi xà phòng (3 lần)');render()}
     function soapTap(w){if(!ACT||ACT.k!=='soap'){startSoap();return}const A=ACT;
       if(A.done){if(w==='mould'){soapKeep();return}rmHint('🧼 Chạm bánh xà phòng trên khuôn để cất vào Túi An Yên');return}
       if(A.melt<3){if(w!=='pot'){rmHint('🧼 Chạm nồi đun trước để làm tan phôi');return}const c=SP.cubes[A.melt];c.visible=false;A.melt++;SP.liq.position.y=.09+A.melt*.025;strike(880,.5,.03);rmHint(A.melt<3?'🫧 Phôi đang tan… chạm nồi lần nữa ('+A.melt+'/3)':'🫧 Phôi đã tan đều · chọn hoa khô thả vào');render();if(A.melt>=3)later(()=>askSoap(),700);return}
@@ -544,7 +544,7 @@
       ACT=null;SP.bar.visible=false;rmHint('🎒 Bánh xà phòng đã vào Túi An Yên · Mang Yên về: tối nay rửa mặt chậm lại, cảm nhận nước ấm và mùi thơm');later(()=>soapReset(),400);render()}
     /* Gội đầu bồ kết: cho bồ kết nướng, vỏ bưởi, sả vào nồi (3 chạm) → nhóm lửa → nước sôi, hương bay khắp nhà → thở 3 hơi → mẹo nấu ở nhà */
     const BK_I=[['bồ kết nướng','🌰'],['vỏ bưởi','🍋'],['sả','🌿']];
-    function startBk(){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ← Hoạt động khác');return}stopAct(true);S.step='hub';BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)});ACT={k:'bk',n:0,boil:0};goView('bk');rmHint('🌰 Chạm rổ hoặc nồi đất để cho '+BK_I[0][0]+' vào nồi');render()}
+    function startBk(){if(S.step!=='hub'&&S.step!=='done'){rmHint('Bạn đang pha bài hương dở · làm xong hoặc bấm ■ Dừng');return}stopAct(true);S.step='hub';BK.ing.forEach(g=>{g.visible=true;g.position.copy(g.userData.home)});ACT={k:'bk',n:0,boil:0};goView('bk');rmHint('🌰 Chạm rổ hoặc nồi đất để cho '+BK_I[0][0]+' vào nồi');render()}
     function bkTap(){if(!ACT||ACT.k!=='bk'){startBk();return}const A=ACT;if(A.bottle){bkKeep();return}if(A.cooked){bkOil();return}
       if(A.n<3){const g=BK.ing[A.n],i=A.n;A.n++;const p0=g.position.clone(),p1=new THREE.Vector3((Math.random()-.5)*.1,.6,(Math.random()-.5)*.1),t0=performance.now();const fly=()=>{const u=Math.min(1,(performance.now()-t0)/600);g.position.lerpVectors(p0,p1,u);g.position.y+=Math.sin(u*Math.PI)*.25;if(u<1)requestAnimationFrame(fly);else g.visible=false};fly();
         setTimeout(()=>strike(330,1.2,.04,[[1,1],[2.2,.2]]),550);rmHint(BK_I[i][1]+' Đã cho '+BK_I[i][0]+' vào nồi'+(A.n<3?' · chạm tiếp để cho '+BK_I[A.n][0]:' · chạm nồi để nhóm lửa'));render();return}
@@ -622,8 +622,9 @@
       H.el.innerHTML=h}
     /* 28/11: pha trà bằng cách chạm ấm trà (mỗi lần chạm là một bước), nâng chén bằng cách chạm chén trà; người dẫn chạm ấm thì lời dẫn tự gửi vào khung chat */
     function tap(k){if(k==='cup'){if(inv&&!lifted)click('lift');return}if(H.soloHidden&&!sh.session){rmHint('🍵 Ấm trà dành cho buổi hẹn · Chủ nhà pha trà mời mọi người');return}if(watch()){if(inv&&!lifted)click('lift');else rmHint('🍵 '+who()+' đang pha trà · ngồi yên, nhìn và thở theo từng bước');return}click(step<TEA_STEPS.length?'next':'again');if(lead()&&step>0&&step<=TEA_TALK.length)click('talk')}
-    function click(a){if(a==='next'){if(watch())return;advance();if(lead())sh.send(msg())}
-      else if(a==='again'){if(watch())return;reset();if(lead())sh.send(msg())}
+    /* 05/12 (người dùng dặn): dòng trên cùng luôn nói bước kế tiếp cần chạm vào đâu */const nextHint=()=>{const L=TEA_STEPS.length;if(step<L)rmHint('🫖 Bước '+(step+1)+'/'+L+' · chạm ấm trà để '+(lead()&&step===L-1?'mời trà cả phòng':TEA_STEPS[step][0].replace(/^\S+\s*/,'').toLowerCase()));else if(!lead())rmHint('🍵 '+quote+' · chạm ấm trà để pha ấm mới')};
+    function click(a){if(a==='next'){if(watch())return;advance();if(lead())sh.send(msg());nextHint()}
+      else if(a==='again'){if(watch())return;reset();if(lead())sh.send(msg());nextHint()}
       else if(a==='talk'){if(!lead()||!step)return;if(!sh.say(TEA_TALK[step-1]))rmHint('Chờ một chút rồi gửi lời dẫn nhé')}
       else if(a==='lift'){if(!inv||lifted)return;lifted=true;H.lift(seatsH.mine());sh.send({k:'cup'});rmHint('🍵 '+quote)}
       render()}
@@ -692,7 +693,7 @@
     rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(1.8,.36,1.1),mat('#3e2c20')),0,.18,0);
     {const rug=new THREE.Mesh(new THREE.PlaneGeometry(4.4,3.6),mat('#cdb88e'));rug.rotation.x=-Math.PI/2;rug.position.set(0,.008,0);W.add(rug);const edge=new THREE.Mesh(new THREE.RingGeometry(.1,.1,4),mat('#a98a5e'));W.add(edge)}
     const SEATS=[[-.45,1.0],[.45,1.0],[-.45,-1.0],[.45,-1.0],[-1.35,0],[1.35,0]].map(([x,z])=>{const end=Math.abs(z)<.5;return {x,z,a:end?(x>0?-Math.PI/2:Math.PI/2):z>0?Math.PI:0,y:.12,ax:end?x+Math.sign(x)*.5:x,az:end?z:z+Math.sign(z)*.5,cx:end?Math.sign(x)*.7:x,cz:end?0:Math.sign(z)*.38}});
-    SEATS.forEach((s,k)=>{const c=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.3,.32,.14,14),mat('#6e4a33')),s.x,.07,s.z);rTap(st,c,()=>{if(seatsH.tap(k))rmHint('🍵 Ngồi bên bàn trà · bấm Đứng lên để rời chỗ')})});
+    SEATS.forEach((s,k)=>{const c=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.3,.32,.14,14),mat('#6e4a33')),s.x,.07,s.z);rTap(st,c,()=>{if(seatsH.tap(k))rmHint('🫖 Ngồi bên bàn trà · chạm ấm trà để pha từng bước · bấm Đứng lên để rời chỗ')})});
     const stove=rAdd(st,new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.22,10),mat('#5a3a28')),-1.95,.11,-.95);const kettle=rAdd(st,new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),mat('#2f2a26')),-1.95,.36,-.95);kettle.scale.y=.8;
     const coal=rAdd(st,new THREE.Mesh(new THREE.CircleGeometry(.12,12),new THREE.MeshBasicMaterial({color:'#7a2a12'})),-1.95,.225,-.95);coal.rotation.x=-Math.PI/2;
     const pot=new THREE.Group();pot.position.set(-.35,.36,0);st.sc.add(pot);const body=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),mat('#6a3e2a'));body.scale.y=.8;body.position.y=.1;pot.add(body);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.015,.028,.14,6),mat('#6a3e2a'));sp.position.set(.14,.13,0);sp.rotation.z=-1;pot.add(sp);const lid=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mat('#6a3e2a'));lid.position.y=.2;pot.add(lid);
@@ -809,7 +810,7 @@
       if(was&&was.k==='no'){NO.wat.scale.y=.001;NO.leaves.clear();NO.dish.clear();NO.kt.rotation.z=0;NO.kt.position.copy(NO.ktHome);NO.stream.visible=false;noJars(null)}
       if(was&&was.k==='mc'){MC.surf.visible=false;MC.mound.visible=false;MC.sift.visible=false;MC.drip.visible=false;MC.wh.position.copy(MC.whHome);MC.pit.position.copy(MC.pitHome);MC.pit.rotation.z=0;for(const k in MC.cards)MC.cards[k].ring.material.opacity=0}
       if(was&&was.k==='uop'){UP.layers.clear();UP.lid.visible=false;if(UP.bag){UP.g.remove(UP.bag);UP.bag=null}UOPSEL.tea=UOPSEL.fl=null;uopSync()}
-      if(!quiet&&was)rmHint('Đã dừng · chọn hoạt động khác ở bảng dưới');render()}
+      if(!quiet&&was)rmHint('Đã dừng · bấm ✦ Hoạt động để chọn việc khác');render()}
     const leafMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7});
     // B. Chọn trà theo lòng mình
     const MOODS=[{id:'met',icon:'😮‍💨',t:'Mệt, cần tỉnh lại',tea:'luc',why:'Lục trà tươi mát, chút chát nhẹ đánh thức mà không làm bồn chồn.'},{id:'lo',icon:'🌙',t:'Lo âu, khó ngủ',tea:'cuc',why:'Trà cúc dịu ngọt, không có chất kích thích, hợp lúc cần lắng xuống.'},
@@ -818,7 +819,7 @@
     function chooseTea(m){const t=VI_T(m.tea);pickTea={tea:t.id,why:m.why,mood:m.t};teaM.color.set(t.liq);jar.material=new THREE.MeshStandardMaterial({color:jarMesh[t.id].color.clone(),roughness:.35});
       for(const k in jarMesh){jarMesh[k].emissive.set(k===t.id?'#c8962e':'#000000');jarMesh[k].emissiveIntensity=k===t.id?.45:0}later(()=>{for(const k in jarMesh)jarMesh[k].emissive.set('#000000')},4000);
       strike(784,1.4,.025,[[1,1],[2,.25]]);rmHint('🍵 '+t.name+' cho lúc '+m.t.toLowerCase()+' · tới bàn trà pha nhé');render();later(()=>goTea(),1800)}
-    function goTea(){stopAct(true);const Wk=st.walk;if(Wk&&Wk.sit){rmHint('🍵 Bấm từng bước pha trà ở bảng dưới');return}const k=seatsH.free?seatsH.free():null;if(k!=null&&seatsH.tap(k))rmHint('🍵 Ngồi bên bàn trà · bấm từng bước pha trà ở bảng dưới');else rmHint('Bàn trà đã kín chỗ · chờ một chút nhé')}
+    function goTea(){stopAct(true);const Wk=st.walk;if(Wk&&Wk.sit){rmHint('🫖 Chạm ấm trà trên bàn để pha từng bước, bắt đầu bằng đun nước');return}const k=seatsH.free?seatsH.free():null;if(k!=null&&seatsH.tap(k))rmHint('🫖 Ngồi bên bàn trà · chạm ấm trà để pha từng bước, bắt đầu bằng đun nước');else rmHint('Bàn trà đã kín chỗ · chờ một chút nhé')}
     // D. Ngắm lá trà nở
     function noJars(id){for(const k in NO.jars){const on=k===id;NO.jars[k].ring.material.opacity=on?.9:0;NO.jars[k].g.position.y=1.24+(on?.04:0)}}
     function startNo(){stopAct(true);goView('no');noJars(null);rmHint('🫙 Chạm một hũ trà trên kệ sau bàn để chọn trà')}
@@ -953,7 +954,7 @@
     const seatHit=new THREE.BoxGeometry(.6,.6,.6),seatM=new THREE.MeshBasicMaterial({visible:false}),SEATS=[];
     for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.PI/6,x=TX+Math.sin(a)*1.3,z=TZ+Math.cos(a)*1.3;const c=C(.32,.34,.16,cushM,x,.08,z,18);C(.25,.25,.01,M('#b59c72'),x,.165,z,18);
       const h=add(seatHit,seatM,x,.3,z);SEATS.push({x,z,a:Math.atan2(TX-x,TZ-z),y:.2,ax:x+Math.sin(a)*.7,az:z+Math.cos(a)*.7});
-      rTap(st,h,()=>{if(seatsH.tap(k))rmHint('🍵 Ngồi bên bàn trà · bấm Đứng lên hoặc đi để rời chỗ')})}
+      rTap(st,h,()=>{if(seatsH.tap(k))rmHint('🫖 Ngồi bên bàn trà · chạm ấm trà để pha từng bước · bấm Đứng lên để rời chỗ')})}
     // kệ ô gỗ có đèn (Kệ Lưu Hương 3 × 3) bên trái vách sau
     {const sx=-2.55,sz=-HD+.3,w=1.7,h=1.8;B(w,.06,.4,woodD,sx,.05,sz);for(let i=0;i<4;i++){B(w,.05,.4,accM,sx,.1+i*.58,sz);B(.05,1.79,.4,accM,sx-w/2+i*w/3,1,sz)}B(w,1.8,.03,woodD,sx,1,sz-.19);
       for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=sx-w/3+c*w/3,y=.13+r*.58;add(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({color:'#ffd99a',transparent:true,opacity:.35}),x,y+.27,sz-.17);
@@ -989,9 +990,9 @@
     let tea=null;const sh=roomShare(venue||'tu_gia_me',{change:(S,was)=>{seatsH.refresh();tea.onChange(was)},people:(S,grew)=>{seatsH.onPeople(grew);tea.onPeople(grew)},msg:(m,name)=>{if(!seatsH.onMsg(m))tea.onMsg(m,name)}});
     const seatsH=roomSeats(st,sh,SEATS,{walkers:true,hint:rmHint});tea=roomTea(sh,seatsH,TH);
     /* 28/11: chạm ấm trà để pha từng bước, chạm chén để nâng chén */rHit(st,TX,.5,TZ,.4,.4,.4,()=>tea.tap('pot'));{const CUPS=cups;for(const c of CUPS){const q=c.g.position;rHit(st,q.x,q.y+.08,q.z,.24,.24,.24,()=>tea.tap('cup'))}}
-    rmPanel.onclick=e=>{const q=e.target.closest('[data-qt]');if(q){tea.click(q.dataset.qt);return}const b=e.target.closest('[data-hs]');if(!b)return;if(b.dataset.hs==='sit'){const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🍵 Ngồi bên bàn trà · bấm Đứng lên hoặc đi để rời chỗ');else rmHint('Bàn trà đã kín chỗ');return}apply(b.dataset.hs)};apply(sty);
+    rmPanel.onclick=e=>{const q=e.target.closest('[data-qt]');if(q){tea.click(q.dataset.qt);return}const b=e.target.closest('[data-hs]');if(!b)return;if(b.dataset.hs==='sit'){const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🫖 Ngồi bên bàn trà · chạm ấm trà để pha từng bước · bấm Đứng lên để rời chỗ');else rmHint('Bàn trà đã kín chỗ');return}apply(b.dataset.hs)};apply(sty);
     rmHint('🏡 Tư Gia · chạm sàn để đi, chạm bồ đoàn để ngồi bên bàn trà · 🚪 Ra cửa để ra hiên');
-    st.acts={items:[{icon:'🍵',t:'Ngồi bên bàn trà',s:'Một bồ đoàn quanh bàn trà tròn',go:()=>{const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🍵 Ngồi bên bàn trà · bấm Đứng lên hoặc đi để rời chỗ');else if(k==null)rmHint('Bàn trà đã kín chỗ')}},{icon:'🫖',t:'Pha trà, mời trà',s:'Trong buổi hẹn, Chủ nhà chạm ấm để pha, khách chạm chén để nâng chén',go:()=>tea.tap('pot')}]};
+    st.acts={items:[{icon:'🍵',t:'Ngồi bên bàn trà',s:'Một bồ đoàn quanh bàn trà tròn',go:()=>{const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🫖 Ngồi bên bàn trà · chạm ấm trà để pha từng bước · bấm Đứng lên để rời chỗ');else if(k==null)rmHint('Bàn trà đã kín chỗ')}},{icon:'🫖',t:'Pha trà, mời trà',s:'Trong buổi hẹn, Chủ nhà chạm ấm để pha, khách chạm chén để nâng chén',go:()=>tea.tap('pot')}]};
     st.cleanup=()=>{for(const t of texs)t.dispose();sh.off();seatsH.dispose()}}
   function roomTinhThat(st){rmHint('Nhuộm vải, chọn số điều, rồi khâu từng mảnh · Chạm mảnh đã khâu để đổi màu');st.target.set(0,1.2,0);st.dist=3.6;st.pitch=.08;
     const fr=new THREE.Group();fr.position.set(0,0,-.6);st.sc.add(fr);const wood=mat('#5b3d2a');for(const x of [-1.5,1.5]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,2.3,.1),wood);l.position.set(x,1.15,0);fr.add(l)}for(const y of [.45,2.05]){const b=new THREE.Mesh(new THREE.BoxGeometry(3.1,.09,.09),wood);b.position.set(0,y,0);fr.add(b)}
