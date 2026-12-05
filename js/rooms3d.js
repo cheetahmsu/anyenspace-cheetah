@@ -512,7 +512,7 @@
       if(!(det&&window.yenMade&&window.yenMade({bag:det,place:{t:'🏡 Bày lên kệ Nhà Hương',go:()=>(row.form==='tui'?'👝 Túi thơm':'🫙 Lọ Ước')+' đã nằm trên kệ Nhà Hương cho người ghé sau'},redo:()=>{if(st.run)startPha(row.form)},
         after:k=>{if(k==='redo'||k==='drop')return;keep();if(st.run)goView('shelf')}}))){goView('shelf');window.__bagTake&&window.__bagTake('aromas',row,true);keep()}}
     rmPanel.oninput=e=>{if(e.target.matches('[data-ti]'))S.title=e.target.value;if(e.target.matches('[data-wi]'))S.wish=e.target.value};
-    rmPanel.onclick=e=>{if(turns.click(e)||turns.watching())return;const hx=e.target.closest&&e.target.closest('[data-hx]');if(hx){const k=hx.dataset.hx;if(k==='stop'){stopAct(false);return}const it=ITEMS.find(x=>x[0]===k);if(it){if(typeof setRoomUi==='function')setRoomUi(false);it[4]()}return}const md=e.target.closest('[data-mood]');if(md){const m=AR_MOODS.find(x=>x.id===md.dataset.mood);S.mood=m.id;S.sel=[];S.breath=m.breath;S.info=null;S.step='pick';goView(S.fix==='tui'?'left':'right');strike(523,2,.04);render();rmHint('🌿 Gợi ý: '+m.mix.map(x=>AR(x[0]).name).join(' · ')+' đang có vòng đứt nét trên tủ · chạm để chọn, hoặc chọn mùi khác tùy bạn');return}
+    rmPanel.onclick=e=>{if(turns.click(e)||turns.watching())return;const hx=e.target.closest&&e.target.closest('[data-hx]');if(hx){const k=hx.dataset.hx;if(k==='stop'){st.stop();return}const it=ITEMS.find(x=>x[0]===k);if(it){if(typeof setRoomUi==='function')setRoomUi(false);it[4]()}return}const md=e.target.closest('[data-mood]');if(md){const m=AR_MOODS.find(x=>x.id===md.dataset.mood);S.mood=m.id;S.sel=[];S.breath=m.breath;S.info=null;S.step='pick';goView(S.fix==='tui'?'left':'right');strike(523,2,.04);render();rmHint('🌿 Gợi ý: '+m.mix.map(x=>AR(x[0]).name).join(' · ')+' đang có vòng đứt nét trên tủ · chạm để chọn, hoặc chọn mùi khác tùy bạn');return}
       const sc=e.target.closest('[data-sc]');if(sc){arTap(sc.dataset.sc);return}
       const fm=e.target.closest('[data-form]');if(fm){S.form=fm.dataset.form;render();return}
       const bm=e.target.closest('[data-brm]');if(bm){S.brm=bm.dataset.brm;render();return}
@@ -543,7 +543,7 @@
 
     /* ================= 04/12: các hoạt động riêng của Nhà Hương (một lúc một hoạt động; pha bài hương là luồng S ở trên) ================= */
     let ACT=null;const T=[],later=(fn,ms)=>{const id=setTimeout(()=>{if(st.run!==false&&roomOpen)fn()},ms);T.push(id);return id};
-    {let fin=null;const mine=()=>!turns.watching();st.busy=()=>mine()&&((!!ACT&&ACT!==fin)||['drip','burn','sit','gift'].includes(S.step));st.markFin=()=>{fin=ACT};st.stop=()=>{if(ACT)stopAct(false);else doA('again');rmHint('Đã dừng · bấm ✦ Hoạt động để chọn việc khác')}}
+    {let fin=null;const mine=()=>!turns.watching();st.busy=()=>mine()&&((!!ACT&&ACT!==fin)||['drip','burn','sit','gift'].includes(S.step));st.markFin=()=>{fin=ACT};st.stop=()=>{/* 05/12 (người dùng dặn): Dừng là xong luôn, dọn cả hoạt động riêng lẫn bài hương đang pha, không kéo lại bước nào */if(ACT)stopAct(true);if(S.br){clearTimeout(S.br.t);S.br=null;brEl.hidden=true;S.breathPhase=0}if(S.step!=='hub')doA('again');rmHint('Đã dừng · bấm ✦ Hoạt động để chọn việc khác')}}
     const ACT_N={tho:'ngồi thở cùng hương',tram:'thắp trầm',soap:'làm xà phòng',bk:'nấu nước bồ kết'};
     function stopAct(quiet){for(const id of T)clearTimeout(id);T.length=0;if(OWN.br){clearTimeout(OWN.br.t);OWN.br=null;brEl.hidden=true;OWN.breathPhase=0}
       if(ACT&&ACT.k==='tram'){TRAM.lit=0;TRAM.sk.visible=TRAM.tip.visible=false}
