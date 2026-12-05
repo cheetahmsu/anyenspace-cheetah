@@ -748,6 +748,7 @@ body.room-open .yen-hint{display:none}
 .rm-top .rm-acts{background:rgba(9,43,38,.72);color:#f3e2b8;border:1.5px solid #e2c98fcc;padding:8px 14px}
 .rm-top .rm-acts[aria-expanded="true"]{background:rgba(30,72,60,.92);border-color:#f2d9a0}
 .rm-top .rm-acts[hidden]{display:none}
+/* 05/12: mở bảng Hoạt động thì dòng hướng dẫn phía trên tạm ẩn, không còn chữ đè lên nhau */#roomBox:has(.rm-acts-sheet) .rm-hint{opacity:0!important}
 #roomBox .rm-choose.rm-acts-sheet{left:auto;right:12px;top:8px;transform:none;width:min(calc(100% - 24px),360px);max-height:calc(100% - 24px);padding:14px 12px 8px;text-align:left;animation:rmActsIn .3s ease-out}
 #roomBox .rm-acts-sheet>b{font-size:15px;margin:0 4px 10px}
 #roomBox .rm-acts-sheet .rc-list{gap:6px}
