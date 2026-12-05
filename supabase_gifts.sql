@@ -1,6 +1,6 @@
--- LÀNG YÊN · Quà Giáng sinh 2026: điều ước trên cây thông, kho quà chung (admin và nhà tài trợ), trao quà, trả quà, email nhận quà.
+-- LÀNG YÊN · Quà Giáng sinh 2026: điều ước trên cây thông, kho quà chung (admin và nhà tài trợ), trao quà, trả quà. Thông tin nhận quà hiện ở trang Tài khoản (không gửi email, 05/12/2026).
 -- Cần chạy supabase_sponsors.sql trước. Dán toàn bộ vào Supabase → SQL Editor → Run. Chạy lại nhiều lần vẫn an toàn.
--- Quy tắc: mỗi email giữ tối đa 1 món quà (đang chờ mở hoặc đã mở). Quà chưa mở trả lại được, rồi nhận quà khác. Quà đã mở (đã gửi email) là chốt.
+-- Quy tắc: mỗi email giữ tối đa 1 món quà (đang chờ mở hoặc đã mở). Quà chưa mở trả lại được, rồi nhận quà khác. Quà đã mở là chốt.
 -- Điều ước riêng tư: chỉ người viết và admin đọc được. Mọi bảng bật RLS, không có policy; truy cập qua hàm security definer.
 -- Mùa: treo điều ước đến hết 25/12/2026, trao và nhận quà đến hết 06/01/2027 (giờ Việt Nam).
 
@@ -362,7 +362,7 @@ as $$
 $$;
 
 -- Danh sách người đã được tặng một món quà (admin, hoặc người tạo món quà).
--- Trạng thái: pending = chưa nhận (đang trong Túi An Yên), opened = đã nhận (đã gửi email, rời túi), returned = đã trả lại.
+-- Trạng thái: pending = chưa nhận (đang trong Túi An Yên), opened = đã nhận (rời túi, báo ở trang Tài khoản), returned = đã trả lại.
 create or replace function public.anyen_gift_recipients(p_stock uuid) returns jsonb language plpgsql stable security definer set search_path to ''
 as $$
 declare v_admin boolean := public.anyen_is_admin(); s public.anyen_gift_stock;
@@ -453,7 +453,7 @@ Giáng sinh này, Làng Yên mở cửa Xứ Yên: một làng tuyết nhỏ dư
 
 Chúng tôi mong Quý thương hiệu cùng góp một món quà nhỏ cho những người đã dành thời gian chăm sóc bản thân. Quý thương hiệu có một gian hàng ở Hội Chợ Giáng Sinh quanh cây thông và một nút riêng trên trang chính. Ai ghé gian và làm trọn một hoạt động nhỏ sẽ nhận quà của Quý thương hiệu, rồi mang nó về đời thực.
 
-Quý thương hiệu tự quản lý kho quà: sản phẩm, e-voucher hay dịch vụ, bao nhiêu tuỳ ý. Làng Yên lo phần gửi quà qua email và không chia sẻ thông tin cá nhân của người nhận.
+Quý thương hiệu tự quản lý kho quà: sản phẩm, e-voucher hay dịch vụ, bao nhiêu tuỳ ý. Người nhận thấy thông tin quà và cách nhận ngay trong trang Tài khoản trên Làng Yên; Làng Yên không chia sẻ thông tin cá nhân của người nhận.
 
 Lời mời chỉ cho Giáng sinh 2026, không ràng buộc dài hạn. Quà không cần lớn: một gói trà ngon cũng đủ làm một buổi tối dịu lại.
 

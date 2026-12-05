@@ -30,7 +30,7 @@
     const kind=el('select','qg-sel');Object.keys(KIND).forEach(k=>{const o=el('option','',KIND[k]);o.value=k;o.style.color='#111';kind.append(o)});kind.value=g&&g.kind||'product';
     const codes=el('textarea');codes.placeholder='Mỗi dòng một mã. Để trống nếu quà không có mã.';
     const two=el('div','qg-two');two.append(field('Biểu tượng',emo),field('Tên món quà',name));
-    f.append(two,pick,field('Loại quà',kind),field('Mô tả quà (người nhận thấy khi quà tới)',desc),field('Cách nhận quà (chỉ gửi qua email sau khi mở quà)',red),field(g?'Số quà còn trong kho (điền số mới khi quà tăng hoặc giảm; đã tặng '+((+g.pending||0)+(+g.opened||0))+' món)':'Số lượng',qty),
+    f.append(two,pick,field('Loại quà',kind),field('Mô tả quà (người nhận thấy khi quà tới)',desc),field('Cách nhận quà (người chơi thấy trong thông báo ở trang Tài khoản sau khi nhận quà)',red),field(g?'Số quà còn trong kho (điền số mới khi quà tăng hoặc giảm; đã tặng '+((+g.pending||0)+(+g.opened||0))+' món)':'Số lượng',qty),
       field(g?'Nạp thêm mã e-voucher (tuỳ chọn)':'Mã e-voucher (tuỳ chọn)',codes));
     const m=el('p','qg-msg');const acts=el('div','qg-acts');
     acts.append(b(g?'Lưu':'Thêm vào kho','p',async()=>{
@@ -86,7 +86,7 @@
       catch(e){this.disabled=false;m.textContent=errText(e)}}),b('Đóng','',()=>{host.replaceChildren()}));
     host.append(field('Món quà',sel),field('Lời nhắn',msg),a,m);
   }
-  const ST={pending:'Chưa nhận (đang trong Túi An Yên)',opened:'Đã nhận (đã gửi email)',returned:'Người chơi trả lại',cancelled:'Đã huỷ (hết chương trình)'};
+  const ST={pending:'Chưa nhận (đang trong Túi An Yên)',opened:'Đã nhận (đã báo ở trang Tài khoản)',returned:'Người chơi trả lại',cancelled:'Đã huỷ (hết chương trình)'};
   const dt=x=>x?new Date(x).toLocaleString('vi-VN'):'';
   async function recipients(host,c,g){
     style();host.replaceChildren(el('p','qg-mut','Đang tải…'));
