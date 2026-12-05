@@ -3,6 +3,7 @@
    Lần vào trang kế tiếp: cảnh ông già Noel hoặc nhà tài trợ trao quà. Mở quà là chốt: quà rời khỏi túi, mã và cách nhận
    hiện thành thông báo ở trang Tài khoản (account.html#thong-bao) và ở mục "Quà đã nhận" của Nhật ký. Không gửi email:
    email chỉ dùng để đăng ký và đặt lại mật khẩu (05/12/2026). Quà chưa mở thì trả lại được.
+   Quà nhận ở gian của nhà tài trợ: mã và cách nhận chỉ hiện sau khi nhà tài trợ (hoặc admin gốc) duyệt (approved=false là đang chờ).
    Có quà mới chưa xem ở trang Tài khoản: nút tài khoản có một chấm vàng nhỏ (đánh dấu đã xem lưu trên máy, khoá anyen-noti-seen).
    Cần supabase_gifts.sql. Thiếu thì tệp này lặng lẽ không làm gì. */
 (function(){
@@ -79,7 +80,7 @@
     top.append(t);d.append(top);
     if(g.message)d.append(el('p','margin:8px 0 0;font-size:13px;font-style:italic;color:#ecdcbc','“'+g.message+'”'));
     if(g.description)d.append(el('p','margin:6px 0 0;font-size:13px;color:#e2cda0',g.description));
-    const note=el('p','margin:8px 0 0;font-size:12px;color:#d9c39a','Nhận quà là chốt quà này: quà rời khỏi túi, mã (nếu có) và cách nhận quà hiện ở trang Tài khoản của bạn, mục Thông báo, và trong Nhật ký. '+(g.giver===SANTA?'':g.giver+' chỉ thấy tên hiển thị của bạn. ')+'Nếu chưa muốn nhận, bạn có thể trả lại để nhận một món khác.');
+    const note=el('p','margin:8px 0 0;font-size:12px;color:#d9c39a','Nhận quà là chốt quà này: quà rời khỏi túi, mã (nếu có) và cách nhận quà hiện ở trang Tài khoản của bạn, mục Thông báo, và trong Nhật ký'+(g.approved===false?', sau khi '+g.giver+' duyệt. ':'. ')+(g.giver===SANTA?'':g.giver+' chỉ thấy tên hiển thị của bạn. ')+'Nếu chưa muốn nhận, bạn có thể trả lại để nhận một món khác.');
     const row=el('div','display:flex;gap:8px;flex-wrap:wrap;margin-top:10px');
     const open=el('button',btnMain,'🎁 Nhận quà');open.type='button';
     const back=el('button',btnCss,'Trả lại quà');back.type='button';
@@ -90,10 +91,10 @@
       if(busy)return;
       if(armed!=='open'){armed='open';open.textContent='Chạm lần nữa để nhận và chốt quà';msg.textContent='Nhận quà là chốt quà này. Chạm lần nữa nếu bạn chắc chắn.';return}
       busy=true;open.disabled=back.disabled=true;msg.textContent='Đang nhận quà…';
-      const {error}=await client.rpc('anyen_open_gift',{p_id:g.id});
+      const {data:og,error}=await client.rpc('anyen_open_gift',{p_id:g.id});
       if(error){busy=false;open.disabled=back.disabled=false;msg.textContent='Chưa mở được quà, bạn thử lại sau nhé.';return}
       busy=false;await load();
-      const t='🎁 Bạn đã nhận quà. Mã và cách nhận quà nằm ở trang Tài khoản, mục Thông báo, và trong Nhật ký, mục Quà đã nhận.';
+      const t=og&&og.approved===false?'🎁 Bạn đã nhận quà. Khi '+g.giver+' duyệt, mã và cách nhận quà sẽ hiện ở trang Tài khoản, mục Thông báo.':'🎁 Bạn đã nhận quà. Mã và cách nhận quà nằm ở trang Tài khoản, mục Thông báo, và trong Nhật ký, mục Quà đã nhận.';
       if(inScene)sceneDone(t,true);
       journalNote(t);
     };
@@ -131,7 +132,7 @@
       if(g.message)d.append(el('div','font-size:13px;font-style:italic;margin-top:4px','“'+g.message+'”'));
       if(g.code)d.append(el('div','margin-top:6px;font-family:Menlo,Consolas,monospace;font-size:15px;background:#00000033;border-radius:8px;padding:4px 8px;display:inline-block','Mã: '+g.code));
       if(g.redeem)d.append(el('div','font-size:13px;margin-top:6px;white-space:pre-line','Cách nhận quà: '+g.redeem));
-      if(!g.redeem)d.append(el('div','font-size:12px;margin-top:6px;color:#d9c39a','Cách nhận quà sẽ được cập nhật ở trang Tài khoản, mục Thông báo.'));
+      if(!g.redeem)d.append(el('div','font-size:12px;margin-top:6px;color:#d9c39a',g.approved===false?g.giver+' đang duyệt quà. Duyệt xong, mã và cách nhận quà sẽ hiện ở đây và ở trang Tài khoản.':'Cách nhận quà sẽ được cập nhật ở trang Tài khoản, mục Thông báo.'));
       wrap.append(d);
     });
     wrap.append(m);
@@ -148,7 +149,7 @@
   // ---------- chấm báo nhẹ trên nút tài khoản: có quà mới chưa xem ở trang Tài khoản ----------
   // Khoá xem = id:trạng thái, nên quà vừa nhận (mã và cách nhận mới hiện) cũng tính là thông báo mới.
   const SEEN='anyen-noti-seen';
-  function unseen(){let seen=[];try{seen=JSON.parse(localStorage.getItem(SEEN)||'[]')}catch(e){}return gifts.filter(g=>seen.indexOf(g.id+':'+g.status)<0).length}
+  function unseen(){let seen=[];try{seen=JSON.parse(localStorage.getItem(SEEN)||'[]')}catch(e){}return gifts.filter(g=>seen.indexOf(g.id+':'+(g.status==='opened'&&g.approved===false?'wait':g.status))<0).length}
   function dot(){
     if(!document.getElementById('qgsDotCss')){const st=el('style');st.id='qgsDotCss';st.textContent='.qgs-dot::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#f3d38a;box-shadow:0 0 6px #f3d38a99;vertical-align:middle}';document.head.append(st)}
     const n=unseen();

@@ -214,7 +214,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/qua-quan-ly.js?v=e7d1878b"></script>
+<script src="js/qua-quan-ly.js?v=7c5b1956"></script>
 <script>
 (function(){
 'use strict';
@@ -419,7 +419,7 @@ async function loadNoti(){
  var seen=[];try{seen=JSON.parse(localStorage.getItem(NSEEN)||'[]')}catch(_){}
  list.textContent='';
  gifts.forEach(function(g){
-  var key=g.id+':'+g.status,isNew=seen.indexOf(key)<0,santa=g.giver==='Ông già Noel';
+  var wait=g.status==='opened'&&g.approved===false,key=g.id+':'+(wait?'wait':g.status),isNew=seen.indexOf(key)<0,santa=g.giver==='Ông già Noel';
   var d=nEl('div','noti'),hd=nEl('div','hd'),t=nEl('div');t.style.flex='1';
   hd.appendChild(nEl('span','em',g.emoji||'🎁'));
   var b=nEl('b',null,g.name);t.appendChild(b);if(isNew)t.appendChild(nEl('span','new','Mới'));
@@ -428,7 +428,9 @@ async function loadNoti(){
   hd.appendChild(t);d.appendChild(hd);
   if(g.message)d.appendChild(nEl('p',null,'“'+g.message+'”'));
   if(g.description)d.appendChild(nEl('p',null,g.description));
-  if(g.status==='opened'){
+  if(wait){
+   d.appendChild(nEl('p',null,'Bạn đã nhận quà. '+g.giver+' đang duyệt; duyệt xong, mã và cách nhận quà sẽ hiện ngay tại đây.'));
+  }else if(g.status==='opened'){
    if(g.code){d.appendChild(nEl('span','lbl','MÃ QUÀ'));d.appendChild(nEl('span','code',g.code))}
    d.appendChild(nEl('span','lbl','CÁCH NHẬN QUÀ'));
    d.appendChild(nEl('p',null,g.redeem||((santa?'Làng Yên':g.giver)+' chưa ghi cách nhận quà. Thông tin sẽ hiện ở đây khi có.')));
@@ -438,14 +440,14 @@ async function loadNoti(){
    ob.onclick=async function(){
     if(!armed){armed=true;ob.textContent='Chạm lần nữa để nhận và chốt quà';return}
     busy(ob,true,'Đang nhận quà…');
-    try{var x=await client.rpc('anyen_open_gift',{p_id:g.id});if(x.error)throw x.error;await loadNoti();msg('#nMsg','ok','🎁 Bạn đã nhận quà. Mã và cách nhận quà nằm ngay trong thông báo này.')}
+    try{var x=await client.rpc('anyen_open_gift',{p_id:g.id});if(x.error)throw x.error;await loadNoti();msg('#nMsg','ok',x.data&&x.data.approved===false?'🎁 Bạn đã nhận quà. Khi '+g.giver+' duyệt, mã và cách nhận quà sẽ hiện trong thông báo này.':'🎁 Bạn đã nhận quà. Mã và cách nhận quà nằm ngay trong thông báo này.')}
     catch(err){busy(ob,false,'🎁 Nhận quà');armed=false;msg('#nMsg','err','Chưa nhận được quà, bạn thử lại sau nhé.')}
    };
    d.appendChild(ob);
   }
   list.appendChild(d);
  });
- try{var keys=gifts.map(function(g){return g.id+':'+g.status});localStorage.setItem(NSEEN,JSON.stringify(keys.concat(seen.filter(function(k){return keys.indexOf(k)<0})).slice(0,200)))}catch(_){}
+ try{var keys=gifts.map(function(g){return g.id+':'+(g.status==='opened'&&g.approved===false?'wait':g.status)});localStorage.setItem(NSEEN,JSON.stringify(keys.concat(seen.filter(function(k){return keys.indexOf(k)<0})).slice(0,200)))}catch(_){}
  if(location.hash==='#thong-bao')setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'})},200);
 }
 (async function(){
