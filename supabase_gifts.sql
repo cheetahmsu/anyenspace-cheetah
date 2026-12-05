@@ -85,6 +85,16 @@ update public.anyen_gift_awards a set giver_key = coalesce((select s.sponsor_id:
 alter table public.anyen_gift_awards drop constraint if exists anyen_gift_awards_status;
 alter table public.anyen_gift_awards add constraint anyen_gift_awards_status check (status in ('pending','opened','returned','cancelled'));
 alter table public.anyen_gift_awards add column if not exists cancelled_at timestamptz;
+-- Nhà tài trợ duyệt quà (05/12/2026): quà người chơi tự nhận ở gian chờ nhà tài trợ (hoặc admin gốc) duyệt; duyệt xong
+-- mã và cách nhận quà mới hiện ở thẻ Thông báo trang Tài khoản. Quà admin hoặc nhà tài trợ tự tay trao thì coi như đã duyệt.
+-- Lần đầu thêm cột: các quà đã có từ trước coi như đã duyệt (chạy lại không duyệt thêm quà nào).
+do $$ begin
+ if not exists(select 1 from information_schema.columns where table_schema = 'public' and table_name = 'anyen_gift_awards' and column_name = 'approved_at') then
+  alter table public.anyen_gift_awards add column approved_at timestamptz;
+  update public.anyen_gift_awards set approved_at = coalesce(opened_at, created_at);
+ end if;
+end $$;
+alter table public.anyen_gift_awards add column if not exists approved_by uuid;
 drop index if exists public.anyen_gift_one_per_email;
 create unique index if not exists anyen_gift_one_per_giver on public.anyen_gift_awards (lower(email), giver_key) where status in ('pending','opened');
 create index if not exists anyen_gift_awards_user on public.anyen_gift_awards (user_id, created_at desc);
@@ -268,8 +278,8 @@ begin
   v_src := 'sponsor';
  end if;
  select id, code into v_cid, v_code from public.anyen_gift_codes where stock_id = s.id and award_id is null order by id limit 1 for update skip locked;
- insert into public.anyen_gift_awards(user_id,email,stock_id,source,giver,gift_name,gift_emoji,gift_desc,redeem,code,message,created_by,giver_key)
-  values (p_user, v_email, s.id, v_src, s.giver, s.name, s.emoji, s.description, s.redeem, v_code, left(nullif(btrim(coalesce(p_message,'')),''),300), auth.uid(), coalesce(s.sponsor_id::text,'langyen')) returning id into v_aid;
+ insert into public.anyen_gift_awards(user_id,email,stock_id,source,giver,gift_name,gift_emoji,gift_desc,redeem,code,message,created_by,giver_key,approved_at,approved_by)
+  values (p_user, v_email, s.id, v_src, s.giver, s.name, s.emoji, s.description, s.redeem, v_code, left(nullif(btrim(coalesce(p_message,'')),''),300), auth.uid(), coalesce(s.sponsor_id::text,'langyen'), now(), auth.uid()) returning id into v_aid;
  if v_cid is not null then update public.anyen_gift_codes set award_id = v_aid where id = v_cid; end if;
  update public.anyen_gift_stock set remaining = remaining - 1, updated_at = now() where id = s.id;
  if v_src = 'wish' then update public.anyen_wishes set status = 'approved', updated_at = now() where user_id = p_user; end if;
@@ -281,8 +291,11 @@ create or replace function public.anyen_my_gifts() returns jsonb language sql st
 as $$
  select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'giver',a.giver,'name',a.gift_name,'emoji',a.gift_emoji,'description',a.gift_desc,'message',a.message,
    'status',a.status,'source',a.source,'created_at',a.created_at,'shown',a.shown_at is not null,'opened_at',a.opened_at,'emailed',a.emailed_at is not null,
-   'redeem',case when a.status = 'opened' then a.redeem end,'code',case when a.status = 'opened' then a.code end) order by a.created_at desc),'[]'::jsonb)
- from public.anyen_gift_awards a where a.user_id = auth.uid() and a.status in ('pending','opened');
+   'approved',a.approved_at is not null,'approved_at',a.approved_at,
+   -- mã và cách nhận quà chỉ hiện khi đã nhận và đã được duyệt; cách nhận lấy theo kho quà hiện tại (nhà tài trợ sửa thì người nhận thấy bản mới)
+   'redeem',case when a.status = 'opened' and a.approved_at is not null then coalesce(st.redeem, a.redeem) end,
+   'code',case when a.status = 'opened' and a.approved_at is not null then a.code end) order by a.created_at desc),'[]'::jsonb)
+ from public.anyen_gift_awards a left join public.anyen_gift_stock st on st.id = a.stock_id where a.user_id = auth.uid() and a.status in ('pending','opened');
 $$;
 
 create or replace function public.anyen_gift_mark_shown(p_id uuid) returns void language sql security definer set search_path to ''
@@ -387,7 +400,7 @@ begin
  return coalesce((select jsonb_agg(jsonb_build_object(
    'name', coalesce(nullif(btrim(p.display_name),''),'Người Yên'), 'email', case when v_admin then a.email end,
    'status', a.status, 'code', case when v_admin or a.status = 'opened' then a.code end,
-   'given_at', a.created_at, 'opened_at', a.opened_at, 'emailed_at', a.emailed_at, 'ended_at', coalesce(a.returned_at, a.cancelled_at)) order by a.created_at)
+   'given_at', a.created_at, 'opened_at', a.opened_at, 'emailed_at', a.emailed_at, 'approved', a.approved_at is not null, 'ended_at', coalesce(a.returned_at, a.cancelled_at)) order by a.created_at)
   from public.anyen_gift_awards a left join public.anyen_profiles p on p.id = a.user_id where a.stock_id = p_stock),'[]'::jsonb);
 end $$;
 
@@ -506,3 +519,41 @@ grant execute on function public.anyen_sponsor_save_profile(text,text), public.a
  public.anyen_admin_sponsor_gift_summary(), public.anyen_booth_complete(text), public.anyen_admin_get_campaign(),
  public.anyen_admin_save_campaign(text,text,text,text,text), public.anyen_admin_invite_log() to authenticated;
 grant execute on function public.anyen_list_sponsors_info() to anon, authenticated;
+
+-- =====================================================================
+-- Phần 3 (05/12/2026): nhà tài trợ duyệt quà người chơi nhận ở gian
+-- =====================================================================
+-- Danh sách quà đang chờ duyệt: nhà tài trợ thấy quà của kho mình, admin gốc thấy quà của mọi nhà tài trợ. Chỉ tên hiển thị, không email.
+create or replace function public.anyen_gift_approvals() returns jsonb language plpgsql stable security definer set search_path to ''
+as $$
+declare v_root boolean := public.anyen_is_root_admin(); v_sp uuid := public.anyen_my_sponsor_id();
+begin
+ if not v_root and v_sp is null then raise exception 'Không có quyền'; end if;
+ return coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'name',coalesce(nullif(btrim(p.display_name),''),'Người Yên'),'gift',a.gift_emoji||' '||a.gift_name,
+   'giver',a.giver,'status',a.status,'given_at',a.created_at,'opened_at',a.opened_at) order by a.created_at)
+  from public.anyen_gift_awards a join public.anyen_gift_stock s on s.id = a.stock_id left join public.anyen_profiles p on p.id = a.user_id
+  where a.approved_at is null and a.status in ('pending','opened') and s.sponsor_id is not null and (v_root or s.sponsor_id = v_sp)),'[]'::jsonb);
+end $$;
+
+-- Duyệt (p_ok = true) hoặc không duyệt (p_ok = false: quà rời Túi An Yên, trả về kho, mã được dùng lại). Trả về số quà đã xử lý.
+create or replace function public.anyen_gift_approve(p_ids uuid[], p_ok boolean default true) returns int language plpgsql security definer set search_path to ''
+as $$
+declare r record; v_n int := 0;
+begin
+ for r in select a.id, a.stock_id from public.anyen_gift_awards a join public.anyen_gift_stock s on s.id = a.stock_id
+   where a.id = any(coalesce(p_ids,'{}')) and a.approved_at is null and a.status in ('pending','opened') and public.anyen_gift_can_edit(s.sponsor_id, s.created_by)
+   for update of a loop
+  if coalesce(p_ok,true) then
+   update public.anyen_gift_awards set approved_at = now(), approved_by = auth.uid() where id = r.id;
+  else
+   update public.anyen_gift_awards set status = 'cancelled', cancelled_at = now() where id = r.id;
+   update public.anyen_gift_codes set award_id = null where award_id = r.id;
+   update public.anyen_gift_stock set remaining = least(quantity, remaining + 1), updated_at = now() where id = r.stock_id and active;
+  end if;
+  v_n := v_n + 1;
+ end loop;
+ return v_n;
+end $$;
+
+revoke execute on function public.anyen_gift_approvals(), public.anyen_gift_approve(uuid[],boolean) from public, anon;
+grant execute on function public.anyen_gift_approvals(), public.anyen_gift_approve(uuid[],boolean) to authenticated;
