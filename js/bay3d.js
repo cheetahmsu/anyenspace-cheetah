@@ -2481,8 +2481,12 @@
      khách trượt xuống nước là nằm ngay trên trục hang, nhìn thẳng vào cửa hang */
   const LM_POSE=new Map();
   /* hướng camera khi tàu neo ở một thắng cảnh: nhìn từ mũi tàu về tâm thắng cảnh (Hang Luồn: nhìn vào cửa hang) */
-  function lmCamYaw(p,S){const ps=lmPose(p),[bx,bz]=shipBow(S);if(ps)return Math.atan2(ps.T.b[0]-bx,ps.T.b[1]-bz);return Math.atan2(p.x-bx,p.z-bz)}
-  function lmPose(p){if(!p||p.params?.shape!=='arch')return null;if(LM_POSE.has(p.id))return LM_POSE.get(p.id);let pose=null;
+  function lmCamYaw(p,S){const ps=lmPose(p),[bx,bz]=shipBow(S);if(ps&&ps.T)return Math.atan2(ps.T.b[0]-bx,ps.T.b[1]-bz);return Math.atan2(p.x-bx,p.z-bz)}
+  function lmPose(p){const sh=p&&p.params?.shape;if(sh!=='arch'&&sh!=='village')return null;if(LM_POSE.has(p.id))return LM_POSE.get(p.id);let pose=null;
+    if(sh==='village'){/* 05/12 (người dùng dặn): làng chài neo gần cho nhà bè to, rõ; nhân vật che một chút cũng được. Mũi tàu cách cụm nhà bè ~55 m, chỉ cần không chạm chân đá, bè */
+      const f=lmFacing(p),ox=Math.cos(f),oz=Math.sin(f),hx=p.x-ox*34,hz=p.z-oz*34,L=shipBowLen(bayShip),h=Math.atan2(-ox,-oz),ux=Math.cos(h),uz=-Math.sin(h);
+      for(let d=55;d<240&&!pose;d+=3){let ok=true;for(const a of [d,d+L,d+2*L])for(const w of [-6,0,6]){if(!hardFree(hx+ox*a+ux*w,hz+oz*a+uz*w))ok=false}if(ok)pose={x:hx+ox*(d+L),z:hz+oz*(d+L),h}}
+      LM_POSE.set(p.id,pose);return pose}
     try{const A=archLayout(p),T=A.tunnels.find(t=>t.zb===-1),ox=T.dx,oz=T.dz,h=Math.atan2(-ox,-oz),ux=Math.cos(h),uz=-Math.sin(h),B=(bayShip.ex?.beam||10)/2,off=B+12.8;
       /* mũi tàu dừng cách mép núi 32 m (cửa hang nhỏ 72 m) cho cửa hang không bị nhân vật che, xét cả hai mạn tàu */let e=0;for(let d=0;d<A.R+40;d+=1)for(const w of [off-B-1,off,off+B+1]){const x=T.b[0]+ox*d-ux*w,z=T.b[1]+oz*d-uz*w;if(A.hull.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]))e=d}
       const cd=e+(T.hw>=8?32:72)+shipBowLen(bayShip);/* cửa hang nhỏ (Sáng Tối, Ba Hầm): lùi xa hơn cho miệng hang nằm cao hơn đầu nhân vật, thấy cả vách */pose={x:T.b[0]+ox*cd-ux*off,z:T.b[1]+oz*cd-uz*off,h,T}}catch(e){}LM_POSE.set(p.id,pose);return pose}
@@ -2953,7 +2957,7 @@
     bx+=Math.sin(S.bh)*S.speed*dt;bz+=Math.cos(S.bh)*S.speed*dt;
     const dx=bx-S.x,dz=bz-S.z,L=Math.hypot(dx,dz);if(L>1e-4){S.x=bx-dx/L*LB;S.z=bz-dz/L*LB;S.heading=Math.atan2(dx,dz)}
   }
-  function shipArrived(S){const D=S.dest,label=D?.label;S.path=[];S.dest=null;S.yawRate=0;S.speed=0;if(D&&bayAt&&bayAt.p&&Math.hypot(D.x-bayAt.x,D.z-bayAt.z)<6){const ps=lmPose(bayAt.p);if(ps&&Math.hypot(S.x-ps.x,S.z-ps.z)<260){const d=Math.hypot(S.x-ps.x,S.z-ps.z);S.glide={f:[S.x,S.z,S.heading],to:[ps.x,ps.z,ps.h],t:0,dur:Math.max(2.5,d/3)}}if(!bayIsland){const p=bayAt.p,f=ps?{x:ps.x,z:ps.z,heading:ps.h}:S;S.cam0=lmCamYaw(p,f);viewYaw=0}}/* 05/12: tới nơi thì camera từ từ quay về thắng cảnh *//* 05/12: tới gần thì trườn chậm vào chỗ neo sát cửa hang */bayMarker.visible=false;refreshBayHud();drawBayMap();
+  function shipArrived(S){const D=S.dest,label=D?.label;S.path=[];S.dest=null;S.yawRate=0;S.speed=0;if(D&&bayAt&&bayAt.p&&Math.hypot(D.x-bayAt.x,D.z-bayAt.z)<6){const ps=lmPose(bayAt.p);if(ps&&Math.hypot(S.x-ps.x,S.z-ps.z)<400){const d=Math.hypot(S.x-ps.x,S.z-ps.z);S.glide={f:[S.x,S.z,S.heading],to:[ps.x,ps.z,ps.h],t:0,dur:Math.max(2.5,d/3)}}if(!bayIsland){const p=bayAt.p,f=ps?{x:ps.x,z:ps.z,heading:ps.h}:S;S.cam0=lmCamYaw(p,f);viewYaw=0}}/* 05/12: tới nơi thì camera từ từ quay về thắng cảnh *//* 05/12: tới gần thì trườn chậm vào chỗ neo sát cửa hang */bayMarker.visible=false;refreshBayHud();drawBayMap();
     if(bayTour)arriveStop();else bayCaption(D?.bow?'⚓ Mũi tàu đã cập đầu cầu tàu'+(label?' · '+label:''):label?'Đã đến '+label:'⚓ Tàu đã tới nơi',5000);
     /* 3.42: tới Đảo Yên: tàu trườn nốt cho mũi chạm đúng đầu cầu tàu rồi neo lại; khách bấm vào đảo để lên đảo (có chuyển cảnh) */
     if(label==='Đảo Yên của bạn'){tuDaoPending=null;if(bayTour)tdDockGlide(S);else{dockAtTuDao();bayCaption('⚓ Mũi tàu đã chạm đầu cầu tàu · bấm vào đảo để lên Đảo Yên',7000)}}}
