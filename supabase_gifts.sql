@@ -86,7 +86,7 @@ alter table public.anyen_gift_awards drop constraint if exists anyen_gift_awards
 alter table public.anyen_gift_awards add constraint anyen_gift_awards_status check (status in ('pending','opened','returned','cancelled'));
 alter table public.anyen_gift_awards add column if not exists cancelled_at timestamptz;
 -- Nhà tài trợ duyệt quà (05/12/2026): quà người chơi tự nhận ở gian chờ nhà tài trợ (hoặc admin gốc) duyệt; duyệt xong
--- mã và cách nhận quà mới hiện ở thẻ Thông báo trang Tài khoản. Quà admin hoặc nhà tài trợ tự tay trao thì coi như đã duyệt.
+-- mã và cách nhận quà mới hiện ở thẻ Thông báo trang Tài khoản. Mọi quà đều qua duyệt, kể cả quà admin hoặc nhà tài trợ tự tay trao.
 -- Lần đầu thêm cột: các quà đã có từ trước coi như đã duyệt (chạy lại không duyệt thêm quà nào).
 do $$ begin
  if not exists(select 1 from information_schema.columns where table_schema = 'public' and table_name = 'anyen_gift_awards' and column_name = 'approved_at') then
@@ -278,8 +278,8 @@ begin
   v_src := 'sponsor';
  end if;
  select id, code into v_cid, v_code from public.anyen_gift_codes where stock_id = s.id and award_id is null order by id limit 1 for update skip locked;
- insert into public.anyen_gift_awards(user_id,email,stock_id,source,giver,gift_name,gift_emoji,gift_desc,redeem,code,message,created_by,giver_key,approved_at,approved_by)
-  values (p_user, v_email, s.id, v_src, s.giver, s.name, s.emoji, s.description, s.redeem, v_code, left(nullif(btrim(coalesce(p_message,'')),''),300), auth.uid(), coalesce(s.sponsor_id::text,'langyen'), now(), auth.uid()) returning id into v_aid;
+ insert into public.anyen_gift_awards(user_id,email,stock_id,source,giver,gift_name,gift_emoji,gift_desc,redeem,code,message,created_by,giver_key)
+  values (p_user, v_email, s.id, v_src, s.giver, s.name, s.emoji, s.description, s.redeem, v_code, left(nullif(btrim(coalesce(p_message,'')),''),300), auth.uid(), coalesce(s.sponsor_id::text,'langyen')) returning id into v_aid;
  if v_cid is not null then update public.anyen_gift_codes set award_id = v_aid where id = v_cid; end if;
  update public.anyen_gift_stock set remaining = remaining - 1, updated_at = now() where id = s.id;
  if v_src = 'wish' then update public.anyen_wishes set status = 'approved', updated_at = now() where user_id = p_user; end if;
@@ -524,8 +524,9 @@ grant execute on function public.anyen_list_sponsors_info() to anon, authenticat
 -- Phần 3 (05/12/2026): nhà tài trợ duyệt quà người chơi nhận ở gian
 -- =====================================================================
 -- Quy tắc (05/12/2026): mỗi tài khoản một quà từ mỗi nhà tài trợ và một quà từ Làng Yên. Quà nhận ở gian nằm trong Túi An Yên chờ duyệt;
--- duyệt xong quà tự rời túi sang thẻ Thông báo nhận quà (trang Tài khoản) kèm mã và cách nhận. Quà admin hoặc nhà tài trợ tự tay trao là đã duyệt.
--- Danh sách quà đang chờ duyệt: nhà tài trợ thấy quà của kho mình, admin (cả admin thường) thấy quà của mọi nhà tài trợ. Chỉ tên hiển thị, không email.
+-- duyệt xong quà tự rời túi sang thẻ Thông báo nhận quà (trang Tài khoản) kèm mã và cách nhận. Mọi quà đều về Túi An Yên và đều qua duyệt,
+-- kể cả quà Làng Yên admin trao theo ước nguyện và quà nhà tài trợ tự tay trao.
+-- Danh sách quà đang chờ duyệt: nhà tài trợ thấy quà của kho mình, admin (cả admin thường) thấy mọi quà: Làng Yên và mọi nhà tài trợ. Chỉ tên hiển thị, không email.
 create or replace function public.anyen_gift_approvals() returns jsonb language plpgsql stable security definer set search_path to ''
 as $$
 declare v_root boolean := public.anyen_is_admin(); v_sp uuid := public.anyen_my_sponsor_id();
@@ -534,7 +535,7 @@ begin
  return coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'name',coalesce(nullif(btrim(p.display_name),''),'Người Yên'),'gift',a.gift_emoji||' '||a.gift_name,
    'giver',a.giver,'status',a.status,'given_at',a.created_at,'opened_at',a.opened_at) order by a.created_at)
   from public.anyen_gift_awards a join public.anyen_gift_stock s on s.id = a.stock_id left join public.anyen_profiles p on p.id = a.user_id
-  where a.approved_at is null and a.status in ('pending','opened') and s.sponsor_id is not null and (v_root or s.sponsor_id = v_sp)),'[]'::jsonb);
+  where a.approved_at is null and a.status in ('pending','opened') and (v_root or (s.sponsor_id is not null and s.sponsor_id = v_sp))),'[]'::jsonb);
 end $$;
 
 -- Duyệt (p_ok = true) hoặc không duyệt (p_ok = false: quà rời Túi An Yên, trả về kho, mã được dùng lại). Trả về số quà đã xử lý.

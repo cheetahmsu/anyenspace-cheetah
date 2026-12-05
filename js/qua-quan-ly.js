@@ -1,7 +1,7 @@
 /* LÀNG YÊN · Quản lý quà Giáng sinh 2026, dùng chung cho admin.html (admin) và account.html (nhà tài trợ).
    Kho quà: thêm, sửa số lượng, nạp mã e-voucher (mỗi dòng một mã), ẩn món quà.
    Admin gốc nhập, sửa, xoá quà và số lượng cho kho của từng nhà tài trợ; admin thường chỉ xem kho nhà tài trợ.
-   Quà chờ duyệt: quà người chơi nhận ở gian nằm trong Túi An Yên chờ nhà tài trợ hoặc admin duyệt, duyệt xong tự sang thông báo nhận quà ở trang Tài khoản.
+   Quà chờ duyệt: mọi quà (nhận ở gian hay được trao tay) nằm trong Túi An Yên chờ nhà tài trợ hoặc admin duyệt, duyệt xong tự sang thông báo nhận quà ở trang Tài khoản.
    Trao quà: chọn món trong kho cho một người. Mỗi email chỉ giữ một món quà.
    Danh sách đã tặng từng món: tên người chơi và trạng thái, xuất Excel (CSV). Nhà tài trợ không thấy email; admin thấy thêm email.
    Mọi quyền kiểm tra ở máy chủ (supabase_gifts.sql). */
@@ -93,7 +93,7 @@
     const msg=el('input');msg.maxLength=300;msg.placeholder=opt.admin?'Lời nhắn của Ông già Noel (tuỳ chọn)':'Lời cảm ơn (tuỳ chọn)';
     const m=el('p','qg-msg');const a=el('div','qg-acts');
     a.append(b('Trao quà','p',async function(){this.disabled=true;m.textContent='';
-      try{await call(c,'anyen_award_gift',{p_user:userId,p_stock:sel.value,p_message:msg.value.trim()||null});m.textContent='Đã trao quà. Quà sẽ nằm trong Túi An Yên của người nhận ở lần vào trang tới.';if(opt.onDone)setTimeout(opt.onDone,1200)}
+      try{await call(c,'anyen_award_gift',{p_user:userId,p_stock:sel.value,p_message:msg.value.trim()||null});m.textContent='Đã trao quà. Quà nằm trong Túi An Yên của người nhận, chờ duyệt ở khung Quà chờ duyệt'+(opt.admin?' trong tab Kho quà.':' bên trên.');if(opt.onDone)setTimeout(opt.onDone,1200)}
       catch(e){this.disabled=false;m.textContent=errText(e)}}),b('Đóng','',()=>{host.replaceChildren()}));
     host.append(field('Món quà',sel),field('Lời nhắn',msg),a,m);
   }
@@ -102,7 +102,7 @@
     style();let r;try{r=await call(c,'anyen_gift_approvals')}catch(e){return}
     if(!r||!r.length){host.replaceChildren();return}
     const f=el('div','qg-row');f.style.borderColor='#d8b56b';
-    f.append(el('h4','','🔔 Quà chờ duyệt ('+r.length+')'),el('p','qg-mut','Quà người chơi nhận ở gian hàng đang nằm trong Túi An Yên. Duyệt thì quà chuyển sang thông báo nhận quà ở trang Tài khoản của họ, kèm mã và cách nhận. Không duyệt thì quà về lại kho.'));
+    f.append(el('h4','','🔔 Quà chờ duyệt ('+r.length+')'),el('p','qg-mut','Quà đang nằm trong Túi An Yên của người chơi. Duyệt thì quà chuyển sang thông báo nhận quà ở trang Tài khoản của họ, kèm mã và cách nhận. Không duyệt thì quà về lại kho.'));
     const m=el('p','qg-msg');
     const go=async(ids,ok,btn)=>{if(!ok&&!confirm('Không duyệt quà này? Quà sẽ rời Túi An Yên của người chơi và về lại kho.'))return;btn.disabled=true;
       try{await call(c,'anyen_gift_approve',{p_ids:ids,p_ok:ok});after&&after()}catch(e){btn.disabled=false;m.textContent=errText(e)}};
