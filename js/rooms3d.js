@@ -994,16 +994,23 @@
     rmHint('🏡 Tư Gia · chạm sàn để đi, chạm bồ đoàn để ngồi bên bàn trà · 🚪 Ra cửa để ra hiên');
     st.acts={items:[{icon:'🍵',t:'Ngồi bên bàn trà',s:'Một bồ đoàn quanh bàn trà tròn',go:()=>{const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🫖 Ngồi bên bàn trà · chạm ấm trà để pha từng bước · bấm Đứng lên để rời chỗ');else if(k==null)rmHint('Bàn trà đã kín chỗ')}},{icon:'🫖',t:'Pha trà, mời trà',s:'Trong buổi hẹn, Chủ nhà chạm ấm để pha, khách chạm chén để nâng chén',go:()=>tea.tap('pot')}]};
     st.cleanup=()=>{for(const t of texs)t.dispose();sh.off();seatsH.dispose()}}
-  function roomTinhThat(st){rmHint('Nhuộm vải, chọn số điều, rồi khâu từng mảnh · Chạm mảnh đã khâu để đổi màu');st.target.set(0,1.2,0);st.dist=3.6;st.pitch=.08;
+  function roomTinhThat(st){rmHint('🪡 Chạm một chậu thuốc nhuộm trước khung may để chọn màu, rồi chạm khung may để khâu từng mảnh · đổi chậu giữa chừng để mỗi ô một màu');st.target.set(0,1.2,0);st.dist=3.6;st.pitch=.08;
     const fr=new THREE.Group();fr.position.set(0,0,-.6);st.sc.add(fr);const wood=mat('#5b3d2a');for(const x of [-1.5,1.5]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,2.3,.1),wood);l.position.set(x,1.15,0);fr.add(l)}for(const y of [.45,2.05]){const b=new THREE.Mesh(new THREE.BoxGeometry(3.1,.09,.09),wood);b.position.set(0,y,0);fr.add(b)}
     // Kho y: the robes hang open on the back wall above the sewing frame (five over four), each showing its patchwork as it was sewn
     const shelf=new THREE.Group();shelf.position.set(0,0,-3.38);st.sc.add(shelf);for(const y of [3.05,2.25]){const rod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,7.4,8),mat('#4e3a2a'));rod.rotation.z=Math.PI/2;rod.position.set(0,y,.06);shelf.add(rod)}
     const drawKho=()=>{while(shelf.children.length>3){const o=shelf.children[3];shelf.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material)q.material.dispose()})}katRows.filter(r=>katAge(r)>KAT_CHANT_SEC||katInKho(r)).slice(0,9).forEach((r,i)=>{const top=i<5,c=robeCloth(r,1.3,.62);c.position.set(top?-2.9+i*1.45:-2.175+(i-5)*1.45,top?3.05-.37:2.25-.37,.08);shelf.add(c)})};drawKho();
     // dye tub: the strip of cloth dips into the dye of the chosen colour
-    const tub=new THREE.Group();tub.position.set(-2.05,0,.35);st.sc.add(tub);tub.add(new THREE.Mesh(new THREE.CylinderGeometry(.36,.3,.5,16,1,true),mat('#5b3d2a')));tub.children[0].position.y=.25;
-    const dye=new THREE.Mesh(new THREE.CircleGeometry(.34,20),new THREE.MeshStandardMaterial({color:kat.color,roughness:.3}));dye.rotation.x=-Math.PI/2;dye.position.y=.44;tub.add(dye);
-    const strip=new THREE.Mesh(new THREE.PlaneGeometry(.22,.55),new THREE.MeshStandardMaterial({color:'#efe4cf',roughness:.95,side:THREE.DoubleSide}));strip.position.set(0,1.05,0);tub.add(strip);
-    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.5,6),wood);bar.rotation.z=Math.PI/2;bar.position.y=1.34;tub.add(bar);
+    /* 05/12 (người dùng dặn): kệ thấp bên trái bày bốn chậu thuốc nhuộm (nghệ, lõi mít, củ nâu, đất son); chạm một chậu để chọn màu thay cho bảng. Dải vải thử nhúng vào đúng chậu đang chọn. */
+    const BZ=.25,bX=i=>-1.72+i*.42,tub=new THREE.Group();tub.position.set(bX(0),0,BZ);st.sc.add(tub);const dye=new THREE.Mesh(new THREE.CircleGeometry(.01,6),new THREE.MeshBasicMaterial({visible:false}));tub.add(dye);
+    const basinRing=[];{const bench=new THREE.Mesh(new THREE.BoxGeometry(1.86,.14,.52),mat('#5b3d2a'));bench.position.set(bX(1.5),.07,BZ);st.sc.add(bench);const top=new THREE.Mesh(new THREE.BoxGeometry(1.92,.03,.58),mat('#7a5232'));top.position.set(bX(1.5),.155,BZ);st.sc.add(top);
+      KAT_COLORS.forEach(([n,c],i)=>{const x=bX(i),b=new THREE.Mesh(new THREE.CylinderGeometry(.21,.17,.2,18,1,true),new THREE.MeshStandardMaterial({color:'#6b4a32',roughness:.9,side:THREE.DoubleSide}));b.position.set(x,.27,BZ);st.sc.add(b);const bt=new THREE.Mesh(new THREE.CircleGeometry(.17,16),mat('#4e3422'));bt.rotation.x=-Math.PI/2;bt.position.set(x,.175,BZ);st.sc.add(bt);
+        const lq=new THREE.Mesh(new THREE.CircleGeometry(.195,20),new THREE.MeshStandardMaterial({color:c,roughness:.3}));lq.rotation.x=-Math.PI/2;lq.position.set(x,.33,BZ);st.sc.add(lq);
+        const r=new THREE.Mesh(new THREE.TorusGeometry(.235,.02,8,26),new THREE.MeshBasicMaterial({color:'#ffd27a'}));r.rotation.x=Math.PI/2;r.position.set(x,.375,BZ);st.sc.add(r);basinRing.push(r);
+        rHit(st,x,.3,BZ,.42,.4,.56,()=>pickDye(i))})}
+    const basinSync=()=>{const k=curIdx();basinRing.forEach((r,i)=>r.visible=i===k);tub.position.x=bX(k)};
+    function pickDye(i){if(kv.on){kvSet(false);return}const [n,c]=KAT_COLORS[i];kat.color=c;tintUnsewn();dipTo(c);basinSync();render();rmHint('🟧 Màu '+n.toLowerCase()+' từ '+KAT_DYES[i]+' · '+(sewn>=pieces.length?'chạm một mảnh đã khâu để đổi sang màu này':'chạm khung may, mảnh khâu tiếp theo mang màu này · đổi chậu giữa chừng để mỗi ô một màu'))}
+    const strip=new THREE.Mesh(new THREE.PlaneGeometry(.22,.55),new THREE.MeshStandardMaterial({color:'#efe4cf',roughness:.95,side:THREE.DoubleSide}));strip.position.set(0,1.05,0);strip.visible=false;tub.add(strip);
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.5,6),wood);bar.rotation.z=Math.PI/2;bar.position.y=1.34;bar.visible=false;tub.add(bar);
     /* 3.41: bày biện Nhà May Y theo ảnh: kệ gỗ xếp vải vàng, kem, nâu và giỏ mây, ma-nơ-canh mặc y, tranh hoa sen, cây chậu, thảm cói, đèn lồng giấy treo,
        bồ đoàn trước khung may, khay nhỏ có gối cắm kim, cuộn chỉ, kéo và chồng vải gấp với hoa sen */
     {const sc=st.sc,A=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);sc.add(o);return o},wd=mat('#7a5232'),wdD=mat('#4e3422');
@@ -1019,7 +1026,7 @@
       ['#6b4a32','#e8b84a','#f3ecd9'].forEach((c,k)=>A(new THREE.CylinderGeometry(.035,.035,.1,10),mat(c),TX-.05+k*.1,.63,TZ-.1));A(new THREE.BoxGeometry(.18,.01,.06),mat('#9a9a9a'),TX+.05,.585,TZ+.15);
       ['#8a5a2a','#d99a2b','#efe3c8'].forEach((c,k)=>A(new THREE.BoxGeometry(.4,.06,.3),mat(c),TX+.3,.61+k*.06,TZ+.05));for(let k=0;k<6;k++){const p=A(new THREE.SphereGeometry(.035,6,5),mat('#f2b8c8'),TX+.3+Math.cos(k)*.04,.81,TZ+.05+Math.sin(k)*.04);p.scale.y=1.5}
       const lan=A(new THREE.SphereGeometry(.3,14,10),mat('#f6e6c4'),0,2.75,.2);lan.material.emissive=new THREE.Color('#ffcc80');lan.material.emissiveIntensity=.9;lan.scale.y=1.15;const pl=new THREE.PointLight('#ffd49a',1,7,1.6);pl.position.set(0,2.4,.4);sc.add(pl);
-      st.blocks=(st.blocks||[]).concat([[-1.6,-.75,1.6,-.45],[-2.45,0,-1.65,.75],[SX-.3,-2.4,SX+.4,-.4],[MX-.35,MZ-.35,MX+.35,MZ+.35],[3.1,-3.2,3.8,-2.6],[TX-.55,TZ-.35,TX+.55,TZ+.35]])}
+      st.blocks=(st.blocks||[]).concat([[-1.6,-.75,1.6,-.45],[-2.15,-.05,-.2,.55],[SX-.3,-2.4,SX+.4,-.4],[MX-.35,MZ-.35,MX+.35,MZ+.35],[3.1,-3.2,3.8,-2.6],[TX-.55,TZ-.35,TX+.55,TZ+.35]])}
     const kv={on:false,t0:0,from:null};/* camera: sewing frame, or up to the robe store on the back wall */
     st.tick.push(()=>{if(!kv.from)return;const u=Math.min(1,(performance.now()-kv.t0)/900),q=u*u*(3-2*u),to=kv.on?[2.3,-3.3,4.3,.02]:[1.2,0,3.6,.08];st.target.y=kv.from[0]+(to[0]-kv.from[0])*q;st.target.z=kv.from[1]+(to[1]-kv.from[1])*q;st.dist=kv.from[2]+(to[2]-kv.from[2])*q;st.pitch=kv.from[3]+(to[3]-kv.from[3])*q;if(u>=1)kv.from=null});
     const kvSet=on=>{kv.on=on;kv.t0=performance.now();kv.from=[st.target.y,st.target.z,st.dist,st.pitch];render()};
@@ -1036,13 +1043,12 @@
     function stitch(m){const [w,h]=m.userData.wh,iw=w/2-.03,ih=h/2-.03,pts=[];const per=2*(iw+ih)*2,n=Math.max(16,Math.round(per/.035));for(let k=0;k<=n;k++){let t=k/n*per,x,y;const e=2*iw,f=2*ih;if(t<e){x=-iw+t;y=ih}else if((t-=e)<f){x=iw;y=ih-t}else if((t-=f)<e){x=iw-t;y=-ih}else{t-=e;x=-iw;y=-ih+t}pts.push(new THREE.Vector3(x,y,.004))}
       const g=new THREE.BufferGeometry().setFromPoints(pts),line=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#f3e2b0'}));line.position.copy(m.position);g.setDrawRange(0,0);cloth.add(line);stitches.push({g,n:pts.length,t0:performance.now()})}
     st.tick.push(()=>{const now=performance.now();for(const s of stitches){const u=Math.min(1,(now-s.t0)/700);s.g.setDrawRange(0,Math.floor(u*s.n/2)*2)}
-      if(dip){const u=Math.min(1,(now-dip.t0)/1400);strip.position.y=1.05-Math.sin(u*Math.PI)*.6;if(u>.5)strip.material.color.copy(dip.from).lerp(dip.to,Math.min(1,(u-.5)*2.5));if(u>=1)dip=null}});
+      if(dip){const u=Math.min(1,(now-dip.t0)/1400);strip.visible=u<1;strip.position.y=.95-Math.sin(u*Math.PI)*.42;if(u>.5)strip.material.color.copy(dip.from).lerp(dip.to,Math.min(1,(u-.5)*2.5));if(u>=1)dip=null}});
     function sewNext(){if(kv.on){kv.on=false;kv.t0=performance.now();kv.from=[st.target.y,st.target.z,st.dist,st.pitch]}if(sewn>=pieces.length)return;const m=pieces[sewn++];m.userData.ci=curIdx();m.material.color.set(kat.color);m.material.opacity=1;m.material.transparent=false;stitch(m);katSwish();
-      if(sewn%3===0){strike(1320,2.5,.025,[[1,1],[2.4,.3]]);rmHint('🪡 '+KAT_SEW_WORDS[(sewn/3-1)%KAT_SEW_WORDS.length])}render();if(sewn>=pieces.length){rmHint('Tấm y đã may xong · Gửi lời hồi hướng (nếu muốn) rồi chạm khay trên bàn nhỏ để gấp y');strike(196,4,.08)}}
+      if(sewn%3===0){strike(1320,2.5,.025,[[1,1],[2.4,.3]]);rmHint('🪡 '+KAT_SEW_WORDS[(sewn/3-1)%KAT_SEW_WORDS.length]+' · '+sewn+'/'+pieces.length)}else rmHint('🪡 Đã khâu '+sewn+'/'+pieces.length+' mảnh · chạm khung may để khâu tiếp, chạm chậu khác để đổi màu');render();if(sewn>=pieces.length){rmHint('🙏 Tấm y đã may xong · chạm khay trên bàn nhỏ bên phải để gấp y và đội lên đầu');strike(196,4,.08)}}
     const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function render(){const done=sewn>=pieces.length;rmPanel.innerHTML='<p>Y được may từ nhiều mảnh ghép như ruộng lúa xứ Magadha, mỗi đường viền là một bờ ruộng. Mỗi mũi khâu là một hơi thở có mặt.</p>'
-      +'<p class="rm-note">Nhuộm vải: chọn một chậu thuốc nhuộm. Mỗi mảnh khâu nhận màu đang chọn, có thể may nhiều màu; chạm mảnh đã khâu để đổi màu.</p>'
-      +'<div class="rm-row"'+(sewn?'':' data-pick="🟧 Chọn màu nhuộm vải"')+'>'+KAT_COLORS.map(([n,c],i)=>'<button data-kc="'+c+'"'+(kat.color===c?' class="sel"':'')+'><span class="rm-dot" style="background:'+c+'"></span>'+n+' · '+KAT_DYES[i]+'</button>').join('')+'</div>'
+      +'<p class="rm-note">Nhuộm vải: chạm một chậu thuốc nhuộm trên kệ thấp trước khung may, bên trái (đang chọn <b>'+KAT_COLORS[curIdx()][0]+' · '+KAT_DYES[curIdx()]+'</b>). Mỗi mảnh khâu nhận màu đang chọn: đổi chậu giữa chừng để mỗi ô một màu; chạm mảnh đã khâu để đổi màu.</p>'
       +'<div class="rm-row"'+(sewn?'':' data-pick="🪡 Chọn số điều của tấm y"')+'>'+KAT_DIEU.map(d=>'<button data-kd="'+d+'"'+(kat.dieu===d?' class="sel"':'')+'>'+d+' điều</button>').join('')+'<span class="rm-note">Đã khâu '+sewn+'/'+pieces.length+' mảnh</span></div>'
       +'<p class="rm-note">'+KAT_DIEU_INFO[kat.dieu]+'</p>'
       +(done?'<label class="kt-wish">Lời hồi hướng (không bắt buộc, sẽ hiện trong sổ kho y)<input data-kw maxlength="80" value="'+esc(kat.wish)+'" placeholder="Ví dụ: Hồi hướng bình an cho mẹ"></label><div class="rm-row">'+KAT_WISHES.map(w=>'<button data-kwt="'+esc(w)+'">'+w+'</button>').join('')+'</div>':'')
@@ -1053,8 +1059,9 @@
       if(wt){kat.wish=wt.dataset.kwt;render();return}
       if(s2?.dataset.ks==='kho'){openArchive('robes');return}if(s2?.dataset.ks==='view'){kv.on=!kv.on;kv.t0=performance.now();kv.from=[st.target.y,st.target.z,st.dist,st.pitch];render();return}if(s2?.dataset.ks==='sew')sewNext();else if(s2?.dataset.ks==='fold')doFold()};
     function doFold(){kat.wish=String(kat.wish||'').trim().slice(0,80);kat.pieces=pieces.map(m=>m.userData.ci).join('');const cnt=[0,0,0,0];for(const ch of kat.pieces)cnt[+ch]++;kat.color=KAT_COLORS[cnt.indexOf(Math.max(...cnt))][1];kat.phase='carry';closeRoom();setCarry(true);refreshKatPill();say('🟧 Bạn đang đội y trên đầu · Bấm "Rước y" để nhiễu Phật ba vòng')}
-    layout();strip.material.color.set(kat.color);st.onKho=drawKho;rTap(st,shelf,()=>{if(kv.on)openArchive('robes');else kvSet(true)});
+    layout();strip.material.color.set(kat.color);basinSync();st.onKho=drawKho;rTap(st,shelf,()=>{if(kv.on)openArchive('robes');else kvSet(true)});
     /* 28/11: gấp y bằng chạm khay trên bàn nhỏ, khâu bằng chạm khung may */
+    st.busy=()=>sewn>0&&sewn<pieces.length;st.stop=()=>{layout();rmHint('Đã dừng · chạm khung may khi muốn may lại')};
     const foldY=()=>{if(sewn<pieces.length){rmHint('🪡 Khâu đủ '+pieces.length+' mảnh rồi mới gấp y · còn '+(pieces.length-sewn)+' mảnh');return}doFold()};
     rHit(st,2.7,.75,1.3,1.05,.45,.65,foldY);rTap(st,fr,()=>{if(kv.on){kvSet(false);return}sewNext()});
     st.acts={items:[{icon:'🪡',t:'May y',s:'Nhuộm vải, chọn số điều, khâu từng mảnh trên khung',go:()=>{if(kv.on)kvSet(false);sewNext()}},{icon:'🙏',t:'Gấp y, rước y lên đồi',s:'Khâu đủ mảnh thì chạm khay trên bàn nhỏ để gấp y, đội lên đầu và dâng trước tượng Phật',go:foldY},{icon:'🗄',t:'Xem kho y',s:'Những tấm y mọi người đã dâng',go:()=>openArchive('robes')}]}}
