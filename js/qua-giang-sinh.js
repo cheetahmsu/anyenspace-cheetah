@@ -46,7 +46,7 @@
     const wrap=el('div','position:fixed;inset:0;z-index:9000;background:rgba(8,14,24,.72);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .6s;font-family:Cambria,Noto Serif,Georgia,serif');
     wrap.id='qgsScene';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Chúc mừng bạn đã được nhận quà');
     const card=el('div','max-width:400px;width:100%;text-align:center;color:#f6ead2;background:#1a2433;border:1px solid #e6c88e66;border-radius:22px;padding:22px 18px');
-    card.append(el('div','font-size:46px;line-height:1',g.emoji||'🎁'),el('div','font-size:19px;margin:10px 0 6px;color:#f3d38a','🎄 Chúc mừng bạn đã nhận được món quà Giáng sinh từ Làng Yên! 🎁'),
+    card.append(el('div','font-size:46px;line-height:1',g.emoji||'🎁'),el('div','font-size:19px;margin:10px 0 6px;color:#f3d38a','🎄 Chúc mừng bạn đã nhận được món quà Giáng sinh từ '+(santa?'Làng Yên':g.giver)+'! 🎁'),
       el('p','font-size:15px;line-height:1.6;margin:0','Mong món quà nhỏ mang đến cho bạn thật nhiều niềm vui, yêu thương và những khoảnh khắc ấm áp. Chúc bạn một mùa Giáng sinh an lành, hạnh phúc và ngập tràn những điều tốt đẹp! ❤'),
       el('p','font-size:13px;line-height:1.6;margin:8px 0 0;color:#e2cda0','“'+g.name+'” từ '+(santa?'Làng Yên':g.giver)+'. Mã và cách nhận quà ở trang cá nhân, mục Thông báo.'));
     const row=el('div','display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px');
