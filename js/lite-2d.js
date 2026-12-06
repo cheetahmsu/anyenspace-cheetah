@@ -118,7 +118,7 @@
         '<circle cx="120" cy="18" r="14" fill="url(#l2TwW)"/><path d="M120 6l3 7.4 7.9.5-6.1 5.1 2 7.7-6.8-4.3-6.8 4.3 2-7.7-6.1-5.1 7.9-.5z" fill="#fff6dc" stroke="#ffe3a0" stroke-width=".6"/>'}
     return '<svg class="l2-art l2-lp" id="l2Tree" viewBox="0 0 240 220" aria-hidden="true">'+o+'</svg>'}
   async function sendUp(greet,w){try{if(typeof window.anyenAuthClient!=='function')return;const c=await window.anyenAuthClient();if(!c)return;
-    if(greet)await c.rpc('anyen_save_greeting',{p_pick:w.w,p_to:w.to||null,p_message:w.txt||null,p_name:guestName()||null});else await c.rpc('anyen_save_wish',{p_wish:w.w+(w.txt?': '+w.txt:''),p_topic:w.w})}catch(e){}}
+    if(greet)await c.rpc('anyen_save_greeting',{p_pick:w.w,p_to:w.to||null,p_message:w.txt||null,p_name:guestName()||null});else{await c.rpc('anyen_save_wish',{p_wish:w.w+(w.txt?': '+w.txt:''),p_topic:w.w});if(window.anyenGifts)window.anyenGifts.refresh()}}catch(e){}}
   function treeOpen(greet){const C=greet?TGC:TWC,list=LSj(greet?TG_KEY:TW_KEY,[]);
     show('<h3>'+(greet?'🎄 Cây thông lời chúc':'🌟 Cây thông ước nguyện')+'</h3>'+treeSvg(greet,Array.isArray(list)?list:[])+'<p>'+(greet?'Bạn muốn gửi lời chúc gì tới người mình thương?':'Đêm Giáng sinh này, bạn mơ ước điều gì cho mình?')+'</p>'+
       (greet?'<input data-to maxlength="30" placeholder="Gửi tới ai? Ví dụ: Mẹ, Bố, bạn thân"><input maxlength="80" placeholder="Vài chữ gửi kèm (không bắt buộc)">':'<input maxlength="80" placeholder="Viết mơ ước của bạn (không bắt buộc)">')+

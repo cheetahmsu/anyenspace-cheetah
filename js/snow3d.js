@@ -2218,7 +2218,7 @@ body.sn-in #yenInfoBtn{display:none!important}
   // gửi về Làng Yên: lời chúc vào trang admin; ước nguyện vào danh sách điều ước của kho quà (chỉ khi đã đăng nhập bằng email). Không được thì vẫn giữ trên máy, không báo lỗi
   async function sendUp(kind,w){try{if(typeof window.anyenAuthClient!=='function')return;const c=await window.anyenAuthClient();if(!c)return;
     if(kind==='greet'){let nm='';try{nm=String((JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}')||{}).name||'').slice(0,40)}catch(e){}await c.rpc('anyen_save_greeting',{p_pick:w.w,p_to:w.to||null,p_message:w.txt||null,p_name:nm||null})}
-    else await c.rpc('anyen_save_wish',{p_wish:w.w+(w.txt?': '+w.txt:''),p_topic:w.w})}catch(e){}}
+    else{await c.rpc('anyen_save_wish',{p_wish:w.w+(w.txt?': '+w.txt:''),p_topic:w.w});if(window.anyenGifts)window.anyenGifts.refresh()}}catch(e){}}
   function popIn(o){const s0=o.scale.x;o.scale.setScalar(.01);const t0=performance.now(),pop=()=>{const k=Math.min(1,(performance.now()-t0)/700);o.scale.setScalar(s0*(1+Math.sin(k*Math.PI)*.5)*k||.01);if(k<1)requestAnimationFrame(pop)};pop()}
   wishEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lt)letPick=b.dataset.lt;if(b.dataset.lt||b.dataset.burn!=null){const txt=wishEl.querySelector('input').value.trim().slice(0,80);wishEl.hidden=true;letBurn(txt);return}if(b.dataset.w)wishPick=b.dataset.w;
     if(b.dataset.x!=null){wishEl.hidden=true;return}if(b.dataset.bdone!=null){buildDone();return}
