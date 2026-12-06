@@ -525,7 +525,7 @@
   const ORCH_ID=['ho_diep','dia_lan','hoang_thao','lan_hai','vu_nu','vanda'];
   const VASE_N=['Bình trụ','Bình cổ cao','Bình bầu','Bình miệng loe','Bát cắm thấp','Ống tre'],VASE_M=[104,92,100,98,132,96];
   const VASE_P=['M42 104h36v44a2 2 0 0 1-2 2H44a2 2 0 0 1-2-2z','M52 92h16v14c10 6 14 16 14 26 0 12-8 18-22 18s-22-6-22-18c0-10 4-20 14-26z','M50 100h20v6c12 4 18 14 18 24 0 14-12 20-28 20s-28-6-28-20c0-10 6-20 18-24z','M36 98h48l-14 22v28a2 2 0 0 1-2 2H52a2 2 0 0 1-2-2v-28z','M30 132h60c0 12-12 18-30 18s-30-6-30-18z','M46 96h28v54H46z'];
-  const lanVaseDone=()=>{const G=LSj('yenLanTuoi',null);return !!(G&&G.d===today()&&G.vase)||LSj('yenLanVaseLite','')===today()};
+  /* 06/12 (người dùng dặn): bỏ giới hạn một bình mỗi ngày */const lanVaseDone=()=>false;
   function vaseSvg(k,j,c,w){const m=VASE_M[j],col=MAU[c][1],O=k!=null?ORCH[k]:null;let br='';
     if(O){const bx=60,by=m+4,qp=(p0,p1,p2,t)=>[(1-t)*(1-t)*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0],(1-t)*(1-t)*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]];
       br=[[[62,m-36],[86,m-74],5],[[52,m-30],[30,m-58],4],[[60,m-46],[66,m-88],3]].map(([c1,end,n])=>{const p0=[bx,by];let s='<path d="M'+bx+' '+by+'Q'+c1[0]+' '+c1[1]+' '+end[0]+' '+end[1]+'" stroke="#4a7a3a" stroke-width="1.6" fill="none"/>';
