@@ -1921,6 +1921,13 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     for(const [m,a] of partials){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=freq*m;o.detune.value=(Math.random()-.5)*6;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain*a,t0+.015);g.gain.exponentialRampToValueAtTime(.0003,t0+dur/Math.sqrt(m));o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur)}}
   // ---- shared room: wooden floor, three walls, warm light, slow orbit by dragging
   let roomRenderer=null;
+  /* 06/12 (máy tính bảng vào Xứ Yên bị trắng trơn hoặc mặt đất đen thui): Rừng Yên, Vịnh Yên vẫn giữ cả cảnh trên card đồ hoạ sau khi về Trang chính,
+     mở Xứ Yên thêm một cảnh nữa thì máy yếu hết bộ nhớ đồ hoạ. Khi mở Xứ Yên, cất cảnh Rừng Yên khỏi card (forceContextLoss, cảnh vẫn nằm trong bộ nhớ thường);
+     lần sau vào Rừng Yên, Vịnh Yên hay một nhà thì trả lại (forceContextRestore, three.js tự nạp lại), mất khoảng một giây. */
+  let glSleep=false,roomSleep=false;
+  window.anyenSleep3D=()=>{if(document.body.classList.contains('immersive')||roomOpen)return false;try{if(!glSleep&&!renderer.getContext().isContextLost()){renderer.forceContextLoss();glSleep=true}}catch(e){}try{if(roomRenderer&&!roomSleep&&!roomRenderer.getContext().isContextLost()){roomRenderer.forceContextLoss();roomSleep=true}}catch(e){}return true};
+  const glWake=()=>{if(!glSleep)return;glSleep=false;try{renderer.forceContextRestore()}catch(e){}};
+  window.addEventListener('anyen-3d-enter',glWake);window.anyenWake3D=glWake;
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
@@ -1932,7 +1939,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.__anyenMem=()=>({main:{...renderer.info.memory,calls:renderer.info.render.calls},room:roomRenderer?{...roomRenderer.info.memory}:null,sceneObjs:(()=>{let n=0;scene.traverse(()=>n++);return n})(),roomOpen,bayMode});/* đo bộ nhớ khi kiểm thử */
   window.anyenLiteSit=()=>{if(bayMode||roomOpen)return false;const s=chooseSeat();if(!s)return false;walkRoute.length=0;pendingSeat=null;mePosition.set(s.x,0,s.z);requestSeat(s,true);return true};
   window.anyenOpenHouse=id=>{if(bayMode||boatRide||roomOpen)return false;const h=[...SENSE_HOUSES,VAN_HOA,TINH_THAT,NHA_SAC].find(x=>x&&x.id===id);if(!h||!h.door)return false;walkRoute.length=0;pendingSeat=null;mePosition.set(h.door[0],0,h.door[1]);walkYaw=h.rot+Math.PI;arriveHouse(h);return true};
-  function makeRoom(wall,floor,opt){const bare=!!(opt&&opt.bare);const r=roomRenderer||(roomRenderer=new THREE.WebGLRenderer({canvas:rmCanvas,antialias:true}));r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
+  function makeRoom(wall,floor,opt){const bare=!!(opt&&opt.bare);if(roomSleep){roomSleep=false;try{roomRenderer.forceContextRestore()}catch(e){}}glWake();const r=roomRenderer||(roomRenderer=new THREE.WebGLRenderer({canvas:rmCanvas,antialias:true}));r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
     const sc=new THREE.Scene();sc.background=new THREE.Color('#1d2a24');const hemi=new THREE.HemisphereLight('#fff1d6','#3a2c20',1.6);sc.add(hemi);const key=new THREE.DirectionalLight('#ffd9a8',1.8);key.position.set(2,4,3);sc.add(key);if(!bare){const lamp=new THREE.PointLight('#ffcf8a',6,9,1.6);lamp.position.set(0,2.6,.5);sc.add(lamp)}
     /* 01/12: nhà có thể đặt cỡ lòng nhà riêng (opt.w, opt.d, opt.h); mặc định 8 × 7 m, cao 4 m như trước */
     const RW=(opt&&opt.w)||8,RD=(opt&&opt.d)||7,RH=(opt&&opt.h)||4,hw=RW/2,hd=RD/2;

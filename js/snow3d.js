@@ -219,7 +219,13 @@ body.sn-in #yenInfoBtn{display:none!important}
   let capT=0;const caption=(t,ms)=>{capEl.textContent=t;capEl.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>capEl.classList.remove('on'),ms||5000)};
 
   // ---------- renderer, cảnh ----------
-  const R=new THREE.WebGLRenderer({canvas:cv,antialias:!LOW,powerPreference:'high-performance'});R.setPixelRatio(Math.min(LOW?1.5:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  /* 06/12 (máy tính bảng: Xứ Yên trắng trơn, không nút nào bấm được): card đồ hoạ hết chỗ thì tạo renderer lỗi giữa chừng, khung Xứ Yên nằm lại trên trang.
+     Nay cất cảnh Rừng Yên khỏi card trước (anyenSleep3D), tạo không được thì thử lại bản nhẹ (không khử răng cưa), vẫn không được thì gỡ khung và báo nhẹ nhàng. */
+  const SAFE=!!opts.safe;try{if(typeof window.anyenSleep3D==='function')window.anyenSleep3D()}catch(e){}
+  const mkR=o=>{try{return new THREE.WebGLRenderer(Object.assign({canvas:cv},o))}catch(e){console.warn('LÀNG YÊN: Xứ Yên chưa tạo được WebGL',e);return null}};
+  const R=(!SAFE&&mkR({antialias:!LOW,powerPreference:'high-performance'}))||mkR({antialias:false});
+  if(!R){box.remove();css.remove();document.body.classList.remove('snow-open');const err=new Error('Xứ Yên chưa tạo được WebGL');err.kind='webgl';throw err}
+  R.setPixelRatio(SAFE?1:Math.min(LOW?1.5:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
   const sc=new THREE.Scene();sc.fog=new THREE.FogExp2('#3e5880',.0052);
   const cam=new THREE.PerspectiveCamera(62,1,.1,1400);/* cùng góc nhìn 62° với Rừng Yên, Vịnh Yên */
   const hemi=new THREE.HemisphereLight('#c4d6f2','#56688e',1.45);sc.add(hemi);
@@ -405,7 +411,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       }`}));sky.frustumCulled=false;sky.renderOrder=1e6;sc.add(sky);/* 29/11: vẽ trời sau cùng trong nhóm vật đặc: chỗ đã có núi, cây, nhà che thì card đồ hoạ bỏ qua, không tính cực quang cho cả màn hình */
 
   // ---------- mặt đất tuyết (vẽ đường đi lên vân) ----------
-  const W=900,TX=LOW?1024:2048,tcv=document.createElement('canvas');tcv.width=tcv.height=TX;{const c=tcv.getContext('2d'),k=TX/W,P=(x,z)=>[(x+W/2)*k,(z+W/2)*k];
+  const W=900,TX=SAFE?512:LOW?1024:2048,tcv=document.createElement('canvas');tcv.width=tcv.height=TX;{const c=tcv.getContext('2d'),k=TX/W,P=(x,z)=>[(x+W/2)*k,(z+W/2)*k];
     c.fillStyle='#eef2f8';c.fillRect(0,0,TX,TX);
     for(let i=0;i<TX*TX/220;i++){const x=Math.random()*TX,y=Math.random()*TX,r=Math.random()*3*k+.5;c.fillStyle=Math.random()<.5?'rgba(205,216,236,.35)':'rgba(255,255,255,.5)';c.beginPath();c.arc(x,y,r,0,7);c.fill()}
     const line=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w*k;c.lineCap=c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1]);i?c.lineTo(...q):c.moveTo(...q)});c.stroke()};
@@ -2010,7 +2016,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     const nt=performance.now();if(lastTap&&nt-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<28){lastTap=null;setZoom(camZoom>.85?.6:1);setCamLift(1);return}lastTap={t:nt,x:e.clientX,y:e.clientY};tap(e.clientX,e.clientY)});
   cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;g2=null}});
   cv.addEventListener('wheel',e=>{e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);setZoom(camZoom*Math.exp(Math.max(-.18,Math.min(.18,dy*(e.ctrlKey?.006:.0012)))))},{passive:false});
-  const keys=new Set();const onKey=e=>{const k={w:'f',arrowup:'f',s:'b',arrowdown:'b',a:'l',arrowleft:'l',d:'r',arrowright:'r'}[e.key.toLowerCase()];if(e.key==='Escape'&&e.type==='keydown'){if(!mapEl.hidden)mapEl.hidden=true;else if(P.mode!=='walk'&&P.mode!=='bridge')stand();return}if(!k)return;e.preventDefault();if(e.type==='keydown'){keys.add(k);P.dest=null}else keys.delete(k)};
+  const keys=new Set();const onKey=e=>{if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;/* 06/12: gõ chữ trong Túi An Yên (lời nhắn tặng quà) không làm nhân vật đi */const k={w:'f',arrowup:'f',s:'b',arrowdown:'b',a:'l',arrowleft:'l',d:'r',arrowright:'r'}[e.key.toLowerCase()];if(e.key==='Escape'&&e.type==='keydown'){if(!mapEl.hidden)mapEl.hidden=true;else if(P.mode!=='walk'&&P.mode!=='bridge')stand();return}if(!k)return;e.preventDefault();if(e.type==='keydown'){keys.add(k);P.dest=null}else keys.delete(k)};
   document.addEventListener('keydown',onKey);document.addEventListener('keyup',onKey);
   function tap(cx,cy){if(P.mode!=='bridge'){tap0(cx,cy);return}/* 29/11: đang đứng trên cầu */
     const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1),cam);const bh=ray.intersectObjects(PROX.filter(m=>m.userData.st==='bridge'),false)[0];
@@ -3767,7 +3773,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     try{PV.cv.getContext('2d').drawImage(cv,0,cv.height-H*pr,W*pr,H*pr,0,0,PV.cv.width,PV.cv.height)}catch(e){}
     setSit(s0);par.add(me);me.position.copy(p0);me.rotation.copy(r0);me.visible=v0}
   // ---------- hàng nút đứng bên phải: Hoạt động · Trang phục · Âm nhạc · Nhật ký ----------
-  {const rail=document.createElement('div');rail.className='sn-rail';rail.innerHTML=[['act','🧭','Hoạt động'],['fair','🎪','Hội chợ'],['outfit','🧥','Trang phục'],['music','🎵','Âm nhạc'],['journal','📔','Nhật ký']].map(([k,i,t])=>'<button type="button" data-rl="'+k+'" aria-label="'+t+'"><span>'+i+'</span><small>'+t+'</small></button>').join('');
+  {const rail=document.createElement('div');rail.className='sn-rail';rail.innerHTML=[['act','🧭','Hoạt động'],['fair','🎪','Hội chợ'],['outfit','🧥','Trang phục'],['music','🎵','Âm nhạc'],['journal','📔','Nhật ký'],['bag','🎒','Túi An Yên']].map(([k,i,t])=>'<button type="button" data-rl="'+k+'" aria-label="'+t+'"><span>'+i+'</span><small>'+t+'</small></button>').join('');
     const sheet=document.createElement('div');sheet.className='sn-sheet';sheet.hidden=true;box.append(rail,sheet);let cur=null;
     const close=()=>{sheet.hidden=true;cur=null;rail.querySelectorAll('button').forEach(b=>b.classList.remove('on'))};
     const head=t=>'<div class="sn-sh"><b>'+t+'</b><button type="button" data-rl="x">✕</button></div>';
@@ -3816,14 +3822,14 @@ body.sn-in #yenInfoBtn{display:none!important}
     const renderJ=()=>{const j=readJ().slice(-40).reverse();return head('📔 Nhật ký An Yên')+'<textarea class="sn-ta" maxlength="400" placeholder="Hôm nay ở Xứ Yên, bạn thấy gì, nghĩ gì?"></textarea><div class="sn-row"><button type="button" data-jn="save" class="sn-gold">✍ Ghi vào nhật ký</button></div>'+(j.length?j.map(e=>'<article><b>'+esc(e.title||('🪷 '+e.lake))+'</b><small>'+new Date(e.at).toLocaleString('vi-VN')+'</small><p>'+esc(e.quote)+'</p></article>').join(''):'<p class="sn-note">Chưa có dòng nào. Viết dòng đầu tiên nhé.</p>')+'<p class="sn-note">Lưu riêng trên máy này, chung với Nhật ký An Yên của Làng Yên.</p>'};
     window.__xuyenJournal=(quote,title)=>{const e={lake:'Xứ Yên',quote:String(quote).slice(0,400),at:Date.now(),title:(title||'❄ Xứ Yên').slice(0,40)};window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:e}));setTimeout(()=>{const j=readJ();if(!j.some(x=>x.at===e.at&&x.quote===e.quote)){j.push(e);try{localStorage.setItem(JK,JSON.stringify(j.slice(-500)))}catch(err){}}if(cur==='journal')open('journal',1)},60)};
     const open=(k,force)=>{if(cur===k&&!force){close();return}cur=k;rail.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rl===k));sheet.innerHTML=k==='act'?renderAct():k==='outfit'?renderOut():k==='music'?renderMus():renderJ();if(k==='outfit'){const w=sheet.querySelector('.sn-pvw');if(w){w.prepend(PV.cv);PV.dirty=true}}sheet.hidden=false;mapEl.hidden=true};
-    rail.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;if(b.dataset.rl==='fair'){close();if(P.mode!=='walk')stand();P.x=SNOWMAN.x+FGD[0]*17;P.z=SNOWMAN.z+FGD[1]*17;P.dest=null;P.a=Math.atan2(-FGD[0],-FGD[1]);/* 05/12: tới trước cổng chào duy nhất */P.yaw=P.a+Math.PI;P.camAim=null;mapEl.hidden=true;first=true;caption('🎪 Hội Chợ Giáng Sinh Xứ Yên · đi vào từ phía nào cũng được, chạm một gian hàng để ghé, hoặc chạm đế Cây thông ước nguyện ở giữa để gửi ước nguyện',7000);return}open(b.dataset.rl)});/* nút Hội chợ: tới mép hội chợ, nhìn vào người tuyết và các gian */
+    rail.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;if(b.dataset.rl==='bag'){close();mapEl.hidden=true;if(typeof window.anyenOpenBag==='function')window.anyenOpenBag();else caption('🎒 Túi An Yên chưa sẵn sàng, bạn thử lại sau giây lát nhé',4000);return}/* 06/12 (người dùng dặn): mở Túi An Yên (quà chờ nhận, món đã làm) ngay trong Xứ Yên */if(b.dataset.rl==='fair'){close();if(P.mode!=='walk')stand();P.x=SNOWMAN.x+FGD[0]*17;P.z=SNOWMAN.z+FGD[1]*17;P.dest=null;P.a=Math.atan2(-FGD[0],-FGD[1]);/* 05/12: tới trước cổng chào duy nhất */P.yaw=P.a+Math.PI;P.camAim=null;mapEl.hidden=true;first=true;caption('🎪 Hội Chợ Giáng Sinh Xứ Yên · đi vào từ phía nào cũng được, chạm một gian hàng để ghé, hoặc chạm đế Cây thông ước nguyện ở giữa để gửi ước nguyện',7000);return}open(b.dataset.rl)});/* nút Hội chợ: tới mép hội chợ, nhìn vào người tuyết và các gian */
     sheet.addEventListener('pointerdown',e=>e.stopPropagation());sheet.addEventListener('keydown',e=>e.stopPropagation());
     sheet.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.rl==='x'){close();return}
       if(t.dataset.ac){const [gi,ai]=t.dataset.ac.split(',').map(Number),a=ACTS[gi][1][ai];if(a[3]==='fair'){const fb=rail.querySelector('[data-rl="fair"]');if(fb)fb.click();return}/* Dạo hội chợ: dùng đúng đường của nút Hội chợ, tới trước cổng chào */xPend=a[5]?{r:a[3],s:a[5]}:null;goAct(a[3],a[4],a[1]+' '+a[2]);return}
       if(t.dataset.ot){outfit[t.dataset.ot]=t.dataset.c;applyOutfit();open('outfit',1);return}
       if(t.dataset.mu){setMusic(t.dataset.mu);close();return}/* 29/11: chọn nhạc xong bảng tự ẩn */
       if(t.dataset.jn==='save'){const ta=sheet.querySelector('.sn-ta'),v=ta&&ta.value.trim();if(!v)return;window.__xuyenJournal(v);caption('📔 Đã ghi vào Nhật ký An Yên.',3000)}});
-    window.__snowRail=k=>k?open(k,1):close();snowCleanup.push(()=>stopMusic())}
+    window.__snowRail=k=>k?open(k,1):close();snowCleanup.push(()=>stopMusic(),()=>{if(typeof window.anyenCloseBag==='function')window.anyenCloseBag()})}
   mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*MS,v=(e.clientY-r.top)/r.height*MS;let best=null,bd=40;for(const z of ZONES){const [a,b]=toM(z.x,z.z),d=Math.hypot(a-u,b-v);if(d<bd){bd=d;best=z}}if(best)goZone(best)});
   box.addEventListener('click',e=>{const a=e.target.closest('[data-sn]')?.dataset.sn;if(a==='xmas'||a==='snow'){FX[a]=!FX[a];applyFx()}else if(a==='map'){drawMap();mapEl.hidden=false}else if(a==='mapx')mapEl.hidden=true;else if(a==='home'){xActsClose();if(P.mode==='kota')stand(true);else close()}else if(a==='acts')xActsOpen()});/* 02/12: trong nhà nút này là 🚪 Ra cửa */
   mapEl.addEventListener('click',e=>{if(e.target===mapEl)mapEl.hidden=true});
@@ -4125,6 +4131,14 @@ body.sn-in #yenInfoBtn{display:none!important}
   /* 28/11 (2): mọi hoạt động di chuyển (đi bộ, trượt băng, xe husky, xe trượt, xe ông già Noel, đu quay): camera không tự xoay, chỉ đi theo giữ người ở giữa một phần ba dưới; muốn xoay thì kéo màn hình. Có nút ngắm xe từ xa */
   function follow(h,dt,k=3){if(pts.size||performance.now()-lastDrag<1200)return;let d=h+Math.PI-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*k)}/* camera về sau lưng, bám theo cả khi xe đổi hướng; vuốt xoay thì tạm dừng 1,2 giây */
   requestAnimationFrame(loop);
+  /* 06/12 (máy tính bảng: cảnh Xứ Yên đen thui, mặt đất và núi đen kịt): card đồ hoạ hết chỗ thì ảnh mặt tuyết không nạp được (vẽ ra màu đen) hoặc mất cả cảnh.
+     Mất cảnh thì chờ trình duyệt trả lại; 4 giây chưa có, hoặc card báo hết bộ nhớ, thì tự mở lại Xứ Yên ở bản nhẹ (ảnh nhỏ, độ nét 1×). */
+  {let lostT=0;const gl=R.getContext(),reopen=()=>{if(!run)return;close();setTimeout(()=>{if(typeof window.anyenOpenXuYen==='function')window.anyenOpenXuYen({safe:1})},250)};
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!run)return;caption('❄ Cảnh đang được dựng lại, bạn thở chậm một hơi nhé…',6000);clearTimeout(lostT);lostT=setTimeout(()=>{if(gl.isContextLost())reopen()},4000)});
+    cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT)});
+    const oom=()=>{if(!run||gl.isContextLost())return;let e,n=0,o=false;while((e=gl.getError())&&n++<8)if(e===gl.OUT_OF_MEMORY)o=true;if(!o)return;if(!SAFE)reopen();else caption('❄ Máy đang thiếu bộ nhớ đồ hoạ. Bạn đóng bớt các thẻ đang mở Làng Yên rồi vào lại nhé.',9000)};
+    const t1=setTimeout(oom,1500),t2=setTimeout(oom,6000);snowCleanup.push(()=>{clearTimeout(lostT);clearTimeout(t1);clearTimeout(t2)});
+    window.__snowGL=()=>({lost:gl.isContextLost(),safe:SAFE,tex:TX,pr:R.getPixelRatio(),mem:{...R.info.memory}})}
   caption('❄ Xứ Yên · Hít một hơi lạnh trong lành, thở ra thật chậm. Chạm mặt tuyết để đi, vuốt ngang để nhìn quanh, vuốt lên để ngước nhìn cực quang.',7000);
 
   function close(){if(!run)return;run=false;removeEventListener('resize',resize);document.removeEventListener('keydown',onKey);document.removeEventListener('keyup',onKey);
