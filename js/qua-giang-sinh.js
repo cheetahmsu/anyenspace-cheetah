@@ -33,6 +33,25 @@
     gifts=error||!Array.isArray(data)?[]:data;ready=true;render();dot();
     const fresh=gifts.find(g=>g.status==='pending'&&!g.shown);
     if(fresh)scene(fresh);
+    else{const ok=gifts.find(g=>g.status==='opened'&&g.approved!==false&&announced().indexOf(g.id)<0);if(ok)approvedScene(ok)}
+  }
+  // Quà đã được duyệt: trao cho người chơi ngay nếu đang online (kiểm tra nhẹ mỗi phút khi còn quà chờ duyệt), không thì ở lần vào trang kế tiếp.
+  // Báo một lần trên mỗi máy (khoá anyen-gift-announced), kèm đường tới thông báo hướng dẫn nhận quà ở trang cá nhân.
+  const ANN='anyen-gift-announced';
+  function announced(){try{return JSON.parse(localStorage.getItem(ANN)||'[]')}catch(e){return[]}}
+  function markAnnounced(id){try{const a=announced();if(a.indexOf(id)<0){a.unshift(id);localStorage.setItem(ANN,JSON.stringify(a.slice(0,100)))}}catch(e){}}
+  function approvedScene(g){
+    if(document.getElementById('qgsScene'))return;markAnnounced(g.id);
+    const santa=g.giver===SANTA;
+    const wrap=el('div','position:fixed;inset:0;z-index:9000;background:rgba(8,14,24,.72);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .6s;font-family:Cambria,Noto Serif,Georgia,serif');
+    wrap.id='qgsScene';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Quà của bạn đã được duyệt');
+    const card=el('div','max-width:400px;width:100%;text-align:center;color:#f6ead2;background:#1a2433;border:1px solid #e6c88e66;border-radius:22px;padding:22px 18px');
+    card.append(el('div','font-size:46px;line-height:1',g.emoji||'🎁'),el('div','font-size:19px;margin:10px 0 6px;color:#f3d38a','Món quà của bạn đã được trao'),
+      el('p','font-size:15px;line-height:1.6;margin:0','“'+g.name+'” từ '+(santa?'Làng Yên':g.giver)+' đã rời Túi An Yên. Mã và cách nhận quà đang chờ bạn ở trang cá nhân, mục Thông báo.'));
+    const row=el('div','display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px');
+    const go=el('a',btnMain+';text-decoration:none;display:inline-flex;align-items:center','Xem cách nhận quà');go.href='account.html?next=index.html#thong-bao';
+    const later=el('button',btnCss,'Để sau');later.type='button';later.onclick=()=>{wrap.style.opacity='0';setTimeout(()=>wrap.remove(),600)};
+    row.append(go,later);card.append(row);wrap.append(card);document.body.append(wrap);requestAnimationFrame(()=>wrap.style.opacity='1');
   }
 
   // ---------- cảnh trao quà ----------
@@ -182,7 +201,8 @@
     async boothVisit(booth){const u=await emailUser();if(!u)return false;try{const {data,error}=await client.rpc('anyen_booth_visit',{p_booth:booth});return !error&&data===true}catch(e){return false}},
     async loggedIn(){return !!(await emailUser())}
   };
-  const start=()=>{watch();setTimeout(load,1500)};
+  const start=()=>{watch();setTimeout(load,1500);
+    setInterval(()=>{if(ready&&document.visibilityState==='visible'&&gifts.some(g=>g.approved===false))load()},60000)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready)load()});
 })();
