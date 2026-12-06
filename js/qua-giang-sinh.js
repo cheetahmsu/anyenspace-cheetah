@@ -44,10 +44,11 @@
     if(document.getElementById('qgsScene'))return;markAnnounced(g.id);
     const santa=g.giver===SANTA;
     const wrap=el('div','position:fixed;inset:0;z-index:9000;background:rgba(8,14,24,.72);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .6s;font-family:Cambria,Noto Serif,Georgia,serif');
-    wrap.id='qgsScene';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Quà của bạn đã được duyệt');
+    wrap.id='qgsScene';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Chúc mừng bạn đã được nhận quà');
     const card=el('div','max-width:400px;width:100%;text-align:center;color:#f6ead2;background:#1a2433;border:1px solid #e6c88e66;border-radius:22px;padding:22px 18px');
-    card.append(el('div','font-size:46px;line-height:1',g.emoji||'🎁'),el('div','font-size:19px;margin:10px 0 6px;color:#f3d38a','Món quà của bạn đã được trao'),
-      el('p','font-size:15px;line-height:1.6;margin:0','“'+g.name+'” từ '+(santa?'Làng Yên':g.giver)+' đã rời Túi An Yên. Mã và cách nhận quà đang chờ bạn ở trang cá nhân, mục Thông báo.'));
+    card.append(el('div','font-size:46px;line-height:1',g.emoji||'🎁'),el('div','font-size:19px;margin:10px 0 6px;color:#f3d38a','Chúc mừng bạn đã được nhận quà'),
+      el('p','font-size:15px;line-height:1.6;margin:0','Chúc bạn Giáng sinh an lành, hạnh phúc.'),
+      el('p','font-size:13px;line-height:1.6;margin:8px 0 0;color:#e2cda0','“'+g.name+'” từ '+(santa?'Làng Yên':g.giver)+'. Mã và cách nhận quà ở trang cá nhân, mục Thông báo.'));
     const row=el('div','display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px');
     const go=el('a',btnMain+';text-decoration:none;display:inline-flex;align-items:center','Xem cách nhận quà');go.href='account.html?next=index.html#thong-bao';
     const later=el('button',btnCss,'Để sau');later.type='button';later.onclick=()=>{wrap.style.opacity='0';setTimeout(()=>wrap.remove(),600)};
