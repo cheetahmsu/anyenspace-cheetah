@@ -2,7 +2,7 @@
 -- Admin gốc nhập email nhà tài trợ là xong: email đó thành thành viên + nhà tài trợ ngay, không cần tự đăng ký hay đăng nhập.
 -- Tài khoản được tạo bởi Edge Function create-sponsor-account (quyền quản trị Supabase, email coi như đã xác thực).
 -- Khi tài khoản có rồi, trigger trong tệp này chuyển lời mời thành nhà tài trợ đã duyệt, gắn gian theo tên đơn vị,
--- và tạo sẵn một kho quà 99 phần nếu nhà tài trợ chưa có kho. Admin gốc sửa tên quà, cách nhận, số lượng sau ở trang admin.
+-- và tạo sẵn một kho quà 999 phần nếu nhà tài trợ chưa có kho. Admin gốc sửa tên quà, cách nhận, số lượng sau ở trang admin.
 -- Nhà tài trợ muốn vào xem thì mở account.html, bấm "Quên mật khẩu" với email của mình để đặt mật khẩu.
 -- Chạy sau supabase_sponsors.sql và supabase_gifts.sql. Chạy lại supabase_sponsors.sql thì chạy lại tệp này. Chạy lại nhiều lần vẫn an toàn.
 
@@ -19,7 +19,7 @@ as $$ select case
   when lower(p_org) like '%slim%' then 'rice'
   when lower(p_org) like '%halan%' or lower(p_org) like '%pottery%' then 'pottery' end $$;
 
--- 2. Thiết lập nhà tài trợ: gắn gian (nếu gian chưa có ai) và tạo kho 99 phần nếu chưa có kho
+-- 2. Thiết lập nhà tài trợ: gắn gian (nếu gian chưa có ai) và tạo kho 999 phần nếu chưa có kho
 create or replace function public.anyen_sponsor_setup(p_uid uuid, p_booth text default null, p_by uuid default null) returns void language plpgsql security definer set search_path to ''
 as $$
 declare v_sp public.anyen_sponsors; v_booth text;
@@ -36,7 +36,7 @@ begin
   insert into public.anyen_gift_stock(created_by,sponsor_id,giver,name,emoji,description,redeem,quantity,remaining,kind)
   values (coalesce(p_by, v_sp.reviewed_by, p_uid), p_uid, v_sp.org_name, left('Quà Giáng sinh từ ' || v_sp.org_name, 80), '🎁',
    left(v_sp.org_name || ' gửi tặng một món quà nhỏ cho mùa Giáng sinh an lành 2026.', 300),
-   left(v_sp.org_name || ' sẽ cập nhật cách nhận quà tại đây.', 600), 99, 99, 'product');
+   left(v_sp.org_name || ' sẽ cập nhật cách nhận quà tại đây.', 600), 999, 999, 'product');
  end if;
 end $$;
 
@@ -112,11 +112,11 @@ do $$ declare r record; begin
  for r in select user_id from public.anyen_sponsors where status = 'approved' loop perform public.anyen_sponsor_setup(r.user_id); end loop;
 end $$;
 
--- 8. Kho Làng Yên: tắt món thử "Test" (chưa trao cho ai) và tạo sẵn 99 phần quà Làng Yên nếu chưa có
+-- 8. Kho Làng Yên: tắt món thử "Test" (chưa trao cho ai) và tạo sẵn 999 phần quà Làng Yên nếu chưa có
 update public.anyen_gift_stock set active = false, quantity = quantity - remaining, remaining = 0, updated_at = now()
  where sponsor_id is null and active and name = 'Test' and not exists(select 1 from public.anyen_gift_awards a where a.stock_id = anyen_gift_stock.id);
 insert into public.anyen_gift_stock(created_by,sponsor_id,giver,name,emoji,description,redeem,quantity,remaining,kind)
 select a.id, null, 'Ông già Noel', 'Quà Giáng sinh từ Làng Yên', '🎁', 'Một món quà nhỏ Ông già Noel gửi theo điều ước của bạn.',
- 'Làng Yên sẽ cập nhật cách nhận quà tại đây.', 99, 99, 'product'
+ 'Làng Yên sẽ cập nhật cách nhận quà tại đây.', 999, 999, 'product'
 from (select u.id from auth.users u join public.anyen_admins ad on ad.email = lower(u.email) where ad.is_root order by u.created_at limit 1) a
 where not exists(select 1 from public.anyen_gift_stock where sponsor_id is null and active);
