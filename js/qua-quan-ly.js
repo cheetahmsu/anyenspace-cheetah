@@ -156,6 +156,13 @@
     const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/send-sponsor-invite',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:cfg.publishableKey||''},body:JSON.stringify({email})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Chưa gửi được thư mời. Hàm gửi thư mời có thể chưa được cài trên máy chủ này.');return true;
   }
+  // 07/12: admin gốc tạo sẵn tài khoản cho email nhà tài trợ đang được mời (Edge Function create-sponsor-account). email trống: mọi lời mời còn chờ
+  async function createSponsor(c,email){
+    const cfg=window.ANYEN_CONFIG||{};const {data}=await c.auth.getSession();const tok=data&&data.session&&data.session.access_token;
+    const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/create-sponsor-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:cfg.publishableKey||''},body:JSON.stringify(email?{email}:{})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Chưa tạo được tài khoản. Hàm tạo tài khoản nhà tài trợ có thể chưa được cài trên máy chủ.');
+    const bad=(j.results||[]).filter(x=>x.status!=='sponsor');if(bad.length)throw new Error(bad.map(x=>x.email+': '+(x.error||'chưa xong')).join(' · '));return j.results||[];
+  }
   // nhà tài trợ: lời người chơi gửi gian của mình (gian PINES: câu trả lời ở các chiếc lá). Chỉ tên hiển thị, không email.
   async function answers(host,c){
     style();host.replaceChildren();
@@ -176,5 +183,5 @@
       const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const l=el('a');l.href=u;l.download='loi-nguoi-choi.csv';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}));
     f.append(a);host.append(f);
   }
-  window.anyenGiftUI={stock,award,recipients,campaign,invite,errText,answers,approvals};
+  window.anyenGiftUI={stock,award,recipients,campaign,invite,createSponsor,errText,answers,approvals};
 })();
