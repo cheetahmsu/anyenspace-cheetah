@@ -3644,7 +3644,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       else if(st==='login')put('<span style="opacity:.85">Đăng nhập bằng email để nhận quà cảm ơn từ gian hàng vào Túi An Yên.</span>');
       else if(st==='has_gift')put('<span style="opacity:.85">🎁 Bạn đã nhận quà của gian này rồi, quà vẫn ở Túi An Yên. Cảm ơn bạn đã ghé lại.</span>');
       else if(st==='no_stock')put('<span style="opacity:.85">Quà của gian đang tạm hết. Cảm ơn bạn đã dành một chút thời gian ở đây.</span>');
-      else if(st==='closed')put('<span style="opacity:.85">Mùa quà Giáng sinh đã khép lại. Cảm ơn bạn đã ghé gian.</span>');/* 29/11: báo nhẹ mọi trường hợp sau khi làm trọn hoạt động (MsSlim: gửi lời cảm ơn xong) */
+      else if(st==='closed')put('<span style="opacity:.85">Cảm ơn bạn đã dành một chút thời gian ở gian.</span>');/* 29/11: báo nhẹ mọi trường hợp sau khi làm trọn hoạt động (MsSlim: gửi lời cảm ơn xong) */
       else if(st==='need_more')put('Viết thêm '+Math.max(1,3-(+r.count||0))+' chiếc lá nữa để nhận quà của PINES.');/* gian PINES: máy chủ đếm đủ 3 lá mới trao quà */
     },()=>{})};
   const baDone=(title,line,quote,th)=>{baBusy=false;if(window.__xuyenJournal)window.__xuyenJournal(quote,title);baShow('<b>'+title+'</b><p class="bp">'+line+'</p>'+(th?'<p class="bp ba-gift" style="font-size:13px"></p>':'')+'<div class="rw"><button type="button" class="go" data-bax>Về hội chợ</button></div>');if(th)baGift(th)};

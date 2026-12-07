@@ -58,7 +58,7 @@
     opt=Object.assign({},opt,{owners:root?owners:null});
     {const ap=el('div');box.append(ap);approvals(ap,c,()=>reload())}
     m.className='qg-msg qg-top-msg';box.append(m);
-    box.append(el('p','qg-mut',opt.admin?(root?'Kho quà Làng Yên đứng tên Ông già Noel, dùng để trao theo ước nguyện. Là admin gốc, bạn cũng thêm, sửa số lượng và xoá quà trong kho của từng nhà tài trợ: chọn kho ở khung thêm quà bên dưới. Nhà tài trợ vẫn thấy và sửa được quà bạn nhập. Mốc mùa quà đặt ở khung 📅 bên trên.':'Quà admin nhập vào Kho quà Làng Yên, đứng tên Ông già Noel, dùng để trao theo ước nguyện. Bên dưới là kho của từng nhà tài trợ để bạn theo dõi; quà của nhà tài trợ do nhà tài trợ hoặc admin gốc thiết lập. Mùa quà kết thúc ngày 6/1/2027.'):'Kho quà của bạn. Người chơi làm trọn hoạt động ở gian hàng của bạn tự nhận một món còn trong kho. Mùa quà kết thúc ngày 6/1/2027.'));
+    box.append(el('p','qg-mut',opt.admin?(root?'Kho quà Làng Yên đứng tên Ông già Noel, dùng để trao theo ước nguyện. Là admin gốc, bạn cũng thêm, sửa số lượng và xoá quà trong kho của từng nhà tài trợ: chọn kho ở khung thêm quà bên dưới. Nhà tài trợ vẫn thấy và sửa được quà bạn nhập. Mốc mùa quà đặt ở khung 📅 bên trên.':'Quà admin nhập vào Kho quà Làng Yên, đứng tên Ông già Noel, dùng để trao theo ước nguyện. Bên dưới là kho của từng nhà tài trợ để bạn theo dõi; quà của nhà tài trợ do nhà tài trợ hoặc admin gốc thiết lập. Hạn cuối có quà của từng kho do admin gốc đặt.'):'Kho quà của bạn. Người chơi làm trọn hoạt động ở gian hàng của bạn tự nhận một món còn trong kho, tới hạn cuối có quà do Làng Yên đặt (ghi ở từng món).'));
     if(!list.length)box.append(el('p','qg-mut','Kho đang trống.'));
     const n=x=>+x||0,given=g=>n(g.pending)+n(g.opened);
     const groups=[];list.forEach(g=>{const k=g.sponsor?g.giver:'Làng Yên';let G=groups.find(x=>x.k===k);if(!G){G={k,items:[]};groups.push(G)}G.items.push(g)});
@@ -74,6 +74,11 @@
       d.append(el('div','qg-mut',(n(g.returned)?n(g.returned)+' lượt được trả lại và đã về kho':'')+(g.codes_free?(n(g.returned)?' · ':'')+g.codes_free+' mã chưa dùng':'')));
       if(g.description)d.append(el('p','',g.description));
       if(g.redeem)d.append(el('p','qg-mut','Cách nhận: '+g.redeem));
+      // 08/12: hạn cuối có quà riêng kho này (admin gốc đặt). Qua hạn: người chơi vẫn trải nghiệm, chỉ không tự nhận quà từ kho này
+      {const vn=x=>String(x).split('-').reverse().join('/');const ht=el('div','qg-mut',g.earn_until?('⏳ Hạn cuối có quà: hết '+vn(g.earn_until)+(g.earn_open===false?' · đã qua hạn, người chơi không tự nhận quà từ kho này nữa':'')):'⏳ Hạn cuối có quà: không giới hạn');d.append(ht);
+       if(root&&g.active!==false){const di=el('input');di.type='date';di.value=g.earn_until||'';di.style.colorScheme='dark';di.className='qg-sel';di.style.display='inline-block';di.style.width='auto';
+        const sv=async v=>{try{await call(c,'anyen_gift_stock_set_earn',{p_id:g.id,p_until:v||null});reload(v?'Đã đặt hạn cuối có quà cho "'+g.name+'": hết '+vn(v)+'.':'Đã bỏ hạn cuối có quà cho "'+g.name+'".')}catch(e){m.textContent=errText(e)}};
+        const hb=el('div','qg-acts');hb.append(di,b('Lưu hạn','',()=>sv(di.value)),b('Không giới hạn','',()=>sv(null)));d.append(hb)}}
       const a=el('div','qg-acts');
       const can=g.can_edit!=null?!!g.can_edit:(g.mine||opt.admin);
       if(g.active!==false&&can){a.append(b('Sửa','',()=>{d.replaceWith(stockForm(c,g,reload,opt))}));
@@ -141,19 +146,17 @@
     let st;try{st=await call(c,'anyen_gift_settings_get')}catch(e){host.append(el('p','qg-msg',errText(e)));return}
     st=st||{};
     const f=el('div','qg-row');f.append(el('h4','','📅 Mốc mùa quà'),
-      el('p','qg-mut','Để trống là không giới hạn: người chơi nhận quà và admin, nhà tài trợ trao quà lúc nào cũng được. Ngày tính theo giờ Việt Nam. Chỉ admin gốc lưu được.'));
+      el('p','qg-mut','Để trống là không giới hạn: admin, nhà tài trợ trao quà lúc nào cũng được. Hạn cuối có quà đặt riêng ở từng kho bên dưới. Ngày tính theo giờ Việt Nam. Chỉ admin gốc lưu được.'));
     const d=v=>{const i=el('input');i.type='date';i.value=v||'';i.style.colorScheme='dark';return i};
-    const earn=d(st.earn_until),award=d(st.award_until),rev=d(st.reveal_on);
+    const award=d(st.award_until),rev=d(st.reveal_on);
     const clr=i=>{const x=b('Bỏ ngày','',()=>{i.value=''});return x};
     const row=(lab,i,hint)=>{const w=field(lab,i);const h=el('div','qg-mut',hint);w.append(' ',clr(i),h);return w};
-    f.append(row('Hạn cuối có quà',earn,'Hết ngày này: không treo ước nguyện, không nhận quà ở gian nữa.'),
-      row('Ngày cuối trao quà',award,'Hết ngày này: không trao thêm quà (kể cả trao tay). Quà đã trao vẫn duyệt được.'),
+    f.append(row('Ngày cuối trao quà',award,'Hết ngày này: không trao thêm quà (kể cả trao tay). Quà đã trao vẫn duyệt được.'),
       row('Ngày công bố quà',rev,'Quà đã duyệt vẫn gói kín trong Túi An Yên, đến ngày này mới mở: cảnh trao quà, mã và cách nhận quà. Để trống: duyệt xong mở ngay.'));
     const m=el('p','qg-msg'),a=el('div','qg-acts');
-    const now=()=>{const x=[];x.push(st.earn_open===false?'Đã hết hạn có quà':'Đang nhận quà');x.push(st.award_open===false?'đã hết ngày trao quà':'đang trao quà');if(st.reveal_on)x.push(st.revealed?'quà đã công bố':'quà chưa công bố');return x.join(' · ')};
+    const now=()=>{const x=[];x.push(st.award_open===false?'đã hết ngày trao quà':'đang trao quà');if(st.reveal_on)x.push(st.revealed?'quà đã công bố':'quà chưa công bố');return x.join(' · ')};
     a.append(b('Lưu mốc','p',async()=>{m.textContent='';
-      if(earn.value&&award.value&&earn.value>award.value){m.textContent='Hạn cuối có quà phải trước hoặc trùng ngày cuối trao quà.';return}
-      try{st=await call(c,'anyen_gift_settings_save',{p_earn_until:earn.value||null,p_award_until:award.value||null,p_reveal_on:rev.value||null})||st;m.textContent='Đã lưu. '+now()+'.'}catch(e){m.textContent=errText(e)}}),el('span','qg-mut',now()));
+      try{st=await call(c,'anyen_gift_settings_save',{p_earn_until:null,p_award_until:award.value||null,p_reveal_on:rev.value||null})||st;m.textContent='Đã lưu. '+now()+'.'}catch(e){m.textContent=errText(e)}}),el('span','qg-mut',now()));
     f.append(a,m);host.append(f);
   }
   async function campaign(host,c){

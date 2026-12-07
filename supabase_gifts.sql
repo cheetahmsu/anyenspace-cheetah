@@ -39,6 +39,9 @@ alter table public.anyen_gift_stock add column if not exists kind text not null 
 alter table public.anyen_gift_stock drop constraint if exists anyen_gift_stock_kind;
 alter table public.anyen_gift_stock add constraint anyen_gift_stock_kind check (kind in ('voucher','product','service','other'));
 create index if not exists anyen_gift_codes_free on public.anyen_gift_codes (stock_id) where award_id is null;
+-- Hạn cuối có quà riêng từng kho (08/12/2026): admin gốc đặt. Hết ngày này (giờ Việt Nam) người chơi vẫn treo ước nguyện, viết lời chúc,
+-- trải nghiệm gian bình thường, chỉ không tự nhận quà từ kho này nữa. Bỏ trống là không giới hạn. Admin vẫn trao tay được.
+alter table public.anyen_gift_stock add column if not exists earn_until date;
 
 create table if not exists public.anyen_wishes (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -122,7 +125,7 @@ revoke all on public.anyen_gift_stock, public.anyen_gift_codes, public.anyen_wis
 
 -- ---------- tiện ích ----------
 -- Mốc mùa quà (08/12/2026): admin gốc chọn ở admin.html, mục Quà. Bỏ trống là không giới hạn (mặc định: nhận và trao quà lúc nào cũng được).
---   earn_until: hạn cuối có quà (hết ngày này không treo ước nguyện, không nhận quà ở gian nữa)
+--   earn_until: (không dùng từ 08/12/2026, hạn cuối có quà đặt riêng từng kho ở anyen_gift_stock.earn_until)
 --   award_until: ngày cuối trao quà (hết ngày này không trao thêm quà, kể cả admin và nhà tài trợ trao tay)
 --   reveal_on: ngày công bố quà (quà đã duyệt vẫn gói kín trong Túi An Yên, từ ngày này mới hiện cảnh trao quà, mã và cách nhận)
 -- Ngày tính theo giờ Việt Nam.
@@ -143,6 +146,8 @@ create or replace function public.anyen_xmas_wish_open() returns boolean languag
 as $$ select coalesce((select now() < ((earn_until + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh') from public.anyen_gift_settings where id = 1), true) $$;
 create or replace function public.anyen_xmas_gift_open() returns boolean language sql stable security definer set search_path to ''
 as $$ select coalesce((select now() < ((award_until + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh') from public.anyen_gift_settings where id = 1), true) $$;
+create or replace function public.anyen_stock_earn_open(p_until date) returns boolean language sql stable set search_path to ''
+as $$ select p_until is null or now() < ((p_until + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh') $$;
 create or replace function public.anyen_gift_revealed() returns boolean language sql stable security definer set search_path to ''
 as $$ select coalesce((select now() >= (reveal_on::timestamp at time zone 'Asia/Ho_Chi_Minh') from public.anyen_gift_settings where id = 1), true) $$;
 create or replace function public.anyen_gift_settings_get() returns jsonb language sql stable security definer set search_path to ''
@@ -175,16 +180,15 @@ declare v_uid uuid := auth.uid(); v_email text := public.anyen_my_email(); v_wis
  s public.anyen_gift_stock; v_cid uuid; v_code text; v_aid uuid; v_res text := 'has_gift';
 begin
  if v_uid is null or v_email is null then raise exception 'Cần đăng nhập bằng email để ông già Noel gửi quà'; end if;
- if not public.anyen_xmas_wish_open() then raise exception 'Mùa treo điều ước đã khép lại'; end if;
  if v_wish = '' then raise exception 'Hãy viết điều ước'; end if;
  select status into v_st from public.anyen_wishes where user_id = v_uid for update;
  insert into public.anyen_wishes(user_id,email,wish,topic) values (v_uid, v_email, v_wish, left(nullif(btrim(coalesce(p_topic,'')),''),40))
  on conflict (user_id) do update set wish = excluded.wish, topic = excluded.topic, email = excluded.email, updated_at = now();
  if v_st = 'declined' then v_res := 'declined';
- elsif not public.anyen_xmas_gift_open() then v_res := 'closed';
+ elsif not (public.anyen_xmas_gift_open() and public.anyen_xmas_wish_open()) then v_res := 'closed';
  elsif not exists(select 1 from public.anyen_gift_awards where lower(email) = v_email and giver_key = 'langyen' and status in ('pending','opened')) then
-  select * into s from public.anyen_gift_stock where sponsor_id is null and active and remaining > 0 order by created_at limit 1 for update skip locked;
-  if s.id is null then v_res := 'no_stock';
+  select * into s from public.anyen_gift_stock where sponsor_id is null and active and remaining > 0 and public.anyen_stock_earn_open(earn_until) order by created_at limit 1 for update skip locked;
+  if s.id is null then v_res := case when exists(select 1 from public.anyen_gift_stock where sponsor_id is null and active and remaining > 0) then 'closed' else 'no_stock' end;
   else
    select id, code into v_cid, v_code from public.anyen_gift_codes where stock_id = s.id and award_id is null order by id limit 1 for update skip locked;
    begin
@@ -249,6 +253,16 @@ begin
  return to_jsonb(v_row);
 end $$;
 
+-- admin gốc đặt hạn cuối có quà cho một kho (null: không giới hạn)
+create or replace function public.anyen_gift_stock_set_earn(p_id uuid, p_until date) returns jsonb language plpgsql security definer set search_path to ''
+as $$
+begin
+ if not public.anyen_is_root_admin() then raise exception 'Chỉ admin gốc mới đặt hạn cuối có quà'; end if;
+ update public.anyen_gift_stock set earn_until = p_until, updated_at = now() where id = p_id and active;
+ if not found then raise exception 'Không tìm thấy món quà'; end if;
+ return jsonb_build_object('earn_until',p_until,'earn_open',public.anyen_stock_earn_open(p_until));
+end $$;
+
 create or replace function public.anyen_gift_stock_hide(p_id uuid) returns void language plpgsql security definer set search_path to ''
 as $$
 begin
@@ -266,7 +280,7 @@ declare v_admin boolean := public.anyen_is_admin(); v_sp uuid := public.anyen_my
 begin
  if not v_admin and v_sp is null then raise exception 'Không có quyền'; end if;
  return coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'giver',s.giver,'name',s.name,'emoji',s.emoji,'kind',s.kind,'sponsor_id',s.sponsor_id,'description',s.description,'redeem',s.redeem,
-   'quantity',s.quantity,'remaining',s.remaining,'mine',(s.created_by = auth.uid() or (v_sp is not null and s.sponsor_id = v_sp)),'can_edit',public.anyen_gift_can_edit(s.sponsor_id, s.created_by),'sponsor',s.sponsor_id is not null,'active',s.active,
+   'quantity',s.quantity,'remaining',s.remaining,'earn_until',s.earn_until,'earn_open',public.anyen_stock_earn_open(s.earn_until),'mine',(s.created_by = auth.uid() or (v_sp is not null and s.sponsor_id = v_sp)),'can_edit',public.anyen_gift_can_edit(s.sponsor_id, s.created_by),'sponsor',s.sponsor_id is not null,'active',s.active,
    'pending',(select count(*) from public.anyen_gift_awards a where a.stock_id = s.id and a.status = 'pending'),
    'opened',(select count(*) from public.anyen_gift_awards a where a.stock_id = s.id and a.status = 'opened'),
    'returned',(select count(*) from public.anyen_gift_awards a where a.stock_id = s.id and a.status = 'returned'),
@@ -425,6 +439,10 @@ end $$;
 revoke execute on function public.anyen_gift_can_edit(uuid,uuid) from public, anon;
 grant execute on function public.anyen_gift_can_edit(uuid,uuid) to authenticated;
 revoke execute on function public.anyen_gift_revealed(), public.anyen_gift_settings_get(), public.anyen_gift_settings_save(date,date,date) from public, anon;
+revoke execute on function public.anyen_stock_earn_open(date) from public, anon;
+grant execute on function public.anyen_stock_earn_open(date) to authenticated;
+revoke execute on function public.anyen_gift_stock_set_earn(uuid,date) from public, anon;
+grant execute on function public.anyen_gift_stock_set_earn(uuid,date) to authenticated;
 grant execute on function public.anyen_gift_revealed(), public.anyen_gift_settings_get(), public.anyen_gift_settings_save(date,date,date) to authenticated;
 revoke execute on function public.anyen_xmas_wish_open(), public.anyen_xmas_gift_open(), public.anyen_my_email(), public.anyen_my_sponsor_id(),
  public.anyen_my_wish(), public.anyen_save_wish(text,text), public.anyen_gift_stock_save(uuid,text,text,text,text,int,text,text,text), public.anyen_gift_stock_hide(uuid),
@@ -537,8 +555,8 @@ begin
  select * into v_sp from public.anyen_sponsors where booth = p_booth and status = 'approved' limit 1;
  if v_sp.user_id is null then return jsonb_build_object('status','no_stock'); end if;
  if exists(select 1 from public.anyen_gift_awards where lower(email) = v_email and giver_key = v_sp.user_id::text and status in ('pending','opened')) then return jsonb_build_object('status','has_gift'); end if;
- select * into s from public.anyen_gift_stock where sponsor_id = v_sp.user_id and active and remaining > 0 order by created_at limit 1 for update skip locked;
- if s.id is null then return jsonb_build_object('status','no_stock'); end if;
+ select * into s from public.anyen_gift_stock where sponsor_id = v_sp.user_id and active and remaining > 0 and public.anyen_stock_earn_open(earn_until) order by created_at limit 1 for update skip locked;
+ if s.id is null then return jsonb_build_object('status', case when exists(select 1 from public.anyen_gift_stock where sponsor_id = v_sp.user_id and active and remaining > 0) then 'closed' else 'no_stock' end); end if;
  select id, code into v_cid, v_code from public.anyen_gift_codes where stock_id = s.id and award_id is null order by id limit 1 for update skip locked;
  begin
   insert into public.anyen_gift_awards(user_id,email,stock_id,source,giver,gift_name,gift_emoji,gift_desc,redeem,code,created_by,giver_key)
