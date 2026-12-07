@@ -141,23 +141,31 @@
   }
   // admin: nội dung thư mời nhà tài trợ theo mùa quà
   // 08/12: mốc mùa quà do admin gốc chọn (anyen_gift_settings). Ô trống là không giới hạn.
+  // 08/12: mùa quà do admin gốc quản lý (anyen_gift_settings): số mùa, lời chúc của mùa, ngày cuối trao quà, bắt đầu mùa mới.
+  // Mỗi tài khoản nhận một món trong một mùa. Duyệt là trao luôn (quà rời Túi An Yên, sang thông báo nhận quà).
   async function season(host,c){
     style();host.replaceChildren();
     let st;try{st=await call(c,'anyen_gift_settings_get')}catch(e){host.append(el('p','qg-msg',errText(e)));return}
     st=st||{};
-    const f=el('div','qg-row');f.append(el('h4','','📅 Mốc mùa quà'),
-      el('p','qg-mut','Để trống là không giới hạn: admin, nhà tài trợ trao quà lúc nào cũng được. Hạn cuối có quà đặt riêng ở từng kho bên dưới. Ngày tính theo giờ Việt Nam. Chỉ admin gốc lưu được.'));
-    const d=v=>{const i=el('input');i.type='date';i.value=v||'';i.style.colorScheme='dark';return i};
-    const award=d(st.award_until),rev=d(st.reveal_on);
-    const clr=i=>{const x=b('Bỏ ngày','',()=>{i.value=''});return x};
-    const row=(lab,i,hint)=>{const w=field(lab,i);const h=el('div','qg-mut',hint);w.append(' ',clr(i),h);return w};
-    f.append(row('Ngày cuối trao quà',award,'Hết ngày này: không trao thêm quà (kể cả trao tay). Quà đã trao vẫn duyệt được.'),
-      row('Ngày công bố quà',rev,'Quà đã duyệt vẫn gói kín trong Túi An Yên, đến ngày này mới mở: cảnh trao quà, mã và cách nhận quà. Để trống: duyệt xong mở ngay.'));
-    const m=el('p','qg-msg'),a=el('div','qg-acts');
-    const now=()=>{const x=[];x.push(st.award_open===false?'đã hết ngày trao quà':'đang trao quà');if(st.reveal_on)x.push(st.revealed?'quà đã công bố':'quà chưa công bố');return x.join(' · ')};
-    a.append(b('Lưu mốc','p',async()=>{m.textContent='';
-      try{st=await call(c,'anyen_gift_settings_save',{p_earn_until:null,p_award_until:award.value||null,p_reveal_on:rev.value||null})||st;m.textContent='Đã lưu. '+now()+'.'}catch(e){m.textContent=errText(e)}}),el('span','qg-mut',now()));
-    f.append(a,m);host.append(f);
+    const f=el('div','qg-row');f.append(el('h4','','📅 Mùa tặng quà số '+(st.season||1)),
+      el('p','qg-mut','Mỗi tài khoản nhận một món quà trong một mùa, tính chung mọi nguồn (ước nguyện, gian nhà tài trợ, lời chúc). Duyệt là trao luôn: quà rời Túi An Yên, sang thông báo nhận quà ở trang Tài khoản. Chỉ admin gốc lưu được.'));
+    const m=el('p','qg-msg');
+    // lời chúc của mùa
+    const msg=el('textarea');msg.maxLength=300;msg.value=st.gift_message||'';msg.placeholder='Lời chúc gửi kèm quà mùa này';
+    const fm=field('Lời chúc của mùa (gắn vào quà không có lời nhắn riêng)',msg);
+    const am=el('div','qg-acts');am.append(b('Lưu lời chúc','p',async()=>{m.textContent='';try{st=await call(c,'anyen_gift_set_message',{p_message:msg.value})||st;m.textContent='Đã lưu lời chúc của mùa. Quà trao từ giờ mang lời chúc này.'}catch(e){m.textContent=errText(e)}}));
+    // ngày cuối trao quà
+    const award=el('input');award.type='date';award.value=st.award_until||'';award.style.colorScheme='dark';
+    const fa=field('Ngày cuối trao quà (để trống: không giới hạn)',award);
+    const aa=el('div','qg-acts');
+    aa.append(b('Lưu ngày','',async()=>{m.textContent='';try{st=await call(c,'anyen_gift_settings_save',{p_earn_until:null,p_award_until:award.value||null,p_reveal_on:null})||st;m.textContent=award.value?'Đã lưu. Hết ngày '+award.value.split('-').reverse().join('/')+' không trao thêm quà.':'Đã lưu: trao quà không giới hạn ngày.'}catch(e){m.textContent=errText(e)}}),
+      b('Không giới hạn','',()=>{award.value=''}),el('span','qg-mut','Hạn cuối có quà đặt riêng ở từng kho bên dưới.'));
+    // mùa mới
+    const an=el('div','qg-acts');an.style.marginTop='16px';
+    an.append(b('🔄 Bắt đầu mùa tặng quà mới','d',async()=>{
+      if(!confirm('Bắt đầu mùa tặng quà số '+((st.season||1)+1)+'?\n\n• Mọi tài khoản được nhận lại một món quà.\n• Quà đã duyệt mùa trước vẫn giữ trong thông báo của người nhận.\n• Quà mùa này chưa duyệt sẽ bị huỷ và về lại kho.\n• Điều ước được mở lại để nhận quà mùa mới.\n\nKhông hoàn tác được.'))return;
+      m.textContent='';try{const r=await call(c,'anyen_gift_new_season',{p_message:msg.value});season(host,c).then(()=>{const x=host.querySelector('.qg-msg');if(x)x.textContent='Đã bắt đầu mùa số '+r.season+'.'+(r.cancelled?' Đã huỷ '+r.cancelled+' quà chưa duyệt của mùa trước, quà về lại kho.':'')})}catch(e){m.textContent=errText(e)}}));
+    f.append(fm,am,fa,aa,an,m);host.append(f);
   }
   async function campaign(host,c){
     style();host.replaceChildren();
