@@ -58,7 +58,7 @@
     opt=Object.assign({},opt,{owners:root?owners:null});
     {const ap=el('div');box.append(ap);approvals(ap,c,()=>reload())}
     m.className='qg-msg qg-top-msg';box.append(m);
-    box.append(el('p','qg-mut',opt.admin?(root?'Kho quà Làng Yên đứng tên Ông già Noel, dùng để trao theo ước nguyện. Là admin gốc, bạn cũng thêm, sửa số lượng và xoá quà trong kho của từng nhà tài trợ: chọn kho ở khung thêm quà bên dưới. Nhà tài trợ vẫn thấy và sửa được quà bạn nhập. Mùa quà kết thúc ngày 6/1/2027.':'Quà admin nhập vào Kho quà Làng Yên, đứng tên Ông già Noel, dùng để trao theo ước nguyện. Bên dưới là kho của từng nhà tài trợ để bạn theo dõi; quà của nhà tài trợ do nhà tài trợ hoặc admin gốc thiết lập. Mùa quà kết thúc ngày 6/1/2027.'):'Kho quà của bạn. Người chơi làm trọn hoạt động ở gian hàng của bạn tự nhận một món còn trong kho. Mùa quà kết thúc ngày 6/1/2027.'));
+    box.append(el('p','qg-mut',opt.admin?(root?'Kho quà Làng Yên đứng tên Ông già Noel, dùng để trao theo ước nguyện. Là admin gốc, bạn cũng thêm, sửa số lượng và xoá quà trong kho của từng nhà tài trợ: chọn kho ở khung thêm quà bên dưới. Nhà tài trợ vẫn thấy và sửa được quà bạn nhập. Mốc mùa quà đặt ở khung 📅 bên trên.':'Quà admin nhập vào Kho quà Làng Yên, đứng tên Ông già Noel, dùng để trao theo ước nguyện. Bên dưới là kho của từng nhà tài trợ để bạn theo dõi; quà của nhà tài trợ do nhà tài trợ hoặc admin gốc thiết lập. Mùa quà kết thúc ngày 6/1/2027.'):'Kho quà của bạn. Người chơi làm trọn hoạt động ở gian hàng của bạn tự nhận một món còn trong kho. Mùa quà kết thúc ngày 6/1/2027.'));
     if(!list.length)box.append(el('p','qg-mut','Kho đang trống.'));
     const n=x=>+x||0,given=g=>n(g.pending)+n(g.opened);
     const groups=[];list.forEach(g=>{const k=g.sponsor?g.giver:'Làng Yên';let G=groups.find(x=>x.k===k);if(!G){G={k,items:[]};groups.push(G)}G.items.push(g)});
@@ -93,7 +93,7 @@
     const msg=el('input');msg.maxLength=300;msg.placeholder=opt.admin?'Lời nhắn của Ông già Noel (tuỳ chọn)':'Lời cảm ơn (tuỳ chọn)';
     const m=el('p','qg-msg');const a=el('div','qg-acts');
     a.append(b('Trao quà','p',async function(){this.disabled=true;m.textContent='';
-      try{await call(c,'anyen_award_gift',{p_user:userId,p_stock:sel.value,p_message:msg.value.trim()||null});m.textContent='Đã trao quà. Quà nằm trong Túi An Yên của người nhận. Bấm Duyệt ở khung Quà chờ duyệt để quà sang Thông báo nhận quà.';if(opt.onDone)setTimeout(opt.onDone,1200)}
+      try{if(opt.greeting)await call(c,'anyen_admin_award_greeting',{p_greeting:opt.greeting,p_stock:sel.value,p_message:msg.value.trim()||null});else await call(c,'anyen_award_gift',{p_user:userId,p_stock:sel.value,p_message:msg.value.trim()||null});m.textContent='Đã trao quà. Quà nằm trong Túi An Yên của người nhận. Bấm Duyệt ở khung Quà chờ duyệt để quà sang Thông báo nhận quà.';if(opt.onDone)setTimeout(opt.onDone,1200)}
       catch(e){this.disabled=false;m.textContent=errText(e)}}),b('Đóng','',()=>{host.replaceChildren()}));
     host.append(field('Món quà',sel),field('Lời nhắn',msg),a,m);
   }
@@ -135,6 +135,27 @@
     host.append(a);
   }
   // admin: nội dung thư mời nhà tài trợ theo mùa quà
+  // 08/12: mốc mùa quà do admin gốc chọn (anyen_gift_settings). Ô trống là không giới hạn.
+  async function season(host,c){
+    style();host.replaceChildren();
+    let st;try{st=await call(c,'anyen_gift_settings_get')}catch(e){host.append(el('p','qg-msg',errText(e)));return}
+    st=st||{};
+    const f=el('div','qg-row');f.append(el('h4','','📅 Mốc mùa quà'),
+      el('p','qg-mut','Để trống là không giới hạn: người chơi nhận quà và admin, nhà tài trợ trao quà lúc nào cũng được. Ngày tính theo giờ Việt Nam. Chỉ admin gốc lưu được.'));
+    const d=v=>{const i=el('input');i.type='date';i.value=v||'';i.style.colorScheme='dark';return i};
+    const earn=d(st.earn_until),award=d(st.award_until),rev=d(st.reveal_on);
+    const clr=i=>{const x=b('Bỏ ngày','',()=>{i.value=''});return x};
+    const row=(lab,i,hint)=>{const w=field(lab,i);const h=el('div','qg-mut',hint);w.append(' ',clr(i),h);return w};
+    f.append(row('Hạn cuối có quà',earn,'Hết ngày này: không treo ước nguyện, không nhận quà ở gian nữa.'),
+      row('Ngày cuối trao quà',award,'Hết ngày này: không trao thêm quà (kể cả trao tay). Quà đã trao vẫn duyệt được.'),
+      row('Ngày công bố quà',rev,'Quà đã duyệt vẫn gói kín trong Túi An Yên, đến ngày này mới mở: cảnh trao quà, mã và cách nhận quà. Để trống: duyệt xong mở ngay.'));
+    const m=el('p','qg-msg'),a=el('div','qg-acts');
+    const now=()=>{const x=[];x.push(st.earn_open===false?'Đã hết hạn có quà':'Đang nhận quà');x.push(st.award_open===false?'đã hết ngày trao quà':'đang trao quà');if(st.reveal_on)x.push(st.revealed?'quà đã công bố':'quà chưa công bố');return x.join(' · ')};
+    a.append(b('Lưu mốc','p',async()=>{m.textContent='';
+      if(earn.value&&award.value&&earn.value>award.value){m.textContent='Hạn cuối có quà phải trước hoặc trùng ngày cuối trao quà.';return}
+      try{st=await call(c,'anyen_gift_settings_save',{p_earn_until:earn.value||null,p_award_until:award.value||null,p_reveal_on:rev.value||null})||st;m.textContent='Đã lưu. '+now()+'.'}catch(e){m.textContent=errText(e)}}),el('span','qg-mut',now()));
+    f.append(a,m);host.append(f);
+  }
   async function campaign(host,c){
     style();host.replaceChildren();
     let cp;try{cp=await call(c,'anyen_admin_get_campaign')}catch(e){host.append(el('p','qg-msg',errText(e)));return}
@@ -183,5 +204,5 @@
       const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const l=el('a');l.href=u;l.download='loi-nguoi-choi.csv';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}));
     f.append(a);host.append(f);
   }
-  window.anyenGiftUI={stock,award,recipients,campaign,invite,createSponsor,errText,answers,approvals};
+  window.anyenGiftUI={stock,award,recipients,campaign,season,invite,createSponsor,errText,answers,approvals};
 })();
