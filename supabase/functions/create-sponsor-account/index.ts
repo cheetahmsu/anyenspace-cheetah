@@ -2,7 +2,7 @@
 // Admin gốc nhập email + tên đơn vị ở admin.html: lời mời được tạo (anyen_admin_grant_sponsor), rồi trang gọi hàm này.
 // POST { email } tạo tài khoản cho một email đang được mời; POST {} tạo cho mọi lời mời còn chờ.
 // Tài khoản tạo bằng quyền quản trị Supabase, email coi như đã xác thực, không gửi thư. Sau đó
-// anyen_sponsor_from_invite chuyển lời mời thành nhà tài trợ đã duyệt, gắn gian và tạo kho quà 99 phần (supabase_sponsor_tao_san.sql).
+// anyen_sponsor_from_invite chuyển lời mời thành nhà tài trợ đã duyệt, gắn gian và tạo kho quà 999 phần (supabase_sponsor_tao_san.sql).
 // Nhà tài trợ muốn đăng nhập thì vào account.html, bấm "Quên mật khẩu" để đặt mật khẩu.
 // Chỉ admin gốc gọi được (kiểm tra anyen_is_root_admin bằng token của người gọi).
 import { createClient } from "npm:@supabase/supabase-js@2";
