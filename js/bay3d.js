@@ -58,10 +58,10 @@
   // ---- 08/12 Bầu trời Vịnh Yên: ☀️ Ban ngày / 🌅 Hoàng hôn · Không mưa / 🌦 Mưa nhẹ (ghi nhớ trên máy: vinh-troi, vinh-mua; thử nhanh ?troi=hoanghon&mua=1).
   // Chỉ đổi bầu trời, ánh sáng, màu nước và bóng; đảo đá, du thuyền, địa hình, bố cục giữ nguyên. Cùng một mã cho trang đầy đủ và trang lite.
   // Đồ họa đẹp (chung lựa chọn với nút ✨ Đồ họa đẹp ở Xứ Yên, khoá xuyen-dohoa): thêm bóng đảo và du thuyền in trên mặt nước, mưa dày hơn. Đồ họa nhẹ: không vẽ phản chiếu.
-  const BAY_SKY={day:{top:'#4d97d8',hor:'#d4eaf3',haze:'#cfe2ea',sunCol:'#fff2dc',elev:.55,az:2.4,cover:.42,cloud:'#f7f9fc',glow:0,glit:0,wTint:'#ffffff',hs:'#eaf4ff',hg:'#3c7f72',hi:1.9,sl:'#fff2dc',si:2.1,fog:.00105,lite:'#4fb0c0',lt:'#bfe0ea',lh:'#e4f1f2'},
-    dusk:{top:'#4b6394',hor:'#ffd27e',haze:'#e6cfa2',sunCol:'#ffd77a',elev:.05,az:-.12,cover:.5,cloud:'#f6d9a4',glow:1,glit:1,wTint:'#b9b8a4',hs:'#ffe2ad',hg:'#3e4a5e',hi:1.35,sl:'#ffcf6a',si:2.5,fog:.001,lite:'#a8a98e',lt:'#7d8db5',lh:'#ffdc9e'}};
+  const BAY_SKY={day:{top:'#72a8d4',hor:'#ebe7d8',haze:'#dbe0d9',sunCol:'#fff3df',elev:.55,az:2.4,cover:.42,cloud:'#fbf8f1',glow:0,glit:0,wTint:'#f4fbf8',hs:'#f0f2ea',hg:'#3d7869',hi:1.8,sl:'#fff0d9',si:2,fog:.00105,lite:'#4fa9a6',lt:'#c6dde8',lh:'#f0ebde'},
+    dusk:{top:'#7b92b0',hor:'#f1d7a2',haze:'#dbd2ba',sunCol:'#ffdc98',elev:.06,az:-.12,cover:.48,cloud:'#f2e1c0',glow:.7,glit:.8,wTint:'#d3d6c8',hs:'#f4e6c8',hg:'#3e5c5a',hi:1.5,sl:'#ffdea0',si:1.9,fog:.001,lite:'#78a8a2',lt:'#a3b4c8',lh:'#f2deb2'}};
   /* 08/12 (người dùng dặn): hoàng hôn bớt cam hồng, ngả vàng ấm hơn: trời, nắng, mây, mặt nước */
-  const BAY_RAIN={top:'#8796a3',hor:'#c3cbcf',haze:'#b8c2c6',cloud:'#c7cdd2',wTint:'#b8c6c8',lite:'#7f9aa0',lt:'#9aa7b0',lh:'#cdd4d6'};
+  const BAY_RAIN={top:'#95a3ac',hor:'#cfd3cf',haze:'#c3c9c5',cloud:'#d1d5d5',wTint:'#c2d0cb',lite:'#83a3a0',lt:'#a6b1b6',lh:'#d5d9d6'};
   const baySkyQ=new URLSearchParams(location.search);
   let baySkyMode=(()=>{const q=baySkyQ.get('troi');if(q)return /hoang|dusk/.test(q)?'dusk':'day';try{return localStorage.getItem('vinh-troi')==='dusk'?'dusk':'day'}catch(e){return 'day'}})();
   let bayRainOn=(()=>{const q=baySkyQ.get('mua');if(q!=null)return !/^(0|khong)$/.test(q);try{return localStorage.getItem('vinh-mua')==='1'}catch(e){return false}})();
