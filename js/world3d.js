@@ -2739,15 +2739,18 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     const hqPick=()=>{try{const q=qs.get('dohoa');if(q)return q!=='nhe';const v=localStorage.getItem('xuyen-dohoa');if(v)return v!=='nhe'}catch(e){}return !softwareGL&&!/(^|\.)anyen\.space$/.test(location.hostname)};
     const S={t:null,rain:false,hq:hqPick()};try{const v=JSON.parse(localStorage.getItem('rung-troi')||'null');if(v){if(v.t==='sang'||v.t==='chieu')S.t=v.t;S.rain=!!v.rain}}catch(e){}
     {const a=qs.get('troi'),b=qs.get('mua');if(a)S.t=a==='chieu'?'chieu':'sang';if(b)S.rain=b!=='0'}
-    const timeNow=()=>S.t||(()=>{const h=new Date().getHours();return h>=4&&h<14?'sang':'chieu'})();
+    const timeNow=()=>S.t||'sang';/* 09/12: mặc định là màu bản cũ (Sáng); Chiều vàng chỉ khi bạn bật 🌇 */
     const P={/* màu trời: đỉnh, giữa, chân trời; mặt trời: hướng (x,y,z), màu, độ sáng; đèn bầu trời; sương; độ phơi sáng */
       /* 08/12 (người dùng dặn): rừng thông dịu lại như bản cũ, bớt sáng chói và bớt rực: trời trầm hơn, sương xanh rêu dày hơn, ánh sáng và độ phơi sáng hạ */
-      sang:{top:'#5a86a6',mid:'#8eaebb',hor:'#b6c8c0',glow:'#f1e8cc',dir:[-.5,.42,-.75],sun:'#f3e3c4',sunI:2.3,hs:'#e9e3c8',hg:'#2c4838',hi:1.9,fog:'#6f8c80',fd:.0115,exp:1,cl:'#e6ecea',cs:'#9aabb2',hill:['#4b6b5e','#668377','#839e92'],ray:.22},
-      chieu:{top:'#4d5580',mid:'#94808f',hor:'#cdb487',glow:'#eec47c',dir:[.5,.2,-.84],sun:'#f5c78c',sunI:2.5,hs:'#f3dcae',hg:'#2b3e2f',hi:1.95,fog:'#7b7f69',fd:.0115,exp:1,cl:'#e4c9b0',cs:'#8a7689',hill:['#475659','#64666d','#86807d'],ray:.55}};
-    const WET={top:'#6d7f87',mid:'#93a2a3',hor:'#b3bdb7',cl:'#d3dad8',cs:'#839297',fog:'#7f8c87',hill:['#4b625a','#6b7f78','#8a9a94']};
+      /* 09/12 (người dùng dặn): trả màu Rừng Yên về như bản trước khi nâng chất. Sáng = đúng ánh sáng, sương, nền xanh rêu thẫm của bản cũ (world-pine_forest.json):
+         trời #173c35, sương #264b42 (0,016), đèn trời #f6dfaf/#1b4234 (2,1), nắng #f5c78c (2,4) từ (-8,19,-8). Vòm trời chỉ thêm chiều sâu cùng tông: dải núi xa và mây mờ xanh rêu,
+         quầng nắng rất nhẹ. Chiều vàng và Mưa nhẹ giữ nền xanh rêu đó, chỉ ấm hơn hoặc xám ướt hơn một chút. sg: độ đậm quầng nắng, rb: độ đậm cầu vồng */
+      sang:{top:'#163a33',mid:'#1d4239',hor:'#264b42',glow:'#cbbd8e',dir:[-.37,.86,-.37],sun:'#f5c78c',sunI:2.4,hs:'#f6dfaf',hg:'#1b4234',hi:2.1,fog:'#264b42',fd:.016,exp:1,cl:'#3b5d53',cs:'#1c3f36',hill:['#1a3c34','#1f433a','#23483f'],ray:.1,sg:.35,rb:.5},
+      chieu:{top:'#1b3833',mid:'#2e463b',hor:'#5b5c3e',glow:'#e3b465',dir:[.5,.2,-.84],sun:'#f2b86e',sunI:2.5,hs:'#f4d8a4',hg:'#1f3b2e',hi:2.05,fog:'#30483c',fd:.015,exp:1,cl:'#5f6448',cs:'#25402f',hill:['#1c3a31','#244137','#2c493d'],ray:.35,sg:.45,rb:.5}};
+    const WET={top:'#2a3f3b',mid:'#324c46',hor:'#3a544d',cl:'#536963',cs:'#243833',fog:'#324c46',hill:['#213e38','#284640','#2f4e47']};
     const mixC=(a,b,k)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),k).getHexString();
     const look=(t,rain)=>{const p=P[t];if(!rain)return p;const o={...p};for(const k of ['top','mid','hor','cl','cs','fog'])o[k]=mixC(p[k],WET[k],t==='chieu'?.55:.7);o.hill=p.hill.map((c,i)=>mixC(c,WET.hill[i],.6));
-      o.glow=mixC(p.glow,'#f4f1e6',.5);o.sunI=p.sunI*.55;o.hi=p.hi*.98;o.fd=p.fd*1.3;o.exp=p.exp*.98;o.ray=p.ray*.35;o.dir=[-.42,.36,.83];/* mưa: mặt trời sau lưng góc nhìn quen (từ cổng nhìn vào Hồ Sen) để cầu vồng hiện phía trước bên phải */return o};
+      o.glow=mixC(p.glow,'#f4f1e6',.5);o.sunI=p.sunI*.55;o.hi=p.hi*.98;o.fd=p.fd*1.12;o.exp=p.exp*.98;o.ray=p.ray*.35;o.dir=[-.42,.36,.83];/* mưa: mặt trời sau lưng góc nhìn quen (từ cổng nhìn vào Hồ Sen) để cầu vồng hiện phía trước bên phải */return o};
     // ---- vẽ vòm trời lên canvas (một lần cho mỗi chế độ, giữ lại) ----
     const TL=Math.PI/2+.14,HOR=(Math.PI/2)/TL;/* vòm phủ từ đỉnh xuống dưới chân trời 8°; HOR: tỉ lệ chiều cao canvas ở đường chân trời */
     const uOf=(x,z)=>{let u=Math.atan2(z,-x)/(Math.PI*2);return u<0?u+1:u},vOf=y=>Math.acos(Math.max(-1,Math.min(1,y)))/TL;
@@ -2758,7 +2761,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       const d=new THREE.Vector3(...p.dir).normalize(),sx=uOf(d.x,d.z)*W,sy=vOf(d.y)*H;
       const blob=(x,y,r,col,a,sy2=1)=>{for(const dx of [-W,0,W]){if(x+dx+r<0||x+dx-r>W)continue;c.save();c.translate(x+dx,y);c.scale(1,sy2);const gg=c.createRadialGradient(0,0,0,0,0,r),cc=new THREE.Color(col),rgb=Math.round(cc.r*255)+','+Math.round(cc.g*255)+','+Math.round(cc.b*255);gg.addColorStop(0,'rgba('+rgb+',1)');gg.addColorStop(.55,'rgba('+rgb+',.45)');gg.addColorStop(1,'rgba('+rgb+',0)');/* tắt dần về cùng màu, không qua màu đen (mây khỏi xám bẩn) */c.globalAlpha=a;c.fillStyle=gg;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.restore()}};
       // quầng mặt trời
-      c.globalCompositeOperation='lighter';blob(sx,sy,H*.9,p.glow,.35*(rain?.6:1),.7);blob(sx,sy,H*.28,p.glow,.55*(rain?.5:1));blob(sx,sy,H*.06,'#ffffff',rain?.35:.95);
+      c.globalCompositeOperation='lighter';const sg=p.sg??1;blob(sx,sy,H*.9,p.glow,.35*sg*(rain?.6:1),.7);blob(sx,sy,H*.28,p.glow,.55*sg*(rain?.5:1));blob(sx,sy,H*.06,'#ffffff',(rain?.35:.95)*sg);
       if(p.ray>0){c.save();c.globalAlpha=1;for(let i=0;i<(hq?14:9);i++){const a=Math.PI*.15+rnd()*Math.PI*.7,len=H*(.5+rnd()*.7),w=.025+rnd()*.035;const gr=c.createLinearGradient(sx,sy,sx+Math.cos(a)*len,sy+Math.sin(a)*len);gr.addColorStop(0,'rgba(255,236,190,'+(.16*p.ray)+')');gr.addColorStop(1,'rgba(255,236,190,0)');c.fillStyle=gr;
         c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(a-w)*len,sy+Math.sin(a-w)*len);c.lineTo(sx+Math.cos(a+w)*len,sy+Math.sin(a+w)*len);c.fill()}c.restore()}
       c.globalCompositeOperation='source-over';
@@ -2767,7 +2770,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
         const lit=mixC(p.cl,p.glow,near*.6);for(let k=0;k<n;k++){const ox=(rnd()-.5)*sz*5,oy=(rnd()-.5)*sz*.9,r=sz*(.6+rnd()*.8);blob(cx+ox,cy+oy+r*.3,r,p.cs,.1+(rain?.06:0),.5);blob(cx+ox,cy+oy,r,lit,.42+(rain?.1:0),.5)}}
       // cầu vồng nhạt (mưa nhẹ): phía đối diện mặt trời, bán kính 42°
       if(rain){const ax=(sx+W/2)%W,ay=hy+(hy-sy)*.15,rx=W*42/360,ry=H*(42*Math.PI/180)/TL;const cols=['#ff5a4a','#ff9b3d','#ffe34d','#6fdc6a','#4fb5ff','#5a6cff','#a768ff'],bw=ry*.022;
-        c.save();c.lineWidth=bw*1.05;for(const dx of [-W,0,W])cols.forEach((col,i)=>{c.strokeStyle=col;c.globalAlpha=t==='chieu'?.22:.28;c.beginPath();c.ellipse(ax+dx,ay,rx-i*bw,ry-i*bw,0,Math.PI*1.4,Math.PI*1.9);c.stroke()});c.restore()}
+        c.save();c.lineWidth=bw*1.05;for(const dx of [-W,0,W])cols.forEach((col,i)=>{c.strokeStyle=col;c.globalAlpha=(t==='chieu'?.22:.28)*(p.rb??1);c.beginPath();c.ellipse(ax+dx,ay,rx-i*bw,ry-i*bw,0,Math.PI*1.4,Math.PI*1.9);c.stroke()});c.restore()}
       // núi xa ba lớp, chân chìm trong sương
       p.hill.forEach((col,li)=>{const amp=H*(.13-li*.03),base=hy-H*(.004+li*.004),f1=2+li*2,f2=7+li*3,ph=rnd()*9,ph2=rnd()*9;c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=4){const u=x/W*Math.PI*2,h=(.55+.3*Math.sin(u*f1+ph)+.15*Math.sin(u*f2+ph2)+.08*Math.sin(u*23+li))*amp;c.lineTo(x,base-Math.max(0,h))}c.lineTo(W,H);c.fill();
         const mg=c.createLinearGradient(0,base-amp*.9,0,base);mg.addColorStop(0,'rgba(0,0,0,0)');mg.addColorStop(1,p.fog);c.fillStyle=mg;c.globalAlpha=.75;c.fillRect(0,base-amp*.9,W,amp*.9+2);c.globalAlpha=1});
