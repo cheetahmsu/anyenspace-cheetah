@@ -133,7 +133,7 @@
     window.anyenGifts.boothComplete(booth).then(r=>{const st=r&&r.status;
       if(st==='awarded')put('🎁 <b>'+esc(r.giver)+'</b> gửi bạn <b>'+esc(((r.emoji||'')+' '+r.name).trim())+'</b>. Quà đã nằm trong Túi An Yên.<div class="g2-rw"><button type="button" class="go" data-gift>Mở quà</button></div>');
       else if(st==='login')put('<span style="opacity:.85">'+signIn+' để nhận quà cảm ơn từ gian hàng vào Túi An Yên.</span>');
-      else if(st==='has_gift')put('<span style="opacity:.85">🎁 Mùa này bạn đã có một món quà rồi (mỗi tài khoản một món). Cảm ơn bạn đã ghé gian.</span>');
+      else if(st==='has_gift')put('<span style="opacity:.85">🎁 Mùa này bạn đã nhận quà của gian này rồi. Cảm ơn bạn đã ghé lại.</span>');
       else if(st==='no_stock')put('<span style="opacity:.85">Quà của gian đang tạm hết. Cảm ơn bạn đã dành một chút thời gian ở đây.</span>');
       else if(st==='closed')put('<span style="opacity:.85">Cảm ơn bạn đã dành một chút thời gian ở gian.</span>');
       else if(st==='need_more')put('Viết thêm '+Math.max(1,PINESN-(+r.count||0))+' chiếc lá nữa để nhận quà của PINES.');

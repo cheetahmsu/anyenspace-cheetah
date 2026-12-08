@@ -148,7 +148,7 @@
     let st;try{st=await call(c,'anyen_gift_settings_get')}catch(e){host.append(el('p','qg-msg',errText(e)));return}
     st=st||{};
     const f=el('div','qg-row');f.append(el('h4','','📅 Mùa tặng quà số '+(st.season||1)),
-      el('p','qg-mut','Mỗi tài khoản nhận một món quà trong một mùa, tính chung mọi nguồn (ước nguyện, gian nhà tài trợ, lời chúc). Duyệt là trao luôn: quà rời Túi An Yên, sang thông báo nhận quà ở trang Tài khoản. Chỉ admin gốc lưu được.'));
+      el('p','qg-mut','Mỗi tài khoản nhận tối đa một món từ mỗi nguồn trong một mùa: một món Làng Yên theo ước nguyện, một món cho lời chúc hay, một món từ mỗi nhà tài trợ. Duyệt là trao luôn: quà rời Túi An Yên, sang thông báo nhận quà ở trang Tài khoản. Chỉ admin gốc lưu được.'));
     const m=el('p','qg-msg');
     // lời chúc của mùa
     const msg=el('textarea');msg.maxLength=300;msg.value=st.gift_message||'';msg.placeholder='Lời chúc gửi kèm quà mùa này';
@@ -163,7 +163,7 @@
     // mùa mới
     const an=el('div','qg-acts');an.style.marginTop='16px';
     an.append(b('🔄 Bắt đầu mùa tặng quà mới','d',async()=>{
-      if(!confirm('Bắt đầu mùa tặng quà số '+((st.season||1)+1)+'?\n\n• Mọi tài khoản được nhận lại một món quà.\n• Quà đã duyệt mùa trước vẫn giữ trong thông báo của người nhận.\n• Quà mùa này chưa duyệt sẽ bị huỷ và về lại kho.\n• Điều ước được mở lại để nhận quà mùa mới.\n\nKhông hoàn tác được.'))return;
+      if(!confirm('Bắt đầu mùa tặng quà số '+((st.season||1)+1)+'?\n\n• Mọi tài khoản được nhận lại quà từ mỗi nguồn.\n• Quà đã duyệt mùa trước vẫn giữ trong thông báo của người nhận.\n• Quà mùa này chưa duyệt sẽ bị huỷ và về lại kho.\n• Điều ước được mở lại để nhận quà mùa mới.\n\nKhông hoàn tác được.'))return;
       m.textContent='';try{const r=await call(c,'anyen_gift_new_season',{p_message:msg.value});season(host,c).then(()=>{const x=host.querySelector('.qg-msg');if(x)x.textContent='Đã bắt đầu mùa số '+r.season+'.'+(r.cancelled?' Đã huỷ '+r.cancelled+' quà chưa duyệt của mùa trước, quà về lại kho.':'')})}catch(e){m.textContent=errText(e)}}));
     f.append(fm,am,fa,aa,an,m);host.append(f);
   }
