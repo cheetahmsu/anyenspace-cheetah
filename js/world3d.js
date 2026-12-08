@@ -1414,7 +1414,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.anyenCachedText=cachedText;
   /* Trang lite: tải trước song song phần cần cho nơi vừa chọn (xếp sò/đá: mã vịnh + dữ liệu; vào nhà: mã phòng) trong lúc dựng 3D */
   if(window.anyenLite){if(window.anyenPendingBay||window.__liteWant==='bay'){loadBayModule().catch(()=>{});cachedText('data/world-halong_bay.json?v=1f1c8525').catch(()=>{})}}
-  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=7f1a9320').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
+  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=83d0bc50').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
   window.anyenLoadBay=loadBayModule;
   {const pre=()=>{if(!bayModuleP&&!window.anyenLite)loadBayModule().catch(()=>{});/* lite: không tải sẵn Vịnh Yên */if(!roomsP)loadRoomsModule().catch(()=>{})};const idle=window.requestIdleCallback||(f=>setTimeout(f,1));
    const later=()=>setTimeout(()=>idle(pre,{timeout:8000}),6000);if(document.body.classList.contains('immersive'))later();else window.addEventListener('anyen-3d-enter',later,{once:true});
@@ -2843,25 +2843,41 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
         for(let i=0;i<RIP;i++){const r=rips[i],u=(t-r.t0)/.9;if(u<0||u>1){ripM.setMatrixAt(i,m4.makeScale(0,0,0));continue}const s=.04+u*.26;m4.makeScale(s,1,s).setPosition(r.x,r.y,r.z);ripM.setMatrixAt(i,m4);col.setScalar(.55*(1-u)*rainK);ripM.setColorAt(i,col)}
         ripM.instanceMatrix.needsUpdate=true;ripM.instanceColor.needsUpdate=true}
       if(S.hq){const mo=(S.rain?.26:timeNow()==='sang'?.22:.15);for(const m of mists){const u=m.userData;u.a+=u.v*dt;const x=mePosition.x+Math.cos(u.a)*u.r,z=mePosition.z+Math.sin(u.a)*u.r;m.position.set(x,terrainHeight(x,z)+u.y,z);m.scale.set(u.w,u.w*.22,1);m.material.opacity+=(mo-m.material.opacity)*k;m.material.color.copy(L.fog).lerp(C('#ffffff'),.35)}}
-      const wantAu=S.rain&&!document.hidden&&!roomOpen&&document.body.classList.contains('immersive');if(wantAu!==auOn&&(au||wantAu&&navigator.userActivation?.hasBeenActive)){audio(wantAu);auOn=wantAu}}
-    // ---- nút ☀ và bảng chọn nhỏ ở hàng trên ----
-    /* 08/12 (người dùng dặn): thanh nút trên đầu Rừng Yên đồng bộ với Xứ Yên: các nút emoji tròn cùng một hàng, chạm là bật/tắt ngay, không mở bảng.
-       🌇 Chiều vàng (tắt là Sáng) · 🌦 Mưa nhẹ · ✨ Đồ họa đẹp · 🗺 Bản đồ · 🏡 Tư Gia · 🏠 Trang chính. Kiểu nút dùng chung cho Vịnh Yên (.yt-pill). */
-    const css=document.createElement('style');css.textContent='body.immersive:not(.yen-bay) .immersive-name{text-shadow:0 1px 3px #0b2824,0 0 10px #0b2824aa}'
+      const wantAu=S.rain&&!document.hidden&&!roomOpen&&document.body.classList.contains('immersive')&&!(window.anyenForestSound&&window.anyenForestSound.playing==='rain');if(wantAu!==auOn&&(au||wantAu&&navigator.userActivation?.hasBeenActive)){audio(wantAu);auOn=wantAu}}
+    // ---- hàng nút tròn trên đầu, dùng chung Rừng Yên và Vịnh Yên ----
+    /* 08/12 (người dùng dặn): thống nhất thanh nút của ba vùng theo kiểu Xứ Yên: nút emoji tròn cùng một hàng, chạm là đổi ngay, không mở bảng.
+       Thứ tự chung: [buổi] · 🌦 Mưa nhẹ · ✨ Đồ họa đẹp · Âm thanh · 🗺 Bản đồ · [nơi về] · 🏠 Trang chính.
+       Rừng Yên: 🌇 Chiều vàng (tắt là Sáng) · 🌦 · ✨ · 🎶/🌧/🔔/🔇 · 🗺 · 🏡 Tư Gia · 🏠.  Vịnh Yên: 🌅 Hoàng hôn · 🌦 · ✨ · 🌊/🌧/🎵/🔇 · 🗺 · 🏝 Về Đảo Yên · 🏠.
+       Màn rộng (từ 1000 px) hiện thêm chữ cạnh emoji như Xứ Yên; màn hẹp chỉ còn emoji tròn. Vịnh Yên lấy trạng thái qua window.__bayTop (bay3d.js). */
+    const css=document.createElement('style');css.textContent='body.immersive .immersive-name{text-shadow:0 1px 3px #0b2824,0 0 10px #0b2824aa}'
       +'body.immersive #immersiveHUD .immersive-top .immersive-name{flex:0 1 auto;white-space:nowrap;margin-right:auto;letter-spacing:.03em}'
-      +'.yt-pills{display:none;gap:6px;align-items:center;pointer-events:auto}body.immersive:not(.yen-bay) .yt-pills{display:flex}body.room-open .yt-pills,body.orchid-open .yt-pills,body.forest-map-open .yt-pills,body.kat-chant .yt-pills{display:none!important}'
-      +'#immersiveHUD .yt-pill{pointer-events:auto;border:1px solid #c8a96a99;border-radius:999px;background:#19483bee;color:#f5e6c9;font:inherit;font-size:16px;line-height:1;padding:8px 10px;min-height:38px;min-width:40px;cursor:pointer;white-space:nowrap;touch-action:manipulation}'
-      +'#immersiveHUD .yt-pill[aria-pressed=true]{background:#6f6544ee;border-color:#e0c48a;color:#fff3d6;box-shadow:0 0 0 1px #e0c48a55 inset}#immersiveHUD .yt-pill:focus-visible{outline:2px solid #e0c48a;outline-offset:2px}'
-      +'.immersive-top #forestMapOpen{position:static!important;top:auto!important;right:auto!important;border-radius:999px;border-color:#c8a96a99;background:#19483bee;font-size:16px;line-height:1;padding:8px 10px;min-height:38px;min-width:40px}'
-      +'body.immersive #homeBtn{margin-left:0}body.immersive:not(.yen-bay) #homeBtn{font-size:16px;line-height:1;padding:8px 10px;min-height:38px;border-color:#c8a96a99}body.immersive:not(.yen-bay) #homeBtn .yt-lb{display:none}'
-      +'@media(max-width:420px){.yt-pills{gap:4px}#immersiveHUD .yt-pill,.immersive-top #forestMapOpen,body.immersive:not(.yen-bay) #homeBtn{padding:8px 8px;min-width:36px}body.immersive:not(.yen-bay) #exit3D .yt-lb{display:none}}';document.head.appendChild(css);
-    const box=document.createElement('div');box.className='yt-pills';box.setAttribute('role','group');box.setAttribute('aria-label','Bầu trời và đồ họa Rừng Yên');
-    box.innerHTML='<button type="button" class="yt-pill" data-sk="chieu" aria-pressed="false">🌇</button><button type="button" class="yt-pill" data-sk="mua" aria-pressed="false">🌦</button><button type="button" class="yt-pill" data-sk="hq" aria-pressed="false">✨</button>';
-    {const hb=document.getElementById('homeBtn'),ex=document.getElementById('exit3D');(hb||ex)?(hb||ex).before(box):document.body.appendChild(box);const fm=document.getElementById('forestMapOpen');if(fm){fm.textContent='🗺';fm.title='Bản đồ Rừng Yên';fm.setAttribute('aria-label','Bản đồ Rừng Yên');box.appendChild(fm)}}
-    const TIP={chieu:['🌇 Chiều vàng (đang bật). Chạm để về buổi sáng','🌇 Chiều vàng. Chạm để bật (đang là buổi sáng)'],mua:['🌦 Mưa nhẹ (đang bật). Chạm để tạnh mưa','🌦 Mưa nhẹ. Chạm để bật'],hq:['✨ Đồ họa đẹp (đang bật). Tắt nếu máy chạy chậm','✨ Đồ họa đẹp. Chạm để bật']};
-    function btnDraw(){const t=timeNow();box.querySelectorAll('[data-sk]').forEach(b=>{const k=b.dataset.sk,on=k==='chieu'?t==='chieu':k==='mua'?S.rain:S.hq;b.setAttribute('aria-pressed',String(on));b.title=TIP[k][on?0:1];b.setAttribute('aria-label',b.title)})}
-    box.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;e.stopPropagation();const k=b.dataset.sk;
-      if(k==='chieu')S.t=timeNow()==='chieu'?'sang':'chieu';else if(k==='mua'){S.rain=!S.rain;if(S.rain)audio(true),auOn=true}else{S.hq=!S.hq;try{localStorage.setItem('xuyen-dohoa',S.hq?'dep':'nhe')}catch(er){}}
+      +'.yt-pills{display:none;gap:6px;align-items:center;pointer-events:auto}body.immersive .yt-pills{display:flex}body.room-open .yt-pills,body.orchid-open .yt-pills,body.forest-map-open .yt-pills,body.kat-chant .yt-pills,body.bay-clean .yt-pills,body.bay-photo-open .yt-pills,body.bay-outfit-open .yt-pills,body.bay-map-open .yt-pills{display:none!important}'
+      +'body.yen-bay .yt-pills [data-sk="ban"],body:not(.yen-bay) .yt-pills [data-sk="map"],html.lite .yt-pills [data-sk="hq"],body.anyen-lite .yt-pills [data-sk="hq"]{display:none!important}'
+      +'#immersiveHUD .yt-pill,.immersive-top #forestMapOpen,body.immersive #homeBtn,body.immersive #exit3D{pointer-events:auto;border:1px solid #c8a96a99!important;border-radius:999px!important;background:#19483bee!important;color:#f5e6c9!important;font:inherit;font-size:16px!important;line-height:1!important;padding:8px 10px!important;min-height:38px!important;min-width:40px!important;cursor:pointer;white-space:nowrap;touch-action:manipulation;box-shadow:none}'
+      +'#immersiveHUD .yt-pill[aria-pressed=true]{background:#6f6544ee!important;border-color:#e0c48a!important;color:#fff3d6!important;box-shadow:0 0 0 1px #e0c48a55 inset}#immersiveHUD .yt-pill:focus-visible{outline:2px solid #e0c48a;outline-offset:2px}'
+      +'.immersive-top #forestMapOpen{position:static!important;top:auto!important;right:auto!important}body.immersive #homeBtn{margin-left:0}'
+      +'#immersiveHUD .yt-lb,#homeBtn .yt-lb,#exit3D .yt-lb{display:none;font-size:14px}'
+      +'@media(min-width:1000px){#immersiveHUD .yt-lb,#homeBtn .yt-lb,#exit3D .yt-lb{display:inline}#immersiveHUD .yt-pill,.immersive-top #forestMapOpen,body.immersive #homeBtn,body.immersive #exit3D{padding:8px 13px!important}}'
+      +'@media(max-width:420px){.yt-pills{gap:4px}#immersiveHUD .yt-pill,.immersive-top #forestMapOpen,body.immersive #homeBtn,body.immersive #exit3D{padding:8px 7px!important;min-width:35px!important;min-height:36px!important;font-size:15px!important}body.immersive #immersiveHUD .immersive-top .immersive-name{font-size:15px}}';document.head.appendChild(css);
+    const box=document.createElement('div');box.className='yt-pills';box.setAttribute('role','group');box.setAttribute('aria-label','Bầu trời, âm thanh và bản đồ');
+    const pill=(k,ic,lb)=>'<button type="button" class="yt-pill" data-sk="'+k+'" aria-pressed="false"><span class="yt-ic">'+ic+'</span><span class="yt-lb"> '+lb+'</span></button>';
+    box.innerHTML=pill('chieu','🌇','Chiều vàng')+pill('mua','🌦','Mưa nhẹ')+pill('hq','✨','Đồ họa đẹp')+pill('am','🎶','Âm thanh')+pill('map','🗺','Bản đồ');
+    {const hb=document.getElementById('homeBtn'),ex=document.getElementById('exit3D');(hb||ex)?(hb||ex).before(box):document.body.appendChild(box);const fm=document.getElementById('forestMapOpen');if(fm){fm.innerHTML='<span class="yt-ic">🗺</span><span class="yt-lb"> Bản đồ</span>';fm.dataset.sk='ban';fm.title='Bản đồ Rừng Yên';fm.setAttribute('aria-label','Bản đồ Rừng Yên');box.querySelector('[data-sk="map"]').before(fm)}}
+    const TIP={chieu:['🌇 Chiều vàng (đang bật). Chạm để về buổi sáng','🌇 Chiều vàng. Chạm để bật (đang là buổi sáng)'],mua:['🌦 Mưa nhẹ (đang bật), có tiếng mưa. Chạm để tạnh mưa','🌦 Mưa nhẹ. Chạm để bật'],hq:['✨ Đồ họa đẹp (đang bật). Tắt nếu máy chạy chậm','✨ Đồ họa đẹp. Chạm để bật'],
+      bchieu:['🌅 Hoàng hôn (đang bật). Chạm để về ban ngày','🌅 Hoàng hôn. Chạm để bật (đang là ban ngày)'],bhq:['✨ Đồ họa đẹp (đang bật): mặt nước phản chiếu đảo và du thuyền. Tắt nếu máy chạy chậm','✨ Đồ họa đẹp: mặt nước phản chiếu đảo và du thuyền. Chạm để bật']};
+    const setB=(k,on,tip,ic,lb)=>{const b=box.querySelector('[data-sk="'+k+'"]');if(!b)return;if(on!=null)b.setAttribute('aria-pressed',String(on));else b.removeAttribute('aria-pressed');if(b.title!==tip){b.title=tip;b.setAttribute('aria-label',tip)}
+      if(ic){const i=b.querySelector('.yt-ic');if(i.textContent!==ic)i.textContent=ic}if(lb){const l=b.querySelector('.yt-lb');if(l.textContent!==' '+lb)l.textContent=' '+lb}};
+    function btnDraw(){const BT=bayMode&&window.__bayTop;
+      if(BT){const q=BT.state();setB('chieu',q.dusk,TIP.bchieu[q.dusk?0:1],'🌅','Hoàng hôn');setB('mua',q.rain,TIP.mua[q.rain?0:1]);setB('hq',q.hq,TIP.bhq[q.hq?0:1]);
+        setB('am',null,'Âm thanh: '+q.sound[1]+'. Chạm để đổi (Sóng biển · Tiếng mưa · Nhạc · Im lặng hoàn toàn)',q.sound[0],'Âm thanh');setB('map',null,'Bản đồ Vịnh Yên: chọn nơi muốn đến');return}
+      const t=timeNow();setB('chieu',t==='chieu',TIP.chieu[t==='chieu'?0:1],'🌇','Chiều vàng');setB('mua',S.rain,TIP.mua[S.rain?0:1]);setB('hq',S.hq,TIP.hq[S.hq?0:1]);
+      const FS=window.anyenForestSound,fi=FS?FS.info:{icon:'🎶',label:'Nhạc thiền nhẹ nhàng'};setB('am',null,'Âm thanh: '+fi.label+'. Chạm để đổi (Nhạc thiền · Tiếng mưa · Tiếng chuông · Im lặng hoàn toàn)',fi.icon,'Âm thanh')}
+    window.addEventListener('anyen-sound-ui',btnDraw);window.addEventListener('anyen-quiet',btnDraw);setInterval(()=>{if(document.body.classList.contains('immersive')&&!document.hidden)btnDraw()},1000);
+    box.addEventListener('pointerdown',e=>e.stopPropagation());
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b||b.dataset.sk==='ban')return;e.stopPropagation();const k=b.dataset.sk;
+      if(bayMode){const BT=window.__bayTop;if(!BT)return;BT.tap(k);btnDraw();return}
+      if(k==='am'){const FS=window.anyenForestSound;if(FS){const m=FS.cycle();if(m&&typeof say==='function')say(m.say)}btnDraw();return}
+      if(k==='chieu')S.t=timeNow()==='chieu'?'sang':'chieu';else if(k==='mua'){S.rain=!S.rain;if(S.rain)audio(true),auOn=true}else if(k==='hq'){S.hq=!S.hq;try{localStorage.setItem('xuyen-dohoa',S.hq?'dep':'nhe')}catch(er){}}else return;
       save();apply(false);if(typeof say==='function')say(k==='chieu'?(S.t==='chieu'?'🌇 Nắng chiều vàng xuyên qua tán thông.':'🌅 Buổi sáng trong rừng thông.'):k==='mua'?(S.rain?'🌦 Mưa nhẹ. Nghe tiếng mưa, thở chậm theo từng giọt.':'☀ Trời tạnh, đá còn ướt một lúc.'):S.hq?'✨ Đồ họa đẹp':'Đồ họa nhẹ: chạy êm trên máy yếu')});
     apply(true);
     window.__sky={set(o){if(o){if(o.t)S.t=o.t;if('rain' in o)S.rain=!!o.rain;if('hq' in o)S.hq=!!o.hq}apply(!!(o&&o.now));return {...S,time:timeNow()}},state:()=>({...S,time:timeNow(),wet:+wet.toFixed(2),pools:pools.length}),view(x,z,yaw,zoom,lift){mePosition.set(x,0,z);walkYaw=viewYaw=yaw;if(zoom)camZoom=zoom;if(lift)camLift=lift;return 1}};
