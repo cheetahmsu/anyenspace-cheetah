@@ -226,10 +226,48 @@ body.sn-in #yenInfoBtn{display:none!important}
   const R=(!SAFE&&mkR({antialias:!LOW,powerPreference:'high-performance'}))||mkR({antialias:false});
   if(!R){box.remove();css.remove();document.body.classList.remove('snow-open');const err=new Error('Xứ Yên chưa tạo được WebGL');err.kind='webgl';throw err}
   R.setPixelRatio(SAFE?1:Math.min(LOW?1.5:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  /* 08/12 (người dùng gửi ảnh mẫu, giai đoạn 1): hậu kỳ phát sáng (bloom) quanh đèn trang trí, cửa sổ, sao, cực quang.
+     Cảnh vẽ vào một tấm đệm HDR, lọc phần sáng rồi làm nhòe qua chuỗi ảnh thu nhỏ, cộng lại, cuối cùng mới tone map.
+     Chỉ bật khi trời tối (bản Giáng sinh) và máy có WebGL2; máy yếu đi chậm thì POST.guard tự tắt bóng đổ rồi tắt phát sáng. */
+  const POST=(()=>{const off={on:false,want:false,render:(s,c)=>R.render(s,c),guard(){}};if(SAFE||!R.capabilities.isWebGL2)return off;
+    const HF=THREE.HalfFloatType,mk=(o)=>new THREE.WebGLRenderTarget(1,1,Object.assign({type:HF,depthBuffer:false},o)),main=mk({depthBuffer:true,samples:LOW?0:4}),N=LOW?4:5,mips=[];for(let i=0;i<N;i++)mips.push(mk());
+    const qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qs=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
+    const VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',Q={depthTest:false,depthWrite:false};
+    const down=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},px:{value:new THREE.Vector2()},th:{value:0}},vertexShader:VS,fragmentShader:`uniform sampler2D t;uniform vec2 px;uniform float th;varying vec2 vU;
+      void main(){vec3 c=(texture2D(t,vU+px*vec2(-1.,-1.)).rgb+texture2D(t,vU+px*vec2(1.,-1.)).rgb+texture2D(t,vU+px*vec2(-1.,1.)).rgb+texture2D(t,vU+px*vec2(1.,1.)).rgb)*.25;
+        if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);c=min(c,vec3(8.));}gl_FragColor=vec4(c,1.);}`},Q));
+    const up=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},px:{value:new THREE.Vector2()}},vertexShader:VS,fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 vU;
+      void main(){vec3 c=(texture2D(t,vU+px*vec2(-1.,0.)).rgb+texture2D(t,vU+px*vec2(1.,0.)).rgb+texture2D(t,vU+px*vec2(0.,-1.)).rgb+texture2D(t,vU+px*vec2(0.,1.)).rgb)*.25;gl_FragColor=vec4(c,1.);}`,
+      blending:THREE.AdditiveBlending,transparent:true},Q));
+    const comp=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},b:{value:null},k:{value:.85}},vertexShader:VS,fragmentShader:`uniform sampler2D t,b;uniform float k;varying vec2 vU;
+      void main(){gl_FragColor=vec4(texture2D(t,vU).rgb+texture2D(b,vU).rgb*k,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`},Q));
+    const sz=new THREE.Vector2();let W0=0,H0=0;
+    const fit=()=>{R.getDrawingBufferSize(sz);if(sz.x===W0&&sz.y===H0)return;W0=sz.x;H0=sz.y;main.setSize(W0,H0);let w=W0,h=H0;for(const m of mips){w=Math.max(1,w>>1);h=Math.max(1,h>>1);m.setSize(w,h)}};
+    const pass=(mat,tgt)=>{quad.material=mat;R.setRenderTarget(tgt);R.render(qs,qc)};
+    const P={on:true,want:false,k:comp.uniforms.k,
+      render(s,c){if(!P.on||!P.want){R.render(s,c);return}fit();R.setRenderTarget(main);R.render(s,c);
+        let src=main;for(let i=0;i<N;i++){down.uniforms.t.value=src.texture;down.uniforms.px.value.set(.5/src.width,.5/src.height);down.uniforms.th.value=i?0:.85;pass(down,mips[i]);src=mips[i]}
+        const ac=R.autoClear;R.autoClear=false;for(let i=N-1;i>0;i--){up.uniforms.t.value=mips[i].texture;up.uniforms.px.value.set(1/mips[i].width,1/mips[i].height);pass(up,mips[i-1])}R.autoClear=ac;
+        comp.uniforms.t.value=main.texture;comp.uniforms.b.value=mips[0].texture;pass(comp,null)},
+      /* đo nhịp khung hình: trung bình 4 giây chậm hơn ~22 khung/giây thì hạ một bậc (bóng đổ trước, phát sáng sau) */
+      n:0,acc:0,lvl:0,guard(dt,shadowOff){if(dt>.5)return;P.acc+=dt;P.n++;if(P.acc<4)return;const avg=P.acc/P.n;P.acc=0;P.n=0;if(avg<.045)return;
+        if(P.lvl===0&&shadowOff){P.lvl=1;shadowOff()}else if(P.lvl<2&&P.on){P.lvl=2;P.on=false}}};
+    return P})();
   const sc=new THREE.Scene();sc.fog=new THREE.FogExp2('#3e5880',.0052);
   const cam=new THREE.PerspectiveCamera(62,1,.1,1400);/* cùng góc nhìn 62° với Rừng Yên, Vịnh Yên */
   const hemi=new THREE.HemisphereLight('#c4d6f2','#56688e',1.45);sc.add(hemi);
   const moon=new THREE.DirectionalLight('#dfe8ff',1.0);moon.position.set(-60,80,40);sc.add(moon);
+  /* 08/12 giai đoạn 1: bóng đổ mềm từ trăng / mặt trời, khung bóng đi theo người chơi (điện thoại 1024, máy tính 2048) */
+  const SHQ=SAFE?0:LOW?1024:2048,SHR=LOW?36:50,moonDir=new THREE.Vector3(-60,80,40).normalize();
+  if(SHQ){R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;moon.castShadow=true;moon.shadow.mapSize.set(SHQ,SHQ);const k=moon.shadow.camera;k.left=k.bottom=-SHR;k.right=k.top=SHR;k.near=1;k.far=330;k.updateProjectionMatrix();moon.shadow.bias=-.0005;moon.shadow.normalBias=.05;sc.add(moon.target)}
+  let shT=0;const shadowMark=()=>{sc.traverse(o=>{if(!o.isMesh||o.userData.shd)return;o.userData.shd=1;const m=Array.isArray(o.material)?o.material[0]:o.material;
+      if(!m||m.isShaderMaterial||m.isMeshBasicMaterial||o.name==='ice')return;o.receiveShadow=true;if(!m.transparent&&o.name!=='ground')o.castShadow=true})};
+  const shadowFollow=()=>{if(!moon.castShadow)return;if(--shT<=0){shadowMark();shT=90}const st=2*SHR/SHQ,cx=Math.round(P.x/st)*st,cz=Math.round(P.z/st)*st;
+    moon.target.position.set(cx,0,cz);moon.target.updateMatrixWorld();moon.position.copy(moon.target.position).addScaledVector(moonDir,160)};
+  const shadowOff=()=>{moon.castShadow=false;R.shadowMap.enabled=false;sc.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined){const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)m.needsUpdate=true}})};
   const warm=(x,y,z,i,d)=>{const l=new THREE.PointLight('#ffb366',i,d,1.6);l.position.set(x,y,z);sc.add(l);return l},houseWarm=[],warmH=(...a)=>{const l=warm(...a);l.userData.i0=l.intensity;houseWarm.push(l);return l};/* warmH: ánh ấm hắt từ nhà, tắt khi không bật Giáng sinh */
 
   // ---------- hàm ngẫu nhiên, nhiễu, độ cao ----------
@@ -274,7 +312,25 @@ body.sn-in #yenInfoBtn{display:none!important}
     b(col,x,y,z,sx,sy,sz,ry,rx,rz){return this.add(G.box,col,MX(x,y,z,sx,sy,sz,rx,ry,rz))}
     geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.computeBoundingSphere();return g}
     mesh(mat){const m=new THREE.Mesh(this.geo(),mat);return m}}
-  const LAM=new THREE.MeshLambertMaterial({vertexColors:true}),GLOW=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false});
+  /* 08/12 giai đoạn 1 (ảnh mẫu của người dùng): tuyết không còn là mặt phẳng trắng. Mọi bề mặt trắng ngửa lên trời (mặt đất, mái, đụn tuyết)
+     có gợn sóng nhỏ do gió (pháp tuyến nhiễu theo toạ độ thế giới) và hạt tuyết lấp lánh đổi theo góc nhìn; ban đêm hạt sáng hơn để bắt ánh phát sáng. */
+  const snowSurf=(mat,k)=>{mat.onBeforeCompile=sh=>{sh.uniforms.night=U.night;
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <fog_vertex>','#include <fog_vertex>\nvSW=(modelMatrix*vec4(transformed,1.)).xyz;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+        varying vec3 vSW;uniform float night;
+        float snh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float snn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(snh(i),snh(i+vec2(1,0)),f.x),mix(snh(i+vec2(0,1)),snh(i+vec2(1,1)),f.x),f.y);}
+        float snH(vec2 p){return snn(p*.55)*.55+snn(vec2(p.x*1.6+p.y*.5,p.y*2.6)+7.)*.32+snn(p*5.3+3.)*.13;}`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        float snUp=dot(normal,normalize(mat3(viewMatrix)*vec3(0.,1.,0.)));float snL=dot(diffuseColor.rgb,vec3(.3,.55,.15));
+        float snM=smoothstep(.62,.8,snL)*smoothstep(.5,.85,snUp);float snD=length(vViewPosition);
+        if(snM>0.){vec2 q=vSW.xz;float e=.07,h0=snH(q),hx=snH(q+vec2(e,0.)),hz=snH(q+vec2(0.,e));
+          vec3 gw=vec3(h0-hx,0.,h0-hz)/e*${(.6*k).toFixed(3)}*snM*(1.-smoothstep(20.,90.,snD));normal=normalize(normal+mat3(viewMatrix)*gw);}`)
+      .replace('#include <opaque_fragment>',`if(snM>0.){vec3 cl=floor(vSW*9.);float r=snh(cl.xz+cl.y*13.1);vec3 V=normalize(vViewPosition);
+          float tw=snh(cl.xz*1.7+floor(dot(V,vec3(19.,23.,29.))*2.5));float sp=step(.985,r)*step(.55,tw)*snM*(1.-smoothstep(5.,26.,snD))*smoothstep(.42,.12,length(fract(vSW.xz*9.)-.5));
+          outgoingLight+=vec3(.92,.96,1.)*sp*(.3+.85*night);}
+        #include <opaque_fragment>`)};mat.customProgramCacheKey=()=>'snow'+k;return mat};
+  const LAM=snowSurf(new THREE.MeshLambertMaterial({vertexColors:true}),.6),GLOW=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false});
   // ---------- Tải bản đồ theo khu (29/11, như Vịnh Yên): lúc vào Xứ Yên chỉ dựng các khu quanh người chơi; đi tới đâu dựng tới đó,
   // mỗi khung hình vài mili giây, khu đã xa thì ẩn. Mã dựng công trình giữ nguyên: sáu lớp cảnh chung (S, L, LA, T, XS, XL) không gộp hình ngay
   // mà ghi lại từng mảnh (hình mẫu, màu, ma trận) vào ô lưới 60 m theo gốc của công trình; tới gần mới gộp thành lưới của ô đó.
@@ -422,7 +478,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     {const q=P(TREE.x,TREE.z);c.fillStyle='rgba(222,213,197,.95)';c.beginPath();c.arc(q[0],q[1],16.5*k,0,7);c.fill();c.strokeStyle='rgba(200,190,174,.85)';c.lineWidth=1.2*k;c.beginPath();c.arc(q[0],q[1],13.5*k,0,7);c.stroke()}}
   const ttex=new THREE.CanvasTexture(tcv);ttex.colorSpace=THREE.SRGBColorSpace;ttex.anisotropy=4;
   {const seg=LOW?150:220,g=new THREE.PlaneGeometry(W,W,seg,seg);g.rotateX(-Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,H(P.getX(i),P.getZ(i)));g.computeVertexNormals();{const N=g.attributes.normal,C=[];for(let i=0;i<P.count;i++){const st=1-N.getY(i),k=sm(.3,.55,st)*sm(100,180,Math.hypot(P.getX(i),P.getZ(i))),f=1-k*.66;C.push(f*(1-k*.12),f*(1-k*.05),f*(1+k*.04))}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3))}
-    const ground=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:ttex,vertexColors:true}));ground.name='ground';sc.add(ground);var groundMesh=ground}
+    const ground=new THREE.Mesh(g,snowSurf(new THREE.MeshLambertMaterial({map:ttex,vertexColors:true}),1));ground.name='ground';sc.add(ground);var groundMesh=ground}
   // núi tuyết xa phía sau vòng ngoài
   for(let i=0;i<46;i++){const a=i/46*Math.PI*2+rnd()*.1,r=380+rnd()*120,h=90+rnd()*120,w=34+rnd()*36,x=Math.cos(a)*r,z=Math.sin(a)*r,ro=rnd()*3;S.add(G.cone,'#7d8896',MX(x,h/2-6,z,w,h,w*(.7+rnd()*.4),0,ro,0));S.add(G.cone,'#e8edf4',MX(x,h-6-h*.16,z,w*.33,h*.32,w*.3,0,ro+.3,0));/* răng cưa đá xa */
     for(let k=0;k<2;k++){const b=a+(k?.05:-.05),hh=h*(.45+rnd()*.3),ww=w*.6;S.add(G.cone,'#8a95a3',MX(Math.cos(b)*(r+10),hh/2-6,Math.sin(b)*(r+10),ww,hh,ww,0,rnd()*3,0))}}
@@ -1912,7 +1968,7 @@ body.sn-in #yenInfoBtn{display:none!important}
   const snow=new THREE.Points(snowG,new THREE.PointsMaterial({size:.16,map:flake,transparent:true,depthWrite:false,opacity:.85}));snow.frustumCulled=false;sc.add(snow);
   // hai nút bật tắt trong Xứ Yên: Giáng sinh (đèn và trang trí Noel ở làng, khu vui chơi) · Tuyết rơi. Cả hai tắt là cảnh bình thường
   const fog0=sc.fog.density,FX={xmas:false,snow:false};let fogK=fog0;
-  const applyFx=()=>{xmasG.visible=FX.xmas;for(const m of GOND.glass)m.material=FX.xmas?GLOW:WINOFF;winM.material=FX.xmas?GLOW:WINDAY;for(const l of houseWarm)l.intensity=FX.xmas?l.userData.i0:0;U.night.value=FX.xmas?1:0;U.inGlow.value=FX.xmas?.4:.18;inGlowSet();hemi.intensity=FX.xmas?.62:1.45;moon.intensity=FX.xmas?.38:1;sc.fog.color.set(FX.xmas?'#1a2640':'#3e5880');for(const m of xmasOnly)m.visible=FX.xmas;snow.visible=FX.snow;fogK=fog0*(FX.snow?1.35:1);sc.fog.density=fogK;
+  const applyFx=()=>{xmasG.visible=FX.xmas;POST.want=FX.xmas;GLOW.color.setScalar(FX.xmas&&POST.on?1.7:1);for(const m of GOND.glass)m.material=FX.xmas?GLOW:WINOFF;winM.material=FX.xmas?GLOW:WINDAY;for(const l of houseWarm)l.intensity=FX.xmas?l.userData.i0:0;U.night.value=FX.xmas?1:0;U.inGlow.value=FX.xmas?.4:.18;inGlowSet();hemi.intensity=FX.xmas?.62:1.45;moon.intensity=FX.xmas?.38:1;sc.fog.color.set(FX.xmas?'#1a2640':'#3e5880');for(const m of xmasOnly)m.visible=FX.xmas;snow.visible=FX.snow;fogK=fog0*(FX.snow?1.35:1);sc.fog.density=fogK;
     for(const k of ['xmas','snow']){const b=box.querySelector('[data-sn="'+k+'"]');if(b){b.setAttribute('aria-pressed',FX[k]?'true':'false');b.classList.toggle('on',FX[k])}}
     try{localStorage.setItem('xuyen-fx',JSON.stringify(FX))}catch(e){}};
   {try{const q=new URLSearchParams(location.search).get('xuyen');const sv=JSON.parse(localStorage.getItem('xuyen-fx')||'{}');FX.xmas=!!sv.xmas;FX.snow=!!sv.snow;if(q){FX.xmas=/giangsinh/.test(q);FX.snow=/tuyetroi/.test(q)}}catch(e){}if(opts.fx)Object.assign(FX,opts.fx);applyFx()}
@@ -4145,7 +4201,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       sc.fog.density=fogK/(1+Math.max(0,cz-1.2)*.7)}
     // tuyết bay quanh camera
     const A=snowG.attributes.position.array;for(let i=0;i<SNN;i++){let y=A[i*3+1]-dt*(.8+(i%7)*.12);A[i*3]+=Math.sin(t*.6+i)*dt*.25;if(y<0)y+=30;A[i*3+1]=y}snowG.attributes.position.needsUpdate=true;snow.position.set(cam.position.x,cam.position.y-12,cam.position.z);
-    gridUpdate(dt,P.x,P.z);if(PV.dirty)pvRender();snUiFrame(dt);R.render(sc,cam)};
+    gridUpdate(dt,P.x,P.z);if(PV.dirty)pvRender();snUiFrame(dt);shadowFollow();POST.guard(dt,shadowOff);POST.render(sc,cam)};
   const _v2=new THREE.Vector3();let lastDrag=0;cv.addEventListener('pointermove',()=>{if(pts.size)lastDrag=performance.now()});
   /* 28/11 (2): mọi hoạt động di chuyển (đi bộ, trượt băng, xe husky, xe trượt, xe ông già Noel, đu quay): camera không tự xoay, chỉ đi theo giữ người ở giữa một phần ba dưới; muốn xoay thì kéo màn hình. Có nút ngắm xe từ xa */
   function follow(h,dt,k=3){if(pts.size||performance.now()-lastDrag<1200)return;let d=h+Math.PI-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*k)}/* camera về sau lưng, bám theo cả khi xe đổi hướng; vuốt xoay thì tạm dừng 1,2 giây */
