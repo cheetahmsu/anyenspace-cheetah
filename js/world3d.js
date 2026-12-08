@@ -17,6 +17,7 @@ window.anyenRetry3D=async function initialize3D(){
   const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,320);camera.position.set(0,7,21);
   const hemiLight=new THREE.HemisphereLight('#f6dfaf','#1b4234',2.1);scene.add(hemiLight);const sun=new THREE.DirectionalLight('#f5c78c',2.4);sun.position.set(-8,19,-8);scene.add(sun);
   const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness,side:THREE.DoubleSide});
+  const WET_MATS=[];/* 08/12: vật liệu đá, lối đi ướt bóng khi bật Mưa nhẹ (xem SKY ở cuối tệp) */
   // 29/11: gộp nhiều vật tĩnh (cùng vật liệu) thành một lưới để vẽ một lần. Bản gốc ẩn đi nhưng vẫn nằm trong cảnh để chạm (tia chạm không xét ẩn hiện).
   function mergeStatic(objs,parent){const by=new Map(),mm=new THREE.Matrix4(),nm=new THREE.Matrix3(),out=[];for(const g of objs)g.updateWorldMatrix(true,true);/* 30/11: cập nhật cả nhóm cha (vd. shrine nâng lên đỉnh đồi); trước đây chỉ cập nhật từ g xuống nên tượng Phật bị gộp ở cao độ 0, chìm trong đồi */
     for(const g of objs)g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||!o.material.visible)return;for(let p=o;p;p=p.parent){if(!p.visible)return;if(p===g)break}const k=o.material;if(!by.has(k))by.set(k,[]);by.get(k).push(o)});
@@ -84,7 +85,7 @@ const lakeVisuals=new Map();let wishDestination=null;let selectedWishLake='Sen';
 // viền đá cuội tròn dẹt (một InstancedMesh cho cả sáu hồ), lá súng nổi; Hồ Sắc có ba cá Koi vàng, đỏ, cam bơi vòng, Hồ Thanh có gợn sóng
 // lan tròn, Hồ Niệm có vài bông sen trắng hồng nhỏ, thưa. Luống hoa của mỗi hồ dựng ở phần vườn hoa (FLOWER_GARDENS).
 const POND_WATER='#2a6a66',pondAnims=[];let pondLake=null;const pondPush=f=>{f.l=pondLake;pondAnims.push(f)};/* 29/11 tối: mỗi chuyển động hồ nhớ hồ của nó, chỉ chạy khi nhân vật ở gần */
-const pondStoneGeo=new THREE.DodecahedronGeometry(1,0),pondStoneMat=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true});
+const pondStoneGeo=new THREE.DodecahedronGeometry(1,0),pondStoneMat=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true});WET_MATS.push(pondStoneMat);
 const pondPadGeo=new THREE.CircleGeometry(.5,10,.35,Math.PI*2-.35);pondPadGeo.rotateX(-Math.PI/2);
 const pondPadMat=new THREE.MeshStandardMaterial({color:'#5b9a43',roughness:.95,flatShading:true,side:THREE.DoubleSide});
 {const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),stoneCols=['#77766a','#898779','#9b9787','#6d7069','#a6a08e'].map(c=>new THREE.Color(c));
@@ -629,7 +630,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Flagstones laid loosely over packed earth, a ring of larger dark stones at the edge.
   for(const p of [GATHER,FOOT]){for(let z=p.z-p.r;z<=p.z+p.r;z+=.7)for(let x=p.x-p.r;x<=p.x+p.r;x+=.7){const jx=x+(flagRand()-.5)*.24,jz=z+(flagRand()-.5)*.24;if(Math.hypot(jx-p.x,jz-p.z)>p.r-.45||Math.hypot(jx-p.x,jz-p.z)<(ZEN_SAN.includes(p)?FOOT_IN:NONBO_R+.25)||flagRand()<.24)continue;flagPts.push([jx,jz,.27+flagRand()*.08,.27+flagRand()*.08,0])}
     const n=Math.round(p.r*2*Math.PI/.85);for(let k=0;k<n;k++){const a=k/n*Math.PI*2;flagPts.push([p.x+Math.cos(a)*(p.r-.1),p.z+Math.sin(a)*(p.r-.1),.36+flagRand()*.1,.3+flagRand()*.08,1])}}
-  {const geo=new THREE.DodecahedronGeometry(1,0),cols=['#5c5a4f','#646155','#56544a','#6a665b','#5f6156'].map(h=>new THREE.Color(h)),edge=new THREE.Color('#4b4941'),mesh=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),flagPts.length);
+  {const geo=new THREE.DodecahedronGeometry(1,0),cols=['#5c5a4f','#646155','#56544a','#6a665b','#5f6156'].map(h=>new THREE.Color(h)),edge=new THREE.Color('#4b4941'),mesh=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),flagPts.length);WET_MATS.push(mesh.material);
     const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
     flagPts.forEach(([x,z,w,d,rim],i)=>{e.set(0,flagRand()*Math.PI*2,0);q.setFromEuler(e);v.set(x,terrainHeight(x,z)+(rim?.03:.005),z);sc.set(w,rim?.13:.07,d);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4);mesh.setColorAt(i,rim?edge:cols[Math.floor(flagRand()*cols.length)])});
     mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;scene.add(mesh)}
@@ -697,7 +698,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     /* chị dặn không vẽ đèn ở hai sân này: không đèn đá, không đèn thật */
     scene.add(g);nonBo.push(g)}
   // Zig-zag stone stairs up the south face of the hill (no lamps along the paths).
-  {const slabMat=mat('#6c6758'),edgeMat=mat('#5a5749'),slabs=[];for(let i=0;i<STAIRS.length-1;i++){const [ax,az]=STAIRS[i],[bx,bz]=STAIRS[i+1],len=Math.hypot(bx-ax,bz-az),yaw=Math.atan2(bx-ax,bz-az);
+  {const slabMat=mat('#6c6758'),edgeMat=mat('#5a5749'),slabs=[];WET_MATS.push(slabMat,edgeMat);for(let i=0;i<STAIRS.length-1;i++){const [ax,az]=STAIRS[i],[bx,bz]=STAIRS[i+1],len=Math.hypot(bx-ax,bz-az),yaw=Math.atan2(bx-ax,bz-az);
       for(let t=0;t<=len;t+=.62){const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len,slab=new THREE.Mesh(new THREE.BoxGeometry(2.8,.16,.56),slabMat);slab.position.set(x,terrainHeight(x,z)+.06,z);slab.rotation.y=yaw;scene.add(slab);slabs.push(slab)}}
 
     }
@@ -2727,6 +2728,138 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     const st=document.createElement('style');st.textContent='#homeBtn{display:none;margin-left:auto;pointer-events:auto;border:1px solid #c8a96a;border-radius:999px;background:#19483bee;color:#f5e6c9;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}body.immersive #homeBtn{display:block}body.room-open #homeBtn,body.orchid-open #homeBtn,body.forest-map-open #homeBtn,body.bay-clean #homeBtn,body.bay-photo-open #homeBtn,body.bay-outfit-open #homeBtn,body.bay-map-open #homeBtn,body.kat-chant #homeBtn,body.bay-island #homeBtn{display:none!important}@media(max-width:800px){#homeBtn{font-size:12px;padding:9px 11px;min-height:40px}}';document.head.appendChild(st);
         const label=()=>{const t=bayMode?'🏝 Về Đảo Yên':'🏡 Tư Gia';if(hb.textContent!==t){hb.textContent=t;hb.title=bayMode?'Về ngay Đảo Yên: tàu cập cầu tàu đảo của bạn':'Đi từ từ tới trước cửa Tư Gia (chạm cửa để vào nhà; muốn tới liền: chọn Tư Gia trong Bản đồ)';hb.setAttribute('aria-label',bayMode?'Về ngay Đảo Yên':'Đi tới Tư Gia')}};label();setInterval(label,800);
     hb.addEventListener('click',e=>{e.stopPropagation();if(bayMode){window.__goTuDao&&window.__goTuDao(true);label();return}askFinish(()=>goHome(false,true))})}
+  /* ---------- 08/12 (người dùng gửi hai ảnh mẫu): bầu trời Rừng Yên ----------
+     Hai thời điểm: 🌅 Sáng (trời xanh nhạt, sương sớm) và 🌇 Chiều vàng (nắng xiên vàng cam, trời hồng tím); hai thời tiết: Không mưa và 🌦 Mưa nhẹ
+     (hạt mưa, đá và lối đi ướt bóng, vũng nước gợn tròn, sương dày hơn, cầu vồng nhạt phía đối diện mặt trời). Một nút ☀ ở hàng trên mở bảng chọn nhỏ.
+     Trời là một vòm vẽ sẵn trên canvas (dải màu, mây, núi xa mờ sương, tia nắng, cầu vồng): mỗi khung chỉ một lần vẽ, đổi chế độ thì hoà dần trong ~1,5 giây.
+     Mức đồ họa dùng chung khoá với Xứ Yên (xuyen-dohoa, ?dohoa=nhe|dep): đồ họa đẹp thêm dải sương trôi giữa rừng, đá ướt phản chiếu trời, mưa dày hơn, trời nét hơn;
+     đồ họa nhẹ (mặc định ở anyen.space và máy không card đồ hoạ) vẫn có đủ trời, mưa, vũng nước, cầu vồng nhưng rất ít việc thêm. Thử nhanh: ?troi=sang|chieu&mua=1, __sky.set({t,rain,hq}) */
+  const SKY=(()=>{
+    const qs=new URLSearchParams(location.search),mob=matchMedia('(pointer:coarse)').matches,CL=v=>Math.max(0,Math.min(1,v));
+    const hqPick=()=>{try{const q=qs.get('dohoa');if(q)return q!=='nhe';const v=localStorage.getItem('xuyen-dohoa');if(v)return v!=='nhe'}catch(e){}return !softwareGL&&!/(^|\.)anyen\.space$/.test(location.hostname)};
+    const S={t:null,rain:false,hq:hqPick()};try{const v=JSON.parse(localStorage.getItem('rung-troi')||'null');if(v){if(v.t==='sang'||v.t==='chieu')S.t=v.t;S.rain=!!v.rain}}catch(e){}
+    {const a=qs.get('troi'),b=qs.get('mua');if(a)S.t=a==='chieu'?'chieu':'sang';if(b)S.rain=b!=='0'}
+    const timeNow=()=>S.t||(()=>{const h=new Date().getHours();return h>=4&&h<14?'sang':'chieu'})();
+    const P={/* màu trời: đỉnh, giữa, chân trời; mặt trời: hướng (x,y,z), màu, độ sáng; đèn bầu trời; sương; độ phơi sáng */
+      sang:{top:'#5f9ed3',mid:'#a3c9e6',hor:'#e2ede9',glow:'#fff6dc',dir:[-.5,.42,-.75],sun:'#fff2da',sunI:2.8,hs:'#f3f2e6',hg:'#4f6e47',hi:2.15,fog:'#cbd9d0',fd:.0082,exp:1.12,cl:'#ffffff',cs:'#c3d3de',hill:['#86a59b','#a9c1b8','#c3d4cc'],ray:.35},
+      chieu:{top:'#6a6aa6',mid:'#d79bb4',hor:'#ffd49a',glow:'#ffd07a',dir:[.5,.2,-.84],sun:'#ffc27e',sunI:3.4,hs:'#ffdcb6',hg:'#5f5c3e',hi:2.15,fog:'#dcc6b2',fd:.0078,exp:1.14,cl:'#ffd6bd',cs:'#b98aa8',hill:['#6e7d84','#958f9e','#c2a9aa'],ray:1}};
+    const WET={top:'#90a3ab',mid:'#bfcbcb',hor:'#e2e7e1',cl:'#eef1f0',cs:'#9ba9ae',fog:'#c3ccc6',hill:['#6f857e','#93a69f','#b7c4bd']};
+    const mixC=(a,b,k)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),k).getHexString();
+    const look=(t,rain)=>{const p=P[t];if(!rain)return p;const o={...p};for(const k of ['top','mid','hor','cl','cs','fog'])o[k]=mixC(p[k],WET[k],t==='chieu'?.55:.7);o.hill=p.hill.map((c,i)=>mixC(c,WET.hill[i],.6));
+      o.glow=mixC(p.glow,'#f4f1e6',.5);o.sunI=p.sunI*.55;o.hi=p.hi*.98;o.fd=p.fd*1.3;o.exp=p.exp*.98;o.ray=p.ray*.35;o.dir=[-.42,.36,.83];/* mưa: mặt trời sau lưng góc nhìn quen (từ cổng nhìn vào Hồ Sen) để cầu vồng hiện phía trước bên phải */return o};
+    // ---- vẽ vòm trời lên canvas (một lần cho mỗi chế độ, giữ lại) ----
+    const TL=Math.PI/2+.14,HOR=(Math.PI/2)/TL;/* vòm phủ từ đỉnh xuống dưới chân trời 8°; HOR: tỉ lệ chiều cao canvas ở đường chân trời */
+    const uOf=(x,z)=>{let u=Math.atan2(z,-x)/(Math.PI*2);return u<0?u+1:u},vOf=y=>Math.acos(Math.max(-1,Math.min(1,y)))/TL;
+    const texCache=new Map();
+    function paint(t,rain,hq){const key=t+(rain?1:0)+(hq?1:0);if(texCache.has(key))return texCache.get(key);
+      const p=look(t,rain),W=hq?2048:1024,H=hq?512:256,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');let sd=t==='chieu'?77:31;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+      const hy=H*HOR;let g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,p.top);g.addColorStop(.7,p.mid);g.addColorStop(.93,p.hor);g.addColorStop(1,p.fog);c.fillStyle=g;c.fillRect(0,0,W,hy);c.fillStyle=p.fog;c.fillRect(0,hy-1,W,H-hy+1);
+      const d=new THREE.Vector3(...p.dir).normalize(),sx=uOf(d.x,d.z)*W,sy=vOf(d.y)*H;
+      const blob=(x,y,r,col,a,sy2=1)=>{for(const dx of [-W,0,W]){if(x+dx+r<0||x+dx-r>W)continue;c.save();c.translate(x+dx,y);c.scale(1,sy2);const gg=c.createRadialGradient(0,0,0,0,0,r),cc=new THREE.Color(col),rgb=Math.round(cc.r*255)+','+Math.round(cc.g*255)+','+Math.round(cc.b*255);gg.addColorStop(0,'rgba('+rgb+',1)');gg.addColorStop(.55,'rgba('+rgb+',.45)');gg.addColorStop(1,'rgba('+rgb+',0)');/* tắt dần về cùng màu, không qua màu đen (mây khỏi xám bẩn) */c.globalAlpha=a;c.fillStyle=gg;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.restore()}};
+      // quầng mặt trời
+      c.globalCompositeOperation='lighter';blob(sx,sy,H*.9,p.glow,.35*(rain?.6:1),.7);blob(sx,sy,H*.28,p.glow,.55*(rain?.5:1));blob(sx,sy,H*.06,'#ffffff',rain?.35:.95);
+      if(p.ray>0){c.save();c.globalAlpha=1;for(let i=0;i<(hq?14:9);i++){const a=Math.PI*.15+rnd()*Math.PI*.7,len=H*(.5+rnd()*.7),w=.025+rnd()*.035;const gr=c.createLinearGradient(sx,sy,sx+Math.cos(a)*len,sy+Math.sin(a)*len);gr.addColorStop(0,'rgba(255,236,190,'+(.16*p.ray)+')');gr.addColorStop(1,'rgba(255,236,190,0)');c.fillStyle=gr;
+        c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(a-w)*len,sy+Math.sin(a-w)*len);c.lineTo(sx+Math.cos(a+w)*len,sy+Math.sin(a+w)*len);c.fill()}c.restore()}
+      c.globalCompositeOperation='source-over';
+      // mây: từng cụm bông mềm, sát mặt trời thì ấm hơn
+      const nC=hq?26:16;for(let i=0;i<nC;i++){const cx=rnd()*W,cy=hy*(.4+rnd()*.42),sz=H*(.05+rnd()*.07)*(1+(cy/hy)*.4),n=hq?14:9,near=CL(1-Math.min(Math.abs(cx-sx),W-Math.abs(cx-sx))/(W*.25));
+        const lit=mixC(p.cl,p.glow,near*.6);for(let k=0;k<n;k++){const ox=(rnd()-.5)*sz*5,oy=(rnd()-.5)*sz*.9,r=sz*(.6+rnd()*.8);blob(cx+ox,cy+oy+r*.3,r,p.cs,.1+(rain?.06:0),.5);blob(cx+ox,cy+oy,r,lit,.42+(rain?.1:0),.5)}}
+      // cầu vồng nhạt (mưa nhẹ): phía đối diện mặt trời, bán kính 42°
+      if(rain){const ax=(sx+W/2)%W,ay=hy+(hy-sy)*.15,rx=W*42/360,ry=H*(42*Math.PI/180)/TL;const cols=['#ff5a4a','#ff9b3d','#ffe34d','#6fdc6a','#4fb5ff','#5a6cff','#a768ff'],bw=ry*.022;
+        c.save();c.lineWidth=bw*1.05;for(const dx of [-W,0,W])cols.forEach((col,i)=>{c.strokeStyle=col;c.globalAlpha=t==='chieu'?.22:.28;c.beginPath();c.ellipse(ax+dx,ay,rx-i*bw,ry-i*bw,0,Math.PI*1.4,Math.PI*1.9);c.stroke()});c.restore()}
+      // núi xa ba lớp, chân chìm trong sương
+      p.hill.forEach((col,li)=>{const amp=H*(.13-li*.03),base=hy-H*(.004+li*.004),f1=2+li*2,f2=7+li*3,ph=rnd()*9,ph2=rnd()*9;c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=4){const u=x/W*Math.PI*2,h=(.55+.3*Math.sin(u*f1+ph)+.15*Math.sin(u*f2+ph2)+.08*Math.sin(u*23+li))*amp;c.lineTo(x,base-Math.max(0,h))}c.lineTo(W,H);c.fill();
+        const mg=c.createLinearGradient(0,base-amp*.9,0,base);mg.addColorStop(0,'rgba(0,0,0,0)');mg.addColorStop(1,p.fog);c.fillStyle=mg;c.globalAlpha=.75;c.fillRect(0,base-amp*.9,W,amp*.9+2);c.globalAlpha=1});
+      g=c.createLinearGradient(0,hy-H*.05,0,hy);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,p.fog);c.fillStyle=g;c.fillRect(0,hy-H*.05,W,H*.05);c.fillStyle=p.fog;c.fillRect(0,hy,W,H-hy);
+      const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=1;texCache.set(key,tx);return tx}
+    // ---- vòm trời: một lưới bán cầu, hoà hai ảnh khi đổi chế độ ----
+    const domeU={a:{value:null},b:{value:null},k:{value:1}};
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(290,48,20,0,Math.PI*2,0,TL),new THREE.ShaderMaterial({uniforms:domeU,side:THREE.BackSide,depthWrite:false,fog:false,
+      vertexShader:'varying vec2 vU;void main(){vU=uv;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
+      fragmentShader:'uniform sampler2D a;uniform sampler2D b;uniform float k;varying vec2 vU;void main(){gl_FragColor=mix(texture2D(a,vU),texture2D(b,vU),k);\n#include <colorspace_fragment>\n}'}));
+    dome.renderOrder=-10;dome.frustumCulled=false;scene.add(dome);
+    // ---- mưa: các vệt mảnh quanh máy quay, chạy hoàn toàn trong shader ----
+    const RMAX=2400,rp=new Float32Array(RMAX*6),re=new Float32Array(RMAX*2);for(let i=0;i<RMAX;i++){const x=Math.random(),y=Math.random(),z=Math.random();rp.set([x,y,z,x,y,z],i*6);re[i*2+1]=1}
+    const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setAttribute('e',new THREE.BufferAttribute(re,1));
+    const rainU={t:{value:0},c:{value:new THREE.Vector3()},box:{value:new THREE.Vector3(34,20,34)},op:{value:0},col:{value:new THREE.Color('#dfe8ea')}};
+    const rain=new THREE.LineSegments(rg,new THREE.ShaderMaterial({uniforms:rainU,transparent:true,depthWrite:false,fog:false,
+      vertexShader:'attribute float e;uniform float t;uniform vec3 c;uniform vec3 box;varying float vA;void main(){vec3 p=position*box;float sp=9.+3.*fract(position.x*91.7);p.y-=t*sp;p.x+=t*.9;vec3 o=c-box*.5;p=mod(p-o,box)+o;p.y-=e*.5;p.x-=e*.05;float d=length(p.xz-c.xz);vA=(1.-smoothstep(9.,16.,d))*(1.-e*.85);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+      fragmentShader:'uniform float op;uniform vec3 col;varying float vA;void main(){gl_FragColor=vec4(col,op*vA);\n#include <colorspace_fragment>\n}'}));
+    rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+    // ---- vũng nước: một lưới cho mọi vũng, mép mềm; gợn tròn khi giọt mưa rơi (một InstancedMesh, cộng sáng) ----
+    const pools=[];{let sd=4242;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const ok=(x,z)=>{try{return walkable(x,z)&&lakeSDF(x,z)>1.2}catch(e){return false}};
+      const add=(x,z,s)=>{s*=.8;if(!ok(x,z)||pools.some(p=>Math.hypot(p.x-x,p.z-z)<p.s+s+.6))return;pools.push({x,z,s,a:r()*3})};
+      for(const pz of [GATHER,FOOT])for(let i=0;i<14&&pools.length<(pz===GATHER?6:11);i++){const a=r()*6.28,d=1.5+r()*(pz.r-2.2);add(pz.x+Math.cos(a)*d,pz.z+Math.sin(a)*d,.55+r()*.6)}
+      for(let i=0;i<60&&pools.length<22;i++){const x=(r()-.5)*40,z=-40+r()*72;add(x,z,.6+r()*.9)}}
+    const alphaTx=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,8,32,32,31);g.addColorStop(0,'#fff');g.addColorStop(.7,'#ddd');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)})();
+    const poolGeo=(()=>{const parts=[];for(const p of pools){const g=new THREE.CircleGeometry(1,20);const pa=g.attributes.position;for(let i=1;i<pa.count;i++){const a=Math.atan2(pa.getY(i),pa.getX(i)),k=1+.18*Math.sin(a*3+p.a)+.1*Math.sin(a*5+p.a*2);pa.setXY(i,pa.getX(i)*k,pa.getY(i)*k)}
+        g.rotateX(-Math.PI/2);g.scale(p.s*1.4,1,p.s);g.rotateY(p.a);g.translate(p.x,terrainHeight(p.x,p.z)+.065,p.z);parts.push(g)}
+      const out=new THREE.BufferGeometry();let n=0;for(const g of parts)n+=g.index.count;const P=[],U=[],I=[];let v0=0;for(const g of parts){const pa=g.attributes.position,ua=g.attributes.uv;for(let i=0;i<pa.count;i++){P.push(pa.getX(i),pa.getY(i),pa.getZ(i));U.push(ua.getX(i),ua.getY(i))}for(let i=0;i<g.index.count;i++)I.push(g.index.getX(i)+v0);v0+=pa.count}
+      out.setAttribute('position',new THREE.Float32BufferAttribute(P,3));out.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));out.setAttribute('normal',new THREE.Float32BufferAttribute(new Float32Array(P.length).map((v,i)=>i%3===1?1:0),3));out.setIndex(I);out.computeBoundingSphere();return out})();
+    const poolLo=new THREE.MeshBasicMaterial({color:'#9fb0b3',transparent:true,opacity:0,alphaMap:alphaTx,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+    const poolHi=new THREE.MeshStandardMaterial({color:'#46575b',metalness:.8,roughness:.08,envMapIntensity:.75,transparent:true,opacity:0,alphaMap:alphaTx,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+    const pool=new THREE.Mesh(poolGeo,poolLo);pool.visible=false;pool.renderOrder=1;scene.add(pool);
+    const RIP=48,ripM=new THREE.InstancedMesh((()=>{const g=new THREE.RingGeometry(.8,1,24);g.rotateX(-Math.PI/2);return g})(),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:true}),RIP);
+    ripM.frustumCulled=false;ripM.visible=false;scene.add(ripM);const rips=[];for(let i=0;i<RIP;i++){rips.push({x:0,y:-99,z:0,t0:-9});ripM.setColorAt(i,new THREE.Color(0))}
+    const ripSpot=()=>{const near=pools.filter(p=>Math.hypot(p.x-mePosition.x,p.z-mePosition.z)<22);if(near.length&&Math.random()<.45){const p=near[Math.floor(Math.random()*near.length)],a=Math.random()*6.28,d=Math.random()*p.s*.8;return [p.x+Math.cos(a)*d,terrainHeight(p.x,p.z)+.075,p.z+Math.sin(a)*d]}
+      for(let k=0;k<6;k++){const x=mePosition.x+(Math.random()-.5)*26,z=mePosition.z+(Math.random()-.5)*26;if(lakeSDF(x,z)<-.4)return [x,-.03,z];for(const l of wishLakes){if(!l.lotus&&Math.hypot(x-l.x,z-l.z)<POND_R-.6)return [x,.11,z]}}return null};
+    // ---- sương trôi giữa rừng (đồ họa đẹp) ----
+    const mistTx=(()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=64;const c=cv.getContext('2d');for(let i=0;i<9;i++){const x=20+i*11+Math.random()*8,y=32+(Math.random()-.5)*10,g=c.createRadialGradient(x,y,0,x,y,26);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,128,64)}const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t})();
+    const MISTN=mob?8:12,mists=[];for(let i=0;i<MISTN;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTx,transparent:true,depthWrite:false,opacity:0,fog:true}));m.visible=false;m.userData={a:i/MISTN*6.28+Math.random()*.4,r:30+Math.random()*30,y:.8+Math.random()*2.2,w:22+Math.random()*16,v:(Math.random()-.5)*.012};scene.add(m);mists.push(m)}
+    // ---- tiếng mưa rất nhỏ (tự tạo bằng Web Audio, chỉ khi bật Mưa nhẹ, tắt khi vào nhà, Vịnh Yên, ẩn trang) ----
+    let au=null;const audio=on=>{try{if(on&&!au){const ac=new (window.AudioContext||window.webkitAudioContext)(),len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3+w*.12}
+        const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.5;const gn=ac.createGain();gn.gain.value=0;s.connect(f).connect(gn).connect(ac.destination);s.start();au={ac,gn}}
+      if(au){if(on&&au.ac.state==='suspended')au.ac.resume();au.gn.gain.setTargetAtTime(on?.05:0,au.ac.currentTime,.8)}}catch(e){}};
+    // ---- trạng thái hiện tại, hoà dần về đích ----
+    const cur={top:null},tgt={};let wet=0,wetT=0,rainK=0,env=null,envKey='',lastKey='',auOn=false,ripT=0,wasBay=false;
+    const C=k=>new THREE.Color(k);const L={sun:C('#fff'),hs:C('#fff'),hg:C('#fff'),fog:C('#fff'),pool:C('#fff'),dir:new THREE.Vector3(),sunI:2,hi:2,fd:.012,exp:1};let Linit=false;
+    const wetBase=new Map();
+    function envFor(p,key){if(!S.hq)return null;if(env&&envKey===key)return env;try{const sc=new THREE.Scene();sc.background=new THREE.Color(p.fog);const dm=new THREE.Mesh(dome.geometry,new THREE.MeshBasicMaterial({map:paint(timeNow(),S.rain,S.hq),side:THREE.BackSide}));sc.add(dm);const pm=new THREE.PMREMGenerator(renderer);const rt=pm.fromScene(sc,0,.1,1000);pm.dispose();dm.material.dispose();if(env)env.dispose();env=rt.texture;envKey=key;return env}catch(e){return null}}
+    function apply(instant){const t=timeNow(),key=t+(S.rain?1:0)+(S.hq?1:0);const p=look(t,S.rain);
+      if(key!==lastKey){const tx=paint(t,S.rain,S.hq);if(instant||!domeU.b.value){domeU.a.value=tx;domeU.b.value=tx;domeU.k.value=1}else{domeU.a.value=domeU.k.value>.5?domeU.b.value:domeU.a.value;domeU.b.value=tx;domeU.k.value=0}lastKey=key}
+      Object.assign(tgt,{sun:C(p.sun),hs:C(p.hs),hg:C(p.hg),fog:C(p.fog),pool:C(p.mid).lerp(C(p.hor),.5),dir:new THREE.Vector3(...p.dir).normalize(),sunI:p.sunI,hi:p.hi,fd:p.fd,exp:p.exp});
+      if(instant||!Linit){L.sun.copy(tgt.sun);L.hs.copy(tgt.hs);L.hg.copy(tgt.hg);L.fog.copy(tgt.fog);L.pool.copy(tgt.pool);L.dir.copy(tgt.dir);L.sunI=tgt.sunI;L.hi=tgt.hi;L.fd=tgt.fd;L.exp=tgt.exp;Linit=true}
+      wetT=S.rain?1:0;if(instant){wet=rainK=wetT}rain.geometry.setDrawRange(0,(S.hq?(mob?1500:2400):(softwareGL?500:900))*2);
+      const e=S.rain?envFor(p,key):null;pool.material=S.hq?poolHi:poolLo;poolHi.envMap=e;poolHi.needsUpdate=true;
+      for(const m of WET_MATS){if(!wetBase.has(m))wetBase.set(m,{c:m.color.clone(),r:m.roughness});const want=S.rain&&e?e:null;if(m.envMap!==want){m.envMap=want;m.needsUpdate=true}}
+      for(const m of mists)m.visible=S.hq;btnDraw()}
+    function save(){try{localStorage.setItem('rung-troi',JSON.stringify({t:S.t,rain:S.rain}))}catch(e){}}
+    function tick(t,dt){const inF=!bayMode;dome.visible=inF;if(!inF){rain.visible=pool.visible=ripM.visible=false;for(const m of mists)m.visible=false;if(!wasBay){renderer.toneMappingExposure=1;wasBay=true}if(auOn){audio(false);auOn=false}return}
+      if(wasBay){wasBay=false;for(const m of mists)m.visible=S.hq}
+      const k=1-Math.exp(-dt*2.2);dome.position.copy(camera.position);if(domeU.k.value<1)domeU.k.value=Math.min(1,domeU.k.value+dt/1.4);
+      L.sun.lerp(tgt.sun,k);L.hs.lerp(tgt.hs,k);L.hg.lerp(tgt.hg,k);L.fog.lerp(tgt.fog,k);L.pool.lerp(tgt.pool,k);L.dir.lerp(tgt.dir,k).normalize();L.sunI+=(tgt.sunI-L.sunI)*k;L.hi+=(tgt.hi-L.hi)*k;L.fd+=(tgt.fd-L.fd)*k;L.exp+=(tgt.exp-L.exp)*k;
+      sun.color.copy(L.sun);sun.intensity=L.sunI;sun.position.copy(L.dir).multiplyScalar(40);hemiLight.color.copy(L.hs);hemiLight.groundColor.copy(L.hg);hemiLight.intensity=L.hi;
+      if(scene.fog&&scene.fog.isFogExp2){scene.fog.color.copy(L.fog);scene.fog.density=L.fd}if(!scene.background||!scene.background.isColor)scene.background=new THREE.Color();scene.background.copy(L.fog);renderer.toneMappingExposure=L.exp;
+      wet+=(wetT-wet)*Math.min(1,dt*(wetT?.6:.35));rainK+=(wetT-rainK)*Math.min(1,dt*1.2);
+      rain.visible=rainK>.01;rainU.t.value=t;rainU.c.value.copy(camera.position);rainU.op.value=.42*rainK;rainU.col.value.copy(L.fog).lerp(C('#ffffff'),.5);
+      pool.visible=wet>.01;const pm=pool.material;pm.opacity=(S.hq?.55:.42)*CL(wet*1.3);if(!S.hq)pm.color.copy(L.pool).multiplyScalar(.55);
+      for(const [m,b] of wetBase){m.color.copy(b.c).multiplyScalar(1-.38*wet);m.roughness=b.r+((S.hq?.22:.38)-b.r)*wet;m.envMapIntensity=.5*wet}
+      if(ground.material.color)ground.material.color.setScalar(1-.1*wet);
+      ripM.visible=rainK>.05;if(ripM.visible){ripT+=dt;const every=S.hq?.025:.06;const m4=new THREE.Matrix4(),col=new THREE.Color();while(ripT>every){ripT-=every;const i=rips.findIndex(r=>t-r.t0>.9);if(i<0)break;const s=ripSpot();if(s){rips[i].x=s[0];rips[i].y=s[1];rips[i].z=s[2];rips[i].t0=t}}
+        for(let i=0;i<RIP;i++){const r=rips[i],u=(t-r.t0)/.9;if(u<0||u>1){ripM.setMatrixAt(i,m4.makeScale(0,0,0));continue}const s=.04+u*.26;m4.makeScale(s,1,s).setPosition(r.x,r.y,r.z);ripM.setMatrixAt(i,m4);col.setScalar(.55*(1-u)*rainK);ripM.setColorAt(i,col)}
+        ripM.instanceMatrix.needsUpdate=true;ripM.instanceColor.needsUpdate=true}
+      if(S.hq){const mo=(S.rain?.26:timeNow()==='sang'?.22:.15);for(const m of mists){const u=m.userData;u.a+=u.v*dt;const x=mePosition.x+Math.cos(u.a)*u.r,z=mePosition.z+Math.sin(u.a)*u.r;m.position.set(x,terrainHeight(x,z)+u.y,z);m.scale.set(u.w,u.w*.22,1);m.material.opacity+=(mo-m.material.opacity)*k;m.material.color.copy(L.fog).lerp(C('#ffffff'),.35)}}
+      const wantAu=S.rain&&!document.hidden&&!roomOpen&&document.body.classList.contains('immersive');if(wantAu!==auOn&&(au||wantAu&&navigator.userActivation?.hasBeenActive)){audio(wantAu);auOn=wantAu}}
+    // ---- nút ☀ và bảng chọn nhỏ ở hàng trên ----
+    const css=document.createElement('style');css.textContent='body.immersive:not(.yen-bay) .immersive-name{text-shadow:0 1px 3px #0b2824,0 0 10px #0b2824aa}#skyBtn{display:none;pointer-events:auto;border:1px solid #c8a96a;border-radius:999px;background:#19483bee;color:#f5e6c9;font:inherit;font-size:15px;line-height:1;padding:7px 10px;min-height:36px;cursor:pointer;white-space:nowrap;margin-left:auto}body.immersive #skyBtn{display:block}body.immersive #skyBtn+#homeBtn{margin-left:0}body.yen-bay #skyBtn,body.room-open #skyBtn,body.orchid-open #skyBtn,body.forest-map-open #skyBtn,body.kat-chant #skyBtn{display:none!important}'
+      +'#skyPop{position:fixed;z-index:84;top:calc(env(safe-area-inset-top,0px) + 58px);right:12px;width:min(300px,calc(100vw - 24px));background:#0b2d28f2;border:1px solid #c8a96a88;border-radius:16px;padding:10px 12px;color:#f3e7cc;box-shadow:0 14px 40px #0009}#skyPop[hidden],body:not(.immersive) #skyPop,body.yen-bay #skyPop,body.room-open #skyPop{display:none!important}'
+      +'#skyPop .sk-row{display:flex;gap:6px;margin:0 0 8px}#skyPop .sk-row:last-of-type{margin-bottom:6px}#skyPop button{flex:1;min-height:42px;border:1px solid #a18a5e;border-radius:12px;background:#19483b;color:#f5e6c9;font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation}#skyPop button[aria-pressed=true]{background:#c8a96a;color:#0b2824;border-color:#c8a96a;font-weight:600}#skyPop p{margin:2px 2px 0;font-size:11.5px;opacity:.75;line-height:1.35}'
+      +'@media(max-width:800px){#skyBtn{font-size:14px;padding:9px 10px;min-height:40px}#skyPop{top:calc(env(safe-area-inset-top,0px) + 60px)}}';document.head.appendChild(css);
+    const btn=document.createElement('button');btn.type='button';btn.id='skyBtn';btn.setAttribute('aria-haspopup','true');btn.setAttribute('aria-expanded','false');
+    const pop=document.createElement('div');pop.id='skyPop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Bầu trời Rừng Yên');
+    pop.innerHTML='<div class="sk-row"><button type="button" data-sk="sang">🌅 Sáng</button><button type="button" data-sk="chieu">🌇 Chiều vàng</button></div><div class="sk-row"><button type="button" data-sk="kho">☀ Không mưa</button><button type="button" data-sk="mua">🌦 Mưa nhẹ</button></div><div class="sk-row"><button type="button" data-sk="hq">✨ Đồ họa đẹp</button></div><p>Tắt Đồ họa đẹp nếu máy chạy chậm. Trời và mưa vẫn giữ.</p>';
+    document.body.appendChild(pop);{const hb=document.getElementById('homeBtn'),ex=document.getElementById('exit3D');(hb||ex)?(hb||ex).before(btn):document.body.appendChild(btn)}
+    function btnDraw(){const t=timeNow();btn.textContent=(S.rain?'🌦':t==='sang'?'🌅':'🌇');btn.title='Bầu trời: '+(t==='sang'?'Sáng':'Chiều vàng')+(S.rain?', mưa nhẹ':'')+'. Chạm để đổi';btn.setAttribute('aria-label',btn.title);
+      pop.querySelectorAll('[data-sk]').forEach(b=>{const k=b.dataset.sk;b.setAttribute('aria-pressed',String(k==='sang'||k==='chieu'?k===t:k==='mua'?S.rain:k==='kho'?!S.rain:S.hq))})}
+    const close=()=>{pop.hidden=true;btn.setAttribute('aria-expanded','false')};
+    btn.addEventListener('click',e=>{e.stopPropagation();pop.hidden=!pop.hidden;btn.setAttribute('aria-expanded',String(!pop.hidden))});
+    pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk;
+      if(k==='sang'||k==='chieu')S.t=k;else if(k==='mua'||k==='kho'){S.rain=k==='mua';if(S.rain)audio(true),auOn=true}else{S.hq=!S.hq;try{localStorage.setItem('xuyen-dohoa',S.hq?'dep':'nhe')}catch(er){}}
+      save();apply(false);if(typeof say==='function')say(k==='mua'?'🌦 Mưa nhẹ. Nghe tiếng mưa, thở chậm theo từng giọt.':k==='sang'?'🌅 Buổi sáng trong rừng thông.':k==='chieu'?'🌇 Nắng chiều vàng xuyên qua tán thông.':k==='kho'?'☀ Trời tạnh, đá còn ướt một lúc.':S.hq?'✨ Đồ họa đẹp':'Đồ họa nhẹ: chạy êm trên máy yếu')});
+    document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==btn)close()},true);
+    apply(true);
+    window.__sky={set(o){if(o){if(o.t)S.t=o.t;if('rain' in o)S.rain=!!o.rain;if('hq' in o)S.hq=!!o.hq}apply(!!(o&&o.now));return {...S,time:timeNow()}},state:()=>({...S,time:timeNow(),wet:+wet.toFixed(2),pools:pools.length}),view(x,z,yaw,zoom,lift){mePosition.set(x,0,z);walkYaw=viewYaw=yaw;if(zoom)camZoom=zoom;if(lift)camLift=lift;return 1}};
+    return {tick,apply}})();
   // Lịch trị liệu: vào thẳng Nhà đã đăng ký (Healer đến giờ phiên, khách đã được nhận). Nhà có phòng bên trong thì mở phòng;
   // Nhà chưa có phòng thì đứng trước cửa và giữ chỗ trong không gian của Nhà đó để vào kênh phiên.
   // Lịch hẹn Tư Gia / Đảo Yên (v3.9): đến giờ hẹn, Chủ nhà và bạn đã khớp vào Tư Gia / Đảo Yên của mình là cùng một kênh.
@@ -2792,7 +2925,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     
     lotusTiles(t);(window.anyenSmokePuffs||[]).forEach(o=>{if(!nearObj(o.mesh))return;o.mesh.position.x=Math.sin(t*.7+o.phase)*.07;o.mesh.material.opacity=.16+.11*Math.sin(t+o.phase)**2;});(window.anyenFlames||[]).forEach(o=>{if(!nearObj(o.mesh))return;o.mesh.scale.setScalar(.9+.12*Math.sin(t*6+o.phase));});
     for(const f of pondAnims)if(!f.l||near10(f.l.x,f.l.z,POND_R*1.3))f(t);
-    water.material.color.setHSL(.48,.31,.27+Math.sin(t*.5)*.01);renderer.render(scene,camera)
+    water.material.color.setHSL(.48,.31,.27+Math.sin(t*.5)*.01);SKY.tick(t,dt);renderer.render(scene,camera)
   }animate();
   if(window.anyenLite&&window.__liteWant==='room')loadRoomsModule().catch(()=>{});/* trang lite vào nhà: nạp mã phòng ngay khi 3D dựng xong */
 
