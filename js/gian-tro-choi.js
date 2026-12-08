@@ -29,8 +29,8 @@
       how:'Lật hai thẻ một lần. Hai thẻ giống nhau thì giữ mở; khác nhau thì úp lại.',
       home:'Tối nay, nhớ lại ba khoảnh khắc dễ chịu trong ngày trước khi ngủ.'},
     g09:{no:'09',game:'rings',color:'#4a86b8',light:'#dbeaf6',icon:'⭕',title:'Ném vòng nhận quà',
-      open:'Thở ra, thả lỏng tay. Ghép đúng cặp rồi phóng thật nhẹ nhàng.',
-      how:'Khay có 6 vòng, mỗi hình 2 vòng. Mỗi lượt chọn 2 vòng cùng hình rồi phóng vào cột cùng hình. Ba lượt là xong.',
+      open:'Thở ra, thả lỏng tay, rồi ném thật nhẹ nhàng.',
+      how:'Khay có 3 vòng. Mỗi lượt chọn 1 vòng rồi ném vào cột có cùng biểu tượng. Ba lượt là xong.',
       home:'Lần tới việc không như ý, thở ra một hơi rồi thử lại thật nhẹ nhàng.'}};
 
   // ---------- hình mặc định của Làng Yên (gian chưa có nhà tài trợ) ----------
@@ -211,14 +211,14 @@
         const [a,c]=open;open=[];if(a.dataset.k===c.dataset.k){a.classList.add('ok');c.classList.add('ok');pairs++;msg.textContent=pairs<4?'Một cặp! Còn '+(4-pairs)+' cặp.':'';if(pairs===4)setTimeout(()=>finish(v,'Bạn đã tìm đủ bốn cặp thẻ.'),700)}
         else{lock=true;msg.textContent='Chưa giống, nhớ chỗ của chúng nhé.';setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');a.setAttribute('aria-label','Thẻ úp');c.setAttribute('aria-label','Thẻ úp');lock=false},850)}};box.appendChild(b)})}
 
-  // ---------- 4. ném vòng ghép cặp (08/12, người dùng dặn, theo ảnh người dùng gửi) ----------
-  // Khay có 6 vòng, mỗi biểu tượng 2 vòng (hộp quà, ngôi sao, quả thông). Mỗi lượt chọn 2 vòng cùng biểu tượng rồi vuốt lên (hoặc bấm Phóng)
-  // về cột cùng biểu tượng. 3 lượt là xong. Chọn nhầm, phóng nhầm cột chỉ nhắc nhẹ, không mất lượt. Không dùng hình sản phẩm.
+  // ---------- 4. ném vòng (08/12, người dùng dặn, theo ảnh người dùng gửi) ----------
+  // Khay có 3 vòng: hộp quà, ngôi sao, quả thông. Mỗi lượt chọn 1 vòng rồi vuốt lên (bấm Phóng hoặc chạm cột) về cột cùng biểu tượng.
+  // 3 lượt là xong. Phóng nhầm cột chỉ nhắc nhẹ, không mất lượt. Không dùng hình sản phẩm.
   const RK=[{k:'qua',t:'hộp quà',c:'#d0322c',x:18.8},{k:'sao',t:'ngôi sao',c:'#3f8a3a',x:49.8},{k:'thong',t:'quả thông',c:'#e0a41c',x:80.8}];
   const RCSS=`.gr-wrap{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none}
 .gr-bg{position:relative;width:100%;aspect-ratio:1040/416;border-radius:14px;overflow:hidden;background:url(img/gian/vong-nen.webp) center/cover;cursor:pointer}
 .gr-post{position:absolute;top:0;bottom:0;width:24%;transform:translateX(-50%)}.gr-post.lit{box-shadow:inset 0 0 0 3px rgba(255,213,138,.0);background:radial-gradient(ellipse at 50% 30%,rgba(255,230,160,.35),transparent 60%)}
-.gr-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:10px auto 0;padding:10px;border-radius:16px;background:linear-gradient(180deg,#9a6a40,#7a5030);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+.gr-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:10px auto 0;padding:10px;border-radius:16px;background:linear-gradient(180deg,#9a6a40,#7a5030);box-shadow:inset 0 2px 0 rgba(255,255,255,.25);touch-action:none}.gr img{pointer-events:none;-webkit-user-drag:none}
 .gr{position:relative;width:100%;max-width:120px;aspect-ratio:1/.62;margin:0 auto;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
 .gr .ri{position:absolute;inset:4% 6% 12%;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent 56%,#000 58%);mask:radial-gradient(farthest-side,transparent 56%,#000 58%);transform:rotateX(42deg)}
 .gr .bd{position:absolute;left:50%;bottom:0;width:38%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#f5ecd8;border:3px solid #e6c88e;display:grid;place-items:center;overflow:hidden}
@@ -234,35 +234,34 @@
 @media(prefers-reduced-motion:reduce){.gr.fly{transition:none}}`;
   function rings(v){if(!document.getElementById('grCss')){const st=document.createElement('style');st.id='grCss';st.textContent=RCSS;document.head.appendChild(st)}
     card.style.width='min(760px,96vw)';
-    const ringHTML=(r,i)=>'<button type="button" class="gr" data-i="'+i+'" data-k="'+r.k+'" aria-label="Vòng '+r.t+'"><span class="ri" style="background:repeating-conic-gradient('+r.c+' 0 18deg,#fff8ec 18deg 36deg)"></span><span class="bd"><img alt="" src="img/gian/tim-'+r.k+'.webp"></span></button>';
-    const pool=shuffle([0,0,1,1,2,2]).map(n=>RK[n]);
-    frame(v,'<p class="gt-how">Chọn 2 vòng cùng biểu tượng, rồi vuốt lên để phóng vào cột có biểu tượng đó (hoặc bấm Phóng).</p>'
+    const ringHTML=(r,i)=>'<button type="button" class="gr" data-i="'+i+'" data-k="'+r.k+'" aria-label="Vòng '+r.t+'"><span class="ri" style="background:repeating-conic-gradient('+r.c+' 0 18deg,#fff8ec 18deg 36deg)"></span><span class="bd"><img alt="" draggable="false" src="img/gian/tim-'+r.k+'.webp"></span></button>';
+    const pool=shuffle([0,1,2]).map(n=>RK[n]);
+    frame(v,'<p class="gt-how">Chọn 1 vòng, rồi vuốt lên để ném vào cột có cùng biểu tượng (hoặc bấm Phóng).</p>'
       +'<div class="gr-wrap"><div class="gr-bg">'+RK.map((r,i)=>'<span class="gr-post" data-p="'+i+'" style="left:'+r.x+'%"></span>').join('')+'</div>'
       +'<div class="gr-tray">'+pool.map(ringHTML).join('')+'</div></div>'
-      +'<div class="gr-steps"><span data-s="1">① Chọn 2 vòng cùng hình</span><span>›</span><span data-s="2">② Vuốt lên để phóng vào cột</span></div>'
+      +'<div class="gr-steps"><span data-s="1">① Chọn 1 vòng</span><span>›</span><span data-s="2">② Vuốt lên, ném vào cột cùng hình</span></div>'
       +'<div class="gr-bar"><span class="gr-turn">Lượt 1/3</span><p class="gt-msg" style="flex:1;margin:0"></p><button type="button" class="gr-go" disabled>Phóng ▶</button></div>');
     const bg=$('.gr-bg'),tray=$('.gr-tray'),msg=$('.gt-msg'),go=$('.gr-go'),turnEl=$('.gr-turn');let sel=[],turn=0,busy=false;const stack=[0,0,0];
     const step=n=>card.querySelectorAll('.gr-steps [data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s===n));step(1);
-    const ready=()=>sel.length===2&&sel[0].dataset.k===sel[1].dataset.k;
+    const ready=()=>sel.length===1;
     const refresh=()=>{go.disabled=!ready();step(ready()?2:1);card.querySelectorAll('.gr-post').forEach(p=>p.classList.toggle('lit',ready()&&RK[+p.dataset.p].k===sel[0].dataset.k))};
     tray.addEventListener('click',e=>{const b=e.target.closest('.gr');if(!b||busy||b.classList.contains('used'))return;
       if(b.classList.contains('sel')){b.classList.remove('sel');sel=sel.filter(x=>x!==b);msg.textContent='';refresh();return}
-      if(sel.length===2){sel.forEach(x=>x.classList.remove('sel'));sel=[]}
-      b.classList.add('sel');sel.push(b);
-      if(sel.length===2&&!ready()){msg.textContent='Hai vòng chưa cùng hình, chọn lại nhé.';setTimeout(()=>{if(sel.length===2&&!ready()){sel.forEach(x=>x.classList.remove('sel'));sel=[];refresh()}},800)}
-      else if(ready())msg.textContent='Đúng cặp '+RK.find(r=>r.k===b.dataset.k).t+'! Giờ vuốt lên hoặc bấm Phóng.';else msg.textContent='Chọn thêm một vòng cùng hình.';refresh()});
+      sel.forEach(x=>x.classList.remove('sel'));sel=[b];b.classList.add('sel');
+      msg.textContent='Vòng '+RK.find(r=>r.k===b.dataset.k).t+': ném vào cột '+RK.find(r=>r.k===b.dataset.k).t+' nhé. Vuốt lên hoặc bấm Phóng.';refresh()});
     function launch(pi){if(!ready()||busy)return;const k=sel[0].dataset.k,ri=RK.findIndex(r=>r.k===k);
       if(pi!=null&&pi!==ri){msg.textContent='Vòng '+RK[ri].t+' phải vào cột '+RK[ri].t+' nhé, thử lại.';return}
-      busy=true;const bb=bg.getBoundingClientRect(),pair=sel;sel=[];refresh();
+      busy=true;const bb=bg.getBoundingClientRect(),pair=sel;sel=[];refresh();/* một vòng mỗi lượt */
       pair.forEach((b,n)=>{const r=b.getBoundingClientRect(),f=b.cloneNode(true);f.classList.remove('sel');f.classList.add('fly');f.style.left=r.left+'px';f.style.top=r.top+'px';f.style.width=r.width+'px';document.body.appendChild(f);b.classList.add('used');
         const tx=bb.left+bb.width*RK[ri].x/100-r.width*.3,ty=bb.top+bb.height*(.6-stack[ri]*.04-n*.04)-r.width*.2;
         setTimeout(()=>{requestAnimationFrame(()=>{f.style.left=tx+'px';f.style.top=ty+'px';f.style.width=(r.width*.6)+'px';f.style.transform='rotate('+(n?8:-6)+'deg)'})},n*160);
         setTimeout(()=>{f.remove();const l=document.createElement('span');l.className='gr-land';l.style.left=RK[ri].x+'%';l.style.top=(66-stack[ri]*3)+'%';l.style.background='repeating-conic-gradient('+RK[ri].c+' 0 18deg,#fff8ec 18deg 36deg)';bg.appendChild(l);stack[ri]++},(reduce?60:760)+n*160)});
       setTimeout(()=>{busy=false;turn++;msg.textContent='🎉 Trúng cột '+RK[ri].t+'!';turnEl.textContent='Lượt '+Math.min(turn+1,3)+'/3';
-        if(turn>=3){turnEl.textContent='Xong 3/3';setTimeout(()=>finish(v,'Ba cặp vòng đã về đúng cột.'),800)}},reduce?300:1100)}
+        if(turn>=3){turnEl.textContent='Xong 3/3';setTimeout(()=>finish(v,'Ba chiếc vòng đã về đúng cột.'),800)}},reduce?300:1100)}
     go.onclick=()=>launch(null);
-    bg.addEventListener('click',e=>{const p=e.target.closest('.gr-post');if(p&&ready())launch(+p.dataset.p);else if(!ready())msg.textContent='Chọn 2 vòng cùng hình ở khay trước nhé.'});
+    bg.addEventListener('click',e=>{const p=e.target.closest('.gr-post');if(p&&ready())launch(+p.dataset.p);else if(!ready())msg.textContent='Chọn một vòng ở khay trước nhé.'});
     let st=null;const wrap=$('.gr-wrap');
+    wrap.addEventListener('dragstart',e=>e.preventDefault());
     wrap.addEventListener('pointerdown',e=>{if(ready())st=[e.clientX,e.clientY]});
     wrap.addEventListener('pointerup',e=>{if(!st)return;const dx=e.clientX-st[0],dy=e.clientY-st[1],s0=st;st=null;if(dy>-30)return;
       const bb=bg.getBoundingClientRect(),ty=bb.top+bb.height*.6,x=s0[0]+dx*((s0[1]-ty)/Math.max(30,-dy)),px=(x-bb.left)/bb.width*100;
