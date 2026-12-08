@@ -1,0 +1,221 @@
+/* LÀNG YÊN · Bốn gian mẫu ở hội chợ Xứ Yên (08/12/2026, người dùng dặn).
+   g06 Ghép hình khám phá · g07 Săn tìm vật phẩm bí mật · g08 Thử thách trí nhớ · g09 Ném vòng nhận quà.
+   Chạm vào gian (3D) hoặc nút gian (bản lite) thì mở một khung 2D đè lên trang để chơi; một độ khó, chủ yếu vui, không có thua.
+   Mỗi gian theo Hành trình An Yên: một câu mở đầu nhẹ, chơi, rồi dòng "Mang Yên về đời thực". Bấm Dừng là xong hẳn.
+   Thông tin gian (tên, logo, 3 hình sản phẩm, lời giới thiệu) do admin gốc nhập (supabase_gian_mau.sql, anyen_booths_public).
+   Gian chưa có nhà tài trợ vẫn chơi bình thường với hình mặc định của Làng Yên, chỉ không có quà.
+   Có nhà tài trợ: chơi xong gọi window.anyenGifts.boothComplete(slot) (một món mỗi nguồn mỗi mùa, chờ duyệt).
+   Dùng chung cho Xứ Yên 3D (js/snow3d.js) và bản lite (js/gian-2d.js). Tệp chỉ tải khi chạm vào gian.
+   Thử: anyenGianGame.open('g06') · anyenGianGame.info() */
+(function(){
+  if(window.anyenGianGame)return;
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const journal=(quote,title)=>window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:{lake:'Xứ Yên',quote:String(quote).slice(0,400),at:Date.now(),title:String(title).slice(0,40)}}));
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+
+  // ---------- bốn gian ----------
+  const SLOTS={
+    g06:{no:'06',game:'puzzle',color:'#2f5a48',light:'#dbe7d5',icon:'🧩',title:'Ghép hình khám phá',
+      open:'Từng mảnh nhỏ, đặt đúng chỗ, bức tranh sẽ tự hiện ra. Không cần vội.',
+      how:'Kéo từng mảnh vào khung, hoặc chạm một mảnh rồi chạm vào ô.',
+      home:'Hôm nay, hoàn thành một việc nhỏ còn dang dở, từng bước một, như ghép từng mảnh.'},
+    g07:{no:'07',game:'hunt',color:'#a8302c',light:'#f6dcd6',icon:'🔍',title:'Săn tìm vật phẩm bí mật',
+      open:'Nhìn chậm lại một chút. Những điều đẹp thường nằm ngay trước mắt.',
+      how:'Tìm ba vật phẩm ở hàng trên, chúng đang nấp đâu đó trên kệ. Chạm vào để nhặt.',
+      home:'Trên đường về, tìm ba điều đẹp quanh bạn mà thường ngày bạn vẫn đi qua.'},
+    g08:{no:'08',game:'memory',color:'#6e48a0',light:'#e6dcf3',icon:'🃏',title:'Thử thách trí nhớ',
+      open:'Lật từng thẻ, nhớ nhẹ nhàng. Không tính giờ, không tính lượt.',
+      how:'Lật hai thẻ một lần. Hai thẻ giống nhau thì giữ mở; khác nhau thì úp lại.',
+      home:'Tối nay, nhớ lại ba khoảnh khắc dễ chịu trong ngày trước khi ngủ.'},
+    g09:{no:'09',game:'rings',color:'#2f557a',light:'#d8e3ee',icon:'⭕',title:'Ném vòng nhận quà',
+      open:'Thở ra, thả lỏng tay, rồi ném. Trúng hay trượt đều vui.',
+      how:'Vuốt chiếc vòng lên về phía cột bạn chọn, hoặc chạm thẳng vào cột. Có ba vòng.',
+      home:'Lần tới việc không như ý, thở ra một hơi rồi thử lại thật nhẹ nhàng.'}};
+
+  // ---------- hình mặc định của Làng Yên (gian chưa có nhà tài trợ) ----------
+  const ART={};
+  function art(kind){if(ART[kind])return ART[kind];const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const W=512;
+    const round=(x,y,w,h,r,fill)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fillStyle=fill;g.fill()};
+    if(kind==='scene'){const sky=g.createLinearGradient(0,0,0,W);sky.addColorStop(0,'#0e2236');sky.addColorStop(.6,'#24486a');sky.addColorStop(1,'#cfe0ea');g.fillStyle=sky;g.fillRect(0,0,W,W);
+      for(const [y,col] of [[120,'rgba(110,230,170,.35)'],[160,'rgba(140,120,230,.25)']]){g.strokeStyle=col;g.lineWidth=46;g.beginPath();g.moveTo(-20,y+40);for(let x=0;x<=W+40;x+=40)g.lineTo(x,y+Math.sin(x/70)*30);g.stroke()}
+      g.fillStyle='#fff';for(let i=0;i<60;i++){const x=(i*97)%W,y=(i*53)%230;g.globalAlpha=.4+(i%5)*.12;g.fillRect(x,y,2,2)}g.globalAlpha=1;
+      g.fillStyle='#e9f1f6';g.beginPath();g.moveTo(0,380);g.quadraticCurveTo(160,330,300,370);g.quadraticCurveTo(420,400,W,350);g.lineTo(W,W);g.lineTo(0,W);g.fill();
+      const pine=(x,y,s)=>{g.fillStyle='#24473a';for(let k=0;k<3;k++){g.beginPath();g.moveTo(x,y-s*(1.1-k*.32));g.lineTo(x-s*(.5-k*.08),y-s*(.35-k*.3));g.lineTo(x+s*(.5-k*.08),y-s*(.35-k*.3));g.fill()}g.fillStyle='#fff';g.beginPath();g.moveTo(x,y-s*1.1);g.lineTo(x-s*.18,y-s*.82);g.lineTo(x+s*.18,y-s*.82);g.fill()};
+      [[40,400,90],[110,390,120],[440,380,110],[490,400,80],[380,410,70]].forEach(p=>pine(...p));
+      round(210,300,120,90,6,'#8a5a3a');g.fillStyle='#f4f8fb';g.beginPath();g.moveTo(196,306);g.lineTo(270,250);g.lineTo(344,306);g.fill();round(256,340,26,50,3,'#5a3a24');round(226,322,22,20,3,'#ffd58a');round(296,322,22,20,3,'#ffd58a');
+      g.fillStyle='#fff';g.font='bold 38px Georgia,serif';g.textAlign='center';g.fillText('Xứ Yên',W/2,470)}
+    else if(kind==='logo'){round(0,0,W,W,120,'#f5ecd8');g.fillStyle='#2f5a48';g.beginPath();g.ellipse(256,210,70,120,-.5,0,7);g.fill();g.strokeStyle='#f5ecd8';g.lineWidth=8;g.beginPath();g.moveTo(205,300);g.quadraticCurveTo(250,210,300,130);g.stroke();
+      g.fillStyle='#2f5a48';g.font='bold 64px Georgia,serif';g.textAlign='center';g.fillText('Làng Yên',256,420)}
+    else{const bg={gift:'#f3e2d8',star:'#dfe7f1',cone:'#e3ecdf',flake:'#e8eef3'}[kind]||'#eee';round(0,0,W,W,60,bg);
+      if(kind==='gift'){round(126,226,260,190,14,'#b8322c');round(110,180,292,62,12,'#c9443a');round(236,180,40,236,4,'#f2d27a');round(110,198,292,26,4,'#f2d27a');
+        g.fillStyle='#f2d27a';for(const s of [-1,1]){g.beginPath();g.ellipse(256+s*44,160,48,26,s*.5,0,7);g.fill()}g.beginPath();g.arc(256,170,18,0,7);g.fill()}
+      if(kind==='star'){g.fillStyle='#e8b93a';g.beginPath();for(let i=0;i<10;i++){const r=i%2?78:170,a=-Math.PI/2+i*Math.PI/5;g.lineTo(256+Math.cos(a)*r,270+Math.sin(a)*r)}g.closePath();g.fill();g.fillStyle='#f6dc8a';g.beginPath();g.arc(256,270,40,0,7);g.fill()}
+      if(kind==='flake'){g.strokeStyle='#5d7d96';g.lineWidth=16;g.lineCap='round';for(let i=0;i<6;i++){const a=i*Math.PI/3;g.beginPath();g.moveTo(256,256);g.lineTo(256+Math.cos(a)*170,256+Math.sin(a)*170);g.stroke();for(const d of [80,130]){const bx=256+Math.cos(a)*d,by=256+Math.sin(a)*d;for(const s2 of [-1,1]){g.beginPath();g.moveTo(bx,by);g.lineTo(bx+Math.cos(a+s2*.8)*44,by+Math.sin(a+s2*.8)*44);g.stroke()}}}}
+      if(kind==='cone'){for(let row=0;row<7;row++){const n=row<4?row+2:9-row,y=130+row*40;for(let i=0;i<n;i++){const x=256+(i-(n-1)/2)*44;g.fillStyle=row%2?'#8a5a34':'#a06a3c';g.beginPath();g.ellipse(x,y,26,22,0,0,7);g.fill();g.fillStyle='#6e4426';g.beginPath();g.ellipse(x,y+8,16,8,0,0,7);g.fill()}}
+        g.fillStyle='#3f6f52';g.beginPath();g.moveTo(256,90);g.lineTo(220,40);g.lineTo(292,40);g.fill()}}
+    return ART[kind]=c.toDataURL('image/png')}
+
+  // ---------- dữ liệu gian ----------
+  let cache=null,cacheAt=0;
+  async function client(){for(let i=0;i<20&&!window.anyenAuthClient;i++)await new Promise(r=>setTimeout(r,200));if(!window.anyenAuthClient)return null;try{return await window.anyenAuthClient()}catch(e){return null}}
+  async function info(force){if(cache&&!force&&Date.now()-cacheAt<60000)return cache;const out={};
+    try{const c=await client();if(c){const {data,error}=await c.rpc('anyen_booths_public');if(!error&&Array.isArray(data))data.forEach(b=>{out[b.slot]=b})}}catch(e){}
+    cache=out;cacheAt=Date.now();return out}
+  function view(slot,b){const S=SLOTS[slot],has=!!(b&&b.name);const imgs=(b&&b.imgs||[]).map(x=>x||null);
+    /* 08/12 (người dùng dặn): gian chưa có nhà tài trợ ghi tên trò chơi, để trống logo */
+    return {slot,S,sponsor:has,gift:!!(b&&b.gift),name:has?b.name:S.title,intro:has?(b.intro||''):'Mời bạn chơi cho vui.',
+      website:has&&b.website||'',logo:has&&b.logo||'',
+      imgs:[imgs[0]||(has?b.logo:null)||(S.game==='puzzle'?art('scene'):art('gift')),imgs[1]||art('star'),imgs[2]||art('cone')],
+      puzzleImg:imgs[0]||art('scene')}}
+
+  // ---------- khung ----------
+  const CSS=`.gt{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(6,14,20,.72);opacity:0;transition:opacity .25s;font-family:inherit;color:#f6efe0}
+.gt.on{opacity:1}.gt *{box-sizing:border-box}
+.gt-c{position:relative;width:min(560px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(180deg,#1d2a30,#13201f);border:1px solid rgba(230,200,142,.45);border-radius:22px;padding:16px 16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.gt-top{display:flex;align-items:center;gap:10px;margin:0 0 10px}.gt-no{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#f5ecd8;color:#2a2a2a;font-size:15px}
+.gt-ttl{flex:1;min-width:0}.gt-ttl b{display:block;font-size:17px;line-height:1.25}.gt-ttl small{opacity:.8;font-size:12.5px}
+.gt-stop{flex:none;border:1px solid rgba(230,200,142,.6);background:transparent;color:#f6e7c8;border-radius:16px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;min-height:38px}
+.gt-brand{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border-radius:16px;padding:10px;margin:6px 0 10px}.gt-brand img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#f5ecd8;flex:none}
+.gt-brand b{display:block;font-size:15.5px}.gt-brand p{margin:2px 0 0;font-size:13px;opacity:.85;line-height:1.4}
+.gt p{line-height:1.5}.gt-open{font-size:15px;font-style:italic;opacity:.95;margin:8px 0}.gt-how{font-size:13px;opacity:.8;margin:4px 0 10px}
+.gt-rw{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.gt-rw button,.gt-rw a{border:1px solid rgba(230,200,142,.6);background:rgba(255,255,255,.06);color:#f6efe0;border-radius:18px;padding:10px 18px;font:inherit;font-size:14.5px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.gt-rw .go{background:var(--gc);border-color:#e6c88e;color:#fff}
+.gt-gift{font-size:14px;margin:10px 0 0;text-align:center;min-height:1em}.gt-home{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(230,200,142,.12);font-size:14px}.gt-home b{color:#f2dca8}
+.gt-msg{text-align:center;font-size:14px;min-height:1.6em;margin:8px 0 0;opacity:.95}
+.gt-board{position:relative;margin:0 auto;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08);display:grid;gap:2px;touch-action:none}
+.gt-cell{background:rgba(255,255,255,.07);outline:1px dashed rgba(255,255,255,.18);outline-offset:-1px;background-repeat:no-repeat}
+.gt-cell.hi{outline:2px solid #f2dca8}.gt-tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px auto 0;touch-action:none}
+.gt-pc{border-radius:6px;background-repeat:no-repeat;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.4);touch-action:none}.gt-pc.sel{outline:3px solid #f2dca8}.gt-pc.drag{position:fixed;z-index:2147483001;pointer-events:none;opacity:.9}
+.gt-shake{animation:gtSh .35s}@keyframes gtSh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.gt-want{display:flex;gap:10px;justify-content:center;margin:4px 0 10px}.gt-want span{position:relative;width:54px;height:54px;border-radius:12px;background:#f5ecd8;display:grid;place-items:center;overflow:hidden}
+.gt-want img{width:46px;height:46px;object-fit:contain}.gt-want span.ok::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;background:rgba(47,90,72,.75);color:#fff;font-size:26px;font-weight:700}
+.gt-shelf{position:relative;margin:0 auto;border-radius:14px;background:linear-gradient(180deg,#f3ead8,#e7d8bc);overflow:hidden;touch-action:manipulation}
+.gt-shelf i.pl{position:absolute;left:4%;right:4%;height:8px;background:#b98a5c;border-radius:3px;box-shadow:0 3px 4px rgba(0,0,0,.25)}
+.gt-it{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;line-height:1;font-size:30px;min-width:40px;min-height:40px;display:grid;place-items:end center}
+.gt-it img{width:40px;height:40px;object-fit:contain;border-radius:8px;opacity:.95}.gt-it.found{animation:gtGlow .9s forwards}
+@keyframes gtGlow{0%{filter:drop-shadow(0 0 0 #ffd58a)}50%{filter:drop-shadow(0 0 14px #ffd58a);transform:translate(-50%,-110%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-140%) scale(.6)}}
+.gt-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 auto;max-width:420px}
+.gt-card{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;perspective:600px}
+.gt-card>span{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s;display:grid;place-items:center}
+.gt-card .bk{background:var(--gc);border:2px solid rgba(255,255,255,.55);color:rgba(255,255,255,.75);font-size:26px}
+.gt-card .fc{background:#f5ecd8;transform:rotateY(180deg)}.gt-card .fc img{width:80%;height:80%;object-fit:contain}
+.gt-card.up .bk{transform:rotateY(180deg)}.gt-card.up .fc{transform:rotateY(360deg)}.gt-card.ok .fc{box-shadow:0 0 0 3px #f2dca8}
+.gt-range{position:relative;margin:0 auto;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#22384a,#405f74 55%,#e9f0f3 56%,#dbe5ea);touch-action:none;user-select:none}
+.gt-peg{position:absolute;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center}
+.gt-peg .tg{width:52px;height:52px;border-radius:50%;background:#f5ecd8;border:3px solid #d6b878;display:grid;place-items:center;overflow:hidden;font-size:26px}.gt-peg .tg img{width:40px;height:40px;object-fit:contain}
+.gt-peg .st{width:8px;height:34px;background:#d6b878}.gt-peg .bs{width:60px;height:22px;border-radius:8px;background:#e0b45c;box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)}
+.gt-peg.hit .tg{box-shadow:0 0 18px 6px rgba(255,213,138,.8)}
+.gt-ring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:9px solid var(--gc);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 3px 6px rgba(0,0,0,.35);pointer-events:none}
+.gt-ring.fly{transition:left .6s cubic-bezier(.2,.7,.3,1),top .6s cubic-bezier(.3,-.4,.5,1),transform .6s}
+.gt-left{position:absolute;left:10px;bottom:10px;font-size:13px;color:#24384a;background:rgba(255,255,255,.75);border-radius:10px;padding:3px 8px}
+.gt-reveal{display:block;width:min(260px,70vw);margin:6px auto;border-radius:14px;background:#f5ecd8}
+@media(prefers-reduced-motion:reduce){.gt,.gt-card>span,.gt-ring.fly{transition:none}.gt-it.found,.gt-shake{animation:none}}`;
+
+  let root=null,card=null,cur=null,cleanup=[],lastFocus=null;
+  const $=s=>card&&card.querySelector(s);
+  function close(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];if(root){root.remove();root=null;card=null}document.removeEventListener('keydown',onKey);cur=null;
+    try{window.dispatchEvent(new CustomEvent('anyen-gian-close'))}catch(e){}if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
+  function onKey(e){if(e.key==='Escape')close()}
+  function frame(v,body){const S=v.S;card.style.setProperty('--gc',S.color);
+    card.innerHTML='<div class="gt-top"><span class="gt-no" style="background:'+S.light+'">'+S.no+'</span><div class="gt-ttl"><b>'+S.icon+' '+esc(S.title)+'</b><small>'+(v.sponsor?'Gian '+esc(v.name):'Gian '+S.no+' · Hội chợ Xứ Yên')+'</small></div><button type="button" class="gt-stop" data-x>Dừng</button></div>'+body;
+    card.querySelector('[data-x]').onclick=close}
+  const brand=v=>'<div class="gt-brand">'+(v.logo?'<img alt="" src="'+esc(v.logo)+'">':'')+'<div>';
+  function intro(v){const S=v.S;
+    frame(v,brand(v)+'<b>'+esc(v.name)+'</b>'+(v.intro?'<p>'+esc(v.intro)+'</p>':'')+'</div></div>'
+      +'<p class="gt-open">'+esc(S.open)+'</p><p class="gt-how">'+esc(S.how)+'</p>'
+      +(v.gift?'<p class="gt-how">🎁 Chơi xong, '+esc(v.name)+' gửi bạn một món quà nhỏ (cần đăng nhập bằng email).</p>':'')
+      +'<div class="gt-rw"><button type="button" class="go" data-go>Bắt đầu</button><button type="button" data-x2>Để sau</button></div>');
+    $('[data-go]').onclick=()=>GAMES[S.game](v);$('[data-x2]').onclick=close;setTimeout(()=>{const b=$('[data-go]');if(b)b.focus()},50)}
+  function finish(v,line){const S=v.S;
+    frame(v,'<p style="text-align:center;font-size:17px;margin:4px 0">✨ '+esc(line||'Bạn đã hoàn thành!')+'</p>'
+      +'<img class="gt-reveal" alt="'+esc(v.name)+'" src="'+esc(S.game==='puzzle'?v.puzzleImg:v.imgs[0])+'">'
+      +brand(v)+'<b>'+esc(v.name)+'</b>'+(v.intro?'<p>'+esc(v.intro)+'</p>':'')
+      +(v.website?'<p><a href="'+esc(v.website)+'" target="_blank" rel="noopener" style="color:#f2dca8">Xem thêm về '+esc(v.name)+' ↗</a></p>':'')+'</div></div>'
+      +'<p class="gt-gift"></p><p class="gt-home"><b>Mang Yên về đời thực:</b> '+esc(S.home)+'</p>'
+      +'<div class="gt-rw"><button type="button" data-again>Chơi lại</button><button type="button" class="go" data-done>Xong</button></div>');
+    $('[data-again]').onclick=()=>GAMES[S.game](v);$('[data-done]').onclick=close;
+    journal(S.icon+' '+S.title+' ở gian '+v.name+', Hội Chợ Giáng Sinh Xứ Yên. '+S.home,S.title);
+    if(v.gift)gift(v)}
+  function gift(v){const put=h=>{const n=$('.gt-gift');if(n)n.innerHTML=h};
+    if(!window.anyenGifts||!window.anyenGifts.boothComplete){put('');return}
+    put('<span style="opacity:.8">Đang gửi quà…</span>');
+    window.anyenGifts.boothComplete(v.slot).then(r=>{const st=r&&r.status;
+      if(st==='awarded'){put('🎁 <b>'+esc(r.giver||v.name)+'</b> gửi bạn <b>'+esc(((r.emoji||'')+' '+(r.name||'')).trim())+'</b>. Quà đã vào Túi An Yên, chờ duyệt.');try{window.anyenGifts.refresh&&window.anyenGifts.refresh()}catch(e){}}
+      else if(st==='login')put('<a href="account.html" style="color:#f2dca8">Đăng nhập bằng email</a> để nhận quà của '+esc(v.name)+' vào Túi An Yên.');
+      else if(st==='has_gift')put('<span style="opacity:.85">🎁 Mùa này bạn đã nhận quà của gian này rồi. Cảm ơn bạn đã ghé lại.</span>');
+      else put('<span style="opacity:.85">Cảm ơn bạn đã dành một chút thời gian ở gian.</span>')},()=>put(''))}
+  const fit=()=>Math.min(340,Math.floor(Math.min(window.innerWidth*.86,window.innerHeight*.5)));
+
+  // ---------- 1. ghép hình 9 mảnh ----------
+  function puzzle(v){const N=3,B=fit(),s=Math.floor((B-2*(N-1))/N),pc=Math.min(s,Math.floor((Math.min(window.innerWidth*.9,520)-40)/5));
+    frame(v,'<p class="gt-how">'+esc(v.S.how)+'</p><div class="gt-board" style="width:'+(s*N+2*(N-1))+'px;grid-template-columns:repeat('+N+','+s+'px)"></div><div class="gt-tray"></div><p class="gt-msg"></p>');
+    const board=$('.gt-board'),tray=$('.gt-tray'),msg=$('.gt-msg'),url='url("'+String(v.puzzleImg).replace(/"/g,'%22')+'")';let placed=0,sel=null;
+    const cells=[];for(let i=0;i<N*N;i++){const c=document.createElement('div');c.className='gt-cell';c.style.height=s+'px';c.dataset.i=i;board.appendChild(c);cells.push(c)}
+    const bgFor=(el,i,sz)=>{el.style.backgroundImage=url;el.style.backgroundSize=(sz*N)+'px '+(sz*N)+'px';el.style.backgroundPosition=(-(i%N)*sz)+'px '+(-Math.floor(i/N)*sz)+'px'};
+    const place=(p,c)=>{if(+c.dataset.i!==+p.dataset.i||c.dataset.done){p.classList.add('gt-shake');setTimeout(()=>p.classList.remove('gt-shake'),360);msg.textContent='Mảnh này thuộc một ô khác, thử chỗ khác nhé.';return}
+      c.dataset.done=1;bgFor(c,+c.dataset.i,s);p.remove();sel=null;placed++;msg.textContent=placed<N*N?'Đẹp lắm. Còn '+(N*N-placed)+' mảnh.':'';
+      if(placed===N*N)setTimeout(()=>finish(v,'Bức tranh đã hiện ra trọn vẹn.'),500)};
+    shuffle([...Array(N*N).keys()]).forEach(i=>{const p=document.createElement('div');p.className='gt-pc';p.dataset.i=i;p.style.width=p.style.height=pc+'px';bgFor(p,i,pc);p.setAttribute('role','button');p.setAttribute('aria-label','Mảnh ghép');tray.appendChild(p);
+      let ghost=null,sx=0,sy=0,moved=false;
+      p.addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX;sy=e.clientY;moved=false;p.setPointerCapture&&p.setPointerCapture(e.pointerId)});
+      p.addEventListener('pointermove',e=>{if(!p.hasPointerCapture||!p.hasPointerCapture(e.pointerId))return;if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<8)return;moved=true;
+        if(!ghost){ghost=p.cloneNode();ghost.classList.add('drag');document.body.appendChild(ghost);p.style.opacity=.3}ghost.style.left=(e.clientX-pc/2)+'px';ghost.style.top=(e.clientY-pc/2)+'px'});
+      p.addEventListener('pointerup',e=>{if(ghost){ghost.remove();ghost=null;p.style.opacity=1;const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest&&t.closest('.gt-cell');if(c)place(p,c);return}
+        if(!moved){if(sel)sel.classList.remove('sel');sel=sel===p?null:p;if(sel){sel.classList.add('sel');msg.textContent='Giờ chạm vào ô bạn nghĩ mảnh này thuộc về.'}}});
+      p.addEventListener('pointercancel',()=>{if(ghost){ghost.remove();ghost=null;p.style.opacity=1}})});
+    cells.forEach(c=>c.addEventListener('click',()=>{if(sel)place(sel,c)}))}
+
+  // ---------- 2. săn tìm 3 vật phẩm ----------
+  const DECO=['🎄','🕯️','🧸','⛄','🎀','🍪','☕','🧦','🔔','❄️','🌿','🍊','📚','🧣','🫖','🪵','🎐','🍯'];
+  function hunt(v){const W=Math.min(460,Math.floor(window.innerWidth*.88)),H=Math.round(W*.86);
+    frame(v,'<p class="gt-how">'+esc(v.S.how)+'</p><div class="gt-want">'+v.imgs.map((u,i)=>'<span data-w="'+i+'"><img alt="Vật phẩm '+(i+1)+'" src="'+esc(u)+'"></span>').join('')+'</div><div class="gt-shelf" style="width:'+W+'px;height:'+H+'px"></div><p class="gt-msg"></p>');
+    const sh=$('.gt-shelf'),msg=$('.gt-msg');const rows=[.3,.58,.86];rows.forEach(y=>{const l=document.createElement('i');l.className='pl';l.style.top=(y*100)+'%';sh.appendChild(l)});
+    const spots=[];rows.forEach(y=>{for(let k=0;k<6;k++)spots.push([.1+k*.16+(Math.random()-.5)*.04,y])});
+    const pick=shuffle(spots.map((_,i)=>i)),T=pick.slice(0,3),D=pick.slice(3,3+12);let found=0;
+    const put=(sp,html,isT,i)=>{const b=document.createElement('button');b.type='button';b.className='gt-it';b.style.left=(sp[0]*100)+'%';b.style.top=(sp[1]*100)+'%';b.innerHTML=html;
+      if(isT){b.style.transform='translate(-50%,-100%) rotate('+(Math.random()*30-15)+'deg) scale(.85)';b.setAttribute('aria-label','Vật phẩm '+(i+1))}else b.setAttribute('aria-hidden','true');b.tabIndex=isT?0:-1;
+      b.onclick=()=>{if(!isT){b.classList.add('gt-shake');setTimeout(()=>b.classList.remove('gt-shake'),360);return}if(b.dataset.f)return;b.dataset.f=1;b.classList.add('found');const w=$('[data-w="'+i+'"]');if(w)w.classList.add('ok');found++;
+        msg.textContent=found<3?'Tìm thấy rồi! Còn '+(3-found)+' vật phẩm.':'';if(found===3)setTimeout(()=>finish(v,'Bạn đã tìm đủ ba vật phẩm.'),700)};sh.appendChild(b)};
+    shuffle(DECO).slice(0,12).forEach((e,k)=>put(spots[D[k]],e,false));
+    v.imgs.forEach((u,i)=>put(spots[T[i]],'<img alt="" src="'+esc(u)+'">',true,i))}
+
+  // ---------- 3. lật thẻ 4 cặp ----------
+  function memory(v){const faces=[v.logo||art('flake'),...v.imgs];
+    frame(v,'<p class="gt-how">'+esc(v.S.how)+'</p><div class="gt-cards"></div><p class="gt-msg"></p>');
+    const box=$('.gt-cards'),msg=$('.gt-msg');let open=[],lock=false,pairs=0;
+    shuffle([0,1,2,3,0,1,2,3]).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='gt-card';b.dataset.k=k;b.setAttribute('aria-label','Thẻ úp');
+      b.innerHTML='<span class="bk">❀</span><span class="fc"><img alt="" src="'+esc(faces[k])+'"></span>';
+      b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');b.setAttribute('aria-label','Thẻ đã lật');open.push(b);if(open.length<2)return;
+        const [a,c]=open;open=[];if(a.dataset.k===c.dataset.k){a.classList.add('ok');c.classList.add('ok');pairs++;msg.textContent=pairs<4?'Một cặp! Còn '+(4-pairs)+' cặp.':'';if(pairs===4)setTimeout(()=>finish(v,'Bạn đã tìm đủ bốn cặp thẻ.'),700)}
+        else{lock=true;msg.textContent='Chưa giống, nhớ chỗ của chúng nhé.';setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');a.setAttribute('aria-label','Thẻ úp');c.setAttribute('aria-label','Thẻ úp');lock=false},850)}};box.appendChild(b)})}
+
+  // ---------- 4. ném 3 vòng ----------
+  function rings(v){const W=Math.min(440,Math.floor(window.innerWidth*.88)),H=Math.round(Math.min(W*1.05,window.innerHeight*.55));
+    const T=[{x:.2,face:'🎁',say:'Một món quà nhỏ đang chờ ở cuối ngày.'},{x:.5,face:'⭐',say:'Một mong ước nhỏ, sáng lâu.'},{x:.8,img:v.sponsor?v.imgs[0]:v.imgs[2],say:v.sponsor?'Trúng '+v.name+'!':'Một quả thông nhỏ của rừng tuyết.'}];
+    frame(v,'<p class="gt-how">'+esc(v.S.how)+'</p><div class="gt-range" style="width:'+W+'px;height:'+H+'px"></div><p class="gt-msg"></p>');
+    const ar=$('.gt-range'),msg=$('.gt-msg'),TY=H*.12;let left=3,busy=false,hits=0;
+    const pegs=T.map((t,i)=>{const p=document.createElement('div');p.className='gt-peg';p.style.left=(t.x*100)+'%';p.style.top=TY+'px';
+      p.innerHTML='<div class="tg">'+(t.img?'<img alt="" src="'+esc(t.img)+'">':t.face)+'</div><div class="st"></div><div class="bs"></div>';p.onclick=()=>throwTo(t.x*W+(Math.random()-.5)*W*.06);ar.appendChild(p);return p});
+    const cnt=document.createElement('span');cnt.className='gt-left';ar.appendChild(cnt);const sx=W/2,sy=H-50;let ring=null;
+    const newRing=()=>{cnt.textContent='Còn '+left+' vòng';if(!left)return;ring=document.createElement('div');ring.className='gt-ring';ring.style.left=sx+'px';ring.style.top=sy+'px';ar.appendChild(ring)};
+    function throwTo(x){if(busy||!left||!ring)return;busy=true;left--;const r=ring;ring=null;const ti=T.reduce((b,t,i)=>Math.abs(t.x*W-x)<Math.abs(T[b].x*W-x)?i:b,0),hit=Math.abs(T[ti].x*W-x)<W*.11;
+      const tx=hit?T[ti].x*W:Math.max(30,Math.min(W-30,x)),ty=hit?TY+62:TY+110+Math.random()*30;r.classList.add('fly');requestAnimationFrame(()=>{r.style.left=tx+'px';r.style.top=ty+'px';r.style.transform='scale(.55) rotateX(60deg)'});
+      setTimeout(()=>{if(hit){hits++;pegs[ti].classList.add('hit');msg.textContent='🎉 '+T[ti].say}else msg.textContent='Suýt nữa thôi. Thở ra, thả lỏng tay nhé.';
+        busy=false;if(left)newRing();else{cnt.textContent='Hết vòng';setTimeout(()=>finish(v,hits?'Bạn đã ném trúng '+hits+' vòng.':'Ba vòng đã bay, vui là chính.'),900)}},reduce?50:650)}
+    let st=null;ar.addEventListener('pointerdown',e=>{if(e.target.closest('.gt-peg'))return;st=[e.clientX,e.clientY]});
+    ar.addEventListener('pointerup',e=>{if(!st)return;const dx=e.clientX-st[0],dy=e.clientY-st[1];st=null;if(dy>-25){msg.textContent='Vuốt chiếc vòng lên phía trên nhé, hoặc chạm vào cột.';return}
+      throwTo(sx+dx*((sy-TY)/Math.max(40,-dy)))});newRing()}
+
+  const GAMES={puzzle,hunt,memory,rings};
+
+  async function open(slot){const S=SLOTS[slot];if(!S)return false;
+    if(!document.getElementById('gtCss')){const st=document.createElement('style');st.id='gtCss';st.textContent=CSS;document.head.appendChild(st)}
+    if(root)close();lastFocus=document.activeElement;
+    root=document.createElement('div');root.className='gt';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Gian '+S.no+' · '+S.title);
+    card=document.createElement('div');card.className='gt-c';card.style.setProperty('--gc',S.color);card.innerHTML='<p class="gt-msg">Đang mở gian…</p>';root.appendChild(card);document.body.appendChild(root);
+    root.addEventListener('click',e=>{if(e.target===root)close()});document.addEventListener('keydown',onKey);requestAnimationFrame(()=>root&&root.classList.add('on'));
+    const all=await info();if(!root)return true;cur=view(slot,all[slot]);intro(cur);return true}
+
+  window.anyenGianGame={open,close,info,slots:SLOTS,art};
+})();

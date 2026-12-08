@@ -80,6 +80,7 @@ ul.soon{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
 <button data-t="therapists" role="tab">Nhà trị liệu</button>
 <button data-t="members" role="tab">Thành viên</button>
 <button data-t="sponsors" role="tab">Nhà tài trợ</button>
+<button data-t="booths" role="tab">Gian hàng</button>
 <button data-t="greets" role="tab">Lời chúc</button>
 <button data-t="wishes" role="tab">Ước nguyện</button>
 <button data-t="gifts" role="tab">Kho quà</button>
@@ -174,8 +175,41 @@ function sponsorCard(p){
  if(st==='approved')a.appendChild(btn('Tạm khoá','dan',set('suspended','Đã tạm khoá.','Lý do tạm khoá:')));
  if(st==='approved'&&booths){/* gắn gian hàng ở Hội Chợ Xứ Yên: nhà tài trợ thấy người đã tham gia hoạt động ở gian đó để gửi quà cảm ơn */
   var sel=el('select');sel.setAttribute('aria-label','Gian hàng');sel.style.cssText='min-height:36px;border-radius:999px;padding:0 10px;background:transparent;color:inherit;border:1px solid var(--line)';
-  [['','Chưa gắn gian hàng'],['candle','Gian Ann Candle'],['rice','Gian MsSlim'],['ocdao','Gian Ốc đảo cảm xúc'],['pines','Gian PINES'],['pottery','Gian Halan Cham']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];op.style.color='#111';sel.appendChild(op)});
+  [['','Chưa gắn gian hàng'],['candle','Gian Ann Candle'],['rice','Gian MsSlim'],['ocdao','Gian Ốc đảo cảm xúc'],['pines','Gian PINES'],['pottery','Gian Halan Cham'],['g06','Gian 06 · Ghép hình'],['g07','Gian 07 · Săn tìm'],['g08','Gian 08 · Trí nhớ'],['g09','Gian 09 · Ném vòng']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];op.style.color='#111';sel.appendChild(op)});
   sel.value=booths[id]||'';sel.onchange=function(){act(function(){return rpc('anyen_admin_set_sponsor_booth',{p_user:id,p_booth:sel.value})},'Đã gắn gian hàng.')};a.appendChild(sel)}
+ d.appendChild(a);return d;
+}
+
+/* 08/12: thu nhỏ hình (tối đa 800 px) trước khi tải lên kho hình gian 'anyen-gian' */
+function shrink(file,keepAlpha){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var M=800,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  var g=c.getContext('2d');if(!keepAlpha){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(function(bl){if(bl&&bl.type==='image/webp')return ok(bl);c.toBlob(function(b2){b2?ok(b2):no(new Error('Không đọc được hình'))},keepAlpha?'image/png':'image/jpeg',.86)},'image/webp',.86)};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('Tệp này không phải hình'))};im.src=u})}
+async function upGian(slot,kind,file){var bl=await shrink(file,kind==='logo');var ext=bl.type==='image/webp'?'webp':bl.type==='image/png'?'png':'jpg';
+  var path=slot+'/'+Date.now()+'-'+kind+'.'+ext;var r=await client.storage.from('anyen-gian').upload(path,bl,{contentType:bl.type,cacheControl:'31536000',upsert:false});if(r.error)throw r.error;
+  return client.storage.from('anyen-gian').getPublicUrl(path).data.publicUrl}
+function boothCard(b,title){
+ var d=el('div','row');d.appendChild(el('h3','','Gian '+b.slot.slice(1)+' · '+title));
+ var st=b.sponsor?(b.sponsor.status==='approved'?'Nhà tài trợ: '+b.sponsor.org+' (đã duyệt, có quà)':'Nhà tài trợ: '+b.sponsor.org+' ('+b.sponsor.status+')'):b.invited?'Đã có lời mời, chưa tạo tài khoản':'Chưa có nhà tài trợ: vẫn chơi được, không có quà';
+ d.appendChild(el('span','bd'+(b.sponsor&&b.sponsor.status==='approved'?' g':''),st));
+ var f=el('div');f.style.cssText='display:grid;gap:8px;margin-top:10px';
+ var inp=function(lab,val,type,ph){var w=el('label');w.style.cssText='display:grid;gap:4px;font-size:13px';w.appendChild(el('span','',lab));var i=el(type==='area'?'textarea':'input');if(type!=='area')i.type=type||'text';i.value=val||'';if(ph)i.placeholder=ph;i.style.cssText='min-height:38px;border-radius:12px;padding:8px 10px;background:transparent;color:inherit;border:1px solid var(--line);font:inherit';w.appendChild(i);f.appendChild(w);return i};
+ var em=inp('Email nhà tài trợ',b.email,'email','ví dụ: hello@thuonghieu.vn'),nm=inp('Tên nhà tài trợ',b.name,'text'),it=inp('Thông tin (tối đa 300 chữ)',b.intro,'area'),wb=inp('Website (không bắt buộc)',b.website,'url','https://');
+ nm.maxLength=80;it.maxLength=300;
+ var pics={},files={};
+ [['logo','Logo'],['img1','Hình sản phẩm 1 (dùng cho Ghép hình, Ném vòng)'],['img2','Hình sản phẩm 2'],['img3','Hình sản phẩm 3']].forEach(function(o){var w=el('div');w.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px';
+  var pv=el('img');pv.alt='';pv.style.cssText='width:56px;height:56px;object-fit:contain;border-radius:10px;background:#f5ecd8';if(b[o[0]])pv.src=b[o[0]];else pv.style.visibility='hidden';
+  var fi=el('input');fi.type='file';fi.accept='image/png,image/jpeg,image/webp';fi.onchange=function(){var x=fi.files&&fi.files[0];if(!x)return;files[o[0]]=x;pv.src=URL.createObjectURL(x);pv.style.visibility='visible'};
+  w.appendChild(pv);var lb=el('label');lb.style.cssText='display:grid;gap:4px';lb.appendChild(el('span','',o[1]));lb.appendChild(fi);w.appendChild(lb);pics[o[0]]=pv;f.appendChild(w)});
+ d.appendChild(f);
+ var a=el('div','acts');
+ a.appendChild(btn('Lưu','pri',function(){var e=em.value.trim().toLowerCase(),n=nm.value.trim();if(!e||!n){msg('err','Hãy nhập email và tên nhà tài trợ.');return}var done='';
+  act(async function(){var u={logo:b.logo,img1:b.img1,img2:b.img2,img3:b.img3};for(var k in files){msg('','Đang tải hình lên…');u[k]=await upGian(b.slot,k,files[k])}
+   var r=await rpc('anyen_admin_booth_save',{p_slot:b.slot,p_email:e,p_name:n,p_intro:it.value,p_website:wb.value.trim(),p_logo:u.logo,p_img1:u.img1,p_img2:u.img2,p_img3:u.img3});
+   done='Đã lưu gian '+b.slot.slice(1)+'.';
+   if(r&&r.status==='invited'&&window.anyenGiftUI&&window.anyenGiftUI.createSponsor){try{await window.anyenGiftUI.createSponsor(client,e);done+=' Đã tạo sẵn tài khoản nhà tài trợ cho '+e+', kèm kho quà 999 phần.'}catch(x){done+=' Chưa tạo sẵn được tài khoản ('+err(x)+'); khi '+e+' tự đăng ký và xác thực email, tài khoản là nhà tài trợ của gian này.'}}
+   else if(r&&r.status==='approved')done+=' '+e+' đã có tài khoản, nay là nhà tài trợ của gian này.'},function(){return done})}));
+ if(b.email||b.sponsor)a.appendChild(btn('Gỡ nhà tài trợ','dan',function(){if(!confirm('Gỡ nhà tài trợ khỏi gian '+b.slot.slice(1)+'? Gian vẫn chơi được nhưng không còn quà. Tài khoản và kho quà của nhà tài trợ vẫn giữ.'))return;
+  act(function(){return rpc('anyen_admin_booth_save',{p_slot:b.slot,p_email:'',p_name:'',p_intro:'',p_website:'',p_logo:null,p_img1:null,p_img2:null,p_img3:null})},'Đã gỡ nhà tài trợ, gian về mặc định.')}));
  d.appendChild(a);return d;
 }
 function emptyMsg(t){$('#list').appendChild(el('div','empty',t))}
@@ -196,6 +230,13 @@ async function load(){
    try{spInv=await rpc('anyen_admin_invite_log')||{}}catch(e){spInv={}}
    if(window.anyenGiftUI){var ch=el('div');L.appendChild(ch);window.anyenGiftUI.campaign(ch,client)}
    sp.forEach(function(p){L.appendChild(sponsorCard(p))});return;
+  }
+  if(cur==='booths'){/* 08/12 (người dùng dặn): bốn gian mẫu ở hội chợ Xứ Yên. Admin gốc nhập email, tên, thông tin, logo, 3 hình sản phẩm.
+     Email chưa có tài khoản: tạo sẵn tài khoản nhà tài trợ (đã xác thực, kho quà 999 phần). Gian chưa có nhà tài trợ vẫn chơi được, không có quà. Cần supabase_gian_mau.sql */
+   var GB={g06:'🧩 Ghép hình khám phá',g07:'🔍 Săn tìm vật phẩm bí mật',g08:'🃏 Thử thách trí nhớ',g09:'⭕ Ném vòng nhận quà'};
+   var bl;try{bl=await rpc('anyen_admin_booths')}catch(e){return emptyMsg('Chưa đọc được gian hàng. Hãy chạy supabase_gian_mau.sql trong Supabase SQL Editor.')}
+   L.appendChild(el('p','note','Mỗi gian có một trò chơi cố định. Nhập email, tên và hình của nhà tài trợ rồi bấm Lưu: email chưa có tài khoản thì hệ thống tạo sẵn tài khoản nhà tài trợ kèm kho quà 999 phần (sửa quà ở mục Kho quà). Logo nên là PNG nền trong suốt; hình sản phẩm nên vuông, từ 800×800 px. Hình được thu nhỏ trước khi tải lên. Chỉ admin gốc lưu được.'));
+   bl.forEach(function(b){L.appendChild(boothCard(b,GB[b.slot]||b.slot))});return;
   }
   if(cur==='greets'){/* Cây thông lời chúc ở Xứ Yên: lời chúc người chơi gửi người thương. Đánh dấu để chọn trao quà sau mùa lễ hội (người chơi không được báo trước) */
    var gb=el('div','acts');gb.appendChild(btn(gStar?'Xem tất cả':'Chỉ xem đã đánh dấu','',function(){gStar=!gStar;load()}));L.appendChild(gb);
