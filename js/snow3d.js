@@ -426,7 +426,7 @@ body.sn-in #yenInfoBtn{display:none!important}
      tự toả ánh vàng ấm theo đúng màu của nó; đêm Giáng sinh sáng rõ như có đèn trong gian, ban ngày chỉ nhích nhẹ cho đỡ tối dưới mái */
   const LAMI=new THREE.MeshLambertMaterial({vertexColors:true});seeThrough(LAMI);{const f0=LAMI.onBeforeCompile;LAMI.onBeforeCompile=sh=>{f0(sh);sh.uniforms.inGlow=U.inGlow;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float inGlow;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*vec3(1.,.82,.6)*inGlow;')};LAMI.customProgramCacheKey=()=>'seeThroughIn'}
   const inMats=[],_inW=new THREE.Color(1,.82,.6),inGlowSet=()=>{const g=U.inGlow.value;for(const m of inMats){m.emissive.copy(m.color).multiply(_inW).multiplyScalar(g);if(m.map&&m.emissiveMap!==m.map){m.emissiveMap=m.map;m.needsUpdate=true}}},inMat=m=>{if(m&&m.isMeshLambertMaterial&&!inMats.includes(m)){inMats.push(m);inGlowSet()}};/* vải, thẻ, bảng nhỏ bên trong gian: phát sáng theo chính hình của nó */
-  const AUR_STEPS=LOW?10:16;
+  const AUR_STEPS=LOW?12:22;
   const SKYFN=`uniform float time,boost,night;
     float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -436,27 +436,24 @@ body.sn-in #yenInfoBtn{display:none!important}
        Chân rèm viền hồng, lõi xanh lục, lên cao ngả xanh ngọc rồi tím. Lớp xa đường chân trời mờ dần để không răng cưa. */
     float band(vec2 q,float c,float A,float k,float ph,float w,float sd,out float al){al=q.x;
       float e=q.y-(c+A*sin(k*q.x+ph+time*.06)+A*.5*sin(k*2.7*q.x-ph*1.3-time*.045));e=abs(e);if(e>w*2.6)return 0.;
-      float ray=.08+1.3*smoothstep(.3,.8,n2(vec2(q.x*.045-time*.03,sd+4.)));/* 28/11 (tối): bỏ tia sọc, chỉ còn mảng sáng tối lớn dọc dải */
-      return exp(-e*e/(w*w))*ray;}
+      return exp(-e*e/(w*w));}
     float bandRep(vec2 q,float sp,float A,float k,float w,float sd){float c=A*sin(k*q.x+time*.05+sd)+A*.5*sin(k*2.3*q.x-time*.04);float y=q.y-c,id=floor(y/sp+.5),e=abs(y-id*sp);if(e>w*2.6)return 0.;
       float ray=.05+1.2*smoothstep(.35,.8,n2(vec2(q.x*.04-time*.03,id*3.1+sd)));return exp(-e*e/(w*w))*ray;}/* dải lặp đều khắp trời: hướng nào cũng có rèm */
+    /* 08/12 (người dùng: cực quang bị vằn vện): trước đây mỗi lớp độ cao lấy mẫu đúng một chỗ cố định nên rèm hiện thành các vệt song song.
+       Nay mỗi điểm ảnh lệch lớp lấy mẫu một chút (nhiễu xen kẽ, mắt không thấy hạt), dải rộng hơn khoảng cách lớp để các lớp hòa vào nhau,
+       chỉ giữ ba dải lớn vắt qua trời như ảnh mẫu, thêm tia dọc mảnh theo chiều rèm. Ít phép tính hơn bản cũ (3 dải thay vì 7). */
     vec3 aurora(vec3 d){if(d.y<.012)return vec3(0.);vec3 c=vec3(0.);const int N=${AUR_STEPS};
-      float jit=.5;/* không rắc nhiễu: mảng mịn liền khối */vec2 wp=d.xz/(d.y+.08)*16.;vec2 warp=vec2(fbm(wp*.03+time*.01),fbm(wp*.03+7.3))*7.-3.5;
-      for(int i=0;i<N;i++){float v=(float(i)+jit)/float(N),h=12.+v*14.;vec2 p=d.xz*(h/d.y),pw=p+warp*(.6+v*.4);float dist=length(p);if(dist>130.)break;
-        float a0,a1,a2,a3,a4;
-        float b=band(pw,-6.,4.5,.07,0.,2.6,1.,a0)*1.2;/* dải lớn vắt qua đỉnh đầu, lệch bắc */
-        b+=band(pw,-30.,7.,.045,1.7,3.2,7.,a1)+band(pw,-52.,9.,.035,2.6,4.,11.,a1)*.8;/* hai dải phía bắc, dải xa sát núi *//* dải bắc rộng */
-        b+=band(vec2(pw.x*.7-pw.y*.71,pw.x*.71+pw.y*.7),13.,5.5,.06,3.1,2.6,13.,a2)*.9;/* dải chéo đông nam */
-        b+=band(vec2(pw.y,-pw.x),-20.,6.,.05,4.6,2.8,19.,a3)*.8;/* dải phía tây */
-        b+=band(vec2(pw.y,pw.x),24.,6.,.05,2.2,2.8,23.,a4)*.7;/* dải phía đông */
-        b+=band(vec2(pw.x*.87+pw.y*.5,-pw.x*.5+pw.y*.87),7.,3.5,.08,5.3,2.2,29.,a0)*.85;/* dải mảnh chéo ngang đỉnh trời, lệch nam */
-        b+=bandRep(vec2(pw.x*.94+pw.y*.34,-pw.x*.34+pw.y*.94),26.,5.,.05,2.6,37.)*.45;/* rèm lặp mờ hơn phủ khắp vòm trời */
+      float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      vec2 wp=d.xz/(d.y+.08)*16.;vec2 warp=vec2(fbm(wp*.025+time*.008),fbm(wp*.025+7.3))*8.-4.;
+      for(int i=0;i<N;i++){float v=(float(i)+jit)/float(N),h=11.+v*17.;vec2 p=d.xz*(h/d.y),pw=p+warp*(.55+v*.5);float dist=length(p);if(dist>150.)break;
+        float a0,a1,a2;vec2 q1=vec2(pw.x*.8-pw.y*.6,pw.x*.6+pw.y*.8);
+        float b0=band(pw,-10.,6.,.055,0.,2.8,1.,a0)*1.2,b1=band(pw,-38.,9.,.038,1.7,3.4,7.,a1),b2=band(q1,16.,7.,.045,3.1,3.,13.,a2)*.85;
+        float b=b0*(.2+.8*smoothstep(.25,.8,n2(vec2(pw.x*.5+time*.02,1.))*.65+n2(vec2(pw.x*.09,3.))*.35))+b1*(.2+.8*smoothstep(.25,.8,n2(vec2(pw.x*.42-time*.015,5.))*.65+n2(vec2(pw.x*.08,6.))*.35))+b2*(.2+.8*smoothstep(.25,.8,n2(vec2(q1.x*.45+time*.012,9.))*.65+n2(vec2(q1.x*.08,8.))*.35));
         if(b<.002)continue;
-        float prof=smoothstep(0.,.05,v)*pow(1.-v,.9)*(1.+1.6*exp(-v*9.));
-        vec3 col=mix(vec3(1.,.25,.6),vec3(.12,1.,.45),smoothstep(.02,.17,v));col=mix(col,vec3(.15,.95,.78),smoothstep(.32,.55,v));col=mix(col,vec3(.62,.32,1.),smoothstep(.5,.85,v));
-        col=mix(col,vec3(1.,.38,.75),.5*smoothstep(.6,.85,n2(pw*.04+time*.02))*smoothstep(.3,.8,v));/* mảng hồng tím từng lúc */
-        c+=col*b*prof*smoothstep(130.,55.,dist);}
-      c*=1.25/float(N)*smoothstep(.012,.1,d.y)*boost;return c/(1.+c*.35);}
+        float prof=smoothstep(0.,.05,v)*pow(1.-v,.8)*(.55+2.2*exp(-v*6.));
+        vec3 col=mix(vec3(.45,1.,.55),vec3(.1,1.,.5),smoothstep(.0,.12,v));col=mix(col,vec3(.12,.9,.75),smoothstep(.3,.55,v));col=mix(col,vec3(.62,.28,1.),smoothstep(.45,.85,v));col=mix(col,vec3(1.,.35,.75),.35*smoothstep(.75,1.,v));
+        c+=col*b*prof*smoothstep(150.,60.,dist);}
+      c*=1.35/float(N)*smoothstep(.012,.12,d.y)*boost;return c/(1.+c*.35);}
     vec3 skyCol(vec3 d){float y=d.y;vec3 c=mix(vec3(.3,.42,.6),vec3(.07,.13,.28),smoothstep(0.,.28,y));c=mix(c,vec3(.012,.025,.075),smoothstep(.28,.9,y));/* 28/11: đỉnh trời xanh đêm thẫm cho cực quang nổi */c*=mix(1.,.32,night);/* bản Giáng sinh: trời tối */
       float south=max(0.,d.z);c+=vec3(.22,.12,.2)*pow(south,2.)*exp(-max(y,0.)*9.)*.5;
       vec2 g=floor(d.xz/(abs(d.y)+.35)*260.);float st=step(.9965,h2(g))*smoothstep(.04,.3,y);c+=vec3(.9,.95,1.)*st*(.55+.45*sin(time*2.+h2(g+3.)*40.));
@@ -588,19 +585,23 @@ body.sn-in #yenInfoBtn{display:none!important}
     S.add(G.cyl12,'#b4bbc4',MX(X,y+.25,Z,8.6,.5,8.6));S.add(G.cyl12,'#9aa3ad',MX(X,y+.52,Z,8.7,.06,8.7));S.add(G.cyl12,SNOW,MX(X,y+.56,Z,8.4,.08,8.4));/* bồn gỗ đá quanh gốc */
     T.add(G.cyl,'#6e4632',MX(X,y+1.5,Z,.75,3,.75));
     for(let i=0;i<tiers;i++){const t=i/tiers,r=rad(t),th=6.4-t*3.4,ty=base+t*(h-3.2);/* mỗi tầng xoè rộng hơn đỉnh tầng dưới nên thấy rõ từng bậc tán */
-      T.add(G.cone,i%2?'#2e5a48':'#284f40',MX(X,ty+th*.32,Z,r*1.04,th*.64,r*1.04,0,i*.45,0));
-      T.add(G.cone12,'#1c382e',MX(X,ty+th*.55,Z,r*.86,th*.9,r*.86,0,i*.45+.2,0));/* lõi tối hơn để mép mỗi tầng tách khỏi tầng trên */
-      {const vis=(h-3.2)/tiers,oc=y=>Math.max(r*1.04*(1-(y-ty)/(th*.64)),r*.86*(ty+th-y)/(th*.9))+.1,y2=ty+vis+.05,y1=ty+vis*.55,ym=ty+vis*.5;
-        T.add(new THREE.CylinderGeometry(oc(y2),oc(y1),y2-y1,14,1,true).toNonIndexed(),SNOW,MX(X,(y1+y2)/2,Z,1,1,1,0,i*.45,0));
-        for(let k=0;k<7;k++){const q=i*.45+(k+.5)/7*Math.PI*2,rr=oc(ym)*Math.cos(Math.PI/7)+.04;T.add(G.ico,SNOW,MX(X+Math.sin(q)*rr,ym,Z+Math.cos(q)*rr,.35+r*.07,.2,.26,0,q,0))}}/* 28/11: tuyết phủ gần nửa trên phần lộ của mỗi tầng, mép dưới để lá xanh lộ ra nên nhìn rõ từng tầng; cụm tuyết rủ xuống giữa mỗi mặt tán */}
+      const hb=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};/* 08/12 (người dùng: mảng màu trên cây thông cho tự nhiên hơn): thay nón trơn và vành tuyết tròn bằng từng cành thông chĩa ra, rủ nhẹ,
+         nhiều sắc xanh đậm nhạt khác nhau, tuyết đọng thành cụm trên mặt cành (không còn vành trắng đều) */
+      T.add(G.cone12,'#1c382e',MX(X,ty+th*.55,Z,r*.86,th*.9,r*.86,0,i*.45+.2,0));/* lõi tối giữ cho tán đặc */
+      for(const [lv,yk,rk] of [[0,.1,1],[1,.34,.66]]){const ns=Math.max(7,Math.round(r*(lv?2.2:3.1)));
+        for(let k=0;k<ns;k++){const hh=hb(i*131+k*17+lv*7),q=i*.45+lv*.5+(k+hh*.55)/ns*Math.PI*2,R=r*rk,L=R*(.58+hb(k*3+i+lv)*.24),w=Math.max(.35,R*.2)*(.85+hh*.3),
+          dr=1.68+hb(k+i*5+lv)*.28,cx=X+Math.sin(q)*(R*.32+L*.5*Math.sin(dr)),cz=Z+Math.cos(q)*(R*.32+L*.5*Math.sin(dr)),cy=ty+th*yk+Math.cos(dr)*L*.5;
+          const col=['#23493a','#2c5745','#33604b','#1f4234','#3a6a50','#284f40'][(k*5+i*3+lv)%6];
+          T.add(G.cone,col,MX(cx,cy,cz,w,L,w*.72,dr,q,0));
+          if(hb(k*11+i*3+lv*5)<(lv?.55:.7)){const sl=-Math.cos(dr)*.5;T.add(G.ico,SNOW,MX(cx+Math.sin(q)*L*.04,cy+w*.36+sl*L*.1,cz+Math.cos(q)*L*.04,w*.62,.17+hh*.08,L*.4,dr-Math.PI/2,q,0))}}}}
     T.add(G.cone12,'#2e5a48',MX(X,base+h-2.9,Z,.8,2.6,.8));T.add(G.cone12,SNOW,MX(X,base+h-2.5,Z,.62,1.3,.62));
     const sR=hy=>{let m=0;for(let i=0;i<tiers;i++){const t=i/tiers,r=rad(t),th=6.4-t*3.4,ty=base+t*(h-3.2);if(hy>=ty&&hy<=ty+th*.64)m=Math.max(m,r*1.04*(ty+th*.64-hy)/(th*.64));if(hy>=ty+th*.1&&hy<=ty+th)m=Math.max(m,r*.86*(ty+th-hy)/(th*.9))}return m};/* bán kính mặt tán thật ở độ cao hy, để châu và đèn bám sát lá */
     {const sy=base+h-.9;for(let k=0;k<5;k++){const q=k/5*Math.PI*2;for(const pl of [0,1]){const m=pl?MX(X,sy+Math.cos(q)*.55,Z+Math.sin(q)*.55,.24,1.1,.24,q,0,0):MX(X+Math.sin(q)*.55,sy+Math.cos(q)*.55,Z,.24,1.1,.24,0,0,-q);S.add(G.cone12,'#d6b878',m)}}
       S.add(G.sph,'#e3c88c',MX(X,sy,Z,.45));XL.add(G.sph,'#fff0c4',MX(X,sy,Z,.7))}
     const hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
     for(let i=0;i<tiers-1;i++){const t=i/tiers,r=rad(t),ty=base+t*(h-3.2)+.5,n=Math.max(4,Math.round(r*2.2));
-      for(let k=0;k<n;k++){const q=k/n*Math.PI*2+i*.6+hs(i*31+k)*.3,rr=sR(ty)+.12,c=['#9e2b2b','#c8a24e','#efe6d2','#9e2b2b','#c8a24e'][(i+k)%5];XS.add(G.sph,c,MX(X+Math.cos(q)*rr,ty,Z+Math.sin(q)*rr,.3+hs(k+i*7)*.12))}}
-    for(let i=0;i<460;i++){const t=i/460,q=t*Math.PI*2*13+1.3,hy=base+.2+t*(h-3.4),r=sR(hy)+.12;XL.add(G.sphLo,i%9===0?'#ff9a86':i%4?'#ffd18a':'#fff1d0',MX(X+Math.cos(q)*r,hy,Z+Math.sin(q)*r,.12))}
+      for(let k=0;k<n;k++){const q=k/n*Math.PI*2+i*.6+hs(i*31+k)*.9,yy=ty+(hs(k*3+i*11)-.5)*1.9,rr=sR(yy)+.5,c=['#9e2b2b','#c8a24e','#efe6d2','#9e2b2b','#c8a24e'][(i*2+k+Math.floor(hs(k+i*5)*3))%5];XS.add(G.sph,c,MX(X+Math.cos(q)*rr,yy,Z+Math.sin(q)*rr,.26+hs(k+i*7)*.16))}/* 08/12: quả châu so le cao thấp, không xếp thành hàng */}
+    for(let i=0;i<460;i++){const t=i/460,q=t*Math.PI*2*13+1.3,hy=base+.2+t*(h-3.4),r=sR(hy)+.42;XL.add(G.sphLo,i%9===0?'#ff9a86':i%4?'#ffd18a':'#fff1d0',MX(X+Math.cos(q)*r,hy,Z+Math.sin(q)*r,.12))}
     block(X,Z,8.8);{const t0=XL.T;XL.T=I4;XL.add(new THREE.TorusGeometry(8.75,.08,6,96).rotateX(Math.PI/2).toNonIndexed(),'#ffc35a',MX(X,y+.58,Z,1));XL.T=t0}/* vòng sáng quanh bệ cây thông */warmH(X,y+6,Z+9,34,40);
     for(let i=0;i<12;i++){const q=i/12*6.28+.2,rr=9.3+hs(i)*.6,sz=.6+hs(i+40)*.5;XS.b(['#9e2b2b','#efe6d2','#c8a24e','#2f5a4a'][i%4],X+Math.cos(q)*rr,y+sz/2,Z+Math.sin(q)*rr,sz,sz,sz,q);XS.b('#d6b878',X+Math.cos(q)*rr,y+sz/2,Z+Math.sin(q)*rr,sz+.02,sz+.02,.1,q)}}
   // Làng Lapland: các nhà theo VH, cửa quay về cây thông và hồ băng, lối lát đá từ cửa ra vòng quảng trường
