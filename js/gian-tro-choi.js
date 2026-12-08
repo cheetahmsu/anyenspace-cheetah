@@ -16,19 +16,19 @@
 
   // ---------- bốn gian ----------
   const SLOTS={
-    g06:{no:'06',game:'puzzle',color:'#2f5a48',light:'#dbe7d5',icon:'🧩',title:'Ghép hình khám phá',
+    g06:{no:'06',game:'puzzle',color:'#c0607e',light:'#f8dde5',icon:'🧩',title:'Ghép hình khám phá',
       open:'Từng mảnh nhỏ, đặt đúng chỗ, bức tranh sẽ tự hiện ra. Không cần vội.',
       how:'Kéo từng mảnh vào khung, hoặc chạm một mảnh rồi chạm vào ô.',
       home:'Hôm nay, hoàn thành một việc nhỏ còn dang dở, từng bước một, như ghép từng mảnh.'},
-    g07:{no:'07',game:'hunt',color:'#a8302c',light:'#f6dcd6',icon:'🔍',title:'Săn tìm vật phẩm bí mật',
+    g07:{no:'07',game:'hunt',color:'#7a828a',light:'#e3e5e8',icon:'🔍',title:'Săn tìm vật phẩm bí mật',
       open:'Nhìn chậm lại một chút. Những điều đẹp thường nằm ngay trước mắt.',
       how:'Tìm ba vật phẩm ở hàng trên, chúng đang nấp đâu đó trên kệ. Chạm vào để nhặt.',
       home:'Trên đường về, tìm ba điều đẹp quanh bạn mà thường ngày bạn vẫn đi qua.'},
-    g08:{no:'08',game:'memory',color:'#6e48a0',light:'#e6dcf3',icon:'🃏',title:'Thử thách trí nhớ',
+    g08:{no:'08',game:'memory',color:'#b8862a',light:'#f7e8b8',icon:'🃏',title:'Thử thách trí nhớ',
       open:'Lật từng thẻ, nhớ nhẹ nhàng. Không tính giờ, không tính lượt.',
       how:'Lật hai thẻ một lần. Hai thẻ giống nhau thì giữ mở; khác nhau thì úp lại.',
       home:'Tối nay, nhớ lại ba khoảnh khắc dễ chịu trong ngày trước khi ngủ.'},
-    g09:{no:'09',game:'rings',color:'#2f557a',light:'#d8e3ee',icon:'⭕',title:'Ném vòng nhận quà',
+    g09:{no:'09',game:'rings',color:'#4a86b8',light:'#dbeaf6',icon:'⭕',title:'Ném vòng nhận quà',
       open:'Thở ra, thả lỏng tay, rồi ném. Trúng hay trượt đều vui.',
       how:'Vuốt chiếc vòng lên về phía cột bạn chọn, hoặc chạm thẳng vào cột. Có ba vòng.',
       home:'Lần tới việc không như ý, thở ra một hơi rồi thử lại thật nhẹ nhàng.'}};
