@@ -125,10 +125,10 @@ uniform float inGlow;`).replace("#include <emissivemap_fragment>",`#include <emi
         float b0=band(pw,-10.,6.,.055,0.,2.8,1.,a0)*1.2,b1=band(pw,-38.,9.,.038,1.7,3.4,7.,a1),b2=band(q1,16.,7.,.045,3.1,3.,13.,a2)*.85;
         float b=b0*(.2+.8*smoothstep(.25,.8,n2(vec2(pw.x*.5+time*.02,1.))*.65+n2(vec2(pw.x*.09,3.))*.35))+b1*(.2+.8*smoothstep(.25,.8,n2(vec2(pw.x*.42-time*.015,5.))*.65+n2(vec2(pw.x*.08,6.))*.35))+b2*(.2+.8*smoothstep(.25,.8,n2(vec2(q1.x*.45+time*.012,9.))*.65+n2(vec2(q1.x*.08,8.))*.35));
         if(b<.002)continue;
-        float prof=smoothstep(0.,.05,v)*pow(1.-v,.8)*(.55+2.2*exp(-v*6.));
-        vec3 col=mix(vec3(.45,1.,.55),vec3(.1,1.,.5),smoothstep(.0,.12,v));col=mix(col,vec3(.12,.9,.75),smoothstep(.3,.55,v));col=mix(col,vec3(.62,.28,1.),smoothstep(.45,.85,v));col=mix(col,vec3(1.,.35,.75),.35*smoothstep(.75,1.,v));
+        float prof=smoothstep(0.,.05,v)*pow(1.-v,.6)*(.7+2.2*exp(-v*6.));
+        vec3 col=mix(vec3(.3,1.,.45),vec3(.02,1.,.38),smoothstep(.0,.1,v));col=mix(col,vec3(.05,.95,.7),smoothstep(.22,.42,v));col=mix(col,vec3(.62,.12,1.),smoothstep(.38,.72,v));col=mix(col,vec3(1.,.22,.78),.45*smoothstep(.72,1.,v));/* 08/12 tối: xanh lục và tím rực hơn */
         c+=col*b*prof*smoothstep(150.,60.,dist);}
-      c*=1.35/float(N)*smoothstep(.012,.12,d.y)*boost;return c/(1.+c*.35);}
+      c*=2.1/float(N)*smoothstep(.012,.12,d.y)*boost;return c/(1.+c*.22);}
     vec3 skyCol(vec3 d){float y=d.y;vec3 c=mix(vec3(.3,.42,.6),vec3(.07,.13,.28),smoothstep(0.,.28,y));c=mix(c,vec3(.012,.025,.075),smoothstep(.28,.9,y));/* 28/11: đỉnh trời xanh đêm thẫm cho cực quang nổi */c*=mix(1.,.32,night);/* bản Giáng sinh: trời tối */
       float south=max(0.,d.z);c+=vec3(.22,.12,.2)*pow(south,2.)*exp(-max(y,0.)*9.)*.5;
       vec2 g=floor(d.xz/(abs(d.y)+.35)*260.);float st=step(.9965,h2(g))*smoothstep(.04,.3,y);c+=vec3(.9,.95,1.)*st*(.55+.45*sin(time*2.+h2(g+3.)*40.));
