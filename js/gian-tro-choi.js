@@ -29,8 +29,8 @@
       how:'Lật hai thẻ một lần. Hai thẻ giống nhau thì giữ mở; khác nhau thì úp lại.',
       home:'Tối nay, nhớ lại ba khoảnh khắc dễ chịu trong ngày trước khi ngủ.'},
     g09:{no:'09',game:'rings',color:'#4a86b8',light:'#dbeaf6',icon:'⭕',title:'Ném vòng nhận quà',
-      open:'Thở ra, thả lỏng tay, rồi ném. Trúng hay trượt đều vui.',
-      how:'Vuốt chiếc vòng lên về phía cột bạn chọn, hoặc chạm thẳng vào cột. Có ba vòng.',
+      open:'Thở ra, thả lỏng tay. Ghép đúng cặp rồi phóng thật nhẹ nhàng.',
+      how:'Khay có 6 vòng, mỗi hình 2 vòng. Mỗi lượt chọn 2 vòng cùng hình rồi phóng vào cột cùng hình. Ba lượt là xong.',
       home:'Lần tới việc không như ý, thở ra một hơi rồi thử lại thật nhẹ nhàng.'}};
 
   // ---------- hình mặc định của Làng Yên (gian chưa có nhà tài trợ) ----------
@@ -118,7 +118,7 @@
   function close(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];if(root){root.remove();root=null;card=null}document.removeEventListener('keydown',onKey);cur=null;
     try{window.dispatchEvent(new CustomEvent('anyen-gian-close'))}catch(e){}if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
   function onKey(e){if(e.key==='Escape')close()}
-  function frame(v,body){const S=v.S;card.style.setProperty('--gc',S.color);if(S.game!=='hunt')card.style.width='';
+  function frame(v,body){const S=v.S;card.style.setProperty('--gc',S.color);if(S.game!=='hunt'&&S.game!=='rings')card.style.width='';
     card.innerHTML='<div class="gt-top"><span class="gt-no" style="background:'+S.light+'">'+S.no+'</span><div class="gt-ttl"><b>'+S.icon+' '+esc(S.title)+'</b><small>'+(v.sponsor?'Gian '+esc(v.name):'Gian '+S.no+' · Hội chợ Xứ Yên')+'</small></div><button type="button" class="gt-stop" data-x>Dừng</button></div>'+body;
     card.querySelector('[data-x]').onclick=close}
   const brand=v=>'<div class="gt-brand">'+(v.logo?'<img alt="" src="'+esc(v.logo)+'">':'')+'<div>';
@@ -130,7 +130,7 @@
     $('[data-go]').onclick=()=>GAMES[S.game](v);$('[data-x2]').onclick=close;setTimeout(()=>{const b=$('[data-go]');if(b)b.focus()},50)}
   function finish(v,line){const S=v.S;card.style.width='';
     frame(v,'<p style="text-align:center;font-size:17px;margin:4px 0">✨ '+esc(line||'Bạn đã hoàn thành!')+'</p>'
-      +'<img class="gt-reveal" alt="'+esc(v.name)+'" src="'+esc(S.game==='puzzle'?v.puzzleImg:v.imgs[0])+'">'
+      +'<img class="gt-reveal" alt="'+esc(v.name)+'" src="'+esc(S.game==='puzzle'?v.puzzleImg:S.game==='rings'?'img/gian/vong-nen.webp':S.game==='hunt'?'img/gian/tim-'+(lastScene+1)+'.webp':v.imgs[0])+'">'
       +brand(v)+'<b>'+esc(v.name)+'</b>'+(v.intro?'<p>'+esc(v.intro)+'</p>':'')
       +(v.website?'<p><a href="'+esc(v.website)+'" target="_blank" rel="noopener" style="color:#f2dca8">Xem thêm về '+esc(v.name)+' ↗</a></p>':'')+'</div></div>'
       +'<p class="gt-gift"></p><p class="gt-home"><b>Mang Yên về đời thực:</b> '+esc(S.home)+'</p>'
@@ -211,22 +211,62 @@
         const [a,c]=open;open=[];if(a.dataset.k===c.dataset.k){a.classList.add('ok');c.classList.add('ok');pairs++;msg.textContent=pairs<4?'Một cặp! Còn '+(4-pairs)+' cặp.':'';if(pairs===4)setTimeout(()=>finish(v,'Bạn đã tìm đủ bốn cặp thẻ.'),700)}
         else{lock=true;msg.textContent='Chưa giống, nhớ chỗ của chúng nhé.';setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');a.setAttribute('aria-label','Thẻ úp');c.setAttribute('aria-label','Thẻ úp');lock=false},850)}};box.appendChild(b)})}
 
-  // ---------- 4. ném 3 vòng ----------
-  function rings(v){const W=Math.min(440,Math.floor(window.innerWidth*.88)),H=Math.round(Math.min(W*1.05,window.innerHeight*.55));
-    const T=[{x:.2,face:'🎁',say:'Một món quà nhỏ đang chờ ở cuối ngày.'},{x:.5,face:'⭐',say:'Một mong ước nhỏ, sáng lâu.'},{x:.8,img:v.sponsor?v.imgs[0]:v.imgs[2],say:v.sponsor?'Trúng '+v.name+'!':'Một quả thông nhỏ của rừng tuyết.'}];
-    frame(v,'<p class="gt-how">'+esc(v.S.how)+'</p><div class="gt-range" style="width:'+W+'px;height:'+H+'px"></div><p class="gt-msg"></p>');
-    const ar=$('.gt-range'),msg=$('.gt-msg'),TY=H*.12;let left=3,busy=false,hits=0;
-    const pegs=T.map((t,i)=>{const p=document.createElement('div');p.className='gt-peg';p.style.left=(t.x*100)+'%';p.style.top=TY+'px';
-      p.innerHTML='<div class="tg">'+(t.img?'<img alt="" src="'+esc(t.img)+'">':t.face)+'</div><div class="st"></div><div class="bs"></div>';p.onclick=()=>throwTo(t.x*W+(Math.random()-.5)*W*.06);ar.appendChild(p);return p});
-    const cnt=document.createElement('span');cnt.className='gt-left';ar.appendChild(cnt);const sx=W/2,sy=H-50;let ring=null;
-    const newRing=()=>{cnt.textContent='Còn '+left+' vòng';if(!left)return;ring=document.createElement('div');ring.className='gt-ring';ring.style.left=sx+'px';ring.style.top=sy+'px';ar.appendChild(ring)};
-    function throwTo(x){if(busy||!left||!ring)return;busy=true;left--;const r=ring;ring=null;const ti=T.reduce((b,t,i)=>Math.abs(t.x*W-x)<Math.abs(T[b].x*W-x)?i:b,0),hit=Math.abs(T[ti].x*W-x)<W*.11;
-      const tx=hit?T[ti].x*W:Math.max(30,Math.min(W-30,x)),ty=hit?TY+62:TY+110+Math.random()*30;r.classList.add('fly');requestAnimationFrame(()=>{r.style.left=tx+'px';r.style.top=ty+'px';r.style.transform='scale(.55) rotateX(60deg)'});
-      setTimeout(()=>{if(hit){hits++;pegs[ti].classList.add('hit');msg.textContent='🎉 '+T[ti].say}else msg.textContent='Suýt nữa thôi. Thở ra, thả lỏng tay nhé.';
-        busy=false;if(left)newRing();else{cnt.textContent='Hết vòng';setTimeout(()=>finish(v,hits?'Bạn đã ném trúng '+hits+' vòng.':'Ba vòng đã bay, vui là chính.'),900)}},reduce?50:650)}
-    let st=null;ar.addEventListener('pointerdown',e=>{if(e.target.closest('.gt-peg'))return;st=[e.clientX,e.clientY]});
-    ar.addEventListener('pointerup',e=>{if(!st)return;const dx=e.clientX-st[0],dy=e.clientY-st[1];st=null;if(dy>-25){msg.textContent='Vuốt chiếc vòng lên phía trên nhé, hoặc chạm vào cột.';return}
-      throwTo(sx+dx*((sy-TY)/Math.max(40,-dy)))});newRing()}
+  // ---------- 4. ném vòng ghép cặp (08/12, người dùng dặn, theo ảnh người dùng gửi) ----------
+  // Khay có 6 vòng, mỗi biểu tượng 2 vòng (hộp quà, ngôi sao, quả thông). Mỗi lượt chọn 2 vòng cùng biểu tượng rồi vuốt lên (hoặc bấm Phóng)
+  // về cột cùng biểu tượng. 3 lượt là xong. Chọn nhầm, phóng nhầm cột chỉ nhắc nhẹ, không mất lượt. Không dùng hình sản phẩm.
+  const RK=[{k:'qua',t:'hộp quà',c:'#d0322c',x:18.8},{k:'sao',t:'ngôi sao',c:'#3f8a3a',x:49.8},{k:'thong',t:'quả thông',c:'#e0a41c',x:80.8}];
+  const RCSS=`.gr-wrap{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none}
+.gr-bg{position:relative;width:100%;aspect-ratio:1040/416;border-radius:14px;overflow:hidden;background:url(img/gian/vong-nen.webp) center/cover;cursor:pointer}
+.gr-post{position:absolute;top:0;bottom:0;width:24%;transform:translateX(-50%)}.gr-post.lit{box-shadow:inset 0 0 0 3px rgba(255,213,138,.0);background:radial-gradient(ellipse at 50% 30%,rgba(255,230,160,.35),transparent 60%)}
+.gr-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:10px auto 0;padding:10px;border-radius:16px;background:linear-gradient(180deg,#9a6a40,#7a5030);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+.gr{position:relative;width:100%;max-width:120px;aspect-ratio:1/.62;margin:0 auto;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+.gr .ri{position:absolute;inset:4% 6% 12%;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent 56%,#000 58%);mask:radial-gradient(farthest-side,transparent 56%,#000 58%);transform:rotateX(42deg)}
+.gr .bd{position:absolute;left:50%;bottom:0;width:38%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#f5ecd8;border:3px solid #e6c88e;display:grid;place-items:center;overflow:hidden}
+.gr .bd img{width:78%;height:78%;object-fit:contain}
+.gr.sel{filter:drop-shadow(0 0 10px #ffd58a)}.gr.sel .bd{border-color:#fff}.gr.used{visibility:hidden}
+.gr.fly{position:fixed;z-index:2147483002;margin:0;transition:left .7s cubic-bezier(.2,.7,.3,1),top .7s cubic-bezier(.3,-.5,.5,1),width .7s,transform .7s;pointer-events:none}
+.gr-land{position:absolute;width:14%;aspect-ratio:1/.42;transform:translate(-50%,-50%);border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent 60%,#000 63%);mask:radial-gradient(farthest-side,transparent 60%,#000 63%);pointer-events:none}
+.gr-steps{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0;font-size:13px}
+.gr-steps span{padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.07);opacity:.6}.gr-steps span.on{opacity:1;background:rgba(230,200,142,.22);outline:1px solid #e6c88e}
+.gr-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.gr-turn{padding:6px 12px;border-radius:12px;background:#f5ecd8;color:#7a2a22;font-weight:700;font-size:15px}
+.gr-go{border:0;border-radius:18px;padding:10px 18px;min-height:44px;font:inherit;font-size:15px;color:#fff;background:#b8322c;cursor:pointer}.gr-go[disabled]{opacity:.45;cursor:default}
+@media(prefers-reduced-motion:reduce){.gr.fly{transition:none}}`;
+  function rings(v){if(!document.getElementById('grCss')){const st=document.createElement('style');st.id='grCss';st.textContent=RCSS;document.head.appendChild(st)}
+    card.style.width='min(760px,96vw)';
+    const ringHTML=(r,i)=>'<button type="button" class="gr" data-i="'+i+'" data-k="'+r.k+'" aria-label="Vòng '+r.t+'"><span class="ri" style="background:repeating-conic-gradient('+r.c+' 0 18deg,#fff8ec 18deg 36deg)"></span><span class="bd"><img alt="" src="img/gian/tim-'+r.k+'.webp"></span></button>';
+    const pool=shuffle([0,0,1,1,2,2]).map(n=>RK[n]);
+    frame(v,'<p class="gt-how">Chọn 2 vòng cùng biểu tượng, rồi vuốt lên để phóng vào cột có biểu tượng đó (hoặc bấm Phóng).</p>'
+      +'<div class="gr-wrap"><div class="gr-bg">'+RK.map((r,i)=>'<span class="gr-post" data-p="'+i+'" style="left:'+r.x+'%"></span>').join('')+'</div>'
+      +'<div class="gr-tray">'+pool.map(ringHTML).join('')+'</div></div>'
+      +'<div class="gr-steps"><span data-s="1">① Chọn 2 vòng cùng hình</span><span>›</span><span data-s="2">② Vuốt lên để phóng vào cột</span></div>'
+      +'<div class="gr-bar"><span class="gr-turn">Lượt 1/3</span><p class="gt-msg" style="flex:1;margin:0"></p><button type="button" class="gr-go" disabled>Phóng ▶</button></div>');
+    const bg=$('.gr-bg'),tray=$('.gr-tray'),msg=$('.gt-msg'),go=$('.gr-go'),turnEl=$('.gr-turn');let sel=[],turn=0,busy=false;const stack=[0,0,0];
+    const step=n=>card.querySelectorAll('.gr-steps [data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s===n));step(1);
+    const ready=()=>sel.length===2&&sel[0].dataset.k===sel[1].dataset.k;
+    const refresh=()=>{go.disabled=!ready();step(ready()?2:1);card.querySelectorAll('.gr-post').forEach(p=>p.classList.toggle('lit',ready()&&RK[+p.dataset.p].k===sel[0].dataset.k))};
+    tray.addEventListener('click',e=>{const b=e.target.closest('.gr');if(!b||busy||b.classList.contains('used'))return;
+      if(b.classList.contains('sel')){b.classList.remove('sel');sel=sel.filter(x=>x!==b);msg.textContent='';refresh();return}
+      if(sel.length===2){sel.forEach(x=>x.classList.remove('sel'));sel=[]}
+      b.classList.add('sel');sel.push(b);
+      if(sel.length===2&&!ready()){msg.textContent='Hai vòng chưa cùng hình, chọn lại nhé.';setTimeout(()=>{if(sel.length===2&&!ready()){sel.forEach(x=>x.classList.remove('sel'));sel=[];refresh()}},800)}
+      else if(ready())msg.textContent='Đúng cặp '+RK.find(r=>r.k===b.dataset.k).t+'! Giờ vuốt lên hoặc bấm Phóng.';else msg.textContent='Chọn thêm một vòng cùng hình.';refresh()});
+    function launch(pi){if(!ready()||busy)return;const k=sel[0].dataset.k,ri=RK.findIndex(r=>r.k===k);
+      if(pi!=null&&pi!==ri){msg.textContent='Vòng '+RK[ri].t+' phải vào cột '+RK[ri].t+' nhé, thử lại.';return}
+      busy=true;const bb=bg.getBoundingClientRect(),pair=sel;sel=[];refresh();
+      pair.forEach((b,n)=>{const r=b.getBoundingClientRect(),f=b.cloneNode(true);f.classList.remove('sel');f.classList.add('fly');f.style.left=r.left+'px';f.style.top=r.top+'px';f.style.width=r.width+'px';document.body.appendChild(f);b.classList.add('used');
+        const tx=bb.left+bb.width*RK[ri].x/100-r.width*.3,ty=bb.top+bb.height*(.6-stack[ri]*.04-n*.04)-r.width*.2;
+        setTimeout(()=>{requestAnimationFrame(()=>{f.style.left=tx+'px';f.style.top=ty+'px';f.style.width=(r.width*.6)+'px';f.style.transform='rotate('+(n?8:-6)+'deg)'})},n*160);
+        setTimeout(()=>{f.remove();const l=document.createElement('span');l.className='gr-land';l.style.left=RK[ri].x+'%';l.style.top=(66-stack[ri]*3)+'%';l.style.background='repeating-conic-gradient('+RK[ri].c+' 0 18deg,#fff8ec 18deg 36deg)';bg.appendChild(l);stack[ri]++},(reduce?60:760)+n*160)});
+      setTimeout(()=>{busy=false;turn++;msg.textContent='🎉 Trúng cột '+RK[ri].t+'!';turnEl.textContent='Lượt '+Math.min(turn+1,3)+'/3';
+        if(turn>=3){turnEl.textContent='Xong 3/3';setTimeout(()=>finish(v,'Ba cặp vòng đã về đúng cột.'),800)}},reduce?300:1100)}
+    go.onclick=()=>launch(null);
+    bg.addEventListener('click',e=>{const p=e.target.closest('.gr-post');if(p&&ready())launch(+p.dataset.p);else if(!ready())msg.textContent='Chọn 2 vòng cùng hình ở khay trước nhé.'});
+    let st=null;const wrap=$('.gr-wrap');
+    wrap.addEventListener('pointerdown',e=>{if(ready())st=[e.clientX,e.clientY]});
+    wrap.addEventListener('pointerup',e=>{if(!st)return;const dx=e.clientX-st[0],dy=e.clientY-st[1],s0=st;st=null;if(dy>-30)return;
+      const bb=bg.getBoundingClientRect(),ty=bb.top+bb.height*.6,x=s0[0]+dx*((s0[1]-ty)/Math.max(30,-dy)),px=(x-bb.left)/bb.width*100;
+      const pi=RK.reduce((b,r,i)=>Math.abs(r.x-px)<Math.abs(RK[b].x-px)?i:b,0);launch(pi)})}
 
   const GAMES={puzzle,hunt,memory,rings};
 
