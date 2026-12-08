@@ -134,8 +134,8 @@ grant execute on function public.anyen_admin_booths(), public.anyen_admin_booth_
 
 -- 7. Kho hình gian: công khai để xem, chỉ admin gốc tải lên / thay / xoá (tối đa 2 MB, chỉ ảnh)
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values ('anyen-gian','anyen-gian',true,2097152,array['image/png','image/jpeg','image/webp','image/svg+xml'])
-on conflict (id) do update set public = true, file_size_limit = 2097152, allowed_mime_types = array['image/png','image/jpeg','image/webp','image/svg+xml'];
+values ('anyen-gian','anyen-gian',true,2097152,array['image/png','image/jpeg','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 2097152, allowed_mime_types = array['image/png','image/jpeg','image/webp'];
 drop policy if exists "anyen_gian_root_insert" on storage.objects;
 drop policy if exists "anyen_gian_root_update" on storage.objects;
 drop policy if exists "anyen_gian_root_delete" on storage.objects;
