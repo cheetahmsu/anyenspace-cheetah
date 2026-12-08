@@ -22,7 +22,7 @@
       home:'Hôm nay, hoàn thành một việc nhỏ còn dang dở, từng bước một, như ghép từng mảnh.'},
     g07:{no:'07',game:'hunt',color:'#7a828a',light:'#e3e5e8',icon:'🔍',title:'Săn tìm vật phẩm bí mật',
       open:'Nhìn chậm lại một chút. Những điều đẹp thường nằm ngay trước mắt.',
-      how:'Tìm ba vật phẩm ở hàng trên, chúng đang nấp đâu đó trên kệ. Chạm vào để nhặt.',
+      how:'Mỗi lượt là một cảnh ngẫu nhiên trong ba cảnh. Tìm đủ ba vật đang nấp trong cảnh, thấy thì chạm vào.',
       home:'Trên đường về, tìm ba điều đẹp quanh bạn mà thường ngày bạn vẫn đi qua.'},
     g08:{no:'08',game:'memory',color:'#b8862a',light:'#f7e8b8',icon:'🃏',title:'Thử thách trí nhớ',
       open:'Lật từng thẻ, nhớ nhẹ nhàng. Không tính giờ, không tính lượt.',
@@ -110,6 +110,7 @@
 .gt-ring.fly{transition:left .6s cubic-bezier(.2,.7,.3,1),top .6s cubic-bezier(.3,-.4,.5,1),transform .6s}
 .gt-left{position:absolute;left:10px;bottom:10px;font-size:13px;color:#24384a;background:rgba(255,255,255,.75);border-radius:10px;padding:3px 8px}
 .gt-reveal{display:block;width:min(260px,70vw);margin:6px auto;border-radius:14px;background:#f5ecd8}
+@keyframes gtPop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.gt,.gt-card>span,.gt-ring.fly{transition:none}.gt-it.found,.gt-shake{animation:none}}`;
 
   let root=null,card=null,cur=null,cleanup=[],lastFocus=null;
@@ -117,7 +118,7 @@
   function close(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];if(root){root.remove();root=null;card=null}document.removeEventListener('keydown',onKey);cur=null;
     try{window.dispatchEvent(new CustomEvent('anyen-gian-close'))}catch(e){}if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
   function onKey(e){if(e.key==='Escape')close()}
-  function frame(v,body){const S=v.S;card.style.setProperty('--gc',S.color);
+  function frame(v,body){const S=v.S;card.style.setProperty('--gc',S.color);if(S.game!=='hunt')card.style.width='';
     card.innerHTML='<div class="gt-top"><span class="gt-no" style="background:'+S.light+'">'+S.no+'</span><div class="gt-ttl"><b>'+S.icon+' '+esc(S.title)+'</b><small>'+(v.sponsor?'Gian '+esc(v.name):'Gian '+S.no+' · Hội chợ Xứ Yên')+'</small></div><button type="button" class="gt-stop" data-x>Dừng</button></div>'+body;
     card.querySelector('[data-x]').onclick=close}
   const brand=v=>'<div class="gt-brand">'+(v.logo?'<img alt="" src="'+esc(v.logo)+'">':'')+'<div>';
@@ -127,7 +128,7 @@
       +(v.gift?'<p class="gt-how">🎁 Chơi xong, '+esc(v.name)+' gửi bạn một món quà nhỏ (cần đăng nhập bằng email).</p>':'')
       +'<div class="gt-rw"><button type="button" class="go" data-go>Bắt đầu</button><button type="button" data-x2>Để sau</button></div>');
     $('[data-go]').onclick=()=>GAMES[S.game](v);$('[data-x2]').onclick=close;setTimeout(()=>{const b=$('[data-go]');if(b)b.focus()},50)}
-  function finish(v,line){const S=v.S;
+  function finish(v,line){const S=v.S;card.style.width='';
     frame(v,'<p style="text-align:center;font-size:17px;margin:4px 0">✨ '+esc(line||'Bạn đã hoàn thành!')+'</p>'
       +'<img class="gt-reveal" alt="'+esc(v.name)+'" src="'+esc(S.game==='puzzle'?v.puzzleImg:v.imgs[0])+'">'
       +brand(v)+'<b>'+esc(v.name)+'</b>'+(v.intro?'<p>'+esc(v.intro)+'</p>':'')
@@ -166,19 +167,39 @@
       p.addEventListener('pointercancel',()=>{if(ghost){ghost.remove();ghost=null;p.style.opacity=1}})});
     cells.forEach(c=>c.addEventListener('click',()=>{if(sel)place(sel,c)}))}
 
-  // ---------- 2. săn tìm 3 vật phẩm ----------
-  const DECO=['🎄','🕯️','🧸','⛄','🎀','🍪','☕','🧦','🔔','❄️','🌿','🍊','📚','🧣','🫖','🪵','🎐','🍯'];
-  function hunt(v){const W=Math.min(460,Math.floor(window.innerWidth*.88)),H=Math.round(W*.86);
-    frame(v,'<p class="gt-how">'+esc(v.S.how)+'</p><div class="gt-want">'+v.imgs.map((u,i)=>'<span data-w="'+i+'"><img alt="Vật phẩm '+(i+1)+'" src="'+esc(u)+'"></span>').join('')+'</div><div class="gt-shelf" style="width:'+W+'px;height:'+H+'px"></div><p class="gt-msg"></p>');
-    const sh=$('.gt-shelf'),msg=$('.gt-msg');const rows=[.3,.58,.86];rows.forEach(y=>{const l=document.createElement('i');l.className='pl';l.style.top=(y*100)+'%';sh.appendChild(l)});
-    const spots=[];rows.forEach(y=>{for(let k=0;k<6;k++)spots.push([.1+k*.16+(Math.random()-.5)*.04,y])});
-    const pick=shuffle(spots.map((_,i)=>i)),T=pick.slice(0,3),D=pick.slice(3,3+12);let found=0;
-    const put=(sp,html,isT,i)=>{const b=document.createElement('button');b.type='button';b.className='gt-it';b.style.left=(sp[0]*100)+'%';b.style.top=(sp[1]*100)+'%';b.innerHTML=html;
-      if(isT){b.style.transform='translate(-50%,-100%) rotate('+(Math.random()*30-15)+'deg) scale(.85)';b.setAttribute('aria-label','Vật phẩm '+(i+1))}else b.setAttribute('aria-hidden','true');b.tabIndex=isT?0:-1;
-      b.onclick=()=>{if(!isT){b.classList.add('gt-shake');setTimeout(()=>b.classList.remove('gt-shake'),360);return}if(b.dataset.f)return;b.dataset.f=1;b.classList.add('found');const w=$('[data-w="'+i+'"]');if(w)w.classList.add('ok');found++;
-        msg.textContent=found<3?'Tìm thấy rồi! Còn '+(3-found)+' vật phẩm.':'';if(found===3)setTimeout(()=>finish(v,'Bạn đã tìm đủ ba vật phẩm.'),700)};sh.appendChild(b)};
-    shuffle(DECO).slice(0,12).forEach((e,k)=>put(spots[D[k]],e,false));
-    v.imgs.forEach((u,i)=>put(spots[T[i]],'<img alt="" src="'+esc(u)+'">',true,i))}
+  // ---------- 2. săn tìm: 3 cảnh, mỗi lượt chọn ngẫu nhiên một cảnh, tìm 3 vật (08/12, người dùng dặn, cảnh theo ảnh người dùng gửi) ----------
+  // Toạ độ vùng chạm tính theo ảnh xem ở cỡ 1780×484 (cảnh gốc 880×232 cắt vào 5 px); quả thông và chuông được giấu thêm vào cảnh (ảnh *-an.png)
+  const P=(x0,y0,x1,y1)=>[(x0/2-5)/8.8,(y0/2-5)/2.32,(x1/2-5)/8.8,(y1/2-5)/2.32];
+  const SCENES=[
+    {img:'img/gian/tim-1.webp',name:'Chợ Giáng sinh',find:[
+      {k:'qua',t:'Hộp quà',hot:[P(635,330,825,480),P(815,400,905,480),P(1485,340,1615,445),P(1040,255,1155,345),P(970,285,1040,345)]},
+      {k:'sao',t:'Ngôi sao',hot:[P(925,65,995,140)]},
+      {k:'thong',t:'Quả thông',hide:[1428,430,38],hot:[P(1400,400,1460,462)]}]},
+    {img:'img/gian/tim-2.webp',name:'Bên lò sưởi',find:[
+      {k:'tat',t:'Tất Giáng sinh',hot:[P(480,155,595,335),P(572,155,680,335)]},
+      {k:'coc',t:'Cốc ca cao',hot:[P(1040,340,1180,460)]},
+      {k:'gau',t:'Gấu bông',hot:[P(1360,240,1535,445)]}]},
+    {img:'img/gian/tim-3.webp',name:'Đêm tuyết',find:[
+      {k:'den',t:'Đèn lồng',hot:[P(1250,215,1410,460)]},
+      {k:'no',t:'Chiếc nơ',hot:[P(545,160,665,258)]},
+      {k:'chuong',t:'Chiếc chuông',hide:[196,206,40],hot:[P(166,176,226,246)]}]}];
+  let lastScene=-1;
+  function hunt(v){let si=Math.floor(Math.random()*3);if(si===lastScene)si=(si+1+Math.floor(Math.random()*2))%3;lastScene=si;const SC=SCENES[si];
+    card.style.width='min(980px,96vw)';
+    const H=Math.round(Math.max(200,Math.min(290,window.innerHeight*.4))),W=Math.round(H*880/232);
+    frame(v,'<p class="gt-how">Cảnh: <b>'+esc(SC.name)+'</b>. Tìm đủ 3 vật dưới đây, thấy thì chạm vào nhé.'+(W>window.innerWidth*.9?' Vuốt ngang để xem hết cảnh.':'')+'</p>'
+      +'<div class="gt-want">'+SC.find.map((f,i)=>'<span data-w="'+i+'" title="'+esc(f.t)+'"><img alt="'+esc(f.t)+'" src="img/gian/tim-'+f.k+'.webp"></span>').join('')+'</div>'
+      +'<div class="gt-scroll" style="overflow-x:auto;overflow-y:hidden;border-radius:14px;-webkit-overflow-scrolling:touch"><div class="gt-scene" style="position:relative;width:'+W+'px;height:'+H+'px;margin:0 auto;cursor:pointer;touch-action:pan-x">'
+      +'<img alt="Cảnh '+esc(SC.name)+'" src="'+SC.img+'" draggable="false" style="width:100%;height:100%;display:block;border-radius:14px;user-select:none;-webkit-user-select:none"></div></div><p class="gt-msg"></p>');
+    const sc=$('.gt-scene'),msg=$('.gt-msg');let found=0;const got=[];
+    SC.find.forEach(f=>{if(!f.hide)return;const [x,y,sz]=f.hide,im=document.createElement('img');im.alt='';im.src='img/gian/tim-'+f.k+'-an.png';
+      im.style.cssText='position:absolute;pointer-events:none;width:'+(sz/17.8)+'%;left:'+((x/2-5)/8.8)+'%;top:'+((y/2-5)/2.32)+'%;transform:translate(-50%,-50%) rotate('+(f.k==='thong'?-18:12)+'deg);opacity:.96;filter:saturate(.9) brightness(.95)';sc.appendChild(im)});
+    const mark=(r)=>{const m=document.createElement('span');m.style.cssText='position:absolute;pointer-events:none;border:3px solid #ffd58a;border-radius:50%;box-shadow:0 0 14px 4px rgba(255,213,138,.8);left:'+r[0]+'%;top:'+r[1]+'%;width:'+(r[2]-r[0])+'%;height:'+(r[3]-r[1])+'%;'+(reduce?'':'animation:gtPop .5s')+'';sc.appendChild(m)};
+    sc.addEventListener('click',e=>{const b=sc.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*100,py=(e.clientY-b.top)/b.height*100,pad=1.2;
+      for(let i=0;i<SC.find.length;i++){if(got[i])continue;const r=SC.find[i].hot.find(h=>px>=h[0]-pad&&px<=h[2]+pad&&py>=h[1]-pad*2&&py<=h[3]+pad*2);
+        if(r){got[i]=1;found++;mark(r);const w=$('[data-w="'+i+'"]');if(w)w.classList.add('ok');msg.textContent=found<3?'Tìm thấy '+SC.find[i].t.toLowerCase()+'! Còn '+(3-found)+' vật.':'';
+          if(found===3)setTimeout(()=>finish(v,'Bạn đã tìm đủ ba vật trong cảnh '+SC.name+'.'),900);return}}
+      msg.textContent='Chưa phải rồi, nhìn chậm lại một chút nhé.'})}
 
   // ---------- 3. lật thẻ 4 cặp ----------
   function memory(v){const faces=[v.logo||art('flake'),...v.imgs];
