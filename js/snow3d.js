@@ -3642,7 +3642,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     window.anyenGifts.boothComplete(th).then(r=>{const st=r&&r.status;
       if(st==='awarded'){put('🎁 <b>'+baEsc(r.giver)+'</b> gửi bạn <b>'+baEsc((r.emoji||'')+' '+r.name)+'</b>. Quà đã nằm trong Túi An Yên.<br><button type="button" class="go" data-bgift style="margin-top:8px">Nhận quà</button>')}
       else if(st==='login')put('<span style="opacity:.85">Đăng nhập bằng email để nhận quà cảm ơn từ gian hàng vào Túi An Yên.</span>');
-      else if(st==='has_gift')put('<span style="opacity:.85">🎁 Bạn đã nhận quà của gian này rồi, quà vẫn ở Túi An Yên. Cảm ơn bạn đã ghé lại.</span>');
+      else if(st==='has_gift')put('<span style="opacity:.85">🎁 Mùa này bạn đã có một món quà rồi (mỗi tài khoản một món). Cảm ơn bạn đã ghé gian.</span>');
       else if(st==='no_stock')put('<span style="opacity:.85">Quà của gian đang tạm hết. Cảm ơn bạn đã dành một chút thời gian ở đây.</span>');
       else if(st==='closed')put('<span style="opacity:.85">Cảm ơn bạn đã dành một chút thời gian ở gian.</span>');/* 29/11: báo nhẹ mọi trường hợp sau khi làm trọn hoạt động (MsSlim: gửi lời cảm ơn xong) */
       else if(st==='need_more')put('Viết thêm '+Math.max(1,3-(+r.count||0))+' chiếc lá nữa để nhận quà của PINES.');/* gian PINES: máy chủ đếm đủ 3 lá mới trao quà */
