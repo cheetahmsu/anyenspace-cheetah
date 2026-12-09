@@ -1,55 +1,41 @@
-from PIL import Image, ImageDraw, ImageFilter
-import math, sys
-def icon(N=1024, S=4):
-    W=N*S
-    bg=Image.new('RGB',(W,W))
-    px=bg.load()
-    # radial gradient deep green
-    c0=(38,64,50); c1=(12,24,18)
-    cx=cy=W/2
-    for y in range(0,W,S):
-        for x in range(0,W,S):
-            d=min(1,math.hypot(x-cx,(y-cy*0.9))/(W*0.75))
-            col=tuple(int(c0[i]*(1-d)+c1[i]*d) for i in range(3))
-            for yy in range(S):
-                for xx in range(S):
-                    px[x+xx,y+yy]=col
-    # glow
-    glow=Image.new('L',(W,W),0); g=ImageDraw.Draw(glow)
-    r=W*0.30; g.ellipse((cx-r,cy-r*1.02,cx+r,cy+r*0.98),fill=90)
-    glow=glow.filter(ImageFilter.GaussianBlur(W*0.08))
-    bg=Image.composite(Image.new('RGB',(W,W),(214,180,110)),bg,glow)
-    d=ImageDraw.Draw(bg)
-    gold=(232,205,145); cream=(246,236,212)
-    # ring
-    r=W*0.33; w=int(W*0.012)
-    d.ellipse((cx-r,cy-r,cx+r,cy+r),outline=gold,width=w)
-    # lotus petals
-    base=(cx,cy+W*0.13)
-    def petal(angle,length,width,fill):
-        pts=[]
-        for i in range(0,41):
-            t=i/40
-            # leaf shape along axis
-            along=length*t
-            half=width*math.sin(math.pi*t)**0.9*(1-0.25*t)
-            pts.append((along,half))
-        poly=[(a,h) for a,h in pts]+[(a,-h) for a,h in reversed(pts)]
-        ca,sa=math.cos(angle),math.sin(angle)
-        P=[(base[0]+a*ca-h*sa, base[1]+a*sa+h*ca) for a,h in poly]
-        d.polygon(P,fill=fill)
-    L=W*0.30
-    for ang,ln,wd,f in [(-90-62,0.62,0.085,(200,166,98)),(-90+62,0.62,0.085,(200,166,98)),
-                        (-90-34,0.86,0.10,gold),(-90+34,0.86,0.10,gold),(-90,1.0,0.115,cream)]:
-        petal(math.radians(ang),L*ln,L*wd*2.2 if False else W*wd*0.55,f)
-    # water line
-    y=base[1]+W*0.035
-    d.rounded_rectangle((cx-W*0.17,y,cx+W*0.17,y+W*0.012),radius=W*0.006,fill=gold)
-    return bg.resize((N,N),Image.LANCZOS)
-out=sys.argv[1]
-icon().save(out+'/icon-1024.png')
-# splash: plain dark with small ring
-W=2732
-sp=Image.new('RGB',(W,W),(15,26,20)); d=ImageDraw.Draw(sp)
-r=120; d.ellipse((W/2-r,W/2-r,W/2+r,W/2+r),outline=(232,205,145),width=6)
+from PIL import Image, ImageFilter, ImageDraw
+import sys, math
+src=Image.open(sys.argv[1]).convert('RGB'); out=sys.argv[2]
+W,H=src.size
+BG=(1,47,46)
+def nen(n):
+    # nền xanh rừng, tâm hơi sáng như logo gốc
+    im=Image.new('RGB',(n,n),BG); px=im.load()
+    small=64; g=Image.new('RGB',(small,small))
+    for y in range(small):
+        for x in range(small):
+            d=min(1,math.hypot(x-small/2,y-small*0.55)/(small*0.7))
+            c0=(6,58,50); c1=(0,38,39)
+            g.putpixel((x,y),tuple(int(c0[i]*(1-d)+c1[i]*d) for i in range(3)))
+    return g.resize((n,n),Image.BICUBIC)
+X0,Y0,X1,Y1=360,50,1160,560
+em=src.crop((X0,Y0,X1,Y1))
+m=Image.new('L',em.size,0); d=ImageDraw.Draw(m)
+d.rectangle((0,0,em.size[0],478-Y0),fill=255); d.rectangle((600-X0,0,em.size[0],492-Y0),fill=255)  # trăng, sao, đồi, nhà, cây
+d.rectangle((640-X0,0,845-X0,548-Y0),fill=255)       # mặt nước phản chiếu, bỏ chữ
+m=m.filter(ImageFilter.GaussianBlur(6))
+# viền ngoài mềm
+e=Image.new('L',em.size,0); ImageDraw.Draw(e).rectangle((24,24,em.size[0]-24,em.size[1]-24),fill=255)
+e=e.filter(ImageFilter.GaussianBlur(14))
+from PIL import ImageChops
+m=ImageChops.multiply(m,e)
+N=1024; ic=nen(N)
+s=960/em.size[0]
+em2=em.resize((int(em.size[0]*s),int(em.size[1]*s)),Image.LANCZOS); m2=m.resize(em2.size,Image.LANCZOS)
+# phần hình cao ~ (548-50)*s; căn giữa theo chiều dọc
+h=int((548-Y0)*s)
+ic.paste(em2,((N-em2.size[0])//2,(N-h)//2+10),m2)
+ic.save(out+'/icon-1024.png')
+# màn chờ: logo đầy đủ
+S=2732; sp=nen(S)
+lg=src.crop((180,30,W-180,H-60))
+lm=Image.new('L',lg.size,0); ImageDraw.Draw(lm).rectangle((40,40,lg.size[0]-40,lg.size[1]-40),fill=255)
+lm=lm.filter(ImageFilter.GaussianBlur(25))
+k=1000/lg.size[0]; lg=lg.resize((int(lg.size[0]*k),int(lg.size[1]*k)),Image.LANCZOS); lm=lm.resize(lg.size)
+sp.paste(lg,((S-lg.size[0])//2,(S-lg.size[1])//2),lm)
 sp.save(out+'/splash.png')
