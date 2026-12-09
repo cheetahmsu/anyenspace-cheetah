@@ -307,3 +307,9 @@ Chụp thử: `window.__vi = {go(k), no(), mc(), uop(), pick(i), act(), skip(ms)
 - Thành viên hiện bằng tên đăng ký (tên tài khoản) trên nhân vật, quà tặng và lời cảm ơn; đổi tên ở trang Tài khoản. Khách vẫn tự đặt tên trên thiết bị.
 - Tên thành viên không được trùng (không phân biệt hoa thường, bỏ dấu cách thừa). Trang Đăng ký và Hồ sơ báo trước nếu tên đã có người dùng.
 - Cần chạy `supabase_ten_thanh_vien.sql` một lần trong SQL Editor. Tên đang trùng sẵn không bị tự đổi; trang Tài khoản nhắc người đó chọn tên khác.
+
+## App iOS (Capacitor, 09/12/2026)
+- Thư mục `app-ios/`: bọc trang web trong Capacitor 9, mã gói `space.anyen.langyen`, tên app "Làng Yên", phiên bản 1.0, chỉ iPhone, tiếng Việt. Mọi tệp trang web được chép vào app (`app-ios/chuan-bi-www.mjs`, bỏ SQL, `tools/`, ghi chú), nên app mở được khi không có mạng. Trong app trang tự thêm lớp `anyen-app` (ẩn Quỹ Quý Nhân) và mặc định ✨ Đồ họa đẹp (vì không chạy trên anyen.space).
+- Không có Mac: GitHub → Actions → **iOS: đóng gói lên TestFlight** → Run workflow (`.github/workflows/ios-testflight.yml`, máy macOS của GitHub, cần 4 secret ghi ở đầu tệp). Số build tự tăng (số lần chạy + 100).
+- Có Mac (Node 24, Xcode 26): `cd app-ios && npm install && npm run sync && npm run open`, trong Xcode chọn Team ở Signing & Capabilities, Product → Archive → Distribute App. Mỗi lần tải lên bằng tay, tăng số Build (1, 2, 3...).
+- Sửa trang web như thường lệ ở thư mục gốc; lần đóng gói sau sẽ tự lấy bản mới. Biểu tượng app vẽ bằng `app-ios/ve-bieu-tuong.py`. Ghi chú phát hành và mô tả App Store: `app-ios/GHI-CHU-PHAT-HANH.md`.
