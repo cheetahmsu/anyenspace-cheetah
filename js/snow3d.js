@@ -1983,14 +1983,45 @@ body.sn-in #yenInfoBtn{display:none!important}
   // ---------- nhân vật ----------
   let prof={};try{prof=JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}')||{}}catch(e){}
   // 29/11 (người dùng dặn): ngồi trong cabin đu quay, cáp treo chứ không đứng: thêm hai cẳng chân buông thõng trước mép ghế và đôi giày, chỉ hiện khi ngồi ghế (gốc nhân vật đặt ở mặt ghế, đùi là vạt áo phủ đùi sẵn có)
+  // 09/12 (người dùng dặn): nhân vật có đôi tay, cử chỉ chào, bắt tay, chắp tay, nhảy, xoay một vòng mềm và tự nhiên (đưa tay lên, vẫy, lắc tay, cúi chào từ hông,
+  // khuỵu gối lấy đà rồi tiếp đất, xoay chậm dần hai tay mở nhẹ, vạt áo xoè). Đi bộ thì tay đánh nhẹ theo bước; thiền hành thì hai tay khép trước bụng.
+  // Tư thế tay: [dang ngang, đưa ra trước, xoay vai, gập khuỷu sang bên, gập khuỷu ra trước] (radian, tay nào cũng dương là hướng ra ngoài). Bản gốc ở js/world3d.js (Xứ Yên dùng vật liệu Lambert, tay có thể đeo găng).
+  const ARM_GEO={up:new THREE.CapsuleGeometry(.074,.27,3,10),lo:new THREE.CapsuleGeometry(.064,.22,3,10),hd:new THREE.SphereGeometry(.072,12,9)};
+  function makeArms(group){const sleeve=new THREE.MeshLambertMaterial({color:'#687b48'}),skin=new THREE.MeshLambertMaterial({color:'#e7c9a8'});const side=s=>{const sh=new THREE.Group();sh.position.set(s*.39,1.47,0);const up=new THREE.Mesh(ARM_GEO.up,sleeve);up.position.y=-.19;sh.add(up);const el=new THREE.Group();el.position.y=-.38;sh.add(el);const lo=new THREE.Mesh(ARM_GEO.lo,sleeve);lo.position.y=-.16;el.add(lo);const hd=new THREE.Mesh(ARM_GEO.hd,skin);hd.position.y=-.33;hd.scale.set(.82,1.18,.62);el.add(hd);group.add(sh);return {sh,el,s}};
+    const A={R:side(-1),L:side(1),sleeve,skin,ph:0,mv:0};setArm(A.R,ARM_REST);setArm(A.L,ARM_REST);return A}
+  const ARM_REST=[.1,.04,0,0,.14],ARM_CLASP=[-.12,.42,-.62,-.1,.95]/* thiền hành: hai tay khép trước bụng */,GEST_T={hello:2.3,handshake:2.5,namaste:2.9,jump:1.3,spin:1.9};
+  const sstep=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mixA=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+  function setArm(a,p){a.sh.rotation.set(-p[1],a.s*p[2],a.s*p[0]);a.el.rotation.set(-p[4],0,a.s*p[3])}
+  // t giây kể từ lúc bắt đầu; R, L là tư thế tay lúc chưa làm cử chỉ. Trả về tư thế tay, cúi (lean), nghiêng (tilt), nâng hạ (lift), xoay thêm (yaw), xoè vạt áo (flare)
+  function gesturePose(kind,t,R,L){const o={R,L,lean:0,tilt:0,lift:0,yaw:0,flare:1,step:0};
+    if(kind==='hello'){const w=sstep(0,.42,t)*(1-sstep(1.8,2.3,t)),wv=Math.sin(Math.max(0,t-.3)*Math.PI*3.4)*sstep(.3,.55,t)*(1-sstep(1.55,1.85,t));o.R=mixA(R,[1.22,.42,-.15,1.6+.3*wv,.22],w);o.L=mixA(L,[.16,.1,0,0,.25],w);o.tilt=-.045*w;o.lean=.025*w}
+    else if(kind==='handshake'){const w=sstep(0,.5,t)*(1-sstep(1.95,2.5,t)),pm=Math.sin(Math.max(0,t-.55)*Math.PI*4.2)*sstep(.5,.7,t)*(1-sstep(1.45,1.7,t));o.R=mixA(R,[-.04,.64+.1*pm,-.3,0,1.0+.06*pm],w);o.L=mixA(L,[.08,.06,0,0,.2],w);o.lean=(.08+.02*pm)*w;o.step=.14*w}/* bước nhẹ tới trước nửa bước */
+    else if(kind==='namaste'){const wh=sstep(0,.55,t)*(1-sstep(2.35,2.9,t)),bow=sstep(.6,1.35,t)*(1-sstep(1.65,2.35,t)),P=[-.34,1.23,-.76,-.09,.89];o.R=mixA(R,P,wh);o.L=mixA(L,P,wh);o.lean=.3*bow}
+    else if(kind==='spin'){const k=Math.min(1,t/GEST_T.spin),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,op=Math.sin(Math.PI*k);o.yaw=Math.PI*2*e;o.R=mixA(R,[.58,.2,0,.42,.22],op);o.L=mixA(L,[.58,.2,0,.42,.22],op);o.flare=1+.1*op;o.lift=.03*op}
+    else if(kind==='jump'){const c=sstep(0,.22,t)*(1-sstep(.24,.34,t)),a=Math.min(1,Math.max(0,(t-.28)/.58)),up=sstep(.26,.44,t)*(1-sstep(.7,.98,t)),ld=sstep(.84,.92,t)*(1-sstep(.96,1.25,t));
+      o.lift=-.1*c+.62*Math.sin(Math.PI*a)-.07*ld;o.lean=.12*c+.08*ld;const back=[.22,-.5,0,0,.25],high=[.5,2.55,0,.15,.25];o.R=mixA(mixA(R,back,c),high,up);o.L=mixA(mixA(L,back,c),high,up);o.flare=1+.05*Math.sin(Math.PI*a)}
+    return o}
+  // Đặt tư thế cho một nhân vật: arms (makeArms), g (nhóm nhân vật, đã đặt vị trí, hướng), spd (m/giây), act ('walk' = thiền hành), G ({kind,start}) hoặc null.
+  // Cúi người quanh hông (cao 0,85 m) nên chân không trượt; xoay theo thứ tự YXZ để cúi về phía mặt. Trả về false khi cử chỉ đã xong.
+  function poseArms(arms,g,dt,now,spd,act,G,robe){arms.mv+=(Math.min(1,spd/3)-arms.mv)*Math.min(1,dt*6);arms.ph+=spd*dt*2.3;
+    const calm=act==='walk',br=Math.sin(now/1000*1.3+arms.ph*.1)*.018;let R=calm?ARM_CLASP.slice():ARM_REST.slice(),L=R.slice();
+    if(!calm){const sw=Math.sin(arms.ph)*.34*arms.mv;R[1]+=sw;L[1]-=sw;R[4]+=.14*arms.mv;L[4]+=.14*arms.mv}R[0]+=br;L[0]+=br;
+    let alive=!!G,fl=1;if(G){const t=G.hold!=null?G.hold:(now-G.start)/1000;if(t>=(GEST_T[G.kind]||1.5))alive=false;else{const o=gesturePose(G.kind,t,R,L);R=o.R;L=o.L;g.rotation.order='YXZ';g.rotation.y+=o.yaw;g.rotation.x+=o.lean;g.rotation.z+=o.tilt;
+      const hp=.85,s=Math.sin(o.lean)*hp-o.step;g.position.x-=Math.sin(g.rotation.y)*s;g.position.z-=Math.cos(g.rotation.y)*s;g.position.y+=o.lift+hp*(1-Math.cos(o.lean));fl=o.flare}}
+    if(robe&&robe.userData.bx!=null){robe.scale.x=robe.userData.bx*fl;robe.scale.z=robe.userData.bz*fl}/* vạt áo xoè khi xoay, tính từ cỡ gốc nên không cộng dồn */
+    setArm(arms.R,R);setArm(arms.L,L);return alive}
+  // Xứ Yên: tay áo theo màu phần chính của bộ đồ (áo choàng, áo khoác), bàn tay theo màu găng nếu bộ đồ có găng. Đứng thì hiện tay, ẩn găng gắn sẵn;
+  // ngồi thì ẩn tay, hiện lại găng gắn sẵn (đặt trên đùi như trước)
+  function armsDress(A,s,bodyCol){A.sleeve.color.copy(s.main&&s.main.length?s.main[0][0].color:bodyCol);A.skin.color.set(s.up.userData.mittCol||'#e7c9a8')}
+  function armsSit(A,s,on){A.R.sh.visible=A.L.sh.visible=!on;if(s)s.up.traverse(o=>{if(o.userData.mitt)o.visible=!!on})}
   function seatLegs(g){const L=new THREE.Group(),pant=new THREE.MeshLambertMaterial({color:'#4a4038'}),boot=new THREE.MeshLambertMaterial({color:'#7a5234'});for(const sx of [-.15,.15]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.09,.46,8),pant);c.position.set(sx,-.17,.48);L.add(c);const b=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),boot);b.scale.set(.11,.08,.17);b.position.set(sx,-.42,.55);L.add(b)}L.visible=false;g.add(L);return L}
   const me=new THREE.Group();{const col=prof.color||'#687b48';const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.8,4,10),new THREE.MeshLambertMaterial({color:col}));body.position.y=1.05;me.add(body);
     const coat=new THREE.Mesh(new THREE.CylinderGeometry(.36,.48,.9,12),new THREE.MeshLambertMaterial({color:col}));coat.position.y=.72;me.add(coat);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),new THREE.MeshLambertMaterial({color:'#e7c9a8'}));head.position.y=1.85;me.add(head);
     const hat=new THREE.Mesh(new THREE.SphereGeometry(.27,14,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:'#efe6d6'}));hat.position.y=1.9;me.add(hat);const pom=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),hat.material);pom.position.y=2.2;me.add(pom);
-    const scarf=new THREE.Mesh(new THREE.TorusGeometry(.22,.07,6,16),new THREE.MeshLambertMaterial({color:'#8c2f2a'}));scarf.rotation.x=Math.PI/2;scarf.position.y=1.6;me.add(scarf);var meParts={body,coat,hat,scarf,pom};me.scale.setScalar(.85);
+    const scarf=new THREE.Mesh(new THREE.TorusGeometry(.22,.07,6,16),new THREE.MeshLambertMaterial({color:'#8c2f2a'}));scarf.rotation.x=Math.PI/2;scarf.position.y=1.6;me.add(scarf);var meParts={body,coat,hat,scarf,pom};me.scale.setScalar(.85);coat.userData.bx=coat.userData.bz=1;var meArms=makeArms(me),AR={G:null,off:null,lx:NaN,lz:NaN};
     const lap=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),coat.material);lap.scale.set(.5,.16,.42);lap.position.set(0,.16,.12);lap.visible=false;me.add(lap);const shins=seatLegs(me);
-    var setSit=(on,chair)=>{const k=on?-.55:0;shins.visible=!!(on&&chair);body.position.y=1.05+k*.8;body.scale.y=on?.7:1;coat.visible=!on;lap.visible=on;head.position.y=1.85+k;hat.position.y=1.9+k;pom.position.y=2.2+k;scarf.position.y=1.6+k;if(WEAR.cur)wearSit(on,k);else coat.visible=!on}}
+    var setSit=(on,chair)=>{const k=on?-.55:0;shins.visible=!!(on&&chair);body.position.y=1.05+k*.8;body.scale.y=on?.7:1;coat.visible=!on;lap.visible=on;head.position.y=1.85+k;hat.position.y=1.9+k;pom.position.y=2.2+k;scarf.position.y=1.6+k;if(WEAR.cur)wearSit(on,k);else coat.visible=!on;armsSit(meArms,WEAR.cur,on)}}
   sc.add(me);
   // ---------- Trang phục mùa đông Xứ Yên (28/11, theo bộ sưu tập người dùng gửi): Thiền phục quàng khăn ấm, 4 bộ mùa đông và bộ Giản Dị (29/11);
   // mỗi bộ chọn 1 trong 8 màu chung (Vàng, Xanh, Kem, Tím, Rêu, Hồng, Đỏ, Cam nâu), màu tô vào phần chính (áo choàng, váy, áo khoác), viền lông và phụ kiện giữ màu riêng.
@@ -2005,7 +2036,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     // hoa tuyết nhỏ trên vải: ba nét trắng chéo nhau, áp lên mặt cong theo góc a, bán kính r
     const flake=(g,r,y,a,s,m)=>{const q=new THREE.Group();q.position.set(Math.sin(a)*r,y,Math.cos(a)*r);q.rotation.y=a;for(let i=0;i<3;i++){const b=new THREE.Mesh(BX,m);b.scale.set(s,s*.16,.01);b.rotation.z=i*Math.PI/3;q.add(b)}g.add(q)};
     const legs=(g,col,fur)=>{const ml=mat(col),mb=mat(BOOT),mf=mat(FUR);for(const sx of [-.14,.14]){add(g,CYL,ml,sx,.38,0,.11,.5,.11);add(g,CYL,mb,sx,.15,.02,.125,.3,.125);add(g,BX,mb,sx,.04,.08,.2,.08,.3);if(fur)add(g,TOR(.13,.05),mf,sx,.31,.02,1,1,1,Math.PI/2)}};
-    const mitt=(g,col,y,r)=>{const m=mat(col);for(const sx of [-1,1])add(g,SPH,m,sx*(r||.36),y||.98,.18,.09,.1,.09)};
+    const mitt=(g,col,y,r)=>{const m=mat(col);g.userData.mittCol=col;for(const sx of [-1,1])add(g,SPH,m,sx*(r||.36),y||.98,.18,.09,.1,.09).userData.mitt=1};
     const mk=(id,o)=>{const up=new THREE.Group(),low=new THREE.Group();up.visible=low.visible=false;root.add(up,low);ST[id]=Object.assign({up,low,main:[]},o);return ST[id]};
     // Thiền phục: giữ áo, mũ len; khăn quàng len dày hơn, có đuôi khăn tua rua buông trước ngực
     if(want('robe')){const s=mk('robe',{base:true,body:c=>c,lap:c=>c});const m=mat('#8c2f2a'),cr=mat('#efe6d6');s.scarf=m;
@@ -2061,7 +2092,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       mitt(s.up,'#3a3230');for(const sx of [-.14,.14]){add(s.low,CYL,pant,sx,.32,0,.11,.62,.11);add(s.low,BX,shoe,sx,.04,.06,.18,.08,.28)}}}
   function wearApply(style,color){if(!WEAR.st.robe)wearBuild();const s=WEAR.st[style]||WEAR.st.robe,P2=meParts;WEAR.cur=s;for(const k in WEAR.st){const q=WEAR.st[k];q.up.visible=q===s;q.low.visible=q===s&&!WEAR.sit}
     P2.body.material.color.set(s.body(color));P2.coat.material.color.set(s.lap(color));const base=!!s.base;P2.coat.visible=base&&!WEAR.sit;P2.hat.visible=base;P2.pom.visible=base;P2.scarf.visible=false;
-    for(const [m,k] of s.main){const c=new THREE.Color(color);if(k>0)c.lerp(new THREE.Color('#ffffff'),k);else if(k<0)c.multiplyScalar(1+k);m.color.copy(c)}}
+    for(const [m,k] of s.main){const c=new THREE.Color(color);if(k>0)c.lerp(new THREE.Color('#ffffff'),k);else if(k<0)c.multiplyScalar(1+k);m.color.copy(c)}armsDress(meArms,s,P2.body.material.color);armsSit(meArms,s,!!WEAR.sit)}
   function wearSit(on,k){WEAR.sit=on;const s=WEAR.cur;if(!s)return;s.up.position.y=k;s.low.visible=!on;if(!s.base)meParts.coat.visible=false}
 
   const P={x:0,z:104,a:Math.PI,dest:null,mode:'walk',ride:0,yaw:0,pitch:.2,dist:9,camT:new THREE.Vector3(),sitAt:null};
@@ -3852,8 +3883,9 @@ body.sn-in #yenInfoBtn{display:none!important}
     R.setScissorTest(false);R.setViewport(0,0,PV.sz.x,PV.sz.y);
     try{PV.cv.getContext('2d').drawImage(cv,0,cv.height-H*pr,W*pr,H*pr,0,0,PV.cv.width,PV.cv.height)}catch(e){}
     setSit(s0);par.add(me);me.position.copy(p0);me.rotation.copy(r0);me.visible=v0}
+  let doGesture=()=>{};
   // ---------- hàng nút đứng bên phải: Hoạt động · Trang phục · Âm nhạc · Nhật ký ----------
-  {const rail=document.createElement('div');rail.className='sn-rail';rail.innerHTML=[['act','🧭','Hoạt động'],['fair','🎪','Hội chợ'],['outfit','🧥','Trang phục'],['journal','📔','Nhật ký'],['bag','🎒','Túi An Yên']].map(([k,i,t])=>'<button type="button" data-rl="'+k+'" aria-label="'+t+'"><span>'+i+'</span><small>'+t+'</small></button>').join('');
+  {const rail=document.createElement('div');rail.className='sn-rail';rail.innerHTML=[['act','🧭','Hoạt động'],['fair','🎪','Hội chợ'],['gest','🙏','Tương tác'],['outfit','🧥','Trang phục'],['journal','📔','Nhật ký'],['bag','🎒','Túi An Yên']].map(([k,i,t])=>'<button type="button" data-rl="'+k+'" aria-label="'+t+'"><span>'+i+'</span><small>'+t+'</small></button>').join('');
     const sheet=document.createElement('div');sheet.className='sn-sheet';sheet.hidden=true;box.append(rail,sheet);let cur=null;
     const close=()=>{sheet.hidden=true;cur=null;rail.querySelectorAll('button').forEach(b=>b.classList.remove('on'))};
     const head=t=>'<div class="sn-sh"><b>'+t+'</b><button type="button" data-rl="x">✕</button></div>';
@@ -3864,6 +3896,12 @@ body.sn-in #yenInfoBtn{display:none!important}
     const goAct=(st,pos,label)=>{close();if(P.mode!=='walk')stand();let x,z;if(st){const s=STATIONS.find(o=>o.id===st);x=s.x;z=s.z}else[x,z]=pos;
       for(let k=0;k<12&&blocked(x,z);k++){x+=Math.cos(k)*1.2;z+=Math.sin(k)*1.2}P.x=x;P.z=z;P.dest=null;first=true;
       if(st==='home'){P.a=Math.atan2(HOME.x-x,HOME.z-z);P.yaw=P.a+Math.PI;P.camAim=null;near=null;if(camZoom<1.3)setZoom(1.3);caption('👆 Đã tới trước cửa Nhà Mái Cỏ. Chạm vào nhà lần nữa để vào',5000)}/* 29/11 (người dùng dặn): về nhà thì dừng trước cửa, quay mặt về nhà, chạm nhà lần nữa mới vào */else if(st){near=STATIONS.find(o=>o.id===st);setTimeout(()=>{near=STATIONS.find(o=>o.id===st);act()},350)}else caption(label+' · hoạt động này đang được dựng, sắp mở. Bạn cứ dạo quanh đây nhé.',6000)};
+    // 09/12 (người dùng dặn): Tương tác như ở Rừng Yên. Chào, bắt tay, chắp tay thì quay về người gần nhất (trong 6 m), không có ai thì quay về phía mình đang nhìn
+    const GEST_NAMES={hello:['👋','Xin chào'],handshake:['🤝','Bắt tay'],namaste:['🙏','Chắp tay chào'],jump:['✨','Nhảy lên'],spin:['🌀','Xoay một vòng']};
+    const renderGest=()=>head('🙏 Tương tác')+'<div class="sn-grid">'+Object.entries(GEST_NAMES).map(([k,[i,n]])=>'<button type="button" data-gs="'+k+'"><span>'+i+'</span>'+n+'</button>').join('')+'</div><p class="sn-note">Đứng gần một người rồi chào hay bắt tay, nhân vật sẽ quay về phía họ. Mọi người đang dạo quanh đều thấy.</p>';
+    doGesture=kind=>{if(!GEST_NAMES[kind])return;if(P.mode!=='walk'&&P.mode!=='bridge'){caption('🙏 Mình đứng dậy, dạo bước rồi chào nhau nhé',3500);return}P.dest=null;
+      if(kind!=='spin'&&kind!=='jump'){const q=XUYEN.nearest(P.x,P.z,6);P.a=q?Math.atan2(q[0]-P.x,q[1]-P.z):Math.atan2(cam.position.x-P.x,cam.position.z-P.z)}
+      AR.G={kind,start:performance.now()};caption(GEST_NAMES[kind][0]+' '+GEST_NAMES[kind][1],2500);XUYEN.gesture(kind)};window.__snowGest=(k,hold)=>{doGesture(k);if(AR.G&&hold!=null)AR.G.hold=hold}/* thử: __snowGest('hello', 1) giữ ở giây thứ 1 */
     const renderAct=()=>head('Hôm nay, bạn cần gì?')+ACTS.map(([g,list],gi)=>'<div class="sn-gr">'+g+'</div><div class="sn-grid">'+list.map((a,ai)=>'<button type="button" data-ac="'+gi+','+ai+'"><span>'+a[1]+'</span>'+a[2]+(a[3]?'':'<em>sắp mở</em>')+'</button>').join('')+'</div>').join('');
     // Trang phục mùa đông: chọn kiểu (Thiền phục, 4 bộ mùa đông và bộ Giản Dị) và 1 trong 8 màu chung; lưu trên máy
     const OUT_KEY='xuyen-outfit';
@@ -3908,10 +3946,10 @@ body.sn-in #yenInfoBtn{display:none!important}
     const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const renderJ=()=>{const j=readJ().slice(-40).reverse();return head('📔 Nhật ký An Yên')+'<textarea class="sn-ta" maxlength="400" placeholder="Hôm nay ở Xứ Yên, bạn thấy gì, nghĩ gì?"></textarea><div class="sn-row"><button type="button" data-jn="save" class="sn-gold">✍ Ghi vào nhật ký</button></div>'+(j.length?j.map(e=>'<article><b>'+esc(e.title||('🪷 '+e.lake))+'</b><small>'+new Date(e.at).toLocaleString('vi-VN')+'</small><p>'+esc(e.quote)+'</p></article>').join(''):'<p class="sn-note">Chưa có dòng nào. Viết dòng đầu tiên nhé.</p>')+'<p class="sn-note">Lưu riêng trên máy này, chung với Nhật ký An Yên của Làng Yên.</p>'};
     window.__xuyenJournal=(quote,title)=>{const e={lake:'Xứ Yên',quote:String(quote).slice(0,400),at:Date.now(),title:(title||'❄ Xứ Yên').slice(0,40)};window.dispatchEvent(new CustomEvent('anyen-journal-add',{detail:e}));setTimeout(()=>{const j=readJ();if(!j.some(x=>x.at===e.at&&x.quote===e.quote)){j.push(e);try{localStorage.setItem(JK,JSON.stringify(j.slice(-500)))}catch(err){}}if(cur==='journal')open('journal',1)},60)};
-    const open=(k,force)=>{if(cur===k&&!force){close();return}cur=k;rail.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rl===k));sheet.innerHTML=k==='act'?renderAct():k==='outfit'?renderOut():k==='music'?renderMus():renderJ();if(k==='outfit'){const w=sheet.querySelector('.sn-pvw');if(w){w.prepend(PV.cv);PV.dirty=true}}sheet.hidden=false;mapEl.hidden=true};
+    const open=(k,force)=>{if(cur===k&&!force){close();return}cur=k;rail.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rl===k));sheet.innerHTML=k==='act'?renderAct():k==='gest'?renderGest():k==='outfit'?renderOut():k==='music'?renderMus():renderJ();if(k==='outfit'){const w=sheet.querySelector('.sn-pvw');if(w){w.prepend(PV.cv);PV.dirty=true}}sheet.hidden=false;mapEl.hidden=true};
     rail.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;if(b.dataset.rl==='bag'){close();mapEl.hidden=true;if(typeof window.anyenOpenBag==='function')window.anyenOpenBag();else caption('🎒 Túi An Yên chưa sẵn sàng, bạn thử lại sau giây lát nhé',4000);return}/* 06/12 (người dùng dặn): mở Túi An Yên (quà chờ nhận, món đã làm) ngay trong Xứ Yên */if(b.dataset.rl==='fair'){close();if(P.mode!=='walk')stand();P.x=SNOWMAN.x+FGD[0]*17;P.z=SNOWMAN.z+FGD[1]*17;P.dest=null;P.a=Math.atan2(-FGD[0],-FGD[1]);/* 05/12: tới trước cổng chào duy nhất */P.yaw=P.a+Math.PI;P.camAim=null;mapEl.hidden=true;first=true;caption('🎪 Hội Chợ Giáng Sinh Xứ Yên · đi vào từ phía nào cũng được, chạm một gian hàng để ghé, hoặc chạm đế Cây thông ước nguyện ở giữa để gửi ước nguyện',7000);return}open(b.dataset.rl)});/* nút Hội chợ: tới mép hội chợ, nhìn vào người tuyết và các gian */
     sheet.addEventListener('pointerdown',e=>e.stopPropagation());sheet.addEventListener('keydown',e=>e.stopPropagation());
-    sheet.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.rl==='x'){close();return}
+    sheet.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.rl==='x'){close();return}if(t.dataset.gs){close();doGesture(t.dataset.gs);return}
       if(t.dataset.ac){const [gi,ai]=t.dataset.ac.split(',').map(Number),a=ACTS[gi][1][ai];if(a[3]==='fair'){const fb=rail.querySelector('[data-rl="fair"]');if(fb)fb.click();return}/* Dạo hội chợ: dùng đúng đường của nút Hội chợ, tới trước cổng chào */xPend=a[5]?{r:a[3],s:a[5]}:null;goAct(a[3],a[4],a[1]+' '+a[2]);return}
       if(t.dataset.ot){outfit[t.dataset.ot]=t.dataset.c;applyOutfit();open('outfit',1);return}
       if(t.dataset.mu){setMusic(t.dataset.mu);close();return}/* 29/11: chọn nhạc xong bảng tự ẩn */
@@ -3956,11 +3994,11 @@ body.sn-in #yenInfoBtn{display:none!important}
       const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.8,4,10),L(col));body.position.y=1.05;g.add(body);const coat=new THREE.Mesh(new THREE.CylinderGeometry(.36,.48,.9,12),L(col));coat.position.y=.72;g.add(coat);
       const head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),L('#e7c9a8'));head.position.y=1.85;g.add(head);const hat=new THREE.Mesh(new THREE.SphereGeometry(.27,14,8,0,Math.PI*2,0,Math.PI/2),L('#efe6d6'));hat.position.y=1.9;g.add(hat);const pom=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),hat.material);pom.position.y=2.2;g.add(pom);
       const sty=WEAR_STYLES.some(w=>w[0]===p.sty)?p.sty:'robe',st={};wearBuild(g,sty,st);const s=st[sty];s.up.visible=s.low.visible=true;body.material.color.set(s.body(col));coat.material.color.set(s.lap(col));coat.visible=hat.visible=pom.visible=!!s.base;
-      for(const [m,k] of s.main){const c=new THREE.Color(col);if(k>0)c.lerp(new THREE.Color('#ffffff'),k);else if(k<0)c.multiplyScalar(1+k);m.color.copy(c)}
+      for(const [m,k] of s.main){const c=new THREE.Color(col);if(k>0)c.lerp(new THREE.Color('#ffffff'),k);else if(k<0)c.multiplyScalar(1+k);m.color.copy(c)}const arms=makeArms(g);armsDress(arms,s,body.material.color);armsSit(arms,s,false);coat.userData.bx=coat.userData.bz=1;/* 09/12: đôi tay */
       const skis=SKR.g.clone();skis.traverse(o=>{if(o.material)o.material=o.material.clone()});skis.visible=false;g.add(skis);const tag=nameTag(clean(p.name));tag.position.y=2.8;g.add(tag);g.scale.setScalar(.85);g.visible=false;sc.add(g);
       const lap=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),L(s.lap(col)));lap.scale.set(.5,.16,.42);lap.position.set(0,.16,.12);lap.visible=false;g.add(lap);const legs=seatLegs(g),cv0=coat.visible;
-      const sit=on=>{if(r.seated===on)return;r.seated=on;const k=on?-.55:0;body.position.y=1.05+k*.8;body.scale.y=on?.7:1;head.position.y=1.85+k;hat.position.y=1.9+k;pom.position.y=2.2+k;tag.position.y=2.8+k;s.up.position.y=k;s.low.visible=!on;coat.visible=on?false:cv0;lap.visible=legs.visible=on};/* 29/11: khách khác đi cáp treo cũng ngồi ghế trong cabin */
-      Object.assign(r,{g,skis,sit,seated:false,key:sty+col+p.name})}
+      const sit=on=>{if(r.seated===on)return;r.seated=on;const k=on?-.55:0;body.position.y=1.05+k*.8;body.scale.y=on?.7:1;head.position.y=1.85+k;hat.position.y=1.9+k;pom.position.y=2.2+k;tag.position.y=2.8+k;s.up.position.y=k;s.low.visible=!on;coat.visible=on?false:cv0;lap.visible=legs.visible=on;armsSit(arms,s,on)};/* 29/11: khách khác đi cáp treo cũng ngồi ghế trong cabin */
+      Object.assign(r,{g,skis,sit,seated:false,arms,coat,gs:null,key:sty+col+p.name})}
     function setPeople(list,me){if(me)S.me=me;S.people=list;const keep=new Set();
       for(const p of list){if(p.id===S.me)continue;keep.add(p.id);let r=S.remote.get(p.id);if(!r){r={x:NaN,tx:NaN,m:'w',t:0};S.remote.set(p.id,r)}r.p=p;if(r.key!==(p.sty||'robe')+(p.col||'#687b48')+p.name)build(r,p)}
       for(const [id,r] of S.remote)if(!keep.has(id))drop(id,r)}
@@ -4074,6 +4112,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       S.c=c;S.me=uid;const ch=c.channel(TOPIC,{config:{private:true,presence:{key:uid},broadcast:{self:false}}});S.ch=ch;
       ch.on('presence',{event:'sync'},()=>{if(S.ch===ch)sync(ch.presenceState()||{})});
       ch.on('broadcast',{event:'mv'},({payload:m})=>{if(S.ch===ch&&m)onMove(m)});
+      ch.on('broadcast',{event:'gs'},({payload:m})=>{if(S.ch!==ch||!m)return;const r=S.peers.get(String(m.id||''));if(r&&GEST_T[m.k])r.gs={kind:m.k,start:performance.now()}});/* 09/12: cử chỉ của người khác */
       ch.subscribe(st=>{if(S.ch!==ch)return;if(st==='SUBSCRIBED'){S.joined=true;S.fails=0;track()}
         else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){S.joined=false;if(++S.fails<=4){clearTimeout(S.retry);S.retry=setTimeout(()=>{leave();join()},4000*S.fails)}}})}
     function leave(){clearTimeout(S.retry);const ch=S.ch,c=S.c;S.ch=null;S.joined=false;if(ch){try{ch.untrack()}catch(e){}try{c.removeChannel(ch)}catch(e){}}for(const id of [...S.peers.keys()])drop(id)}
@@ -4106,10 +4145,12 @@ body.sn-in #yenInfoBtn{display:none!important}
         if(!r.g||r.key!==r.p.sty+r.p.col+r.p.name){if(built>=1)continue;built++;CUNG.buildAvatar(r,r.p)}/* dựng mỗi khung một người cho khỏi khựng */
         const age=Math.min(.5,(now-r.t)/1000),px=r.tx+r.vx*age,pz=r.tz+r.vz*age;if(!Number.isFinite(r.x)||Math.hypot(px-r.x,pz-r.z)>25){r.x=px;r.z=pz;r.a=r.ta}
         const k=1-Math.exp(-dt*7);r.x+=(px-r.x)*k;r.z+=(pz-r.z)*k;let da=r.ta-r.a;da=Math.atan2(Math.sin(da),Math.cos(da));r.a+=da*Math.min(1,dt*6);
-        const sp=Math.hypot(r.vx,r.vz),mv=sp>.3&&now-r.t<1500;r.g.position.set(r.x,groundY(r.x,r.z)+(mv?Math.abs(Math.sin(t*8+r.tx))*.04:0),r.z);r.g.rotation.set(0,r.a,0);if(r.skis)r.skis.visible=false;r.g.visible=true}}
+        const sp=Math.hypot(r.vx,r.vz),mv=sp>.3&&now-r.t<1500;r.g.position.set(r.x,groundY(r.x,r.z)+(mv?Math.abs(Math.sin(t*8+r.tx))*.04:0),r.z);r.g.rotation.set(0,r.a,0);if(r.skis)r.skis.visible=false;r.g.visible=true;if(r.arms&&!r.seated&&!poseArms(r.arms,r.g,dt,now,mv?sp:0,null,r.gs,r.coat))r.gs=null}}
     const onPause=()=>leave(),onResume=()=>{if(run)join()};window.addEventListener('anyen-lock-paused',onPause);window.addEventListener('anyen-lock-resumed',onResume);snowCleanup.push(()=>{window.removeEventListener('anyen-lock-paused',onPause);window.removeEventListener('anyen-lock-resumed',onResume)});
     join();
-    return {tick,leave,state:()=>({joined:S.joined,me:S.me,away:S.away,peers:S.peers.size,drawn:[...S.peers.values()].filter(r=>r.g&&r.g.visible).length})};
+    function nearest(x,z,R){let best=null,bd=R;for(const r of S.peers.values()){if(!r.g||!r.g.visible)continue;const d=Math.hypot(r.x-x,r.z-z);if(d<bd&&d>.3){bd=d;best=[r.x,r.z]}}if(!best)for(const q of CUNG.walkers()){const d=Math.hypot(q[0]-x,q[1]-z);if(d<bd&&d>.3){bd=d;best=q}}return best}
+    function gesture(k){if(S.ch&&S.joined&&!isAway())S.ch.send({type:'broadcast',event:'gs',payload:{id:S.me,k}}).catch(()=>{})}
+    return {tick,leave,nearest,gesture,state:()=>({joined:S.joined,me:S.me,away:S.away,peers:S.peers.size,drawn:[...S.peers.values()].filter(r=>r.g&&r.g.visible).length})};
   })();
   snowCleanup.push(()=>XUYEN.leave());window.__xuyen=XUYEN.state;window.__snowMode=()=>P.mode;snowCleanup.push(()=>{window.__snowMode=null});
   /* 05/12 (người dùng dặn): bảng chữ i chỉ ra việc làm được ngay lúc này ở Xứ Yên, theo việc đang làm và những nơi gần chỗ đang đứng (js/yen-info.js đọc window.YenNow.snow) */
@@ -4145,7 +4186,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       return {t,g}};
     snowCleanup.push(()=>{Y.snow=null})}
   let auroraT=0,carT=0,wheelT=0;/* đồng hồ riêng: ngựa gỗ, đu quay, cực quang chỉ chạy khi có người chơi */
-  const loop=()=>{if(!run)return;requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-tl)/1000),wdt=Math.min(.1,(now-tl)/1000)/* 01/12: thời gian thật cho việc đi bộ, điện thoại ít khung hình (dưới 20 hình/giây) vẫn đi đúng tốc độ thay vì chậm lại */;tl=now;const t=now/1000;if((P.mode==='kota'&&RM===GI)||P.mode==='aurora')auroraT+=dt;U.time.value=auroraT;/* 29/11 tối (người dùng dặn): cực quang đứng yên, chỉ chuyển động khi ngồi trong lều kính ngắm trời */U.camP.value.copy(cam.position);
+  const loop=()=>{if(!run)return;requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-tl)/1000),wdt=Math.min(.1,(now-tl)/1000)/* 01/12: thời gian thật cho việc đi bộ, điện thoại ít khung hình (dưới 20 hình/giây) vẫn đi đúng tốc độ thay vì chậm lại */;tl=now;const t=now/1000;if(AR.off){const o=AR.off;me.rotation.x-=o.x;me.rotation.y-=o.y;me.rotation.z-=o.z;me.position.x-=o.px;me.position.y-=o.py;me.position.z-=o.pz;AR.off=null}me.rotation.order='XYZ';/* 09/12: gỡ phần cử chỉ của khung trước rồi mới tính tiếp */if((P.mode==='kota'&&RM===GI)||P.mode==='aurora')auroraT+=dt;U.time.value=auroraT;/* 29/11 tối (người dùng dặn): cực quang đứng yên, chỉ chuyển động khi ngồi trong lều kính ngắm trời */U.camP.value.copy(cam.position);
     // đàn husky và xe trượt chạy vòng (kể cả khi không ngồi trên xe)
     if(P.mode==='husky'||HK.run){HK.d+=dt*6.5;if(HK.d>=HK.len){HK.d=0;HK.run=false;if(P.mode==='husky'){stand(true)}}}const [hx,hz,hr]=along(HL,false,HK.d/HK.len);huskyG.position.set(hx,H(hx,hz),hz);{let dr=hr-huskyG.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));huskyG.rotation.y+=dr*Math.min(1,dt*3)}/* xe chạy hết vòng thì về trại; khách xuống giữa đường thì đàn chó tự chạy tiếp về trại */
     dogs.forEach((d,i)=>{d.position.y=P.mode==='husky'?Math.abs(Math.sin(t*9+i))*.08:0});
@@ -4182,6 +4223,9 @@ body.sn-in #yenInfoBtn{display:none!important}
     else if(P.mode==='stars'){P.ride+=dt;const s2=STATIONS.find(o=>o.id==='stars');me.position.set(s2.x,groundY(s2.x,s2.z)+.25,s2.z);me.rotation.set(-Math.PI/2,0,0);tgt.set(s2.x,me.position.y+1,s2.z)}
     else if(P.mode==='build'){buildTick(dt);if(P.mode==='build'){me.position.set(P.x,groundY(P.x,P.z)-Math.abs(Math.sin(t*3))*.12,P.z);me.rotation.set(0,P.a,0);if(P.camAim!=null){follow(P.camAim,dt,3)}tgt.set(P.x,me.position.y+1.5,P.z)}}
     else if(P.mode==='sit'){const s=P.sitAt;if(s.cup){cup.position.set(s.x+Math.sin(s.a)*.32,s.y+.62,s.z+Math.cos(s.a)*.32);cup.rotation.y=s.a}follow(s.a,dt);me.position.set(s.x,s.y,s.z);me.rotation.set(0,s.a,0);tgt.set(s.x,me.position.y+1.2,s.z)}
+    {/* 09/12 (người dùng dặn): đi bộ thì tay đánh nhẹ theo bước; cử chỉ chào, bắt tay, chắp tay, nhảy, xoay một vòng mềm và tự nhiên (như Rừng Yên) */const walkish=P.mode==='walk'||P.mode==='bridge',dx=me.position.x-AR.lx,dz=me.position.z-AR.lz,dd=Math.hypot(dx,dz);AR.lx=me.position.x;AR.lz=me.position.z;if(AR.G&&!walkish)AR.G=null;
+      if(meArms.R.sh.visible&&me.visible){const rx=me.rotation.x,ry=me.rotation.y,rz=me.rotation.z,px=me.position.x,py=me.position.y,pz=me.position.z;if(!poseArms(meArms,me,dt,now,walkish&&dd<1&&dt>0?Math.min(6,dd/dt):0,null,AR.G,meParts.coat))AR.G=null;
+        AR.off={x:me.rotation.x-rx,y:me.rotation.y-ry,z:me.rotation.z-rz,px:me.position.x-px,py:me.position.y-py,pz:me.position.z-pz}}}
     {const bd=P.mode==='build'&&!!myMan&&myMan.fin==null;if(bd!==box.classList.contains('sn-building'))box.classList.toggle('sn-building',bd)}/* 29/11 (người dùng dặn): đang xếp người tuyết thì ẩn các nút bên phải, xếp xong (Xong hoặc Dừng đắp) thì hiện lại */
     // camera
     {const gv=P.mode==='aurora'&&AUR.on&&!AUR.back||P.mode==='kota'&&RM===GI&&!GI.cam;if(viewBtn.hidden===gv)viewBtn.hidden=!gv;if(gv){const t=P.mode==='aurora'?(GV.bed?'✨ Nhìn trời':'👤 Thấy mình nằm'):(GV.far?'🔍 Nhìn gần':'🔭 Nhìn xa');if(viewBtn.textContent!==t)viewBtn.textContent=t}}{const fo=P.mode==='kota'&&RM===GI&&!GI.cam&&GV.far;if(fo){const f=cam.aspect<1?80:62;if(Math.abs(cam.fov-f)>.01){if(!GV.f0)GV.f0=cam.fov;cam.fov=f;cam.updateProjectionMatrix()}}else if(GV.f0&&P.mode!=='aurora'){cam.fov=GV.f0;GV.f0=0;cam.updateProjectionMatrix()}}/* góc Nhìn xa trong lều kính: mở rộng góc nhìn (màn dọc rộng hơn) để thấy trọn nhân vật giữa vòm nhỏ; rời góc này thì trả lại *//* 02/12: nút đổi góc nhìn ở lều kính */
