@@ -2,7 +2,7 @@
   "appId": "space.anyen.langyen",
   "appName": "Làng Yên",
   "webDir": "www",
-  "backgroundColor": "#0f1a14",
+  "backgroundColor": "#012f2e",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
