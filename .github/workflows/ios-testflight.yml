@@ -17,9 +17,9 @@ on:
       runner:
         description: "Máy Mac của GitHub (đổi nếu chờ lâu không có máy)"
         required: true
-        default: "macos-15"
+        default: "macos-15-intel"
         type: choice
-        options: ["macos-15", "macos-26", "macos-15-intel"]
+        options: ["macos-15-intel", "macos-15", "macos-26"]
 
 concurrency:
   group: ios-testflight
@@ -90,7 +90,7 @@ jobs:
             -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/LangYen.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" \
             MARKETING_VERSION="$VER" CURRENT_PROJECT_VERSION="$BUILD" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY_PATH" \
