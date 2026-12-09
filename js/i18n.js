@@ -11,14 +11,12 @@
   function setLang(l){try{localStorage.setItem(KEY,l)}catch(e){}if(l===lang)return;try{var u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}location.reload()}
   window.anyenSetLang=setLang;
 
-  /* nút ngôn ngữ trên cùng: VI / EN, bấm là đổi */
-  function wireNav(){var b=document.getElementById('navLang');if(!b||b._i18n)return;b._i18n=1;
-    var nb=b.cloneNode(true);b.replaceWith(nb);b=nb;
-    b.textContent=lang==='en'?'EN':'VI';
-    var t=lang==='en'?'Language: English':'Ngôn ngữ: Tiếng Việt';b.title=t;b.setAttribute('aria-label',t);
-    b.addEventListener('click',function(){if(typeof anyenNavMenu!=='function')return setLang(lang==='en'?'vi':'en');
-      anyenNavMenu(b,[[(lang==='vi'?'✓ ':'')+'Tiếng Việt','#lang-vi',lang==='vi'?'on':''],[(lang==='en'?'✓ ':'')+'English (beta)','#lang-en',lang==='en'?'on':'']]);
-      var m=document.getElementById('navMenu');if(m)m.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();setLang(a.getAttribute('href')==='#lang-en'?'en':'vi')})})})}
+  /* nút ngôn ngữ trên cùng: hiện VN khi đang tiếng Việt, EN khi đang tiếng Anh, bấm một lần là đổi qua lại */
+  function wireNav(){var b=document.getElementById('navLang');if(!b||b._i18n)return;
+    var nb=b.cloneNode(false);nb._i18n=1;b.replaceWith(nb);b=nb;b.removeAttribute('aria-haspopup');b.removeAttribute('aria-expanded');
+    b.textContent=lang==='en'?'EN':'VN';
+    var t=lang==='en'?'Language: English. Tap for Tiếng Việt':'Ngôn ngữ: Tiếng Việt. Bấm để chuyển sang English';b.title=t;b.setAttribute('aria-label',t);b.setAttribute('data-no-tr','');
+    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setLang(lang==='en'?'vi':'en')})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wireNav);else wireNav();
   if(lang!=='en')return;
   document.documentElement.lang='en';
