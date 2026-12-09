@@ -319,11 +319,15 @@ body.sn-in #yenInfoBtn{display:none!important}
     /* r,g,b màu gốc · s độ mạnh (thông 1, đồ vật ~.7) · pn: 1 cây thông, 2 tầng lá hình nón · px,pz gốc mảnh · x,y,z toạ độ đỉnh · ny pháp tuyến hướng lên · l độ cao trong mảnh 0..1 */
     f(r,g,b,s,pn,px,pz,x,y,z,ny,l){if(!M.on){o[0]=r;o[1]=g;o[2]=b;return o}const lum=.3*r+.55*g+.15*b;if(lum>.5)s*=.25;
       const big=vn(x*.045+31,z*.045-17)-.5,mid=vn(x*.32+y*.22,z*.32-y*.27)-.5,pc=h(px*7.3+1e3,pz*7.3+2e3)-.5;
-      let k=1+(big*.5+mid*.45+pc*.3)*s;
+      if(pn&&g>r&&g>=b*.9&&lum<.3){/* 09/12 (lần 2, người dùng: nhìn từ camera mặc định hai bản giống nhau): lá thông tối nên nhân hệ số không thấy được.
+           Nay pha thẳng về hai tông: xanh ô liu ấm và xanh lam lạnh (theo mảng lớn và từng cây), cùng độ sáng đậm nhạt theo cây, vẫn dịu */
+        const hw=Math.min(1,Math.max(0,.5+(vn(x*.03-9,z*.03+40)-.5)*2.2+pc*.9)),lt=Math.min(1,Math.max(0,.5+big*1.4+h(px*3.1+7,pz*3.1-5)*.9-.45+mid*.5)),L=.6+1.1*lt,
+          tr=(.018+.05*hw)*L,tg=(.06+.035*hw)*L,tb=(.062-.03*hw)*L,a=.9*s;r+=(tr-r)*a;g+=(tg-g)*a;b+=(tb-b)*a}
+      let k=1+(big*.5+mid*.45+pc*.3)*s*(pn?.6:1);
       k*=pn===2?1-s*.45*l:pn?1-s*.35*(1-l):1-s*.3*Math.max(0,1-l*3);/* nón lá: sẫm vào trong, sáng mép · thân, khối lá: sẫm gốc · đồ vật: sẫm nhẹ sát đất */
       if(ny<0)k*=1+ny*.35*s;
       let R=r*k,Gg=g*k,B=b*k;const cool=Math.max(0,1-k)*.45;B*=1+cool*.6;R*=1-cool*.25;
-      if(g>r&&g>=b*.9){const w=(big*1.2+pc*.8)*s;R*=1+w*.7;B*=1-w*.4}/* xanh lá: mảng ngả ô liu ấm, mảng ngả xanh lam lạnh */
+      if(!pn&&g>r&&g>=b*.9){const w=(big*1.2+pc*.8)*s;R*=1+w*.7;B*=1-w*.4}/* đồ vật xanh lá: mảng ngả ô liu ấm, mảng ngả lam lạnh */
       o[0]=R>0?R:0;o[1]=Gg>0?Gg:0;o[2]=B>0?B:0;return o}};return M})();
   class Batch{constructor(){this.p=[];this.n=[];this.c=[];this.T=new THREE.Matrix4()}
     at(x,y,z,ry,s){this.T=MX(x,y,z,s||1,s||1,s||1,0,ry||0,0);return this}
