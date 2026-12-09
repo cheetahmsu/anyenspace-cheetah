@@ -2881,7 +2881,10 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
          trời #173c35, sương #264b42 (0,016), đèn trời #f6dfaf/#1b4234 (2,1), nắng #f5c78c (2,4) từ (-8,19,-8). Vòm trời chỉ thêm chiều sâu cùng tông: dải núi xa và mây mờ xanh rêu,
          quầng nắng rất nhẹ. Chiều vàng và Mưa nhẹ giữ nền xanh rêu đó, chỉ ấm hơn hoặc xám ướt hơn một chút. sg: độ đậm quầng nắng, rb: độ đậm cầu vồng */
       sang:{top:'#163a33',mid:'#1d4239',hor:'#264b42',glow:'#cbbd8e',dir:[-.37,.86,-.37],sun:'#f5c78c',sunI:2.4,hs:'#f6dfaf',hg:'#1b4234',hi:2.1,fog:'#264b42',fd:.016,exp:1,cl:'#3b5d53',cs:'#1c3f36',hill:['#1a3c34','#1f433a','#23483f'],ray:.1,sg:.35,rb:.5},
-      chieu:{top:'#1b3833',mid:'#2e463b',hor:'#5b5c3e',glow:'#e3b465',dir:[.5,.2,-.84],sun:'#f2b86e',sunI:2.5,hs:'#f4d8a4',hg:'#1f3b2e',hi:2.05,fog:'#30483c',fd:.015,exp:1,cl:'#5f6448',cs:'#25402f',hill:['#1c3a31','#244137','#2c493d'],ray:.35,sg:.45,rb:.5}};
+      /* 09/12 (người dùng dặn "thêm ánh sáng vàng chiếu lên toàn bản đồ"): Chiều vàng sáng và ấm hơn trên khắp rừng: mặt trời lên cao hơn (y .2 → .42) để nắng chạm tới nền đất
+         chứ không chỉ sườn cây, nắng vàng mật ong (không cam đỏ) mạnh hơn, đèn trời ngả vàng, ánh phản từ đất ô liu ấm, sương vàng rêu nhạt, độ phơi sáng 1,18;
+         thêm vài vệt nắng mờ xiên qua tán thông quanh người chơi (RAYS). Nền vẫn xanh rêu; Sáng và Mưa nhẹ không đổi màu gốc. */
+      chieu:{top:'#26433b',mid:'#435940',hor:'#9a8650',glow:'#f0c674',dir:[.55,.42,-.72],sun:'#ffd07c',sunI:3.7,hs:'#ffdc98',hg:'#4a5230',hi:2.55,fog:'#585e3f',fd:.013,exp:1.18,cl:'#7d7a52',cs:'#2f4733',hill:['#23413a','#2d4a3e','#3a5543'],ray:.5,sg:.55,rb:.5}};
     const WET={top:'#2a3f3b',mid:'#324c46',hor:'#3a544d',cl:'#536963',cs:'#243833',fog:'#324c46',hill:['#213e38','#284640','#2f4e47']};
     const mixC=(a,b,k)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),k).getHexString();
     const look=(t,rain)=>{const p=P[t];if(!rain)return p;const o={...p};for(const k of ['top','mid','hor','cl','cs','fog'])o[k]=mixC(p[k],WET[k],t==='chieu'?.55:.7);o.hill=p.hill.map((c,i)=>mixC(c,WET.hill[i],.6));
@@ -2945,6 +2948,17 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     // ---- sương trôi giữa rừng (đồ họa đẹp) ----
     const mistTx=(()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=64;const c=cv.getContext('2d');for(let i=0;i<9;i++){const x=20+i*11+Math.random()*8,y=32+(Math.random()-.5)*10,g=c.createRadialGradient(x,y,0,x,y,26);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,128,64)}const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t})();
     const MISTN=mob?8:12,mists=[];for(let i=0;i<MISTN;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTx,transparent:true,depthWrite:false,opacity:0,fog:true}));m.visible=false;m.userData={a:i/MISTN*6.28+Math.random()*.4,r:30+Math.random()*30,y:.8+Math.random()*2.2,w:22+Math.random()*16,v:(Math.random()-.5)*.012};scene.add(m);mists.push(m)}
+    // ---- vệt nắng chiều xiên qua tán thông (chỉ Chiều vàng, không mưa): vài dải mờ cộng sáng neo theo ô 56 m quanh người chơi, hướng theo mặt trời ----
+    const rayTx=(()=>{const cv=document.createElement('canvas');cv.width=32;cv.height=128;const c=cv.getContext('2d'),d=c.createImageData(32,128);for(let y=0;y<128;y++)for(let x=0;x<32;x++){const u=Math.abs(x/31*2-1),v=y/127,a=Math.pow(1-u*u,2)*Math.sin(Math.PI*Math.pow(v,.7))*(.55+.45*v);const i=(y*32+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=Math.round(255*CL(a))}c.putImageData(d,0,0);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t})();
+    const RAYN=softwareGL?0:(S.hq?(mob?6:9):(mob?3:5)),RB=56,rays=[];{let sd=909;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const rg=new THREE.PlaneGeometry(1,1);rg.translate(0,.5,0);
+      for(let i=0;i<9;i++){const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({map:rayTx,color:'#ffd894',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;m.renderOrder=2;m.userData={ax:(r()-.5)*RB,az:(r()-.5)*RB,w:2.2+r()*3.2,len:26+r()*14,ph:r()*6.28,sp:.15+r()*.2};scene.add(m);rays.push(m)}}
+    let rayK=0;const rv={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),p:new THREE.Vector3(),m:new THREE.Matrix4()};
+    function rayTick(t,dt,on){rayK+=((on?1:0)-rayK)*Math.min(1,dt*.8);const n=Math.min(rays.length,RAYN);for(let i=0;i<rays.length;i++){const m=rays[i];if(i>=n||rayK<.01){m.visible=false;continue}const u=m.userData,h=RB/2;
+        const x=((u.ax-mePosition.x+h)%RB+RB)%RB-h+mePosition.x,z=((u.az-mePosition.z+h)%RB+RB)%RB-h+mePosition.z,edge=Math.max(Math.abs(x-mePosition.x),Math.abs(z-mePosition.z))/h;
+        rv.a.copy(L.dir);rv.p.set(x,terrainHeight(x,z)-.4,z);rv.c.copy(camera.position).sub(rv.p);rv.b.crossVectors(rv.a,rv.c);if(rv.b.lengthSq()<1e-6){m.visible=false;continue}rv.b.normalize();rv.c.crossVectors(rv.b,rv.a).normalize();
+        rv.m.makeBasis(rv.b.multiplyScalar(u.w),rv.a.clone().multiplyScalar(u.len),rv.c).setPosition(rv.p);m.matrix.copy(rv.m);m.matrixWorldNeedsUpdate=true;
+        const dc=camera.position.distanceTo(rv.p.addScaledVector(L.dir,u.len*.35)),near=CL((dc-5)/8);
+        m.material.opacity=(S.hq?.2:.15)*rayK*(1-CL((edge-.7)/.3))*near*(.7+.3*Math.sin(t*u.sp+u.ph));m.visible=m.material.opacity>.003}}
     // ---- tiếng mưa rất nhỏ (tự tạo bằng Web Audio, chỉ khi bật Mưa nhẹ, tắt khi vào nhà, Vịnh Yên, ẩn trang) ----
     let au=null;const audio=on=>{try{if(on&&!au){const ac=new (window.AudioContext||window.webkitAudioContext)(),len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3+w*.12}
         const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.5;const gn=ac.createGain();gn.gain.value=0;s.connect(f).connect(gn).connect(ac.destination);s.start();au={ac,gn}}
@@ -2963,9 +2977,9 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       for(const m of WET_MATS){if(!wetBase.has(m))wetBase.set(m,{c:m.color.clone(),r:m.roughness});const want=S.rain&&e?e:null;if(m.envMap!==want){m.envMap=want;m.needsUpdate=true}}
       for(const m of mists)m.visible=S.hq;btnDraw()}
     function save(){try{localStorage.setItem('rung-troi',JSON.stringify({t:S.t,rain:S.rain}))}catch(e){}}
-    function tick(t,dt){const inF=!bayMode;dome.visible=inF;if(!inF){rain.visible=pool.visible=ripM.visible=false;for(const m of mists)m.visible=false;if(!wasBay){renderer.toneMappingExposure=1;wasBay=true}if(auOn){audio(false);auOn=false}return}
+    function tick(t,dt){const inF=!bayMode;dome.visible=inF;if(!inF){rain.visible=pool.visible=ripM.visible=false;for(const m of rays)m.visible=false;rayK=0;for(const m of mists)m.visible=false;if(!wasBay){renderer.toneMappingExposure=1;wasBay=true}if(auOn){audio(false);auOn=false}return}
       if(wasBay){wasBay=false;for(const m of mists)m.visible=S.hq}
-      const k=1-Math.exp(-dt*2.2);dome.position.copy(camera.position);if(domeU.k.value<1)domeU.k.value=Math.min(1,domeU.k.value+dt/1.4);
+      const k=1-Math.exp(-dt*2.2);dome.position.copy(camera.position);rayTick(t,dt,timeNow()==='chieu'&&!S.rain&&!roomOpen);if(domeU.k.value<1)domeU.k.value=Math.min(1,domeU.k.value+dt/1.4);
       L.sun.lerp(tgt.sun,k);L.hs.lerp(tgt.hs,k);L.hg.lerp(tgt.hg,k);L.fog.lerp(tgt.fog,k);L.pool.lerp(tgt.pool,k);L.dir.lerp(tgt.dir,k).normalize();L.sunI+=(tgt.sunI-L.sunI)*k;L.hi+=(tgt.hi-L.hi)*k;L.fd+=(tgt.fd-L.fd)*k;L.exp+=(tgt.exp-L.exp)*k;
       sun.color.copy(L.sun);sun.intensity=L.sunI;sun.position.copy(L.dir).multiplyScalar(40);hemiLight.color.copy(L.hs);hemiLight.groundColor.copy(L.hg);hemiLight.intensity=L.hi;
       if(scene.fog&&scene.fog.isFogExp2){scene.fog.color.copy(L.fog);scene.fog.density=L.fd}if(!scene.background||!scene.background.isColor)scene.background=new THREE.Color();scene.background.copy(L.fog);renderer.toneMappingExposure=L.exp;
