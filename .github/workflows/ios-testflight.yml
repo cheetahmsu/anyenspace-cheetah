@@ -14,6 +14,12 @@ on:
         description: "Số phiên bản hiện trên App Store (ví dụ 1.0)"
         required: true
         default: "1.0"
+      runner:
+        description: "Máy Mac của GitHub (đổi nếu chờ lâu không có máy)"
+        required: true
+        default: "macos-15"
+        type: choice
+        options: ["macos-15", "macos-26", "macos-15-intel"]
 
 concurrency:
   group: ios-testflight
@@ -21,13 +27,20 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 60
     defaults:
       run:
         working-directory: app-ios
     steps:
       - uses: actions/checkout@v4
+
+      - name: Chọn Xcode 26 mới nhất
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::Máy này chưa có Xcode 26"; ls -d /Applications/Xcode*.app; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
 
       - uses: actions/setup-node@v4
         with:
