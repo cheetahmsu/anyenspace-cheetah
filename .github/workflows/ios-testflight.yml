@@ -75,7 +75,7 @@ jobs:
           printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KID.p8"
           echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey_$KID.p8" >> "$GITHUB_ENV"
 
-      - name: Build và ký (archive)
+      - name: Build (archive)
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KID: ${{ secrets.ASC_KEY_ID }}
@@ -90,14 +90,13 @@ jobs:
             -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/LangYen.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" \
-            MARKETING_VERSION="$VER" CURRENT_PROJECT_VERSION="$BUILD" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" \
-            -authenticationKeyID "$KID" \
-            -authenticationKeyIssuerID "$ISS"
+            DEVELOPMENT_TEAM="$TEAM" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$VER" CURRENT_PROJECT_VERSION="$BUILD"
+          # Archive chưa ký; bước tải lên bên dưới ký bằng chứng chỉ phát hành do Apple quản lý (cloud signing),
+          # nên không cần đăng ký iPhone nào và không cần chứng chỉ phát triển.
 
-      - name: Tải lên App Store Connect
+      - name: Ký và tải lên App Store Connect
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KID: ${{ secrets.ASC_KEY_ID }}
