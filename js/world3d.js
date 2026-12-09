@@ -893,8 +893,91 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   const GHOST_CAP=72,ghostMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,transparent:true,depthWrite:false});
   ghostMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float gAlpha;\nvarying float vGAlpha;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGAlpha=gAlpha;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGAlpha;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=vGAlpha;')};
-  function makeGhost(geo){const g=geo.clone();g.setAttribute('gAlpha',new THREE.InstancedBufferAttribute(new Float32Array(GHOST_CAP).fill(1),1));const m=new THREE.InstancedMesh(g,ghostMat,GHOST_CAP);m.setColorAt(0,new THREE.Color(1,1,1));m.count=0;m.frustumCulled=false;m.userData.slots=[];return m}
+  const ghostMatHQ=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide,transparent:true,depthWrite:false});ghostMatHQ.onBeforeCompile=ghostMat.onBeforeCompile;/* 09/12: bản mờ của cây đồ họa đẹp */
+  function makeGhost(geo,gm){const g=geo.clone();g.setAttribute('gAlpha',new THREE.InstancedBufferAttribute(new Float32Array(GHOST_CAP).fill(1),1));const m=new THREE.InstancedMesh(g,gm||ghostMat,GHOST_CAP);m.setColorAt(0,new THREE.Color(1,1,1));m.count=0;m.frustumCulled=false;m.userData.slots=[];return m}
   const grassMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});
+  /* ---------- 09/12 (người dùng dặn): Rừng Yên bản app (✨ Đồ họa đẹp) vẽ kỹ mảng màu, hình khối tự nhiên hơn ----------
+     Chỉ khi đồ họa đẹp (app, trang thử; anyen.space và máy không card đồ hoạ mặc định nhẹ vẫn dùng bản cũ). Bố cục rừng, vị trí từng cây,
+     đá, hoa giữ y như cũ (cùng hạt giống); màu tổng thể vẫn xanh rêu dịu như bản cũ, chỉ chia mảng sáng tối trong từng tán, thân, tảng đá:
+     - Thông ba lá (cao): thân hơi cong, gốc loe, vỏ dưới xám nâu, lên cao ngả nâu đỏ có vệt dọc; tán gồm nhiều chùm lá mềm trên cành ngang,
+       mặt trên đón nắng sáng hơn, lòng tán và mặt dưới sẫm.
+     - Thông vừa, thông non: các tầng lá mép răng cưa rủ xuống thay cho chóp nón trơn, ngọn sáng, lòng tầng sẫm.
+     - Đá: tròn mòn tự nhiên, rêu phủ mặt trên, kẽ đá sẫm. Mặt đất thêm lớp vân nhỏ (cỏ, lá kim, đất) và những khóm cỏ, dương xỉ thấp dưới tán.
+     Đổi ✨ thì dựng lại rừng (vài phần mười giây). Mỗi loại cây vẫn là một InstancedMesh như cũ. Thử: ?dohoa=dep, __forestHQ() */
+  let forestHQ=(()=>{try{const q=new URLSearchParams(location.search).get('dohoa');if(q)return q!=='nhe';const v=localStorage.getItem('xuyen-dohoa');if(v)return v!=='nhe'}catch(e){}return !softwareGL&&!/(^|\.)anyen\.space$/.test(location.hostname)})();
+  const forestMatHQ=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide}),underMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
+  const HQ=(()=>{
+    const C=h=>new THREE.Color(h),CL=v=>Math.max(0,Math.min(1,v)),tmp=new THREE.Color();
+    const n3=(x,y,z)=>{const s=Math.sin(x*1.7+y*2.9+z*.7)*.5+Math.sin(x*3.1-z*2.3+y*1.3)*.3+Math.sin(z*5.7+x*4.1-y*3.7)*.2;return s};/* nhiễu nhẹ -1..1, đủ cho vân màu */
+    // gộp các mảnh đã có màu theo đỉnh (position, normal, color) thành một hình
+    function merge(geos){let n=0;const gs=geos.map(g=>{const q=g.index?g.toNonIndexed():g;n+=q.attributes.position.count;return q});
+      const P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3);let o=0;for(const g of gs){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);K.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}
+      const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(P,3));out.setAttribute('normal',new THREE.BufferAttribute(N,3));out.setAttribute('color',new THREE.BufferAttribute(K,3));out.computeBoundingSphere();return out}
+    const colorize=(g,fn)=>{const p=g.attributes.position,nm=g.attributes.normal,k=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){fn(p.getX(i),p.getY(i),p.getZ(i),nm?nm.getX(i):0,nm?nm.getY(i):1,nm?nm.getZ(i):0,tmp);k[i*3]=tmp.r;k[i*3+1]=tmp.g;k[i*3+2]=tmp.b}g.setAttribute('color',new THREE.BufferAttribute(k,3));return g};
+    // pháp tuyến mềm: hướng từ tâm khối ra (lá kim, đá tròn trông có khối, không gãy mặt)
+    const softNormals=(g,cx,cy,cz,up=0)=>{const p=g.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){let x=p.getX(i)-cx,y=p.getY(i)-cy+up,z=p.getZ(i)-cz;const l=Math.hypot(x,y,z)||1;a[i*3]=x/l;a[i*3+1]=y/l;a[i*3+2]=z/l}g.setAttribute('normal',new THREE.BufferAttribute(a,3));return g};
+    const LEAF={deep:C('#16301f'),dark:C('#22442c'),mid:C('#2f5a3c'),lite:C('#40704a'),tip:C('#5a8655'),warm:C('#6f8a52')};
+    const BARK={root:C('#3b3129'),low:C('#55463a'),up:C('#7d4a2f'),red:C('#8f5636'),crack:C('#2f2620'),branch:C('#4e3527')};
+    // thân thông: hơi cong, vỏ có vệt dọc, dưới xám nâu, trên nâu đỏ
+    function trunk(H,rt,rb,seed,crownY){const g=new THREE.CylinderGeometry(rt,rb,H,7,4,true);g.translate(0,H/2,0);const p=g.attributes.position;const bx=Math.cos(seed)*.18,bz=Math.sin(seed)*.18;
+      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),u=y/H,rid=1+.06*Math.sin(a*3+seed)+.04*Math.sin(a*5+y*2.1);p.setXYZ(i,x*rid+bx*Math.sin(u*Math.PI)*H*.06,y,z*rid+bz*Math.sin(u*Math.PI)*H*.06)}
+      g.computeVertexNormals();return colorize(g,(x,y,z)=>{const u=y/H,a=Math.atan2(z,x);tmp.copy(BARK.root).lerp(BARK.low,CL(u*5)).lerp(BARK.up,CL((u-.3)*2.2)).lerp(BARK.red,CL((u-.55)*2.5)*.6);
+        const s=Math.sin(a*7+seed+y*.4);if(s>.55)tmp.lerp(BARK.crack,.45*(s-.55)/.45);tmp.multiplyScalar(.9+.12*n3(x*6,y*1.5,z*6));if(y>crownY-1)tmp.lerp(BARK.branch,CL((y-crownY+1)/2)*.5)})}
+    function flare(r,seed){const g=new THREE.CylinderGeometry(r*.9,r*1.7,.7,7,1,true);g.translate(0,.3,0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=p.getY(i)<.2?1+.25*Math.max(0,Math.sin(a*4+seed)):1;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}g.computeVertexNormals();
+      return colorize(g,(x,y,z)=>tmp.copy(BARK.root).lerp(C('#2b3a26'),y<.15?.45:0))}/* chân gốc có chút rêu */
+    function branch(x0,y0,z0,x1,y1,z1,r){const dx=x1-x0,dy=y1-y0,dz=z1-z0,L=Math.hypot(dx,dy,dz);const g=new THREE.CylinderGeometry(r*.45,r,L,4,1,true);g.translate(0,L/2,0);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx,dy,dz).normalize()));g.translate(x0,y0,z0);g.computeVertexNormals();return colorize(g,()=>tmp.copy(BARK.branch))}
+    // chùm lá kim: khối tròn dẹt méo nhẹ, mặt trên sáng, lòng và đáy sẫm, có lốm đốm
+    function clump(cx,cy,cz,sx,sy,sz,seed,base,sunK=1,det=0){const g=new THREE.IcosahedronGeometry(1,det);const p=g.attributes.position;
+      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),j=1+.22*n3(x*2.3+seed,y*2.3,z*2.3-seed);const yy=y<0?y*.55:y;/* đáy chùm phẳng hơn */p.setXYZ(i,cx+x*sx*j,cy+yy*sy*j,cz+z*sz*j)}
+      softNormals(g,cx,cy-sy*.35,cz);return colorize(g,(x,y,z,nx,ny,nz)=>{const up=CL(.5+.5*ny),side=CL(.5+.5*(nx*-.4+nz*-.4+ny*.5));
+        tmp.copy(LEAF.deep).lerp(base,CL(up*1.3)).lerp(LEAF.tip,CL((up-.62)*1.8)*.65*sunK).lerp(LEAF.warm,CL((side-.75)*3)*.22*sunK);tmp.multiplyScalar(.86+.18*n3(x*3.3+seed,y*3.1,z*3.7))})}
+    // tầng lá thông vừa/non: nón mép răng cưa rủ xuống, ngọn tầng sáng, lòng tầng sẫm
+    function tier(r,h,y0,seed,segs,base){const g=new THREE.ConeGeometry(r,h,segs*2,2,true);const p=g.attributes.position;
+      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=Math.hypot(x,z),u=(y+h/2)/h;if(d<1e-4)continue;const a=Math.atan2(z,x),k=Math.round((a+Math.PI)/(Math.PI*2)*segs*2),tip=k%2===0&&u<.05;
+        const lobe=1+.16*Math.sin(a*3+seed)+.08*Math.sin(a*5-seed*2),bump=1+.14*n3(x*1.6+seed,y*1.4,z*1.6)*(u>.05?1:.4),jag=(tip?1.12+.1*Math.sin(k*2.3+seed):k%2===0?1:.78)*lobe*bump,droop=(1-u)*(1-u)*(tip?.38:.14)*h;
+        p.setXYZ(i,x*jag,y-droop+(tip||u>.05?0:.08*h),z*jag)}
+      g.translate(0,y0,0);softNormals(g,0,y0-h*.25,0,h*.35);return colorize(g,(x,y,z,nx,ny)=>{const u=CL((y-y0+h/2)/h),d=Math.hypot(x,z)/r,pa=n3(x*.9+seed,y*.8,z*.9-seed);
+        tmp.copy(LEAF.deep).lerp(base,CL(.3+u*.7+d*.25)).lerp(LEAF.lite,CL(pa-.1)*.55).lerp(LEAF.dark,CL(-pa-.2)*.6).lerp(LEAF.tip,CL((u-.6)*1.6+(d-.9)*1.4)*.5).lerp(LEAF.deep,CL(.45-d)*.6);tmp.multiplyScalar(.88+.16*n3(x*3.7+seed,y*3.2,z*3.9))})}
+    // thông ba lá cao: cành ngang ở 1/3 trên, mỗi tầng 3-4 chùm lá
+    function tall(H,tiers,stubs,seed){const out=[trunk(H,.12,.4,seed,tiers[tiers.length-1][1]),flare(.4,seed)];const bases=[LEAF.mid,LEAF.lite,LEAF.dark,C('#355f40')];
+      for(const [y,a] of stubs){const L=1.1+.3*Math.sin(a*3);out.push(branch(0,y,0,Math.sin(a)*L,y+.45,Math.cos(a)*L,.06))}
+      tiers.forEach(([x,y,z,sx,sy,sz],i)=>{const n=i===0?2:4,base=bases[i%4],top=1-i/(tiers.length+1);
+        out.push(branch(0,y-.35,0,x*.8,y-.1,z*.8,.07));
+        for(let k=0;k<n;k++){const a=i*1.7+k*Math.PI*2/n+seed,rr=n===2?.25:.45;const cx=x+Math.cos(a)*sx*rr,cz=z+Math.sin(a)*sz*rr,cy=y+(k%2?.12:-.08)*sy;
+          out.push(clump(cx,cy,cz,sx*.6,sy*1.1,sz*.6,seed+i*3+k,base,.65+.35*top,k===0&&i<3?1:0))}});return merge(out)}
+    function cone(H,rb,tiers,seed,segs){const out=[trunk(H,.06,rb,seed,H*.45),flare(rb,seed)];const bases=[LEAF.mid,C('#2a5236'),LEAF.lite,LEAF.mid,C('#45734a')];
+      tiers.forEach(([r,h,y],i)=>out.push(tier(r,h,y,seed+i*1.3,segs,bases[i%5])));return merge(out)}
+    function templates(){return {
+      tallA:{h:17,geo:tall(17,[[0,16.7,0,1.4,.8,1.4],[.9,15.5,.4,2.1,.7,1.8],[-1.1,14.6,-.3,2.2,.62,1.9],[.5,13.5,-1,1.9,.58,1.7],[-.5,12.5,1,1.8,.55,1.6],[1.3,11.8,.2,1.3,.5,1.2]],[[6,0],[7.5,2.2],[9,4.1],[10.4,1.1]],.7)},
+      tallB:{h:15,geo:tall(15,[[.3,14.7,0,1.3,.8,1.3],[-.9,13.7,.5,2.3,.62,1.8],[1.1,12.9,-.4,2.1,.6,1.9],[-.3,11.8,-.9,1.8,.55,1.6],[.8,11,.9,1.4,.5,1.3]],[[5,1],[6.8,3.3],[8.6,5.2]],2.1)},
+      mid:{h:10,geo:cone(10,.26,[[2.35,2.6,5.6],[2.05,2.5,6.75],[1.7,2.3,7.85],[1.3,2.1,8.85],[.75,1.7,9.95]],1.3,8)},
+      young:{h:4.6,geo:cone(4.4,.11,[[1.3,1.9,1.85],[1.05,1.7,2.65],[.78,1.5,3.35],[.45,1.1,4.1]],3.7,7)}}}
+    // đá tròn mòn, rêu phủ mặt trên
+    function rock(){const one=(sx,sy,sz,ox,oy,oz,seed)=>{const g=new THREE.IcosahedronGeometry(1,1);const p=g.attributes.position;
+        for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const j=1+.16*n3(x*1.9+seed,y*1.9,z*1.9)+.06*n3(x*4.3,y*4.3+seed,z*4.3);if(y<-.35)y=-.35-(y+.35)*.25;p.setXYZ(i,ox+x*sx*j,oy+y*sy*j,oz+z*sz*j)}
+        softNormals(g,ox,oy-sy*.2,oz);return colorize(g,(x,y,z,nx,ny)=>{const m=CL((ny-.35)*2.2+.25*n3(x*3,y*2,z*3));tmp.set('#6a6e64').lerp(C('#7c7e72'),CL(.5+.5*n3(x*2.1,y*3,z*2.4))).lerp(C('#45493f'),CL(-ny)*.6);
+          if(n3(x*5.1+seed,y*5,z*5.3)>.55)tmp.lerp(C('#3d4038'),.5);tmp.lerp(C('#3f5c3c'),m*.85).lerp(C('#567548'),m*CL(.5+.5*n3(x*4,y,z*4))*.4)})};
+      return merge([one(.78,.38,.6,0,.18,0,1.3),one(.5,.22,.42,.12,.42,.04,4.1)])}
+    // khóm cỏ thấp và dương xỉ dưới tán
+    function tuft(){const out=[];for(let k=0;k<6;k++){const a=k*2.4,lean=.25+(k%3)*.12,h=.22+(k%4)*.06,w=.035,cx=Math.cos(a)*.05,cz=Math.sin(a)*.05,tx=cx+Math.cos(a)*lean*h,tz=cz+Math.sin(a)*lean*h,px=-Math.sin(a)*w,pz=Math.cos(a)*w;
+        const b0=C('#2c4f36').toArray(),b1=C(k%3?'#5a8150':'#6c8052').toArray();
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([cx-px,0,cz-pz,cx+px,0,cz+pz,tx,h,tz,cx+px,0,cz+pz,cx-px,0,cz-pz,tx,h,tz],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0],3));
+        g.setAttribute('color',new THREE.Float32BufferAttribute([...b0,...b0,...b1,...b0,...b0,...b1],3));out.push(g)}return merge(out)}
+    function fern(){const out=[];for(let k=0;k<5;k++){const a=k*Math.PI*.4+.3,ca=Math.cos(a),sa=Math.sin(a),P=[],K=[],N=[];const L=.55+(k%2)*.12,pt=s=>{const r=s*L;return [ca*r,.28*Math.sin(s*Math.PI*.85)+.02,sa*r]};
+        for(let s=0;s<3;s++){const u0=s/3,u1=(s+1)/3,w0=.11*Math.sin(Math.PI*(u0*.9+.08)),w1=.11*Math.sin(Math.PI*(u1*.9+.08)),A=pt(u0),B=pt(u1),px=-sa,pz=ca;
+          const q=[[A[0]-px*w0,A[1],A[2]-pz*w0],[A[0]+px*w0,A[1],A[2]+pz*w0],[B[0]+px*w1,B[1],B[2]+pz*w1],[B[0]-px*w1,B[1],B[2]-pz*w1]];
+          for(const i of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(...q[i]);N.push(0,1,0);tmp.set('#203f2b').lerp(C('#4c7a45'),(i===2||i===3?u1:u0)*.9+.1);K.push(tmp.r,tmp.g,tmp.b)}}
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));out.push(g)}return merge(out)}
+    // lớp vân mặt đất: lốm đốm cỏ, lá kim khô, đất; trung bình gần 1 nên màu tổng thể không đổi
+    let groundTx=null;function groundMap(){if(groundTx)return groundTx;const S=256,cv=document.createElement('canvas');cv.width=cv.height=S;const c=cv.getContext('2d');c.fillStyle='rgb(236,236,236)';c.fillRect(0,0,S,S);let sd=77;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+      const dot=(x,y,rad,col,a)=>{for(const dx of [-S,0,S])for(const dy of [-S,0,S]){const g=c.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,rad);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(x+dx-rad,y+dy-rad,rad*2,rad*2)}};
+      for(let i=0;i<60;i++)dot(r()*S,r()*S,18+r()*30,r()<.5?'255,255,255':'170,170,170',.25);
+      for(let i=0;i<900;i++){const x=r()*S,y=r()*S,a=r()*Math.PI,l=2+r()*5;c.strokeStyle=r()<.55?'rgba(255,255,255,.35)':'rgba(120,120,120,.35)';c.lineWidth=.8+r()*.8;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+      for(let i=0;i<220;i++){const g=150+r()*80|0;c.fillStyle='rgba('+g+','+g+','+g+',.5)';c.fillRect(r()*S,r()*S,1.5,1.5)}
+      groundTx=new THREE.CanvasTexture(cv);groundTx.wrapS=groundTx.wrapT=THREE.RepeatWrapping;groundTx.repeat.set(38,37);groundTx.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return groundTx}
+    return {templates,rock,tuft,fern,groundMap}})();
+  window.__forestHQ=()=>forestHQ;
   // Open ground that must stay clear of trees: water, paths, plazas, hilltop, stairs, ponds, buildings, piers.
   function forestClear(x,z,pad){
     if(Math.hypot(x-TT_SPOT[0],z-TT_SPOT[1])<9+pad)return true;
@@ -915,9 +998,10 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     if(Math.abs(x-BEN_SEN.x)<4+pad&&z>BEN_SEN.z0-2&&z<BEN_SEN.z1+4+pad)return true;
     return false;}
   const inWalkArea=(x,z)=>Math.abs(x)<72&&z<36&&z>-124;
+  let hqTrees=null,hqRock=null,lqTrees=null;
   function buildForest(p){
     for(const m of forestMeshes){scene.remove(m);m.geometry.dispose()}forestMeshes.length=0;forestTrees.length=0;treeSpots.length=0;treeGrid.clear();
-    const rnd=seededRandom(p.seed||1),T=pineTemplates(),kinds=Object.keys(T),list={tallA:[],tallB:[],mid:[],young:[]};
+    const rnd=seededRandom(p.seed||1),T=forestHQ?(hqTrees||(hqTrees=HQ.templates())):pineTemplates(),fMat=forestHQ?forestMatHQ:forestMat,kinds=Object.keys(T),list={tallA:[],tallB:[],mid:[],young:[]};
     const placedTrees=[],near=new Map(),nearKey=(x,z)=>treeCellKey(Math.floor(x/TREE_CELL),Math.floor(z/TREE_CELL));
     const tooClose=(x,z,gap)=>{const cx=Math.floor(x/TREE_CELL),cz=Math.floor(z/TREE_CELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=near.get(treeCellKey(cx+i,cz+j));if(a)for(const t of a)if(Math.hypot(x-t[0],z-t[1])<gap)return true}return false};
     const addTree=(x,z,kind,h)=>{const t=[x,z,kind,h];placedTrees.push(t);const k=nearKey(x,z);if(!near.has(k))near.set(k,[]);near.get(k).push(t);list[kind].push(t)};
@@ -927,13 +1011,17 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     for(let n=0,tries=0;n<p.outer&&tries<p.outer*60;tries++){const x=(rnd()*2-1)*104,z=-153+rnd()*216;if(inWalkArea(x,z)&&!(Math.abs(x)>66||z>31||z<-118))continue;if(forestClear(x,z,0)||tooClose(x,z,p.outer_gap))continue;
       const r=rnd(),kind=r<.14?'tallA':r<.25?'tallB':r<.72?'mid':'young';const t=T[kind];addTree(x,z,kind,t.h*(kind==='young'?.6+rnd()*.6:.75+rnd()*.45));n++}
     const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),c=new THREE.Color();
-    for(const kind of kinds){const arr=list[kind];if(!arr.length)continue;const mesh=new THREE.InstancedMesh(T[kind].geo,forestMat,arr.length);
-      arr.forEach((t,i)=>{const [x,z,,h]=t,s=h/T[kind].h,w=s*(.85+rnd()*.3);e.set((rnd()-.5)*.05,rnd()*Math.PI*2,(rnd()-.5)*.05);q.setFromEuler(e);v.set(x,terrainHeight(x,z)-.08,z);sc.set(w,s,w);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4);
+    /* 09/12: đồ họa đẹp chỉ dùng cây vẽ kỹ trong khu đi dạo và dải 12 m quanh đó; vành rừng xa chìm trong sương vẫn dùng cây cũ cho nhẹ máy (cùng chỗ, cùng dáng, cùng cỡ) */
+    const hqIn=(x,z)=>forestHQ&&Math.abs(x)<84&&z<48&&z>-136,TL=forestHQ?(lqTrees||(lqTrees=pineTemplates())):T;
+    for(const kind of kinds){const arr=list[kind];if(!arr.length)continue;const nIn=arr.filter(t=>hqIn(t[0],t[1])).length,meshes=[];
+      const mk=(geo,mt,gm,n)=>{if(!n)return null;const m=new THREE.InstancedMesh(geo,mt,n);m.userData.ghostMat=gm;m.userData.n=0;meshes.push([m,geo]);return m};
+      const mHi=mk(T[kind].geo,fMat,forestHQ?ghostMatHQ:ghostMat,forestHQ?nIn:arr.length),mLo=forestHQ?mk(TL[kind].geo,forestMat,ghostMat,arr.length-nIn):null;
+      arr.forEach(t=>{const [x,z,,h]=t,mesh=hqIn(x,z)||!forestHQ?mHi:mLo,i=mesh.userData.n++,s=h/T[kind].h,w=s*(.85+rnd()*.3);e.set((rnd()-.5)*.05,rnd()*Math.PI*2,(rnd()-.5)*.05);q.setFromEuler(e);v.set(x,terrainHeight(x,z)-.08,z);sc.set(w,s,w);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4);
         c.setHSL(.0,0,.86+rnd()*.24);c.offsetHSL((rnd()-.5)*.025,0,0);mesh.setColorAt(i,c);
         if(Math.abs(x)<76&&z<40&&z>-128){/* cả cây sát mép khu đi dạo cũng chặn */if(inWalkArea(x,z))treeSpots.push([x,z]);const k=nearKey(x,z);if(!treeGrid.has(k))treeGrid.set(k,[]);/* thân gốc .42·w (cây cao), .26·w (vừa); thông non có tán thấp 1.25·w ngang đầu; cộng .45 thân người */treeGrid.get(k).push([x,z,kind==='young'?1.25*w+.45:kind==='mid'?Math.max(.26*w+.55,.95):.42*w+.55])}
         forestTrees.push({x,z,mesh,index:i,matrix:m4.clone(),alpha:1,slot:-1})});
-      mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.frustumCulled=false;scene.add(mesh);forestMeshes.push(mesh);
-      const ghost=makeGhost(T[kind].geo);scene.add(ghost);forestMeshes.push(ghost);mesh.userData.ghost=ghost}
+      for(const [mesh,geo] of meshes){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.frustumCulled=false;scene.add(mesh);forestMeshes.push(mesh);
+        const ghost=makeGhost(geo,mesh.userData.ghostMat);scene.add(ghost);forestMeshes.push(ghost);mesh.userData.ghost=ghost}}
     paintGround(placedTrees,rnd);
     try{if(typeof mePosition!=='undefined'&&!bayMode&&treeBlocked(mePosition.x,mePosition.z)){const [px,pz]=pushOutOfTrees(mePosition.x,mePosition.z);mePosition.x=px;mePosition.z=pz}}catch(e){}
     window.__forestCount=()=>({tall:list.tallA.length+list.tallB.length,mid:list.mid.length,young:list.young.length,walkTall:placedTrees.filter(t=>inWalkArea(t[0],t[1])&&t[2].startsWith('tall')).length,walkAll:placedTrees.filter(t=>inWalkArea(t[0],t[1])).length,all:placedTrees.map(t=>[+t[0].toFixed(2),+t[1].toFixed(2),t[2],+t[3].toFixed(2)])});
@@ -965,21 +1053,33 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       pts.forEach(([x,z],i)=>{const s=.6+rnd()*.35;e.set(0,rnd()*Math.PI*2,0);q.setFromEuler(e);v.set(x,terrainHeight(x,z),z);sc.set(s,s*(.9+rnd()*.4),s);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4)});mesh.count=pts.length;
       mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;scene.add(mesh);forestMeshes.push(mesh)}
     // Mossy rocks under the pines and along the shore.
-    {const geo=mergeColored([[part(new THREE.DodecahedronGeometry(.6,0),0,.18,0,1.3,.6,1),'#6c7066'],[part(new THREE.DodecahedronGeometry(.45,0),.1,.38,.05,1.1,.35,.9),'#4b6648']]),pts=[];
+    {const geo=forestHQ?(hqRock||(hqRock=HQ.rock())):mergeColored([[part(new THREE.DodecahedronGeometry(.6,0),0,.18,0,1.3,.6,1),'#6c7066'],[part(new THREE.DodecahedronGeometry(.45,0),.1,.38,.05,1.1,.35,.9),'#4b6648']]),pts=[];
       for(let tries=0;pts.length<p.rocks&&tries<p.rocks*60;tries++){const x=(rnd()*2-1)*71,z=-124+rnd()*160,lk=lakeSDF(x,z);
         if(!(lk>.6&&lk<2.2)&&rnd()<.6)continue;if(forestClear(x,z,-2.4)&&!(lk>.6&&lk<2.2))continue;if(Math.abs(x)<2.6&&z>-37&&z<36)continue;if(stairsDistance(x,z)<2||Math.hypot(x-HILL.x,z-HILL.z)<HILL.flat||treeBlocked(x,z))continue;
         if(wishLakes.some(l=>!l.lotus&&Math.hypot(x-l.x,z-l.z)<POND_R+1)||houseHit(x,z,2)||branchDistance(x,z)<1.8||Math.hypot(x-GATHER.x,z-GATHER.z)<GATHER.r+.8||Math.hypot(x-FOOT.x,z-FOOT.z)<FOOT.r+.8)continue;if(Math.hypot(x-BEN_SEN.x,z-BEN_SEN.z1)<3)continue;pts.push([x,z])}
-      const mesh=new THREE.InstancedMesh(geo,forestMat,Math.max(1,pts.length));
+      const mesh=new THREE.InstancedMesh(geo,fMat,Math.max(1,pts.length));
       pts.forEach(([x,z],i)=>{const s=.5+rnd()*1.1;e.set(0,rnd()*Math.PI*2,0);q.setFromEuler(e);v.set(x,terrainHeight(x,z)-.05,z);sc.set(s,s*(.7+rnd()*.5),s);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4)});mesh.count=pts.length;
       mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;scene.add(mesh);forestMeshes.push(mesh)}
+    // 09/12 đồ họa đẹp: khóm cỏ thấp và dương xỉ dưới tán (hạt giống riêng nên cây, hoa, đá vẫn nằm đúng chỗ cũ). Hai InstancedMesh, khoảng 50 nghìn tam giác.
+    if(forestHQ){const r2=seededRandom((p.seed||1)+909),mob=matchMedia('(pointer:coarse)').matches;
+      const ok=(x,z,pad=0)=>lakeSDF(x,z)>.9+pad&&!(Math.abs(x)<2.6&&z>-37&&z<36)&&Math.hypot(x-GATHER.x,z-GATHER.z)>GATHER.r+.6&&Math.hypot(x-FOOT.x,z-FOOT.z)>FOOT.r+.6&&Math.hypot(x-HILL.x,z-HILL.z)>HILL.flat&&stairsDistance(x,z)>1.9
+        &&!wishLakes.some(l=>!l.lotus&&Math.hypot(x-l.x,z-l.z)<POND_R+.8)&&!houseHit(x,z,1.4)&&branchDistance(x,z)>1.5&&Math.hypot(x-BEN_SEN.x,z-BEN_SEN.z1)>3&&Math.abs(x)<76&&z<40&&z>-128;
+      const tufts=[],ferns=[],NT=mob?1600:2400,NF=mob?360:520;
+      for(let tries=0;tufts.length<NT&&tries<NT*8;tries++){const x=(r2()*2-1)*74,z=-126+r2()*164;if(!ok(x,z))continue;const n=1+Math.floor(r2()*3);for(let k=0;k<n&&tufts.length<NT;k++){const xx=x+(r2()-.5)*.8,zz=z+(r2()-.5)*.8;if(ok(xx,zz))tufts.push([xx,zz])}}
+      for(let tries=0;ferns.length<NF&&tries<NF*10;tries++){const t=placedTrees[Math.floor(r2()*placedTrees.length)];if(!t)break;const a=r2()*6.28,d=.9+r2()*2.6,x=t[0]+Math.cos(a)*d,z=t[1]+Math.sin(a)*d;if(ok(x,z,.4))ferns.push([x,z])}
+      const grow=(geo,pts,s0,s1,cols)=>{if(!pts.length)return;const mesh=new THREE.InstancedMesh(geo,underMat,pts.length);pts.forEach(([x,z],i)=>{const s=s0+r2()*(s1-s0);e.set((r2()-.5)*.15,r2()*Math.PI*2,(r2()-.5)*.15);q.setFromEuler(e);v.set(x,terrainHeight(x,z)-.02,z);sc.set(s,s*(.8+r2()*.5),s);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4);mesh.setColorAt(i,cols[Math.floor(r2()*cols.length)])});
+        mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.frustumCulled=false;scene.add(mesh);forestMeshes.push(mesh)};
+      grow(HQ.tuft(),tufts,.8,1.6,[new THREE.Color(1,1,1),new THREE.Color(.9,.95,.88),new THREE.Color(1.08,1.04,.9),new THREE.Color(.82,.9,.84)]);
+      grow(HQ.fern(),ferns,.8,1.5,[new THREE.Color(1,1,1),new THREE.Color(.88,.95,.9),new THREE.Color(1.05,1.02,.92)])}
   }
+  function setForestHQ(on){on=!!on;if(on===forestHQ)return;forestHQ=on;if(forestBuilt)buildForest(forestWant)}window.__setForestHQ=setForestHQ;
   // Ground colours: mottled grass with dry patches, a needle carpet under every pine, earth along the main axis,
   // darker wet soil at the shore, muddy lake bed, darker forest floor on the outer slopes.
   function paintGround(trees,rnd){
     const hash=(i,j)=>{const h=Math.sin(i*127.1+j*311.7)*43758.5453;return h-Math.floor(h)};
     const vnoise=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,ux=fx*fx*(3-2*fx),uz=fz*fz*(3-2*fz);const a=hash(i,j),b=hash(i+1,j),c2=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*ux+(c2-a)*uz+(a-b-c2+d)*ux*uz};
     const fbm=(x,z)=>.6*vnoise(x,z)+.3*vnoise(x*2.1+7,z*2.1+3)+.1*vnoise(x*4.3+1,z*4.3+9);
-    const C=h=>new THREE.Color(h),grassA=C('#1f4637'),grassB=C('#2d5a43'),dry=C('#4d5f3f'),needles=C('#463b29'),earth=C('#4b4535'),wet=C('#1b3d33'),bed=C('#1a302c'),floor=C('#183629'),moss=C('#2a5240');
+    const C=h=>new THREE.Color(h),grassA=C('#1f4637'),grassB=C('#2d5a43'),dry=C('#4d5f3f'),needles=C('#463b29'),earth=C('#4b4535'),wet=C('#1b3d33'),bed=C('#1a302c'),floor=C('#183629'),moss=C('#2a5240'),hqMoss=C('#1d3f2c'),hqDry=C('#5a5a3c');
     const grid=new Map();for(const t of trees){const k=treeCellKey(Math.floor(t[0]/TREE_CELL),Math.floor(t[1]/TREE_CELL));if(!grid.has(k))grid.set(k,[]);grid.get(k).push(t)}
     const nearestTree=(x,z)=>{let best=99;const cx=Math.floor(x/TREE_CELL),cz=Math.floor(z/TREE_CELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=grid.get(treeCellKey(cx+i,cz+j));if(a)for(const t of a){const d=Math.hypot(x-t[0],z-t[1])/(t[3]>8?1:.6);if(d<best)best=d}}return best};
     const pos=ground.geometry.attributes.position,col=ground.geometry.attributes.color,out=new THREE.Color();
@@ -990,9 +1090,12 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
         const hr=Math.hypot(x-HILL.x,z-HILL.z);if(hr<HILL.foot&&hr>HILL.flat)out.lerp(moss,.35);
         out.lerp(needles,smoothstep(3.4,.7,nearestTree(x,z))*.8);
         out.lerp(earth,Math.max(z>-37&&z<36?smoothstep(2.6,1.5,Math.abs(x)):0,smoothstep(2.4,1.2,stairsDistance(x,z))*(hr<HILL.foot?1:0),smoothstep(GATHER.r+1,GATHER.r-.6,Math.hypot(x-GATHER.x,z-GATHER.z)),smoothstep(FOOT.r+1,FOOT.r-.6,Math.hypot(x-FOOT.x,z-FOOT.z)),smoothstep(2.1,1,branchDistance(x,z)))*.85);
-        out.lerp(wet,smoothstep(1.6,0,lk)*.7);}
+        out.lerp(wet,smoothstep(1.6,0,lk)*.7);
+        if(forestHQ){/* 09/12 đồ họa đẹp: thêm mảng nhỏ rêu thẫm, cỏ úa, lá kim rụng xen nhau cho nền rừng có chiều sâu; bù sáng cho lớp vân mặt đất */
+          const m1=fbm(x*.42+3,z*.42+8),m2=fbm(x*.9+21,z*.9+2);out.lerp(hqMoss,smoothstep(.55,.8,m1)*.35*(1-smoothstep(1.4,0,lk)));out.lerp(hqDry,smoothstep(.62,.85,m2)*.22);out.multiplyScalar(1.05+.08*(m2-.5))}}
       col.setXYZ(i,out.r,out.g,out.b)}
-    col.needsUpdate=true;}
+    col.needsUpdate=true;
+    const gm=ground.material,wantMap=forestHQ?HQ.groundMap():null;if(gm.map!==wantMap){gm.map=wantMap;gm.needsUpdate=true}}
   // 3.35: Vòng đá cuội viền bờ hồ sen hai cánh, cùng kiểu viền sáu hồ giác quan (đá tròn dẹt, năm sắc xám be). Đi dọc mép nước của hai cánh
   // và hai bờ lạch giữa, chừa chỗ cầu vòm và Bến Sen. Một InstancedMesh cho cả vòng (một lần vẽ), nhẹ máy.
   {const pts=[],STEP=.66,OUT=.18,skip=(x,z)=>Math.abs(x)<2.4||(Math.abs(x-BEN_SEN.x)<1.25&&z>0);
@@ -1937,7 +2040,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */
   window.anyenLiteHouse=id=>{if(bayMode||boatRide||roomOpen)return false;const h=[...SENSE_HOUSES,VAN_HOA,NHA_SAC,TU_GIA,TU_DAO_HOUSE,TU_DAO_THIEN].find(x=>x&&x.id===id);if(!h||!ROOM_BUILDERS[h.id])return false;if(h.id==='chuong_gio')playChime();if(h.door&&h.id!==(TU_DAO_HOUSE&&TU_DAO_HOUSE.id)&&h.id!==(TU_DAO_THIEN&&TU_DAO_THIEN.id)){/* vị trí cuối: đứng trước cửa nhà, bản full vào rừng sẽ ở đó */const fd=(h.D||(h.id==='nha_hoa_lan'?ORCHID.d:0))/2,dx=Math.sin(h.rot),dz=Math.cos(h.rot);let p=null;for(let k=0;k<=8&&!p;k++){const d=fd+1+k*.25;if(walkable(h.x+dx*d,h.z+dz*d))p=[h.x+dx*d,h.z+dz*d]}p=p||nearestWalkable(...h.door,h.rot);if(p){mePosition.set(p[0],0,p[1]);viewYaw=h.rot+EXIT_CAM_SIDE;saveForestState()}}Promise.resolve(openRoom(h)).then(()=>{const bk=roomBox.querySelector('[data-rm="back"]');if(bk&&roomOpen){bk.textContent='🏠 Trang chính';bk.setAttribute('aria-label','Về trang chính Làng Yên Lite')}});return true};
-  window.__anyenMem=()=>({main:{...renderer.info.memory,calls:renderer.info.render.calls},room:roomRenderer?{...roomRenderer.info.memory}:null,sceneObjs:(()=>{let n=0;scene.traverse(()=>n++);return n})(),roomOpen,bayMode});/* đo bộ nhớ khi kiểm thử */
+  window.__anyenMem=()=>({main:{...renderer.info.memory,calls:renderer.info.render.calls,tris:renderer.info.render.triangles},room:roomRenderer?{...roomRenderer.info.memory}:null,sceneObjs:(()=>{let n=0;scene.traverse(()=>n++);return n})(),roomOpen,bayMode});/* đo bộ nhớ khi kiểm thử */
   window.anyenLiteSit=()=>{if(bayMode||roomOpen)return false;const s=chooseSeat();if(!s)return false;walkRoute.length=0;pendingSeat=null;mePosition.set(s.x,0,s.z);requestSeat(s,true);return true};
   window.anyenOpenHouse=id=>{if(bayMode||boatRide||roomOpen)return false;const h=[...SENSE_HOUSES,VAN_HOA,TINH_THAT,NHA_SAC].find(x=>x&&x.id===id);if(!h||!h.door)return false;walkRoute.length=0;pendingSeat=null;mePosition.set(h.door[0],0,h.door[1]);walkYaw=h.rot+Math.PI;arriveHouse(h);return true};
   function makeRoom(wall,floor,opt){const bare=!!(opt&&opt.bare);if(roomSleep){roomSleep=false;try{roomRenderer.forceContextRestore()}catch(e){}}glWake();const r=roomRenderer||(roomRenderer=new THREE.WebGLRenderer({canvas:rmCanvas,antialias:true}));r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
@@ -2877,10 +2980,10 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     box.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b||b.dataset.sk==='ban')return;e.stopPropagation();const k=b.dataset.sk;
       if(bayMode){const BT=window.__bayTop;if(!BT)return;BT.tap(k);btnDraw();return}
       if(k==='am'){const FS=window.anyenForestSound;if(FS){const m=FS.cycle();if(m&&typeof say==='function')say(m.say)}btnDraw();return}
-      if(k==='chieu')S.t=timeNow()==='chieu'?'sang':'chieu';else if(k==='mua'){S.rain=!S.rain;if(S.rain)audio(true),auOn=true}else if(k==='hq'){S.hq=!S.hq;try{localStorage.setItem('xuyen-dohoa',S.hq?'dep':'nhe')}catch(er){}}else return;
+      if(k==='chieu')S.t=timeNow()==='chieu'?'sang':'chieu';else if(k==='mua'){S.rain=!S.rain;if(S.rain)audio(true),auOn=true}else if(k==='hq'){S.hq=!S.hq;setForestHQ(S.hq);try{localStorage.setItem('xuyen-dohoa',S.hq?'dep':'nhe')}catch(er){}}else return;
       save();apply(false);if(typeof say==='function')say(k==='chieu'?(S.t==='chieu'?'🌇 Nắng chiều vàng xuyên qua tán thông.':'🌅 Buổi sáng trong rừng thông.'):k==='mua'?(S.rain?'🌦 Mưa nhẹ. Nghe tiếng mưa, thở chậm theo từng giọt.':'☀ Trời tạnh, đá còn ướt một lúc.'):S.hq?'✨ Đồ họa đẹp':'Đồ họa nhẹ: chạy êm trên máy yếu')});
     apply(true);
-    window.__sky={set(o){if(o){if(o.t)S.t=o.t;if('rain' in o)S.rain=!!o.rain;if('hq' in o)S.hq=!!o.hq}apply(!!(o&&o.now));return {...S,time:timeNow()}},state:()=>({...S,time:timeNow(),wet:+wet.toFixed(2),pools:pools.length}),view(x,z,yaw,zoom,lift){mePosition.set(x,0,z);walkYaw=viewYaw=yaw;if(zoom)camZoom=zoom;if(lift)camLift=lift;return 1}};
+    window.__sky={set(o){if(o){if(o.t)S.t=o.t;if('rain' in o)S.rain=!!o.rain;if('hq' in o){S.hq=!!o.hq;setForestHQ(S.hq)}}apply(!!(o&&o.now));return {...S,time:timeNow()}},state:()=>({...S,time:timeNow(),wet:+wet.toFixed(2),pools:pools.length}),view(x,z,yaw,zoom,lift){mePosition.set(x,0,z);walkYaw=viewYaw=yaw;if(zoom)camZoom=zoom;if(lift)camLift=lift;return 1}};
     return {tick,apply}})();
   // Lịch trị liệu: vào thẳng Nhà đã đăng ký (Healer đến giờ phiên, khách đã được nhận). Nhà có phòng bên trong thì mở phòng;
   // Nhà chưa có phòng thì đứng trước cửa và giữ chỗ trong không gian của Nhà đó để vào kênh phiên.
