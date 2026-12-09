@@ -308,14 +308,34 @@ body.sn-in #yenInfoBtn{display:none!important}
     x.fillStyle='#ffffff';for(let i=0;i<40;i++){x.globalAlpha=.6;x.fillRect((i*37)%128,(i*53)%210,2,2)}x.globalAlpha=1;t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}})();
   const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_c=new THREE.Color();
   const MX=(x,y,z,sx,sy,sz,rx,ry,rz)=>{_e.set(rx||0,ry||0,rz||0,'YXZ');_q.setFromEuler(_e);return new THREE.Matrix4().compose(_v.set(x,y,z),_q,_s.set(sx,sy==null?sx:sy,sz==null?sx:sz))};
+  /* 09/12 (người dùng dặn "vẽ mảng màu cho cây thông và đồ vật nhìn tự nhiên, không làm quá chi tiết"): màu mỗi đỉnh được pha sẵn lúc dựng cảnh,
+     không thêm mặt, không thêm phép tính lúc vẽ nên đồ họa nhẹ và đồ họa đẹp đều có, máy không nặng thêm. Gồm: mảng sáng tối lớn theo khu (~20 m, khóm cây đậm nhạt),
+     mảng vừa (~3 m) cho từng tầng lá, mỗi mảnh một sắc hơi khác, sắc xanh ngả ấm (ô liu) hoặc ngả lạnh theo mảng; tầng lá nón sẫm dần vào trong thân, sáng ở mép;
+     thân cây, đồ vật sẫm nhẹ sát gốc; mặt úp xuống sẫm hơn; chỗ sẫm ngả xanh lạnh như bóng trên tuyết. Tuyết, đồ trắng chỉ đổi rất nhẹ. Thử: ?mangmau=0 để so với bản phẳng cũ */
+  const MV=(()=>{const ly=new WeakMap(),h=(x,z)=>{let n=(Math.imul(x|0,374761393)+Math.imul(z|0,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296},
+    vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let fx=x-i,fz=z-j;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);const a=h(i,j),b=h(i+1,j),c=h(i,j+1),d=h(i+1,j+1);return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz},
+    o=[0,0,0],M={on:!/[?&]mangmau=0/.test(location.search),cones:null,
+    ly(geo){let a=ly.get(geo);if(a)return a;const P=geo.attributes.position.array,n=P.length/3;let lo=1e9,hi=-1e9;for(let i=1;i<P.length;i+=3){if(P[i]<lo)lo=P[i];if(P[i]>hi)hi=P[i]}const d=hi-lo||1;a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=(P[i*3+1]-lo)/d;ly.set(geo,a);return a},
+    /* r,g,b màu gốc · s độ mạnh (thông 1, đồ vật ~.7) · pn: 1 cây thông, 2 tầng lá hình nón · px,pz gốc mảnh · x,y,z toạ độ đỉnh · ny pháp tuyến hướng lên · l độ cao trong mảnh 0..1 */
+    f(r,g,b,s,pn,px,pz,x,y,z,ny,l){if(!M.on){o[0]=r;o[1]=g;o[2]=b;return o}const lum=.3*r+.55*g+.15*b;if(lum>.5)s*=.25;
+      const big=vn(x*.045+31,z*.045-17)-.5,mid=vn(x*.32+y*.22,z*.32-y*.27)-.5,pc=h(px*7.3+1e3,pz*7.3+2e3)-.5;
+      let k=1+(big*.5+mid*.45+pc*.3)*s;
+      k*=pn===2?1-s*.45*l:pn?1-s*.35*(1-l):1-s*.3*Math.max(0,1-l*3);/* nón lá: sẫm vào trong, sáng mép · thân, khối lá: sẫm gốc · đồ vật: sẫm nhẹ sát đất */
+      if(ny<0)k*=1+ny*.35*s;
+      let R=r*k,Gg=g*k,B=b*k;const cool=Math.max(0,1-k)*.45;B*=1+cool*.6;R*=1-cool*.25;
+      if(g>r&&g>=b*.9){const w=(big*1.2+pc*.8)*s;R*=1+w*.7;B*=1-w*.4}/* xanh lá: mảng ngả ô liu ấm, mảng ngả xanh lam lạnh */
+      o[0]=R>0?R:0;o[1]=Gg>0?Gg:0;o[2]=B>0?B:0;return o}};return M})();
   class Batch{constructor(){this.p=[];this.n=[];this.c=[];this.T=new THREE.Matrix4()}
     at(x,y,z,ry,s){this.T=MX(x,y,z,s||1,s||1,s||1,0,ry||0,0);return this}
     reset(){this.T=new THREE.Matrix4();return this}
     add(geo,col,m){if(this.k!==undefined&&GRID.rec)return gridRec(this,geo,col,m);const g=geo.clone();g.applyMatrix4(_m.multiplyMatrices(this.T,m));const P=g.attributes.position.array,N=g.attributes.normal.array;_c.set(col);
-      for(let i=0;i<P.length;i++){this.p.push(P[i]);this.n.push(N[i])}for(let i=0;i<P.length/3;i++)this.c.push(_c.r,_c.g,_c.b);g.dispose();return this}
+      const LY=MV.ly(geo),e=_m.elements,px=e[12],pz=e[14];if(!this.v)this.v=[];
+      for(let i=0;i<P.length;i++){this.p.push(P[i]);this.n.push(N[i])}for(let i=0;i<P.length/3;i++){this.c.push(_c.r,_c.g,_c.b);this.v.push(LY[i],px,pz)}g.dispose();return this}
     b(col,x,y,z,sx,sy,sz,ry,rx,rz){return this.add(G.box,col,MX(x,y,z,sx,sy,sz,rx,ry,rz))}
     geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.computeBoundingSphere();return g}
-    mesh(mat){const m=new THREE.Mesh(this.geo(),mat);return m}}
+    mesh(mat){const g=this.geo();if((mat===LAM||mat===LAMI)&&this.v&&this.v.length===this.c.length){/* 09/12: đồ vật (xe trượt, thú, vòng quay…) cũng có mảng màu nhẹ */const C=g.attributes.color.array,P=this.p,N=this.n,V=this.v;
+        for(let i=0;i<C.length;i+=3){const q=MV.f(C[i],C[i+1],C[i+2],.7,0,V[i+1],V[i+2],P[i],P[i+1],P[i+2],N[i+1],V[i]);C[i]=q[0];C[i+1]=q[1];C[i+2]=q[2]}}
+      return new THREE.Mesh(g,mat)}}
   /* 08/12 giai đoạn 1 (ảnh mẫu của người dùng): tuyết không còn là mặt phẳng trắng. Mọi bề mặt trắng ngửa lên trời (mặt đất, mái, đụn tuyết)
      có gợn sóng nhỏ do gió (pháp tuyến nhiễu theo toạ độ thế giới) và hạt tuyết lấp lánh đổi theo góc nhìn; ban đêm hạt sáng hơn để bắt ánh phát sáng. */
   const snowSurf=(mat,k)=>{mat.onBeforeCompile=sh=>{sh.uniforms.night=U.night;sh.uniforms.hq=U.hq;
@@ -351,9 +371,10 @@ body.sn-in #yenInfoBtn{display:none!important}
   function cellStep(c,dl){/* dựng dần một ô; hết thời gian của khung hình thì dừng, khung sau làm tiếp */
     if(!c.out)c.out=c.nv.map(n=>n?{p:new Float32Array(n*3),n:new Float32Array(n*3),c:new Float32Array(n*3),o:0}:null);
     for(;c.k<9;c.k++,c.p=0){const q=c.q[c.k],O=c.out[c.k];
-      while(c.p<q.length){const P=q[c.p].attributes.position.array,N=q[c.p].attributes.normal.array,r=q[c.p+1],g=q[c.p+2],b=q[c.p+3];_gm.fromArray(q,c.p+4);_gn.getNormalMatrix(_gm);const e=_gm.elements,f=f0=>_gn.elements[f0],n0=f(0),n1=f(1),n2=f(2),n3=f(3),n4=f(4),n5=f(5),n6=f(6),n7=f(7),n8=f(8),A=O.p,B=O.n,C=O.c;let o=O.o;
+      const vs=c.k===1||c.k===2||c.k===5?0:c.k===3||c.k===6||c.k===7?1:c.k===8?.45:.7;/* 09/12 mảng màu: bỏ qua cửa sổ, đèn; cây thông đậm nhất */if(vs&&!MV.cones)MV.cones=new Set([G.cone,G.cone12,GLO.get(G.cone)]);
+      while(c.p<q.length){const P=q[c.p].attributes.position.array,N=q[c.p].attributes.normal.array,r=q[c.p+1],g=q[c.p+2],b=q[c.p+3],LY=vs?MV.ly(q[c.p]):null,pn=vs===1?(MV.cones.has(q[c.p])?2:1):0;_gm.fromArray(q,c.p+4);_gn.getNormalMatrix(_gm);const e=_gm.elements,f=f0=>_gn.elements[f0],n0=f(0),n1=f(1),n2=f(2),n3=f(3),n4=f(4),n5=f(5),n6=f(6),n7=f(7),n8=f(8),A=O.p,B=O.n,C=O.c;let o=O.o;
         for(let v=0;v<P.length;v+=3){const x=P[v],y=P[v+1],z=P[v+2],a=N[v],bb=N[v+1],cc=N[v+2];A[o]=e[0]*x+e[4]*y+e[8]*z+e[12];A[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13];A[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
-          const nx=n0*a+n3*bb+n6*cc,ny=n1*a+n4*bb+n7*cc,nz=n2*a+n5*bb+n8*cc,l=Math.hypot(nx,ny,nz)||1;B[o]=nx/l;B[o+1]=ny/l;B[o+2]=nz/l;C[o]=r;C[o+1]=g;C[o+2]=b;o+=3}
+          const nx=n0*a+n3*bb+n6*cc,ny=n1*a+n4*bb+n7*cc,nz=n2*a+n5*bb+n8*cc,l=Math.hypot(nx,ny,nz)||1;B[o]=nx/l;B[o+1]=ny/l;B[o+2]=nz/l;if(vs){const w=MV.f(r,g,b,vs,pn,e[12],e[14],A[o],A[o+1],A[o+2],B[o+1],LY[v/3]);C[o]=w[0];C[o+1]=w[1];C[o+2]=w[2]}else{C[o]=r;C[o+1]=g;C[o+2]=b}o+=3}
         O.o=o;c.p+=20;if(!(c.p%640)&&performance.now()>dl)return false}}
     const mk=(k,mat)=>{const O=c.out[k];if(!O)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(O.p,3));g.setAttribute('normal',new THREE.BufferAttribute(O.n,3));g.setAttribute('color',new THREE.BufferAttribute(O.c,3));g.computeBoundingSphere();return new THREE.Mesh(g,mat)};
     c.g=new THREE.Group();c.xg=new THREE.Group();const w=mk(1,GRID.win);if(w)GRID.winMs.push(w);for(const m of [mk(0,LAM),w,mk(2,GLOW),mk(3,LAM)])if(m)c.g.add(m);c.hi=mk(6,LAM);c.lo=mk(7,LAM);if(c.hi)c.g.add(c.hi);if(c.lo){c.lo.visible=false;c.g.add(c.lo)}{const m8=mk(8,LAMI);if(m8)c.g.add(m8);const m4=mk(4,LAM);if(m4)c.g.add(m4);const m5=mk(5,GLOW);if(m5)c.xg.add(m5)}
