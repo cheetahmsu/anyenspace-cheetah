@@ -229,21 +229,22 @@ body.sn-in #yenInfoBtn{display:none!important}
   const mkR=o=>{try{return new THREE.WebGLRenderer(Object.assign({canvas:cv},o))}catch(e){console.warn('LÀNG YÊN: Xứ Yên chưa tạo được WebGL',e);return null}};
   const R=(!SAFE&&mkR({antialias:!LOW,powerPreference:'high-performance'}))||mkR({antialias:false});
   if(!R){box.remove();css.remove();document.body.classList.remove('snow-open');const err=new Error('Xứ Yên chưa tạo được WebGL');err.kind='webgl';throw err}
-  R.setPixelRatio(SAFE?1:Math.min(LOW?1.5:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  /* 11/12 (ảnh iPhone: đèn đêm mờ nhoè): điện thoại trước vẽ ở 1,5 điểm ảnh/pt, iPhone màn 3x nên cả cảnh bị phóng to gấp đôi. Đồ họa đẹp nay vẽ 2x như laptop, đồ họa nhẹ giữ 1,5. */
+  const PR=()=>SAFE?1:Math.min(LOW&&!HQ?1.5:2,devicePixelRatio||1);R.setPixelRatio(PR());R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
   /* 08/12 (người dùng gửi ảnh mẫu, giai đoạn 1): hậu kỳ phát sáng (bloom) quanh đèn trang trí, cửa sổ, sao, cực quang.
      Cảnh vẽ vào một tấm đệm HDR, lọc phần sáng rồi làm nhòe qua chuỗi ảnh thu nhỏ, cộng lại, cuối cùng mới tone map.
      Chỉ bật khi trời tối (bản Giáng sinh) và máy có WebGL2; máy yếu đi chậm thì POST.guard tự tắt bóng đổ rồi tắt phát sáng. */
   const POST=(()=>{const off={on:false,want:false,render:(s,c)=>R.render(s,c),guard(){}};if(SAFE||!R.capabilities.isWebGL2)return off;
-    const HF=THREE.HalfFloatType,mk=(o)=>new THREE.WebGLRenderTarget(1,1,Object.assign({type:HF,depthBuffer:false},o)),main=mk({depthBuffer:true,samples:LOW?0:4}),N=LOW?4:5,mips=[];for(let i=0;i<N;i++)mips.push(mk());
+    const HF=THREE.HalfFloatType,mk=(o)=>new THREE.WebGLRenderTarget(1,1,Object.assign({type:HF,depthBuffer:false},o)),main=mk({depthBuffer:true,samples:LOW?2:4}),N=LOW?4:5,mips=[];for(let i=0;i<N;i++)mips.push(mk());
     const qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qs=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
     const VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',Q={depthTest:false,depthWrite:false};
     const down=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},px:{value:new THREE.Vector2()},th:{value:0}},vertexShader:VS,fragmentShader:`uniform sampler2D t;uniform vec2 px;uniform float th;varying vec2 vU;
       void main(){vec3 c=(texture2D(t,vU+px*vec2(-1.,-1.)).rgb+texture2D(t,vU+px*vec2(1.,-1.)).rgb+texture2D(t,vU+px*vec2(-1.,1.)).rgb+texture2D(t,vU+px*vec2(1.,1.)).rgb)*.25;
-        if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);c=min(c,vec3(8.));}gl_FragColor=vec4(c,1.);}`},Q));
-    const up=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},px:{value:new THREE.Vector2()}},vertexShader:VS,fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 vU;
-      void main(){vec3 c=(texture2D(t,vU+px*vec2(-1.,0.)).rgb+texture2D(t,vU+px*vec2(1.,0.)).rgb+texture2D(t,vU+px*vec2(0.,-1.)).rgb+texture2D(t,vU+px*vec2(0.,1.)).rgb)*.25;gl_FragColor=vec4(c,1.);}`,
+        if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*1.6,l);c=min(c,vec3(8.));}gl_FragColor=vec4(c,1.);}`},Q));
+    const up=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},px:{value:new THREE.Vector2()},w:{value:.66}},vertexShader:VS,fragmentShader:`uniform sampler2D t;uniform vec2 px;uniform float w;varying vec2 vU;
+      void main(){vec3 c=(texture2D(t,vU+px*vec2(-1.,0.)).rgb+texture2D(t,vU+px*vec2(1.,0.)).rgb+texture2D(t,vU+px*vec2(0.,-1.)).rgb+texture2D(t,vU+px*vec2(0.,1.)).rgb)*.25;gl_FragColor=vec4(c*w,1.);}`,
       blending:THREE.AdditiveBlending,transparent:true},Q));
-    const comp=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},b:{value:null},k:{value:.85}},vertexShader:VS,fragmentShader:`uniform sampler2D t,b;uniform float k;varying vec2 vU;
+    const comp=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},b:{value:null},k:{value:.62}},vertexShader:VS,fragmentShader:`uniform sampler2D t,b;uniform float k;varying vec2 vU;
       void main(){gl_FragColor=vec4(texture2D(t,vU).rgb+texture2D(b,vU).rgb*k,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -253,12 +254,12 @@ body.sn-in #yenInfoBtn{display:none!important}
     const pass=(mat,tgt)=>{quad.material=mat;R.setRenderTarget(tgt);R.render(qs,qc)};
     const P={on:true,want:false,k:comp.uniforms.k,
       render(s,c){if(!P.on||!P.want||!HQ){R.render(s,c);return}fit();R.setRenderTarget(main);R.render(s,c);
-        let src=main;for(let i=0;i<N;i++){down.uniforms.t.value=src.texture;down.uniforms.px.value.set(.5/src.width,.5/src.height);down.uniforms.th.value=i?0:.85;pass(down,mips[i]);src=mips[i]}
+        let src=main;for(let i=0;i<N;i++){down.uniforms.t.value=src.texture;down.uniforms.px.value.set(.5/src.width,.5/src.height);down.uniforms.th.value=i?0:1.05;pass(down,mips[i]);src=mips[i]}
         const ac=R.autoClear;R.autoClear=false;for(let i=N-1;i>0;i--){up.uniforms.t.value=mips[i].texture;up.uniforms.px.value.set(1/mips[i].width,1/mips[i].height);pass(up,mips[i-1])}R.autoClear=ac;
         comp.uniforms.t.value=main.texture;comp.uniforms.b.value=mips[0].texture;pass(comp,null)},
-      /* đo nhịp khung hình: trung bình 4 giây chậm hơn ~22 khung/giây thì hạ một bậc (bóng đổ trước, phát sáng sau) */
+      /* đo nhịp khung hình: trung bình 4 giây chậm hơn ~22 khung/giây thì hạ một bậc (bóng đổ, rồi độ nét 2x → 1,5x, cuối cùng phát sáng) */
       n:0,acc:0,lvl:0,guard(dt,shadowOff){if(dt>.5)return;P.acc+=dt;P.n++;if(P.acc<4)return;const avg=P.acc/P.n;P.acc=0;P.n=0;if(avg<.045)return;
-        if(P.lvl===0&&shadowOff){P.lvl=1;shadowOff()}else if(P.lvl<2&&P.on){P.lvl=2;P.on=false}}};
+        if(P.lvl===0&&shadowOff){P.lvl=1;shadowOff()}else if(P.lvl<2&&R.getPixelRatio()>1.5){P.lvl=2;R.setPixelRatio(1.5)}else if(P.lvl<3&&P.on){P.lvl=3;P.on=false}}};
     return P})();
   const sc=new THREE.Scene();sc.fog=new THREE.FogExp2('#3e5880',.0052);
   const cam=new THREE.PerspectiveCamera(62,1,.1,1400);/* cùng góc nhìn 62° với Rừng Yên, Vịnh Yên */
@@ -1998,7 +1999,7 @@ body.sn-in #yenInfoBtn{display:none!important}
   const snow=new THREE.Points(snowG,new THREE.PointsMaterial({size:.16,map:flake,transparent:true,depthWrite:false,opacity:.85}));snow.frustumCulled=false;sc.add(snow);
   // hai nút bật tắt trong Xứ Yên: Giáng sinh (đèn và trang trí Noel ở làng, khu vui chơi) · Tuyết rơi. Cả hai tắt là cảnh bình thường
   const fog0=sc.fog.density,FX={xmas:false,snow:false};let fogK=fog0;
-  const applyFx=()=>{xmasG.visible=FX.xmas;POST.want=FX.xmas;GLOW.color.setScalar(FX.xmas&&POST.on&&HQ?1.7:1);for(const m of GOND.glass)m.material=FX.xmas?GLOW:WINOFF;winM.material=FX.xmas?GLOW:WINDAY;for(const l of houseWarm)l.intensity=FX.xmas?l.userData.i0:0;U.night.value=FX.xmas?1:0;U.inGlow.value=FX.xmas?.4:.18;inGlowSet();hemi.intensity=FX.xmas?.62:1.45;moon.intensity=FX.xmas?.38:1;sc.fog.color.set(FX.xmas?'#1a2640':'#3e5880');for(const m of xmasOnly)m.visible=FX.xmas;snow.visible=FX.snow;fogK=fog0*(FX.snow?1.35:1);sc.fog.density=fogK;
+  const applyFx=()=>{xmasG.visible=FX.xmas;POST.want=FX.xmas;GLOW.color.setScalar(FX.xmas&&POST.on&&HQ?1.45:1);for(const m of GOND.glass)m.material=FX.xmas?GLOW:WINOFF;winM.material=FX.xmas?GLOW:WINDAY;for(const l of houseWarm)l.intensity=FX.xmas?l.userData.i0:0;U.night.value=FX.xmas?1:0;U.inGlow.value=FX.xmas?.4:.18;inGlowSet();hemi.intensity=FX.xmas?.62:1.45;moon.intensity=FX.xmas?.38:1;sc.fog.color.set(FX.xmas?'#1a2640':'#3e5880');for(const m of xmasOnly)m.visible=FX.xmas;snow.visible=FX.snow;fogK=fog0*(FX.snow?1.35:1);sc.fog.density=fogK;
     for(const k of ['xmas','snow']){const b=box.querySelector('[data-sn="'+k+'"]');if(b){b.setAttribute('aria-pressed',FX[k]?'true':'false');b.classList.toggle('on',FX[k])}}{const b=box.querySelector('[data-sn="hq"]');if(b){b.hidden=SAFE;b.setAttribute('aria-pressed',HQ?'true':'false');b.classList.toggle('on',HQ)}}
     try{localStorage.setItem('xuyen-fx',JSON.stringify(FX))}catch(e){}};
   {try{const q=new URLSearchParams(location.search).get('xuyen');const sv=JSON.parse(localStorage.getItem('xuyen-fx')||'{}');FX.xmas=!!sv.xmas;FX.snow=!!sv.snow;if(q){FX.xmas=/giangsinh/.test(q);FX.snow=/tuyetroi/.test(q)}}catch(e){}if(opts.fx)Object.assign(FX,opts.fx);applyFx()}
@@ -3981,7 +3982,7 @@ body.sn-in #yenInfoBtn{display:none!important}
       if(t.dataset.jn==='save'){const ta=sheet.querySelector('.sn-ta'),v=ta&&ta.value.trim();if(!v)return;window.__xuyenJournal(v);caption('📔 Đã ghi vào Nhật ký An Yên.',3000)}});
     window.__snowRail=k=>k?open(k,1):close();snowCleanup.push(()=>stopMusic(),()=>{if(typeof window.anyenCloseBag==='function')window.anyenCloseBag()})}
   mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*MS,v=(e.clientY-r.top)/r.height*MS;let best=null,bd=40;for(const z of ZONES){const [a,b]=toM(z.x,z.z),d=Math.hypot(a-u,b-v);if(d<bd){bd=d;best=z}}if(best)goZone(best)});
-  box.addEventListener('click',e=>{const a=e.target.closest('[data-sn]')?.dataset.sn;if(a==='xmas'||a==='snow'){FX[a]=!FX[a];applyFx()}else if(a==='hq'){HQ=!HQ;U.hq.value=HQ?1:0;try{localStorage.setItem('xuyen-dohoa',HQ?'dep':'nhe')}catch(e){}shadowOff(HQ&&POST.lvl<1);applyFx();caption(HQ?'✨ Đồ họa đẹp: đèn tỏa sáng, bóng đổ, tuyết lấp lánh':'Đồ họa nhẹ: như bản trước, chạy nhẹ hơn',3500)}else if(a==='am'){if(window.__xuyenSound)window.__xuyenSound()}else if(a==='map'){drawMap();mapEl.hidden=false}else if(a==='mapx')mapEl.hidden=true;else if(a==='home'){xActsClose();if(P.mode==='kota')stand(true);else close()}else if(a==='acts')xActsOpen()});/* 02/12: trong nhà nút này là 🚪 Ra cửa */
+  box.addEventListener('click',e=>{const a=e.target.closest('[data-sn]')?.dataset.sn;if(a==='xmas'||a==='snow'){FX[a]=!FX[a];applyFx()}else if(a==='hq'){HQ=!HQ;U.hq.value=HQ?1:0;R.setPixelRatio(PR());try{localStorage.setItem('xuyen-dohoa',HQ?'dep':'nhe')}catch(e){}shadowOff(HQ&&POST.lvl<1);applyFx();caption(HQ?'✨ Đồ họa đẹp: đèn tỏa sáng, bóng đổ, tuyết lấp lánh':'Đồ họa nhẹ: như bản trước, chạy nhẹ hơn',3500)}else if(a==='am'){if(window.__xuyenSound)window.__xuyenSound()}else if(a==='map'){drawMap();mapEl.hidden=false}else if(a==='mapx')mapEl.hidden=true;else if(a==='home'){xActsClose();if(P.mode==='kota')stand(true);else close()}else if(a==='acts')xActsOpen()});/* 02/12: trong nhà nút này là 🚪 Ra cửa */
   mapEl.addEventListener('click',e=>{if(e.target===mapEl)mapEl.hidden=true});
 
   // ---------- vòng lặp ----------
