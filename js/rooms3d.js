@@ -2172,7 +2172,11 @@
       {const o=potAt(LAN_QUE,-4.85,2.1,1.8,Math.PI/2);const ch=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1.7,4),iron);ch.position.y=.95;o.add(ch);rAdd(st,new THREE.Mesh(new THREE.BoxGeometry(.45,.04,.04),iron),-5.0,2.96,1.8)}}
     // chậu nhỏ trang trí trên kệ sau (bản sao thu nhỏ)
     const DECO=[KINDS[0],KINDS[1],KINDS[2],KINDS[3],KINDS[4],...KX,HD_TIM,DIA_HONG,CAT_TRANG,MILT_DO,HAI_XANH,KN[0],KN[1],KN[3],KN[5]];/* 19 dáng lan xen nhau trên kệ sau */
-    for(let t=0;t<3;t++)for(let j=0;j<7;j++){const k=DECO[(j*2+t*5)%DECO.length],o=orchid(k,k.spray?1:2);o.scale.setScalar(.55);o.position.set(-3.3+j*1.1+(t%2)*.3,[.475,.925,1.375][t],[-4.62,-4.82,-5.0][t]);o.rotation.y=j;st.sc.add(o)}
+    /* 11/12 (người dùng báo trên iPhone: chạm chậu trên kệ ba tầng không hái được): 21 chậu kệ sau trước đây chỉ để trang trí, không nhận chạm (chạm vào thì nhân vật đi tới kệ).
+       Nay mỗi chậu là một chậu thật: ngắm gần, thiền ngắm hoa, chọn cành khi cắm bình; thêm một khối chạm vô hình bọc quanh chậu cho dễ chạm trên điện thoại. Không vào danh sách lan nhỏ cần tưới. */
+    const N_MAIN=pots.length,hitM=new THREE.MeshBasicMaterial({visible:false}),hitG=new THREE.BoxGeometry(.7,.8,.7);
+    for(let t=0;t<3;t++)for(let j=0;j<7;j++){const k=DECO[(j*2+t*5)%DECO.length],o=orchid(k,k.spray?1:2);o.scale.setScalar(.55);o.position.set(-3.3+j*1.1+(t%2)*.3,[.475,.925,1.375][t],[-4.62,-4.82,-5.0][t]);o.rotation.y=j;st.sc.add(o);
+      const hb=new THREE.Mesh(hitG,hitM);hb.position.y=.4;o.add(hb);const i=pots.length;pots.push(o);rTap(st,o,()=>tapPot(i))}
     // hai chậu cây lá lớn ở hai góc trước; trước cửa là tấm thảm cói vuông: khoảng thở đầu tiên khi bước vào
     {const t=cvTex(256,256,(c,w,h)=>{c.fillStyle='#cdb88f';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){c.fillStyle=y%8?'rgba(120,95,60,.18)':'rgba(255,245,220,.18)';c.fillRect(0,y,w,2)}c.strokeStyle='#8f7650';c.lineWidth=8;c.strokeRect(8,8,w-16,h-16)});
       /* 01/12 (chị dặn): khoảng thở trước cửa thu lại thành một tấm thảm cói vuông */const r=rAdd(st,new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7),new THREE.MeshStandardMaterial({map:t,roughness:.95})),0,.008,3.55);r.rotation.x=-Math.PI/2}
@@ -2213,7 +2217,7 @@
     {let fin=null;st.busy=()=>!!act&&act!==fin&&act.phase!=='done';st.markFin=()=>{fin=act};/* 06/12 (người dùng dặn): đang cắm bình lan vẫn đi lại được để tới gần kệ, đài chọn hoa */st.walkOK=()=>!!act&&(act.k==='tuoi'||act.k==='cam'&&act.phase!=='done');st.stop=()=>{stopAct();rmHint('Đã dừng · bấm ✦ Hoạt động để chọn việc khác')}}
     function stopAct(){if(act&&act.id)clearInterval(act.id);if(act&&act.mesh&&act.phase!=='done')st.sc.remove(act.mesh);if(act&&act.jar!=null)jarCol(act.jar,act.jar);act=null;st.tapAny=null;tint.want=0}
     function hitColor(ray){for(const h of ray.intersectObjects(st.sc.children,true)){let o=h.object,vis=o.isMesh;for(let p=o;p&&vis;p=p.parent)if(!p.visible)vis=false;if(!vis)continue;
-        let m=o.material;if(Array.isArray(m))m=m[h.face?h.face.materialIndex:0];if(!m||!m.color||(m.transparent&&m.opacity<.3))continue;return {h,c:m.color}}return null}
+        let m=o.material;if(Array.isArray(m))m=m[h.face?h.face.materialIndex:0];if(!m||!m.color||m.visible===false||(m.transparent&&m.opacity<.3))continue;return {h,c:m.color}}return null}
     function tapSac(ray){if(!act||act.k!=='nam'||act.done)return false;{const hp=ray.intersectObjects(st.picks.map(x=>x.obj),true)[0];if(hp){let o=hp.object;while(o&&!st.picks.some(x=>x.obj===o))o=o.parent;const pk=st.picks.find(x=>x.obj===o);if(pk&&pk.fn===tapPalette){tapPalette();return true}}}const r=hitColor(ray);if(!r){rmHint('Chạm vào một chậu lan, chiếc lá hay sàn gỗ nhé');return true}
       ping.position.copy(r.h.point);ping.userData.t0=performance.now();ping.visible=true;const n=sacName(r.c);
       if(act.found.some(f=>f.n===n)){rmHint('Màu '+n+' bạn đã thấy rồi · thử nhìn sang chỗ khác');return true}
@@ -2295,7 +2299,7 @@
     let G=null;try{G=JSON.parse(localStorage.getItem(LAN_KEY)||'null')}catch(e){}
     /* 01/12 (chị dặn): mỗi ngày 9 chậu lan còn nhỏ cần tưới: 3 chậu trên đài lan giữa nhà (từ cửa nhìn vào là thấy), 3 chậu trên kệ mới ở tường trái, 3 chậu trên hai kệ bên phía sau */
     const mix=a=>a.sort(()=>Math.random()-.5);
-    if(!G||G.d!==lanDay()||G.v!==3||!Array.isArray(G.small)||!Array.isArray(G.wet)){const all=pots.map((o,i)=>i).filter(i=>!PK(i).hang),ix=[...mix(all.filter(i=>i<N_DAIS)).slice(0,3),...mix(NEWL.slice()).slice(0,3),...mix(all.filter(i=>i>=N_DAIS&&!NEWL.includes(i))).slice(0,3)].sort((a,b)=>a-b);G={v:3,d:lanDay(),small:ix,wet:[],vase:false}}
+    if(!G||G.d!==lanDay()||G.v!==3||!Array.isArray(G.small)||!Array.isArray(G.wet)){const all=pots.map((o,i)=>i).filter(i=>!PK(i).hang),ix=[...mix(all.filter(i=>i<N_DAIS)).slice(0,3),...mix(NEWL.slice()).slice(0,3),...mix(all.filter(i=>i>=N_DAIS&&i<N_MAIN&&!NEWL.includes(i))).slice(0,3)].sort((a,b)=>a-b);G={v:3,d:lanDay(),small:ix,wet:[],vase:false}}
     const saveG=()=>{try{localStorage.setItem(LAN_KEY,JSON.stringify(G))}catch(e){}};saveG();
     const isSmall=i=>G.small.includes(i)&&!G.wet.includes(i),leftSmall=()=>G.small.filter(i=>!G.wet.includes(i)).length;
     function setSize(i,s){const o=pots[i],pl=o.userData.plant,fl=o.userData.flowers,q=(s-.4)/.6;pl.scale.setScalar(s);pl.position.y=.24*(1-s);
