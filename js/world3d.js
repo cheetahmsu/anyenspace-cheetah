@@ -2153,10 +2153,11 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   function cgArm(list,Q,D,far){let m=cgHit(list,Q,D,far);const rt=CG.r||(CG.r=new THREE.Vector3()),up=CG.u||(CG.u=new THREE.Vector3()),o=CG.o||(CG.o=new THREE.Vector3());rt.set(D.z,0,-D.x);if(rt.lengthSq()<1e-4)rt.set(1,0,0);rt.normalize();up.crossVectors(rt,D).normalize();
     for(const [a,b] of [[.15,0],[-.15,0],[0,.15],[0,-.15]]){o.copy(Q).addScaledVector(rt,a).addScaledVector(up,b);m=Math.min(m,cgHit(list,o,D,far))}return m}
   /* 02/12 (người dùng dặn): bảng chọn dưới đáy (dáng gốm, màu bình, màu nhuộm…) không che vật đang xem: thu khung hình vào vùng trống phía trên bảng (setViewOffset), cả cảnh vẫn thấy trọn, chạm chọn vẫn đúng chỗ */
-  function rmFit(st,dt){const cam=st.cam,F=st.fit||(st.fit={s:1,x:0}),W=rmCanvas.clientWidth,Hc=rmCanvas.clientHeight;let s=1;
-    if(W&&Hc&&!rmPick.hidden&&!roomBox.hidden){const bot=rmPick.getBoundingClientRect().top-rmCanvas.getBoundingClientRect().top-8;if(bot<Hc-4)s=Math.max(.5,Math.min(1,bot/Hc))}
-    const f=1-Math.exp(-Math.min(dt,.1)*5);F.s+=(s-F.s)*f;
-    if(Math.abs(F.s-1)<.003){if(F.s!==1||cam.view&&cam.view.enabled){F.s=1;cam.clearViewOffset()}}else cam.setViewOffset(W,Hc,W/2-W/(2*F.s),0,W/F.s,Hc/F.s)}
+  /* 12/12 (người dùng dặn): bảng chọn nay nằm trên cao, ngay dưới dòng nhắc: khung hình thu vào vùng trống từ mép dưới bảng tới đáy màn hình, chỗ làm nằm ở nửa dưới, không bị bảng che */
+  function rmFit(st,dt){const cam=st.cam,F=st.fit||(st.fit={s:1,x:0,lo:0}),W=rmCanvas.clientWidth,Hc=rmCanvas.clientHeight;let s=1,lo=F.lo;
+    if(W&&Hc&&!rmPick.hidden&&!roomBox.hidden){const cr=rmCanvas.getBoundingClientRect(),pr=rmPick.getBoundingClientRect();if(pr.top+pr.height/2<cr.top+Hc/2){const top=pr.bottom-cr.top+8;if(top>4){s=Math.max(.5,Math.min(1,(Hc-top)/Hc));lo=1}}else{const bot=pr.top-cr.top-8;if(bot<Hc-4){s=Math.max(.5,Math.min(1,bot/Hc));lo=0}}}
+    const f=1-Math.exp(-Math.min(dt,.1)*5);F.s+=(s-F.s)*f;F.lo=lo;
+    if(Math.abs(F.s-1)<.003){if(F.s!==1||cam.view&&cam.view.enabled){F.s=1;cam.clearViewOffset()}}else cam.setViewOffset(W,Hc,W/2-W/(2*F.s),F.lo?-(Hc-Hc*F.s)/F.s:0,W/F.s,Hc/F.s)}
   function camGuard(st,dt){const cam=st.cam,W=st.walk;if(!CG.ray){CG.ray=new THREE.Raycaster();CG.v=new THREE.Vector3();CG.q=new THREE.Vector3();CG.d=new THREE.Vector3();CG.w=new THREE.Vector3()}
     const free=!W||st.camOv,aim=free?null:W.aim;const Q=CG.q;if(free)Q.copy(st.target);else Q.set(W.x,(W.sit?W.seatY||0:0)+1.2,W.z);
     const L0=st._cgL,{solid,small,unit,near}=cgList(st),P=CG.v.copy(cam.position),D=CG.d.subVectors(P,Q);let len=D.length();if(len<.05)return;D.divideScalar(len);

@@ -2643,15 +2643,16 @@ body.sn-in #yenInfoBtn{display:none!important}
   // Bảng chọn của hoạt động (màu, hoa văn…) không che vật đang xem trước: dời khung hình để điểm camera nhìn (R.cam.l) nằm giữa vùng trống từ hàng nút trên tới mép trên bảng, thu nhỏ vừa đủ (setViewOffset, chạm chọn vẫn đúng chỗ).
   snActsB=box.querySelector('[data-sn="acts"]');
   const snHome=box.querySelector('[data-sn="home"]'),snBot=box.querySelector('.sn-bottom'),snTopEl=box.querySelector('.sn-top'),PO={s:1,x:0,y:0,r:0,bb:new THREE.Box3(),v:new THREE.Vector3(),w:new THREE.Vector3()};
-  function snUiFrame(dt){const inR=P.mode==='kota',lb=inR?'🚪 Ra cửa':'🏠 Trang chính';{const has=inR&&!!xActsOf(RM);if(snActsB.hidden===has){snActsB.hidden=!has;box.classList.toggle('sn-kota',has)}if(!has&&xActsEl)xActsClose();else if(xActsEl&&!xActsEl.isConnected)xActsClose()}if(snHome.textContent!==lb){snHome.textContent=lb;snHome.setAttribute('aria-label',inR?'Ra khỏi nhà':'Về trang chính Làng Yên')}
+  function snUiFrame(dt){const inR=P.mode==='kota',lb=inR?'🚪 Ra cửa':'🏠 Trang chính';{const has=inR&&!!xActsOf(RM);if(snActsB.hidden===has){snActsB.hidden=!has;box.classList.toggle('sn-kota',has)}if(!has&&xActsEl)xActsClose();else if(xActsEl&&!xActsEl.isConnected)xActsClose()}if(snHome.dataset.lb!==lb){snHome.dataset.lb=lb;{const m=lb.match(/^(\S+)\s+(.+)$/);snHome.innerHTML=m[1]+'<span class="sn-lb"> '+m[2]+'</span>';snHome.title=m[2]}/* 12/12: chữ Ra cửa / Trang chính là nhãn phụ (ẩn trên điện thoại), hàng 11 nút vừa màn hình */snHome.setAttribute('aria-label',inR?'Ra khỏi nhà':'Về trang chính Làng Yên')}
     if(inR&&!stopBtn.hidden)stopBtn.hidden=true;let nb=true;for(const b of snBot.children)if(!b.hidden){nb=false;break}if(box.classList.contains('sn-nobot')!==nb)box.classList.toggle('sn-nobot',nb);
     const W=box.clientWidth,Hh=box.clientHeight,pan=xUI&&!xUI.pan.hidden?xUI.pan:null;let s=1,ox=0,oy=0,on=false;
     if(pan&&inR&&RM&&RM.cam&&W&&Hh){const ob=RM.act&&RM.act.obj&&RM.act.obj.parent?RM.act.obj:null,l=RM.cam.l;
       let top=snTopEl.getBoundingClientRect().bottom;if(capEl.classList.contains('on'))top=Math.max(top,capEl.getBoundingClientRect().bottom);
-      const bot=pan.getBoundingClientRect().top-8,fh=Math.max(80,bot-top),t=Math.tan(cam.fov*Math.PI/360);cam.updateMatrixWorld();
+      /* 12/12 (người dùng dặn): bảng hướng dẫn nay nằm trên cao (ngay dưới hàng nút): chỗ làm (bàn, món đang làm) đặt ở vùng trống từ mép dưới bảng tới đáy màn hình, không bị đẩy lên sau bảng */
+      const pr=pan.getBoundingClientRect(),bx=box.getBoundingClientRect();let bot;if(pr.top+pr.height/2<bx.top+Hh/2){top=Math.max(top,pr.bottom-bx.top+8);bot=Hh-12;if(!box.classList.contains('sn-nobot'))for(const b of snBot.children)if(!b.hidden){const r=b.getBoundingClientRect();if(r.height&&r.top-bx.top>top+80)bot=Math.min(bot,r.top-bx.top-8)}}else bot=pr.top-bx.top-8;const fh=Math.max(80,bot-top),t=Math.tan(cam.fov*Math.PI/360);cam.updateMatrixWorld();
       if(ob){PO.bb.setFromObject(ob);PO.bb.getCenter(PO.v);PO.r=PO.bb.getSize(PO.w).length()/2}else{PO.v.set(RM.x+l[0],RM.y+l[1],RM.z+l[2]);PO.r=0}
       PO.v.applyMatrix4(cam.matrixWorldInverse);const dz=Math.max(.05,-PO.v.z),x0=W/2+PO.v.x/dz/(t*cam.aspect)*W/2,y0=Hh/2-PO.v.y/dz/t*Hh/2,rp=PO.r/dz/t*Hh/2;
-      s=Math.min(1,Math.max(.4,rp?fh*.5/rp:fh/(Hh*.66)));ox=x0-(W/2)/s;oy=y0-((top+bot)/2)/s;on=true}/* vật xem trước (hoặc điểm nhìn) nằm giữa vùng trống, cao khoảng 80% vùng đó */
+      s=Math.min(1,Math.max(.4,rp?fh*.5/rp:fh/(Hh*.8)));ox=x0-(W/2)/s;oy=y0-((top+bot)/2)/s;on=true}/* vật xem trước (hoặc điểm nhìn) nằm giữa vùng trống, cao khoảng 80% vùng đó */
     if(!on){s=1;ox=0;oy=0}const f=1-Math.exp(-Math.min(dt,.1)*5);
     PO.s+=(s-PO.s)*f;PO.x+=(ox-PO.x)*f;PO.y+=(oy-PO.y)*f;
     if(!on&&Math.abs(PO.s-1)<.003&&Math.abs(PO.x)<.5&&Math.abs(PO.y)<.5){PO.s=1;PO.x=PO.y=0;if(cam.view&&cam.view.enabled)cam.clearViewOffset()}
