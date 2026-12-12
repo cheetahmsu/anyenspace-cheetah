@@ -695,6 +695,12 @@ body.room-open .yen-hint{display:none}
 #roomBox .rm-pick button.sel{outline:2px solid #f2c75c;background:#2a5a4a}
 #roomBox .rm-pick .rm-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #roomBox .rm-pick.vh-cheer{padding:6px 8px 0;animation:none}#roomBox .rm-pick.vh-cheer .rp-row{flex-wrap:nowrap;gap:6px}#roomBox .rm-pick.vh-cheer button{padding:7px 10px;font-size:13px;white-space:nowrap}
+/* 12/12: Nhà Chạm · bảng chọn vân một hàng nhỏ trên cao ở bước khắc hoa văn (top đặt bằng JS ngay dưới dòng nhắc) */
+#roomBox .rm-pick.gom-van{top:52px;bottom:auto;display:flex;align-items:center;gap:6px;padding:5px 7px;max-height:none;overflow:visible;border-radius:14px;font-size:12px}
+#roomBox .rm-pick.gom-van[hidden]{display:none}
+#roomBox .rm-pick.gom-van .gv-t{color:#f2dca8;font-weight:600;white-space:nowrap;padding:0 2px}
+#roomBox .rm-pick.gom-van button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px 3px;font-size:12px;line-height:1.15;white-space:nowrap}
+#roomBox .rm-pick.gom-van canvas{display:block;width:56px;height:23px;border-radius:5px}
 @keyframes rmPickIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 /* 29/11: vạch đếm ngược 6 giây của bảng chọn (tự chọn khi hết giờ) */
 .yen-auto6{position:absolute;left:16px;right:16px;bottom:4px;height:2px;border-radius:2px;background:#e6c88e;opacity:.55;transform-origin:left center;animation:yenAuto6 6s linear forwards;pointer-events:none}
