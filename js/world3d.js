@@ -817,10 +817,10 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   const onBoat=()=>!!boatRide&&(boatRide.phase==='row'||boatRide.phase==='pause');
   function boatRoute(b){const s=b.slot,n=BOAT_LOOP.length;let k=0,best=1e9;BOAT_LOOP.forEach(([x,z],i)=>{const d=Math.hypot(x-s.x,z-s.z);if(d<best){best=d;k=i}});const pts=[];for(let j=1;j<=n;j++)pts.push(BOAT_LOOP[(k+j)%n]);pts.push([s.x,s.z]);return pts}
   const boatHud=document.createElement('div');boatHud.id='boatHud';boatHud.hidden=true;
-  boatHud.innerHTML='<span id="boatHudLabel">🚣 Dạo hồ sen</span><button type="button" data-boat="pause">⏸ Dừng ngắm</button><button type="button" data-boat="home">⏹ Về bến</button>';document.body.appendChild(boatHud);
+  boatHud.innerHTML='<span id="boatHudLabel">🚣 Dạo hồ sen</span><button type="button" data-boat="pause" title="Dừng ngắm">⏸<span class="bh-lb"> Dừng ngắm</span></button><button type="button" data-boat="home" title="Về bến">⏹<span class="bh-lb"> Về bến</span></button>';document.body.appendChild(boatHud);
   function refreshBoatHud(){const r=boatRide;boatHud.hidden=!onBoat();if(!r)return;const done=Math.round(100*(r.travelled||0)/(r.total||1));
-    boatHud.querySelector('#boatHudLabel').textContent='🚣 Thuyền Sen '+(r.b.i+1)+' · '+(r.home?'đang về bến':r.phase==='pause'?'đang dừng ngắm':'dạo hồ '+done+'%');
-    boatHud.querySelector('[data-boat="pause"]').textContent=r.phase==='pause'?'▶ Đi tiếp':'⏸ Dừng ngắm';boatHud.querySelector('[data-boat="pause"]').hidden=!!r.home;}
+    boatHud.querySelector('#boatHudLabel').textContent='🚣 Thuyền '+(r.b.i+1)+' · '+(r.home?'về bến':r.phase==='pause'?'dừng ngắm':done+'%');/* 12/12 (người dùng dặn): bảng trong hoạt động một dòng, ngắn gọn */
+    {const pb=boatHud.querySelector('[data-boat="pause"]'),lb=r.phase==='pause'?'Đi tiếp':'Dừng ngắm';pb.innerHTML=(r.phase==='pause'?'▶':'⏸')+'<span class="bh-lb"> '+lb+'</span>';pb.title=lb}boatHud.querySelector('[data-boat="pause"]').hidden=!!r.home;}
   boatHud.addEventListener('click',e=>{const a=e.target.closest('[data-boat]')?.dataset.boat,r=boatRide;if(!a||!r||!onBoat())return;
     if(a==='pause'){r.phase=r.phase==='pause'?'row':'pause';document.getElementById('zenHint').textContent=r.phase==='pause'?'⏸ Thuyền đang dừng · Vuốt để nhìn quanh':'🚣 Thuyền đi tiếp…'}
     else if(a==='home'){r.home=true;r.phase='row';document.getElementById('zenHint').textContent='🚣 Thuyền đang về Bến Sen…'}refreshBoatHud()});

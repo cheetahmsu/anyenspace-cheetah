@@ -25,9 +25,21 @@
     +'@media(max-width:560px){html.mh-on body.immersive #immersiveHUD .immersive-top .immersive-name,html.mh-on #snowBox .sn-top strong{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 54px);font-size:13px!important;opacity:.9;pointer-events:none}'
     +'html.mh-on body.immersive #immersiveHUD .immersive-top{gap:3px!important;justify-content:space-between!important}html.mh-on #immersiveHUD .yt-pill,html.mh-on body.immersive #exit3D{flex:1 1 0!important;max-width:40px!important;padding:7px 0!important;min-width:0!important;min-height:34px!important;font-size:15px!important}'
     +'html.mh-on #snowBox .sn-top{gap:3px!important;justify-content:space-between}html.mh-on #snowBox .sn-top button{flex:1 1 0!important;max-width:40px!important;padding:7px 0!important;min-width:0!important;min-height:34px!important;font-size:15px!important}html.mh-on #snowBox .sn-top .sn-sp{display:none}'
-    +'html.mh-on #mhPlace{top:calc(env(safe-area-inset-top,0px) + 82px)!important;left:calc(24px + env(safe-area-inset-left,0px))!important}}'
+    +'html.mh-on #mhPlace{top:calc(env(safe-area-inset-top,0px) + 74px)!important;left:calc(24px + env(safe-area-inset-left,0px))!important}}'
+    /* 12/12 (người dùng dặn): "Các bảng thông báo trong các hoạt động cũng làm thành 1 dòng luôn nhé, ngắn gọn".
+       Thanh trạng thái hoạt động (thuyền hồ sen) và các dòng nhắc (Rừng Yên, trong nhà, Vịnh Yên, Xứ Yên) chỉ một dòng, nằm dưới tên vùng và nhãn nơi đang đứng. */
+    +'html.mh-on #boatHud{top:calc(env(safe-area-inset-top,0px) + 102px)!important;max-width:calc(100vw - 16px);padding:4px 6px 4px 12px!important;gap:6px!important;white-space:nowrap;border-radius:999px!important}html.mh-on #boatHudLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}html.mh-on #boatHud button{padding:6px 10px!important;border-radius:999px!important}'
+    +'html.mh-on body:has(#boatHud:not([hidden])) #zenHint{display:none!important}'
+    +'html.mh-on #zenHint,html.mh-on #snowBox .sn-cap{top:calc(env(safe-area-inset-top,0px) + 102px)!important}html.mh-on body.immersive.yen-bay #bayCapBox{top:calc(env(safe-area-inset-top,0px) + 102px)!important;bottom:auto!important}'
+    /* 12/12 (người dùng dặn): "Các bảng hướng dẫn để lên cao nhé để còn thấy được nhân vật và hoạt động": bảng hướng dẫn hoạt động đứng ngay dưới dòng trạng thái, cao tối đa gần nửa màn hình */
+    +'html.mh-on #flowerSheet,html.mh-on #bouquetBox,html.mh-on #cdPanel,html.mh-on #shellPanel,html.mh-on .yen-hint,html.mh-on #snowBox .sn-wish,html.mh-on #snowBox .sn-pan,html.mh-on #snowBox .sn-wait{top:calc(env(safe-area-inset-top,0px) + 142px)!important;bottom:auto!important;max-height:min(46dvh,calc(100dvh - 150px))!important;overflow:auto!important}'
+    +'html.mh-on .yen-hint{transform:translate(-50%,0)!important}'
+    /* tên nơi đang đứng (Hồ Sen, Hồ Sắc…, điểm tàu đang ở, khu của Xứ Yên): một dòng chữ nhỏ dưới tên vùng, bỏ viên nút giữa màn hình */
+    +'html.mh-on #anyenCurrentLake{display:none!important}'
+    +'html.mh-on #zenHint,html.mh-on .rm-hint,html.mh-on #snowBox .sn-cap,html.mh-on .bay-caption{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box}'
+    +'@media(max-width:560px){html.mh-on #boatHud .bh-lb{display:none}}'
     +'#mhPlace{position:fixed;z-index:60;left:calc(12px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 50px);font-size:12px;color:#f5e6c9;opacity:.85;text-shadow:0 1px 3px #0b2824;pointer-events:none;white-space:nowrap;display:none}'
-    +'html.mh-on body.immersive.yen-bay:not(.bay-island):not(.bay-clean):not(.bay-photo-open):not(.bay-map-open):not(.bay-outfit-open) #mhPlace{display:block}'
+    +'html.mh-on body.immersive.yen-bay:not(.bay-island):not(.bay-clean):not(.bay-photo-open):not(.bay-map-open):not(.bay-outfit-open) #mhPlace.has,html.mh-on body.immersive:not(.yen-bay):not(.room-open) #mhPlace.has,html.mh-on #snowBox:not(.sn-kota) #mhPlace.has{display:block}#snowBox #mhPlace{position:absolute}'
     +'.mh-btn.on{background:#6f6544ee!important;border-color:#e0c48a!important}'
     +'#mhPanel{position:fixed;z-index:400;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);width:min(580px,calc(100vw - 16px));max-height:calc(100dvh - 84px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-sizing:border-box;background:#0b2d28;border:1px solid #c8a96a88;border-radius:18px;color:#f3e7cc;box-shadow:0 18px 50px #0009;font:14px/1.4 system-ui,sans-serif;touch-action:pan-y}'
     +'#mhPanel[hidden]{display:none}#mhPanel.snow{position:absolute;background:#0b1424;border-color:#d6b87866}'
@@ -155,6 +167,9 @@
     panel.innerHTML='<div class="mh-tabs" role="tablist">'+TABS.map(([k,i,l])=>'<button type="button" role="tab" data-t="'+k+'" aria-selected="'+(k===tab)+'" aria-label="'+l+'" title="'+l+'"'+(k===tab?' class="on"':'')+'><i>'+i+'</i></button>').join('')+'<button type="button" class="mh-x" aria-label="Đóng">✕</button></div><div class="mh-body"></div>';
     panel.querySelector('.mh-x').onclick=()=>closePanel();panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{cur=null;openPanel(b.dataset.t)});
     fill(tab,panel.querySelector('.mh-body'));panel.hidden=false;cur=tab;d.querySelectorAll('.mh-btn').forEach(b=>b.classList.toggle('on',b.dataset.mh===tab))}
+  /* dòng nhắc trong hoạt động: chỉ giữ câu đầu cho ngắn gọn (câu đầy đủ vẫn còn khi giữ hoặc rê chuột, title) */
+  const shortTxt=t=>{const m=t.match(/^(.{6,}?[.!?…])\s+\S/);return m?m[1]:t};
+  setInterval(()=>{if(!d.documentElement.classList.contains('mh-on'))return;for(const e of d.querySelectorAll('#zenHint,.rm-hint,#snowBox .sn-cap,.bay-caption')){if(e.children.length)continue;const t=e.textContent;if(!t||t===e.dataset.mhs)continue;const st=shortTxt(t);e.title=t;e.dataset.mhs=st;if(st!==t)e.textContent=st}},300);
   window.__motHang={open:openPanel,close:closePanel,shot:shotOn};
 
   function mkPills(make,before,parent){for(const [k,i,l] of TABS){const p=make(k,i,l);p.dataset.mh=k;p.classList.add('mh-btn');p.title=l;p.setAttribute('aria-label',l);
@@ -165,8 +180,9 @@
     mkPills((k,i,l)=>{const p=d.createElement('button');p.type='button';p.className=ref?ref.className.replace(/\bon\b/,''):'';p.innerHTML='<span class="sn-ic">'+i+'</span><span class="sn-lb"> '+l+'</span>';return p},home,top)}
   const place=d.createElement('div');place.id='mhPlace';place.setAttribute('aria-live','polite');
   function tick(){const w=where();d.documentElement.classList.toggle('mh-on',!!w);if(!w){if(panel&&!panel.hidden)closePanel();shotOff()}
-    zenSetup();if(w==='snow')snowSetup();const t=d.querySelector('#bayHUD .bay-st-text'),s=t?t.textContent.trim():'';if(place.textContent!==s)place.textContent=s;
-    for(const el of [place,shot,shotTip])if(!el.isConnected)B().appendChild(el)}
+    zenSetup();if(w==='snow')snowSetup();let s='';if(w==='bay'){const t=d.querySelector('#bayHUD .bay-st-text');s=t?t.textContent.trim():''}else if(w==='forest'){const l=d.getElementById('anyenCurrentLake');s=l?l.textContent.trim():''}else if(w==='snow'&&window.__snowWhere)s=window.__snowWhere()||'';
+    if(place.textContent!==s)place.textContent=s;if(s){const nm=d.querySelector(w==='snow'?'#snowBox .sn-top strong':'#immersiveHUD .immersive-name');if(nm){const r=nm.getBoundingClientRect(),o=place.offsetParent?place.offsetParent.getBoundingClientRect():{top:0,left:0};if(r.height){place.style.setProperty('top',Math.round(r.bottom-o.top+1)+'px','important');place.style.setProperty('left',Math.round(r.left-o.left)+'px','important')}}}/* dòng vị trí nằm ngay dưới tên vùng, thẳng lề với tên */place.classList.toggle('has',!!s);const ph=w==='snow'?d.getElementById('snowBox'):B();if(place.parentNode!==ph)ph.appendChild(place);
+    for(const el of [shot,shotTip])if(!el.isConnected)B().appendChild(el)}
   function start(){tick();setInterval(tick,700);d.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(d.documentElement.classList.contains('mh-shot'))shotOff();else if(panel&&!panel.hidden)closePanel()});
     d.addEventListener('pointerdown',e=>{if(panel&&!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('.mh-btn'))closePanel()})}
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start,{once:true});else start();
