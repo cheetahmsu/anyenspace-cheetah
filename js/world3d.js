@@ -2734,7 +2734,8 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     const m=new THREE.MeshStandardMaterial({map:tex,roughness:polish?.55:.95,side:THREE.DoubleSide});
     if(shape===3&&stage==='fired'){const g=new THREE.CanvasTexture(gomGlow());g.colorSpace=THREE.SRGBColorSpace;m.emissiveMap=g;m.emissive=new THREE.Color('#ffffff');m.emissiveIntensity=1}return m}
   const gomDispose=(m,parent)=>{parent.remove(m);m.geometry.dispose();const mt=m.material;if(mt.map)mt.map.dispose();if(mt.emissiveMap)mt.emissiveMap.dispose();mt.dispose()};
-  const gomMesh=(r,scale=1)=>{const m=new THREE.Mesh(gomGeo(r.shape,1,16),gomMaterial(r.shape,r.pattern,r.seed,'fired',true));m.scale.setScalar(scale);return m};
+  /* 12/12: thẻ xem trước dựng gốm mịn hơn (seg 48, dáng vuốt cong theo spline) */const gomSmooth=shape=>{const P=GOM_SHAPES[shape].pts,c=new THREE.SplineCurve(P.slice(1).map(([x,y])=>new THREE.Vector2(x,y)));return new THREE.LatheGeometry([new THREE.Vector2(P[0][0],P[0][1]),...c.getPoints(64)],64)};
+  const gomMesh=(r,scale=1,seg=16)=>{const m=new THREE.Mesh(seg>=48?gomSmooth(r.shape):gomGeo(r.shape,1,seg),gomMaterial(r.shape,r.pattern,r.seed,'fired',true));m.scale.setScalar(scale);return m};
   const gom={phase:'idle',step:'nhao',kneads:0,shape:0,pattern:0,rounds:0,polish:0,seed:0,carry:null};
   // ---- the room: đôn gỗ in the middle, a guest bent over the clay, a shelf of the nine latest pots at the back
   // ---- the firing yard beside the workshop, on its wider side
@@ -2791,7 +2792,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       const img=gomSnapshot(r);if(img)gomPanel.querySelector('.gom-preview').appendChild(img);drawRack();say('🏺 Gốm nung xong · chọn cách giữ ở thẻ bên dưới');
       /* 05/12 (người dùng dặn): nung xong hiện ngay thẻ xem trước chung với năm lựa chọn; không có thẻ thì cất túi như trước */
       const keepOld=()=>{gomSave(r);bagTake('pots',r,true)};
-      if(window.yenMade){gomPanel.hidden=true;if(!window.yenMade({obj:(()=>{try{return gomMesh(r,1)}catch(e){return null}})(),view:{tilt:.3},bag:bagDetail('pots',r,true),img:img&&img.src,place:{t:'🏺 Đội gốm lên kệ cạnh bãi nung',go:()=>{gomPill.click()}},
+      if(window.yenMade){gomPanel.hidden=true;if(!window.yenMade({obj:(()=>{try{return gomMesh(r,1,48)}catch(e){return null}})(),view:{tilt:.3},bag:bagDetail('pots',r,true),img:img&&img.src,place:{t:'🏺 Đội gốm lên kệ cạnh bãi nung',go:()=>{gomPill.click()}},
         after:k=>{if(gom.row!==r)return;if(k==='drop'){if(gom.phase==='toRack'){setGomCarry(false);gom.hold=null;gom.phase='idle'}gomRows=gomRows.filter(x=>x!==r);drawRack();refreshGomPill()}else{gomSave(r);if(k!=='place')say('🏺 Gốm đã vào Túi An Yên · chiếc đang đội thì mang lên kệ cho mọi người cùng ngắm')}}}))keepOld()}else keepOld();return}
     if(a==='rack'){gomPanel.hidden=true;gomPill.click();return}
     if(a==='close')gomPanel.hidden=true});
@@ -2865,7 +2866,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     else{label=(GOM_SHAPES[r.shape]||GOM_SHAPES[0]).name+' · áo gốm '+GOM_FIRED[(Number(r.seed)||0)%GOM_FIRED.length][0];data={shape:r.shape,pattern:r.pattern,seed:r.seed}}
     return {kind:mk,src:own?'':kind+':'+r.id,label,maker:r.name||'',data,own}}
   function bagTake(kind,r,own){window.dispatchEvent(new CustomEvent('anyen-bag-add',{detail:bagDetail(kind,r,own)}))}
-  window.__bagTake=bagTake;window.__bagDetail=bagDetail;
+  window.__bagTake=bagTake;window.__bagDetail=bagDetail;window.__madeObj=Object.assign(window.__madeObj||{},{pot:d=>gomMesh({shape:GOM_SHAPES[+d.shape]?+d.shape:0,pattern:d.pattern==null?0:+d.pattern,seed:Math.abs(+d.seed||0)},1,48),aroma:d=>(d.aromas&&d.aromas.length)?makeAromaGift(d,1):null});
   window.addEventListener('anyen-3d-exit',()=>{archPanel.hidden=true});
   // taps in the forest: the bouquets before the statue, the robes at its feet, the pottery rack and firing yard
   window.__archTap=ray=>{const hit=(objs)=>objs.length&&ray.intersectObjects(objs,true).length;
