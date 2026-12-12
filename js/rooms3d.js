@@ -1190,7 +1190,7 @@
           const lb=tex(256,64,(c,w,h)=>{c.fillStyle='#f3ead6';c.fillRect(0,0,w,h);c.strokeStyle='#8a3a2a';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#3a2a1c';c.font='600 30px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(g.name,w/2,h/2+2)});const pq=A(new THREE.PlaneGeometry(.5,.125),new THREE.MeshBasicMaterial({map:lb}),LX+.26,by-.09,z);pq.rotation.y=Math.PI/2;
           rHit(st,LX+.05,by+.3,z,.6,.78,.8,()=>pickShape(i))});
         // khay dụng cụ khắc hoa văn trên đôn thấp cạnh đôn nặn: que tre, răng lược, vỏ sò
-        const TX=1.15,TZ=-1.05;A(new THREE.CylinderGeometry(.2,.26,.5,10),woodD,TX,.25,TZ);A(new THREE.BoxGeometry(1.02,.04,.5),wood,TX,.52,TZ);for(const dz of [-.24,.24])A(new THREE.BoxGeometry(1.02,.05,.03),woodD,TX,.555,TZ+dz);for(const dx of [-.5,.5])A(new THREE.BoxGeometry(.03,.05,.5),woodD,TX+dx,.555,TZ);
+        /* 12/12 (người dùng dặn): dời khay sang phải, ra ngoài thảm tròn (thảm tâm 0,.2 bán kính 2,3), để ngồi bồ đoàn bên phải đôn vẫn thấy khay, không bị nhân vật che */const TX=2.95,TZ=-.6;A(new THREE.CylinderGeometry(.2,.26,.5,10),woodD,TX,.25,TZ);A(new THREE.BoxGeometry(1.02,.04,.5),wood,TX,.52,TZ);for(const dz of [-.24,.24])A(new THREE.BoxGeometry(1.02,.05,.03),woodD,TX,.555,TZ+dz);for(const dx of [-.5,.5])A(new THREE.BoxGeometry(.03,.05,.5),woodD,TX+dx,.555,TZ);
         const tools=[],pads=[];GOM_TOOLS.forEach((t,i)=>{const x=TX-.32+i*.32,g=new THREE.Group();g.position.set(x,.56,TZ);sc.add(g);const P=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);g.add(o);return o};
           if(i===0){for(const d of [-.035,.035])P(new THREE.CylinderGeometry(.012,.006,.4,5),mat('#c8a46a'),d,.012,0).rotation.x=Math.PI/2}
           else if(i===1){P(new THREE.BoxGeometry(.2,.02,.1),mat('#8a6238'),0,.012,-.08);for(let k=0;k<6;k++)P(new THREE.BoxGeometry(.016,.016,.2),mat('#8a6238'),-.085+k*.034,.012,.07)}
@@ -1223,7 +1223,7 @@
       // đèn mây treo
       for(const [x,z] of [[-2.6,2.9],[1.4,-3.1],[2.6,2.9]]){const l=A(new THREE.SphereGeometry(.26,12,8,0,Math.PI*2,0,Math.PI*.75),new THREE.MeshStandardMaterial({color:'#c89a5a',emissive:'#ffb86a',emissiveIntensity:.55,roughness:.9,side:THREE.DoubleSide}),x,3.1,z);l.rotation.x=Math.PI;A(new THREE.SphereGeometry(.1,8,6),new THREE.MeshBasicMaterial({color:'#ffe0a0'}),x,2.98,z);A(new THREE.CylinderGeometry(.006,.006,.9,4),woodD,x,3.75,z)}
       const pl=new THREE.PointLight('#ffd49a',1.2,9,1.6);pl.position.set(0,2.6,0);sc.add(pl);
-      st.blocks=[[-.45,-.45,.45,.45],[W2[0]-.45,W2[1]-.45,W2[0]+.45,W2[1]+.45],[-5.3,LZ-1.4,-4.72,LZ+1.4],[.6,-1.35,1.7,-.75],[-5.1,2.8,-4.0,3.8],[4.2,-2.3,5.3,-.1],[-2.2,HB,2.2,HB+.65],[-1.85,-3.45,-1.35,-2.95],[1.35,-3.45,1.85,-2.95]];
+      st.blocks=[[-.45,-.45,.45,.45],[W2[0]-.45,W2[1]-.45,W2[0]+.45,W2[1]+.45],[-5.3,LZ-1.4,-4.72,LZ+1.4],[2.4,-.9,3.5,-.3],[-5.1,2.8,-4.0,3.8],[4.2,-2.3,5.3,-.1],[-2.2,HB,2.2,HB+.65],[-1.85,-3.45,-1.35,-2.95],[1.35,-3.45,1.85,-2.95]];
       const oldClean=()=>{for(const t of texs)t.dispose()};st.__chamTex=oldClean}
     let anim=null,dryT=null;
     /* 12/12 (người dùng dặn: hiện bảng để chọn vân cho bình): ở bước khắc hoa văn hiện một hàng nhỏ trên cao, ngay dưới dòng nhắc, mỗi ô có hình xem trước vân trên đúng màu đất của bình.
