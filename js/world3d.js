@@ -2069,7 +2069,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
-  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=72b79a07').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
+  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=c40ed81e').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
   window.anyenLoadRooms=loadRoomsModule;
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */
@@ -2588,9 +2588,9 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     say('🙏 Đã dâng y dưới chân tượng Phật · Mời bạn ngồi niệm năm phút');
     kat.phase='chant';kat.placed=false;refreshKatPill();try{requestSeat(chooseSeat())}catch(e){}startChant();
   }
-  // Y vào kho mới lưu (Túi An Yên + kho chung). Chưa vào kho mà tắt trang / mất kết nối thì tấm y bị bỏ.
+  // Y vào kho mới lưu (kho y chung). Chưa vào kho mà tắt trang / mất kết nối thì tấm y bị bỏ.
+  /* 12/12 (người dùng dặn): y đã dâng Phật thì thôi, không vào Túi An Yên, không hiện bảng Tặng / Bỏ Túi An Yên / Buông bỏ (bỏ __bagTake). Trước đây bảng này còn nổi lên trang chủ khi bấm Kết thúc ngay rồi rời Rừng Yên. */
   async function saveRobeToKho(){const row=kat.pendingRow;if(!row)return;kat.pendingRow=null;row.pendingKho=false;katRows=katRows.filter(r=>r!==row);katKho.push({name:row.name,t:Date.now()});drawDais();
-    window.__bagTake&&window.__bagTake('robes',row,true);
     if(katDb){try{const base={color:row.color,dieu:row.dieu,name:row.name},tries=[{...base,pieces:row.pieces,wish:row.wish},{...base,pieces:row.pieces},base];for(const t of tries){const {error}=await katDb.from('anyen_kathina_robes').insert(t);if(!error){loadRobes();break}}}catch(e){}}}
   const guestName=()=>{try{return String(JSON.parse(localStorage.getItem('yenGuestProfile17')||'{}').name||'Khách Yên').slice(0,24)}catch(e){return 'Khách Yên'}};
   // ---- 5. five minutes of recitation and silence
