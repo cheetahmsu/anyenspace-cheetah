@@ -2404,17 +2404,18 @@
   const bayNeoBtn=document.createElement('button');bayNeoBtn.type='button';bayNeoBtn.id='bayNeo';bayNeoBtn.hidden=true;document.body.appendChild(bayNeoBtn);
   {const st=document.createElement('style');st.textContent='#bayNeo{position:fixed;z-index:61;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid #c8a96a99;border-radius:999px;background:#0b2d28ec;color:#f5e6c9;font:13px/1 system-ui,sans-serif;padding:7px 8px 7px 12px;min-height:34px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px #0006}#bayNeo b{font-weight:600;background:#c8a96a;color:#0b2824;border-radius:999px;padding:5px 10px}#bayNeo.off{padding:7px 14px}#bayNeo.nudge{animation:bayNeoNudge .5s ease 2}@keyframes bayNeoNudge{50%{transform:translateX(-50%) scale(1.08)}}#bayNeo[hidden],body:not(.immersive) #bayNeo,body:not(.yen-bay) #bayNeo,body.bay-island #bayNeo,body.bay-clean #bayNeo,body.bay-photo-open #bayNeo,body.bay-map-open #bayNeo,body.bay-outfit-open #bayNeo,body[class*="zen-sheet-"] #bayNeo{display:none!important}';document.head.appendChild(st)}
   let bayNeoKey='';
-  function bayNeoSync(){const S=bayShip,show=!!(bayBuilt&&bayMode&&!bayIsland&&!bayPlay&&!PLAY.want&&!S.path.length&&!S.glide&&!bayTour&&!bayPause&&S.speed<.4);
-    if(!show&&S.anchor&&(S.path.length||bayTour))bayNeo(false,true);
+  function bayNeoSync(){const S=bayShip,show=!!(bayBuilt&&bayMode&&!bayIsland&&!bayPlay&&!PLAY.want);
+    /* 12/12 (người dùng dặn): "Nút thả neo luôn hiện, khi nào bấm vô thì mới thả neo. Khi thả neo rồi thì đổi thành nút nhổ neo. Chỉ một nút gọn": tới nơi không tự neo nữa; đang chạy mà thả neo thì tàu dừng ngắm (giữ hành trình), nhổ neo thì đi tiếp */
+    if(S.anchor&&!bayPause&&(S.path.length||bayTour))bayNeo(false,true);
     const k=show?(S.anchor?'on':'off'):'';if(k===bayNeoKey)return;bayNeoKey=k;bayNeoBtn.hidden=!show;if(!show)return;
-    bayNeoBtn.classList.toggle('off',!S.anchor);
-    if(S.anchor){bayNeoBtn.innerHTML='<span>⚓ Đang neo</span><b>Nhổ neo</b>';bayNeoBtn.title='Tàu đang neo: chạm mặt biển không làm tàu chạy. Bấm để nhổ neo';}
-    else{bayNeoBtn.innerHTML='<span>⚓ Neo tàu</span>';bayNeoBtn.title='Thả neo: chạm mặt biển sẽ không làm tàu chạy'}
+    bayNeoBtn.classList.toggle('off',!S.anchor);bayNeoBtn.setAttribute('aria-pressed',String(!!S.anchor));
+    if(S.anchor){bayNeoBtn.innerHTML='<b>⚓ Nhổ neo</b>';bayNeoBtn.title='Tàu đang neo: chạm mặt biển không làm tàu chạy. Bấm để nhổ neo';}
+    else{bayNeoBtn.innerHTML='<span>⚓ Thả neo</span>';bayNeoBtn.title='Thả neo: tàu dừng lại, chạm mặt biển sẽ không làm tàu chạy'}
     bayNeoBtn.setAttribute('aria-label',bayNeoBtn.title)}
   function bayNeo(on,quiet){const S=bayShip;on=!!on;if(S.anchor===on&&quiet)return;S.anchor=on;try{localStorage.setItem('yen_bay_neo',on?'1':'0')}catch(e){}bayNeoKey='';
     if(!quiet)bayCaption(on?'⚓ Đã thả neo · giờ chạm mặt biển tàu vẫn đứng yên':'⚓ Đã nhổ neo · chạm mặt nước hoặc chọn Điểm đến để tàu đi',3500);bayNeoSync()}
   bayNeoBtn.addEventListener('pointerdown',e=>e.stopPropagation());
-  bayNeoBtn.addEventListener('click',e=>{e.stopPropagation();bayNeo(!bayShip.anchor)});
+  bayNeoBtn.addEventListener('click',e=>{e.stopPropagation();const S=bayShip;if(!S.anchor){if(S.path.length||bayTour)pauseShip();else if(S.speed>.05)stopShip();bayNeo(true)}else{const go=bayPause;bayNeo(false,!!go);if(go)resumeShip()}});
   setInterval(()=>{if(bayMode&&!document.hidden)bayNeoSync()},400);
   window.__bayNeo={get:()=>!!bayShip.anchor,set:on=>bayNeo(on),btn:()=>bayNeoBtn.hidden?'':bayNeoBtn.textContent};
   document.body.appendChild(bayHUD);
@@ -2694,12 +2695,12 @@
     if(pose)bayShip.heading=pose.h;else if(Math.hypot(p.x-ax,p.z-az)>1)bayShip.heading=Math.atan2(p.x-ax,p.z-az);viewYaw=0;bayShip.cam0=lmCamYaw(p,bayShip);bayCamYaw=null;/* 05/12: camera quay thẳng về góc check-in của thắng cảnh */
     bayAt={p,x:ax,z:az};checkinFrame(p);bayFarAimK=bayFarAim?1:0;bayFarAimL=bayFarAim;/* vừa nhảy tới: đảo quanh đó còn đang dựng nên chưa biết vách nào chắn; dựng xong thì chọn lại góc */setTimeout(()=>{if(bayAt?.p===p&&!bayShip.path.length&&!bayIsland&&!bayPlay&&bayFarAim){const o=bayFarAim.cam.join();checkinFrame(p);if(bayFarAim&&bayFarAim.cam.join()!==o){bayFarAimK=1;bayFarAimL=bayFarAim}}},1200);updateBay(0);camera.position.copy(bayCam);bayLastNear=p;refreshBayHud();drawBayMap();
     document.body.classList.add('bay-warp');setTimeout(()=>document.body.classList.remove('bay-warp'),60);
-    bayNeo(true,true);bayCaption('✨ Đã đến '+p.name+(p.params?.description?' · '+p.params.description:''),5200);
+    bayCaption('✨ Đã đến '+p.name+(p.params?.description?' · '+p.params.description:''),5200);
   }
   function warpToPoint(x,z){
     if(!bayBuilt)return;if(bayPlay)playEnd(true);let px=x,pz=z;if(!navFree(x,z)){const [i,j]=navCell(x,z),f=nearestFree(i,j,i,j);if(!f){bayCaption('Chỗ đó không đến được');return}px=NAV.x0+(f[0]+.5)*NAV.C;pz=NAV.z0+(f[1]+.5)*NAV.C}
     dropPause();endTour(false);bayShip.path=[];bayShip.dest=null;bayShip.stopped=true;bayMarker.visible=false;bayShip.x=px;bayShip.z=pz;bayShip.speed=0;bayShip.trail.length=0;viewYaw=0;
-    updateBay(0);camera.position.copy(bayCam);refreshBayHud();drawBayMap();document.body.classList.add('bay-warp');setTimeout(()=>document.body.classList.remove('bay-warp'),60);bayNeo(true,true);bayCaption('✨ Đã đến vị trí bạn chọn trên bản đồ',4000);
+    updateBay(0);camera.position.copy(bayCam);refreshBayHud();drawBayMap();document.body.classList.add('bay-warp');setTimeout(()=>document.body.classList.remove('bay-warp'),60);bayCaption('✨ Đã đến vị trí bạn chọn trên bản đồ',4000);
   }
   function goLandmark(p){let a=viewPoint(p);setDestination(a[0],a[1],p.name);if(!bayShip.path.length&&Math.hypot(a[0]-bayShip.x,a[1]-bayShip.z)>30){a=p.params?.approach||[p.x,p.z];setDestination(a[0],a[1],p.name)}bayAt={p,x:a[0],z:a[1]};bayShip.faceLm=p}
   document.getElementById('bayMapCanvas').addEventListener('click',e=>{if(!bayBuilt)return;const cv=e.currentTarget,r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*cv.width,pz=(e.clientY-r.top)/r.height*cv.height;
@@ -3143,7 +3144,7 @@
     const dx=bx-S.x,dz=bz-S.z,L=Math.hypot(dx,dz);if(L>1e-4){S.x=bx-dx/L*LB;S.z=bz-dz/L*LB;S.heading=Math.atan2(dx,dz)}
   }
   function shipArrived(S){const D=S.dest,label=D?.label;S.path=[];S.dest=null;S.yawRate=0;S.speed=0;if(D&&bayAt&&bayAt.p&&Math.hypot(D.x-bayAt.x,D.z-bayAt.z)<6){const ps=lmPose(bayAt.p);if(ps&&Math.hypot(S.x-ps.x,S.z-ps.z)<400){const d=Math.hypot(S.x-ps.x,S.z-ps.z);S.glide={f:[S.x,S.z,S.heading],to:[ps.x,ps.z,ps.h],t:0,dur:Math.max(2.5,d/3)}}if(!bayIsland)checkinFrame(bayAt.p)}/* 12/12: tới danh thắng bằng cách nào (tour, bản đồ, Điểm đến) cũng tự đặt khung check-in *//* 05/12: tới nơi thì camera từ từ quay về thắng cảnh *//* 05/12: tới gần thì trườn chậm vào chỗ neo sát cửa hang */bayMarker.visible=false;refreshBayHud();drawBayMap();
-    if(bayTour)arriveStop();else{bayNeo(true,true);bayCaption(D?.bow?'⚓ Mũi tàu đã cập đầu cầu tàu'+(label?' · '+label:''):(label?'⚓ Đã đến '+label:'⚓ Tàu đã tới nơi')+' · tàu đã thả neo',5000)}
+    if(bayTour)arriveStop();else{bayCaption(D?.bow?'⚓ Mũi tàu đã cập đầu cầu tàu'+(label?' · '+label:''):(label?'⚓ Đã đến '+label:'⚓ Tàu đã tới nơi')+' · tàu đã thả neo',5000)}
     /* 3.42: tới Đảo Yên: tàu trườn nốt cho mũi chạm đúng đầu cầu tàu rồi neo lại; khách bấm vào đảo để lên đảo (có chuyển cảnh) */
     if(label==='Đảo Yên của bạn'){tuDaoPending=null;if(bayTour)tdDockGlide(S);else{dockAtTuDao();bayCaption('⚓ Mũi tàu đã chạm đầu cầu tàu · bấm vào đảo để lên Đảo Yên',7000)}}}
   const bayNear10=o=>{let p=o.userData.__wp;if(!p){p=o.getWorldPosition(new THREE.Vector3());o.userData.__wp=p}return Math.hypot(p.x-bayAvatar.pos.x,p.z-bayAvatar.pos.z)<10};
