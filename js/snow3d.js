@@ -608,31 +608,53 @@ body.sn-in #yenInfoBtn{display:none!important}
     const sg=signTex('XỨ YÊN','Arctic Wonderland'),m=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.27),new THREE.MeshBasicMaterial({map:sg,transparent:true}));m.position.set(GX,y+3.45,GZ+.4);sc.add(m);const m2=m.clone();m2.rotation.y=Math.PI;m2.position.z=GZ-.4;sc.add(m2);
     for(const [lx,lz] of [[12,108],[17,108],[13.5,90],[19,90],[15,84],[20,84]])lantern(lx,lz)}
   // ---------- 2 Làng Lapland quanh cây thông lớn ----------
-  // Cây thông trung tâm: cao 26 m, 11 tầng tán xếp so le, mép tán phủ tuyết, sao vàng champagne trên đỉnh.
-  // Bản Giáng sinh thêm quả châu đỏ, vàng, ngà, 460 bóng đèn xoắn ốc và hộp quà dưới gốc.
-  {const X=TREE.x,Z=TREE.z,y=H(X,Z),h=26,base=y+1.6,tiers=9,R0=7.6,rad=t=>R0*Math.pow(1-t,.92)+.25;
-    S.add(G.cyl12,'#b4bbc4',MX(X,y+.25,Z,8.6,.5,8.6));S.add(G.cyl12,'#9aa3ad',MX(X,y+.52,Z,8.7,.06,8.7));S.add(G.cyl12,SNOW,MX(X,y+.56,Z,8.4,.08,8.4));/* bồn gỗ đá quanh gốc */
+  // Cây thông trung tâm: cao 26 m, 9 tầng tán xếp so le, tuyết đọng thành cụm trên mặt cành, sao vàng tám cánh trên đỉnh.
+  // 12/12 (người dùng gửi ảnh mẫu, "trang trí lại cây thông trung tâm cho đẹp"): sao vàng tám cánh mặt vát, tuyết đọng dày hơn trên vai từng tầng,
+  // bản Giáng sinh thêm bốn hàng nơ đỏ kèm chuông vàng dọc thân, vòng nhựa ruồi quả đỏ quanh mép mỗi tầng, quả châu đỏ, vàng, champagne, ngà to hơn,
+  // 460 bóng đèn xoắn ốc nhỏ lại cho nơ, châu nổi lên; bệ tròn kem hai bậc viền đèn, quà đỏ, kem, xanh thắt nơ xếp quanh gốc trên bệ.
+  // Chỗ chạm, lời chúc (quả châu sáng) và trạm 'tree' giữ nguyên.
+  {const X=TREE.x,Z=TREE.z,y=H(X,Z),h=26,base=y+1.6,tiers=9,R0=7.6,rad=t=>R0*Math.pow(1-t,.92)+.25,yP=y+.62/* mặt bệ */;
+    S.add(G.cyl12,'#cfc8bc',MX(X,y+.12,Z,9.35,.24,9.35));S.add(G.cyl12,'#e4ddd0',MX(X,y+.36,Z,8.6,.5,8.6));S.add(G.cyl12,SNOW,MX(X,y+.6,Z,8.45,.06,8.45));/* bệ tròn kem hai bậc, mặt phủ tuyết */
     T.add(G.cyl,'#6e4632',MX(X,y+1.5,Z,.75,3,.75));
     for(let i=0;i<tiers;i++){const t=i/tiers,r=rad(t),th=6.4-t*3.4,ty=base+t*(h-3.2);/* mỗi tầng xoè rộng hơn đỉnh tầng dưới nên thấy rõ từng bậc tán */
       const hb=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};/* 08/12 (người dùng: mảng màu trên cây thông cho tự nhiên hơn): thay nón trơn và vành tuyết tròn bằng từng cành thông chĩa ra, rủ nhẹ,
-         nhiều sắc xanh đậm nhạt khác nhau, tuyết đọng thành cụm trên mặt cành (không còn vành trắng đều) */
+         nhiều sắc xanh đậm nhạt khác nhau, tuyết đọng thành cụm trên mặt cành (không còn vành trắng đều). 12/12: cụm tuyết dày và rộng hơn trên vai mỗi tầng như ảnh mẫu, vẫn so le không thành vành */
       T.add(G.cone12,'#1c382e',MX(X,ty+th*.55,Z,r*.86,th*.9,r*.86,0,i*.45+.2,0));/* lõi tối giữ cho tán đặc */
       for(const [lv,yk,rk] of [[0,.1,1],[1,.34,.66]]){const ns=Math.max(7,Math.round(r*(lv?2.2:3.1)));
         for(let k=0;k<ns;k++){const hh=hb(i*131+k*17+lv*7),q=i*.45+lv*.5+(k+hh*.55)/ns*Math.PI*2,R=r*rk,L=R*(.58+hb(k*3+i+lv)*.24),w=Math.max(.35,R*.2)*(.85+hh*.3),
           dr=1.68+hb(k+i*5+lv)*.28,cx=X+Math.sin(q)*(R*.32+L*.5*Math.sin(dr)),cz=Z+Math.cos(q)*(R*.32+L*.5*Math.sin(dr)),cy=ty+th*yk+Math.cos(dr)*L*.5;
           const col=['#23493a','#2c5745','#33604b','#1f4234','#3a6a50','#284f40'][(k*5+i*3+lv)%6];
           T.add(G.cone,col,MX(cx,cy,cz,w,L,w*.72,dr,q,0));
-          if(hb(k*11+i*3+lv*5)<(lv?.55:.7)){const sl=-Math.cos(dr)*.5;T.add(G.ico,SNOW,MX(cx+Math.sin(q)*L*.04,cy+w*.36+sl*L*.1,cz+Math.cos(q)*L*.04,w*.62,.17+hh*.08,L*.4,dr-Math.PI/2,q,0))}}}}
+          if(hb(k*11+i*3+lv*5)<(lv?.72:.86)){const sl=-Math.cos(dr)*.5;T.add(G.ico,SNOW,MX(cx+Math.sin(q)*L*.04,cy+w*.38+sl*L*.1,cz+Math.cos(q)*L*.04,w*.74,.2+hh*.1,L*.46,dr-Math.PI/2,q,0))}}}}
     T.add(G.cone12,'#2e5a48',MX(X,base+h-2.9,Z,.8,2.6,.8));T.add(G.cone12,SNOW,MX(X,base+h-2.5,Z,.62,1.3,.62));
     const sR=hy=>{let m=0;for(let i=0;i<tiers;i++){const t=i/tiers,r=rad(t),th=6.4-t*3.4,ty=base+t*(h-3.2);if(hy>=ty&&hy<=ty+th*.64)m=Math.max(m,r*1.04*(ty+th*.64-hy)/(th*.64));if(hy>=ty+th*.1&&hy<=ty+th)m=Math.max(m,r*.86*(ty+th-hy)/(th*.9))}return m};/* bán kính mặt tán thật ở độ cao hy, để châu và đèn bám sát lá */
-    {const sy=base+h-.9;for(let k=0;k<5;k++){const q=k/5*Math.PI*2;for(const pl of [0,1]){const m=pl?MX(X,sy+Math.cos(q)*.55,Z+Math.sin(q)*.55,.24,1.1,.24,q,0,0):MX(X+Math.sin(q)*.55,sy+Math.cos(q)*.55,Z,.24,1.1,.24,0,0,-q);S.add(G.cone12,'#d6b878',m)}}
-      S.add(G.sph,'#e3c88c',MX(X,sy,Z,.45));XL.add(G.sph,'#fff0c4',MX(X,sy,Z,.7))}
+    /* 12/12: sao vàng tám cánh (bốn cánh dài, bốn cánh ngắn) mặt vát như pha lê, hai mặt sao bắt chéo để nhìn hướng nào cũng ra hình sao; lõi sáng ấm khi bật Giáng sinh */
+    {const sy=base+h+.55,pts=[];for(let k=0;k<16;k++){const a=k/16*Math.PI*2,rr=k%2?.6:(k%4?1.3:2.1);pts.push([Math.sin(a)*rr,Math.cos(a)*rr])}
+      const PL=[],PD=[],dz=.46;for(let k=0;k<16;k++){const a=pts[k],b=pts[(k+1)%16],F=k%2?PL:PD,B=k%2?PD:PL;F.push(0,0,dz,a[0],a[1],0,b[0],b[1],0);B.push(0,0,-dz,b[0],b[1],0,a[0],a[1],0)}/* mặt sáng, mặt tối xen nhau hai bên sống mỗi cánh nên sao có khối dù luôn sáng */
+      const sg=P=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g},gL=sg(PL),gD=sg(PD);
+      for(const ry of [0,Math.PI/2]){LA.add(gL,'#f6d47e',MX(X,sy,Z,1,1,1,0,ry,0));LA.add(gD,'#c8902e',MX(X,sy,Z,1,1,1,0,ry,0))}S.add(G.cyl12,'#c9a24e',MX(X,base+h-.6,Z,.16,1.2,.16))}/* sao vào lớp luôn sáng (LA): ban ngày, ban đêm đều vàng ấm */
     const hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
     for(let i=0;i<tiers-1;i++){const t=i/tiers,r=rad(t),ty=base+t*(h-3.2)+.5,n=Math.max(4,Math.round(r*2.2));
-      for(let k=0;k<n;k++){const q=k/n*Math.PI*2+i*.6+hs(i*31+k)*.9,yy=ty+(hs(k*3+i*11)-.5)*1.9,rr=sR(yy)+.5,c=['#9e2b2b','#c8a24e','#efe6d2','#9e2b2b','#c8a24e'][(i*2+k+Math.floor(hs(k+i*5)*3))%5];XS.add(G.sph,c,MX(X+Math.cos(q)*rr,yy,Z+Math.sin(q)*rr,.26+hs(k+i*7)*.16))}/* 08/12: quả châu so le cao thấp, không xếp thành hàng */}
-    for(let i=0;i<460;i++){const t=i/460,q=t*Math.PI*2*13+1.3,hy=base+.2+t*(h-3.4),r=sR(hy)+.42;XL.add(G.sphLo,i%9===0?'#ff9a86':i%4?'#ffd18a':'#fff1d0',MX(X+Math.cos(q)*r,hy,Z+Math.sin(q)*r,.12))}
-    block(X,Z,8.8);{const t0=XL.T;XL.T=I4;XL.add(new THREE.TorusGeometry(8.75,.08,6,96).rotateX(Math.PI/2).toNonIndexed(),'#ffc35a',MX(X,y+.58,Z,1));XL.T=t0}/* vòng sáng quanh bệ cây thông */warmH(X,y+6,Z+9,34,40);
-    for(let i=0;i<12;i++){const q=i/12*6.28+.2,rr=9.3+hs(i)*.6,sz=.6+hs(i+40)*.5;XS.b(['#9e2b2b','#efe6d2','#c8a24e','#2f5a4a'][i%4],X+Math.cos(q)*rr,y+sz/2,Z+Math.sin(q)*rr,sz,sz,sz,q);XS.b('#d6b878',X+Math.cos(q)*rr,y+sz/2,Z+Math.sin(q)*rr,sz+.02,sz+.02,.1,q)}}
+      for(let k=0;k<n;k++){const q=k/n*Math.PI*2+i*.6+hs(i*31+k)*.9,yy=ty+(hs(k*3+i*11)-.5)*1.9,rr=sR(yy)+.52,c=['#b3202a','#e6cf98','#efe6d2','#b3202a','#c8a24e'][(i*2+k+Math.floor(hs(k+i*5)*3))%5];XS.add(G.sph,c,MX(X+Math.cos(q)*rr,yy,Z+Math.sin(q)*rr,.3+hs(k+i*7)*.18))}/* 08/12: quả châu so le cao thấp, không xếp thành hàng. 12/12: đỏ tươi hơn, thêm champagne, to hơn một chút */}
+    /* 12/12: vòng nhựa ruồi quanh mép mỗi tầng: cụm hai lá xanh thẫm, ba quả đỏ, so le cao thấp */
+    for(let i=0;i<tiers-1;i++){const t=i/tiers,r=rad(t),th=6.4-t*3.4,ty=base+t*(h-3.2),n=Math.max(5,Math.round(r*1.7));
+      for(let k=0;k<n;k++){const q=(k+.5+hs(i*17+k*5)*.4)/n*Math.PI*2+i*.9,yy=ty+th*(.12+hs(k*7+i)*.1),rr=sR(yy)+.22,cx=X+Math.cos(q)*rr,cz=Z+Math.sin(q)*rr,ry=Math.PI/2-q;
+        for(const sd of [-1,1])XS.add(G.ico,'#1e4a2f',MX(cx+Math.sin(q)*sd*.2,yy+.05,cz-Math.cos(q)*sd*.2,.3,.06,.15,0,ry,sd*.35));
+        for(let b=0;b<3;b++){const a=b/3*Math.PI*2;XS.add(G.sphLo,'#c4161f',MX(cx+Math.cos(q)*.1+Math.sin(q)*Math.cos(a)*.11,yy+.1+Math.sin(a)*.09,cz+Math.sin(q)*.1-Math.cos(q)*Math.cos(a)*.11,.1))}}}
+    /* 12/12: bốn hàng nơ đỏ kèm chuông vàng dọc thân (một hàng quay về phía nam, nơi khách tới gửi lời chúc), mỗi hàng bốn nơ ở tầng 1, 3, 5, 7 */
+    {const t0=XS.T,BOWL=new THREE.TorusGeometry(1,.55,6,14).toNonIndexed()/* vòng nơ */;for(let c=0;c<4;c++){const q0=Math.PI/2+c*Math.PI/2+.12;for(const i of [1,3,5,7]){const t=i/tiers,th=6.4-t*3.4,ty=base+t*(h-3.2),yy=ty+th*.3,q=q0+(i%4?.1:-.1),rr=sR(yy)+.34,s=1.6-i*.08;
+      XS.T=MX(X+Math.cos(q)*rr,yy,Z+Math.sin(q)*rr,s,s,s,0,Math.PI/2-q,0);
+      for(const sd of [-1,1]){XS.add(BOWL,'#c0222a',MX(sd*.42,.16,0,.36,.26,.3,0,0,-sd*.55));XS.b('#a8191f',sd*.2,-.42,-.03,.16,.62,.06,0,0,sd*.3)}
+      XS.add(G.sph,'#a01a20',MX(0,.07,.08,.2,.18,.16));
+      XS.add(G.sph,'#f2cc62',MX(0,-.36,.26,.2));XS.add(G.cone12,'#ecc04c',MX(0,-.62,.26,.38,.52,.38,-.2,0,0));XS.add(G.cyl12,'#d8a83e',MX(0,-.89,.21,.42,.08,.42,-.2,0,0));XS.add(G.sphLo,'#9a7428',MX(0,-.97,.2,.09))}}XS.T=t0}
+    for(let i=0;i<460;i++){const t=i/460,q=t*Math.PI*2*13+1.3,hy=base+.2+t*(h-3.4),r=sR(hy)+.42;XL.add(G.sphLo,i%9===0?'#ff9a86':i%4?'#ffd18a':'#fff1d0',MX(X+Math.cos(q)*r,hy,Z+Math.sin(q)*r,.095))}
+    block(X,Z,9.4);{const t0=XL.T;XL.T=I4;XL.add(new THREE.TorusGeometry(8.62,.07,6,96).rotateX(Math.PI/2).toNonIndexed(),'#ffc35a',MX(X,yP-.02,Z,1));XL.add(new THREE.TorusGeometry(9.37,.06,6,96).rotateX(Math.PI/2).toNonIndexed(),'#ffc35a',MX(X,y+.24,Z,1));XL.T=t0}/* hai vòng sáng viền hai bậc bệ */warmH(X,y+6,Z+9,34,40);
+    /* 12/12: quà quanh gốc trên mặt bệ: hộp đỏ, kem, xanh thông thắt ruy băng, nơ trên nắp; vài hộp nhỏ chồng lên hộp lớn */
+    {const GC=[['#b3202a','#e2c27a'],['#efe3c8','#b3202a'],['#2f6a45','#e2c27a'],['#b3202a','#efe3c8'],['#efe3c8','#c8a24e'],['#9e1c24','#e2c27a']];
+      const box=(x,yb,z,w,hh,d,ry,[c,rb])=>{XS.b(c,x,yb+hh/2,z,w,hh,d,ry);XS.b(rb,x,yb+hh/2,z,w+.02,hh+.02,w*.15,ry);XS.b(rb,x,yb+hh/2,z,w*.15,hh+.02,d+.02,ry);
+        const sn=Math.sin(ry),cs=Math.cos(ry),bs=Math.min(w,d)*.24;for(const sd of [-1,1])XS.add(G.sph,rb,MX(x+cs*sd*bs*.8,yb+hh+bs*.35,z-sn*sd*bs*.8,bs,bs*.6,bs*.45,0,ry,-sd*.5));XS.add(G.sphLo,rb,MX(x,yb+hh+bs*.3,z,bs*.4))};
+      const N=22;for(let i=0;i<N;i++){const q=(i+hs(i*3+7)*.5)/N*Math.PI*2,rr=7.25+hs(i+60)*.95,w=.85+hs(i+40)*.65,hh=w*(.75+hs(i+90)*.4),d=w*(.85+hs(i+20)*.3),ry=q+hs(i+11)*.8,col=GC[i%GC.length],x=X+Math.cos(q)*rr,z=Z+Math.sin(q)*rr;
+        box(x,yP,z,w,hh,d,ry,col);if(i%4===1)box(x,yP+hh,z,w*.58,w*.5,w*.58,ry+.5,GC[(i+2)%GC.length])}}}
   // Làng Lapland: các nhà theo VH, cửa quay về cây thông và hồ băng, lối lát đá từ cửa ra vòng quảng trường
   // Kiến trúc nhà Làng Lapland (ảnh tham khảo 12): gỗ súc nâu ấm trên chân đá, mái dốc phủ tuyết dày, hiên cột gỗ tròn, khung cửa sổ đỏ trầm.
   // Nhà chính: mặt bằng chữ thập, lõi đá và gỗ súc, tầng tháp gỗ sồi có dải cửa sổ sáng ấm và ban công lan can đỏ, mái loe rộng,
@@ -1326,21 +1348,29 @@ body.sn-in #yenInfoBtn{display:none!important}
   // 29/11 (người dùng chọn hình 2): Cây thông ước nguyện dạng xoắn ốc ánh sáng thay người tuyết lớn giữa hội chợ: trụ vàng mảnh, dây vàng xoắn đều thu nhỏ dần lên đỉnh, đèn vàng ấm dọc dây, ngôi sao sáng dịu trên đỉnh; bệ trắng hai bậc viền sáng, hộp quà trắng vàng. Thẻ ước nguyện treo trên các vòng xoắn (vẽ ở phần hoạt động). Không đèn lồng
   {const X=SNOWMAN.x,Z=SNOWMAN.z,y=H(X,Z),base=y+WT.base,h=WT.h,hs=i=>{const v=Math.sin(i*91.7+17.3)*43758.5453;return v-Math.floor(v)},GLD='#e2c07a';
     S.add(G.cyl12,'#ece7df',MX(X,y+.16,Z,4.6,.32,4.6));S.add(G.cyl12,'#f6f2ec',MX(X,y+.47,Z,3.7,.3,3.7));S.add(G.cyl12,'#ddd6cb',MX(X,y+.02,Z,4.75,.04,4.75));/* bệ trắng hai bậc */
-    {const t0=LA.T;LA.T=I4;for(const [r,yy] of [[4.62,y+.32],[3.72,y+.62]])LA.add(new THREE.TorusGeometry(r,.035,6,96).rotateX(Math.PI/2).toNonIndexed(),'#ffcf7a',MX(X,yy,Z,1));LA.T=t0}/* viền sáng mép hai bậc */
+    {const t0=LA.T;LA.T=I4;for(const [r,yy] of [[4.62,y+.32],[3.72,y+.62]])LA.add(new THREE.TorusGeometry(r,.055,6,96).rotateX(Math.PI/2).toNonIndexed(),'#ffcf7a',MX(X,yy,Z,1));LA.T=t0}/* viền sáng mép hai bậc */
     S.add(G.cyl12,'#e6c886',MX(X,base+(h-.4)/2,Z,.05,h-.4,.05));S.add(G.cyl12,'#e6c886',MX(X,base+.06,Z,.35,.12,.35));/* trụ vàng mảnh, đế trụ */
     const TURNS=13,U0=.25,U1=h-.75,hp=t=>{const u=U0+t*(U1-U0),r=WT.sr(u),a=t*TURNS*Math.PI*2+FA;return new THREE.Vector3(X+Math.cos(a)*r,base+u,Z+Math.sin(a)*r)};
     class Helix extends THREE.Curve{getPoint(t,o){return (o||new THREE.Vector3()).copy(hp(t))}}const hx=new Helix(),seg=LOW?520:1100;
-    {const t0=S.T;S.T=I4;S.add(new THREE.TubeGeometry(hx,seg,.034,5,false).toNonIndexed(),GLD,I4);S.T=t0}{const t0=LA.T;LA.T=I4;LA.add(new THREE.TubeGeometry(hx,seg,.04,5,false).toNonIndexed(),'#ffd88f',I4);LA.T=t0}/* dây vàng xoắn: ban ngày là dây kim loại, bật Giáng sinh thì cả dây sáng ấm */
+    {const t0=S.T;S.T=I4;S.add(new THREE.TubeGeometry(hx,seg,.034,5,false).toNonIndexed(),GLD,I4);S.T=t0}{const t0=LA.T;LA.T=I4;LA.add(new THREE.TubeGeometry(hx,seg,.05,5,false).toNonIndexed(),'#ffc865',I4);LA.T=t0}/* dây vàng xoắn: ban ngày là dây kim loại, bật Giáng sinh thì cả dây sáng ấm */
     {const n=LOW?260:520;for(let i=0;i<n;i++){const p=hp((i+.5)/n);LA.add(G.sphLo,i%5===0?'#fff4dc':i%3?'#ffd98a':'#ffe7b0',MX(p.x,p.y,p.z,i%5===0?.05:.036))}}/* đèn vàng ấm lấp lánh dọc dây */
     {const RG=5.0,ns=LOW?12:18,nb=LOW?16:26,top=new THREE.Vector3(X,base+h-.3,Z);for(let k=0;k<ns;k++){const a=FA+(k+.5)/ns*Math.PI*2,bx=X+Math.cos(a)*RG,bz=Z+Math.sin(a)*RG,by=y+.06,d=new THREE.Vector3(bx-top.x,by-top.y,bz-top.z),L2=d.length();
       LA.add(G.cyl,'#ffcf7a',new THREE.Matrix4().compose(new THREE.Vector3((top.x+bx)/2,(top.y+by)/2,(top.z+bz)/2),new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()),new THREE.Vector3(.012,L2,.012)));/* sợi dây mảnh */
       for(let i=1;i<=nb;i++){const t=i/(nb+1);LA.add(G.sphLo,i%4?'#ffdc94':'#fff3d6',MX(top.x+d.x*t,top.y+d.y*t,top.z+d.z*t,.034))}}
      const t0=LA.T;LA.T=I4;LA.add(new THREE.TorusGeometry(RG,.05,6,120).rotateX(Math.PI/2).toNonIndexed(),'#ffd88f',MX(X,y+.06,Z,1));LA.T=t0}/* 29/11 tối (người dùng gửi ảnh): dây đèn chấm nhỏ chạy thẳng từ ngôi sao xuống vòng sáng ngoài cùng trên mặt đất, thành hình nón ánh sáng */
-    {const sh=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2?.2:.5;k?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}sh.closePath();
+    {const sh=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2?.26:.64;k?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}sh.closePath();
       const sg=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:1}).translate(0,0,-.05).toNonIndexed(),sy=base+h-.15,sry=Math.atan2(FD[0],FD[1]);
-      S.add(sg,'#f4e6c2',MX(X,sy,Z,1,1,1,0,sry,0));LA.add(sg,'#fff6dc',MX(X,sy,Z,1.06,1.06,1.2,0,sry,0));LA.add(G.sphLo,'#fff0c4',MX(X,sy,Z,.2))}/* ngôi sao năm cánh sáng dịu trên đỉnh, quay về phía cổng */
-    {const gf=(x,yy,z,sz,c,rb,a)=>{XS.b(c,x,yy+sz/2,z,sz,sz*.9,sz,0,a,0);XS.b(rb,x,yy+sz/2,z,sz+.02,sz*.92,sz*.16,0,a,0);XS.b(rb,x,yy+sz/2,z,sz*.16,sz*.92,sz+.02,0,a,0);for(const d of [-1,1])XS.b(rb,x+Math.cos(a)*d*sz*.13,yy+sz*.98,z-Math.sin(a)*d*sz*.13,sz*.26,sz*.14,sz*.08,0,a,d*.6)};
-      [[-.7,2.75,.7,0],[-.25,3.05,.48,1],[.3,2.95,.6,0],[.75,2.7,.45,1],[1.6,2.85,.55,0],[-1.55,2.9,.5,1],[2.7,2.6,.62,0],[-2.7,2.65,.5,1]].forEach(([q,rr,sz,w],i)=>{const a=FA+q,x=X+Math.cos(a)*rr,z=Z+Math.sin(a)*rr;gf(x,y+.62,z,sz,w?'#f6f1e6':'#d9b56a',w?'#d9b56a':'#f6f1e6',a+hs(i)*.6)})}/* hộp quà trắng vàng có nơ trên bậc trên */
+      S.add(sg,'#e8b44a',MX(X,sy,Z,1,1,1,0,sry,0));LA.add(sg,'#ffd46a',MX(X,sy,Z,1.06,1.06,1.2,0,sry,0));LA.add(G.sphLo,'#ffe7a8',MX(X,sy,Z,.24))}/* ngôi sao năm cánh trên đỉnh, quay về phía cổng. 12/12 (người dùng gửi ảnh mẫu): sao vàng ấm, to hơn */
+    /* 12/12 (người dùng gửi ảnh mẫu "trang trí lại cây thông ước nguyện cho đẹp"): hộp quà kem, đỏ thắt nơ đỏ đứng thẳng trên bậc trên (trước đây hộp bị nghiêng), cụm lá thông quả đỏ cạnh quà,
+       quả châu đỏ, bạc treo dưới vòng xoắn, chùm lá thông quả đỏ cài trên vòng xoắn. Trang trí ở lớp thường (S) nên lúc nào cũng có, như đèn của cây */
+    const BOWL=new THREE.TorusGeometry(1,.5,6,12).toNonIndexed(),holly=(x,yy,z,a,s)=>{for(let k=0;k<5;k++){const d=a+(k-2)*.55;S.add(G.cone,k%2?'#2d5a3c':'#24503a',MX(x+Math.cos(d)*.16*s,yy+.03*s,z+Math.sin(d)*.16*s,.07*s,.42*s,.07*s,Math.PI/2-.25,Math.PI/2-d+Math.PI/2,0))}
+        for(let b=0;b<3;b++){const e=b/3*Math.PI*2;S.add(G.sphLo,'#c4161f',MX(x+Math.cos(e)*.06*s,yy+.09*s,z+Math.sin(e)*.06*s,.055*s))}};
+    {const gf=(x,yy,z,sz,c,rb,a)=>{const hh=sz*.9;S.b(c,x,yy+hh/2,z,sz,hh,sz,a);S.b(rb,x,yy+hh/2,z,sz+.02,hh+.02,sz*.16,a);S.b(rb,x,yy+hh/2,z,sz*.16,hh+.02,sz+.02,a);
+        const sn=Math.sin(a),cs=Math.cos(a),bs=sz*.22;for(const d of [-1,1])S.add(BOWL,rb,MX(x+cs*d*bs*.85,yy+hh+bs*.45,z-sn*d*bs*.85,bs,bs*.75,bs*.7,0,a,-d*.5));S.add(G.sphLo,rb,MX(x,yy+hh+bs*.3,z,bs*.4))};
+      [[-.7,2.75,.7,0],[-.25,3.05,.48,1],[.3,2.95,.6,0],[.75,2.7,.45,1],[1.6,2.85,.55,0],[-1.55,2.9,.5,1],[2.7,2.6,.62,0],[-2.7,2.65,.5,1]].forEach(([q,rr,sz,w],i)=>{const a=FA+q,x=X+Math.cos(a)*rr,z=Z+Math.sin(a)*rr;gf(x,y+.62,z,sz,w?'#b51e24':'#f3ead8',w?'#e3c27a':'#b51e24',a+hs(i)*.6)});
+      for(const [q,rr] of [[0,3.25],[-1.1,3.2],[1.15,3.25],[2.2,3.1],[-2.2,3.15],[3.14,3.2]]){const a=FA+q;holly(X+Math.cos(a)*rr,y+.66,Z+Math.sin(a)*rr,a,1.6)}}/* hộp quà kem, đỏ có nơ, cụm lá thông quả đỏ trên bậc trên */
+    {const nb=LOW?14:24;for(let i=0;i<nb;i++){const t=.06+.86*((i*.618034)%1),p=hp(t),L=.18+hs(i+5)*.12,r=.11+hs(i+9)*.05;S.add(G.cyl,'#c9a25a',MX(p.x,p.y-L/2,p.z,.008,L,.008));S.add(G.sph,i%2?'#d9dee4':'#c0222a',MX(p.x,p.y-L-r,p.z,r));S.add(G.cyl,'#c9a25a',MX(p.x,p.y-L+.01,p.z,.035,.05,.035))}}/* quả châu đỏ, bạc treo dưới vòng xoắn */
+    {const nh=LOW?8:14;for(let i=0;i<nh;i++){const t=.08+.8*((i*.381966+.2)%1),p=hp(t),a=Math.atan2(p.z-Z,p.x-X);holly(p.x,p.y-.02,p.z,a,1.1)}}/* chùm lá thông quả đỏ trên vòng xoắn */
     warm(X+FD[0]*5,y+3,Z+FD[1]*5,12,16)/* 29/11 (người dùng dặn): Cây thông ước nguyện lúc nào cũng bật đèn, kể cả ban ngày: đèn xoắn, dây đèn, viền bệ, ngôi sao vào lớp luôn sáng (LA), ánh ấm không tắt theo chế độ */;block(X,Z,4.7)}
   /* 29/11: đống cầu tuyết, hộp quà và người tuyết nhỏ cũ ở SMB thay bằng khu đắp người tuyết theo ảnh mẫu (smKit) */
   {const n=56,GA=RGA,pt=i=>{const a=i/n*Math.PI*2,k=RSH(a);return [RINK.x+Math.cos(a)*(RINK.rx*k+1),RINK.z+Math.sin(a)*(RINK.rz*k+1)]};
