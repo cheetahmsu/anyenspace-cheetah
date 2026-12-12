@@ -2133,7 +2133,7 @@
     if(!instant){setDestination(hx,hz,'Đảo Yên của bạn',false,tdDockOpt());return}
     dropPause();endTour(false);bayShip.path=[];bayShip.dest=null;bayShip.stopped=true;bayMarker.visible=false;bayShip.x=x;bayShip.z=z;bayShip.speed=0;bayShip.trail.length=0;bayShip.heading=TU_DAO.heading;viewYaw=0;bayAt=null;
     updateBay(0);camera.position.copy(bayCam);refreshBayHud();drawBayMap();document.body.classList.add('bay-warp');setTimeout(()=>document.body.classList.remove('bay-warp'),60);
-    bayCaption('🏝 Đảo Yên của bạn · cập cầu tàu, nhìn về Hòn Gà Chọi · Lên đảo, chọn phong cách và mời khách sẽ mở ở bước tiếp theo',6500)}
+    bayCaption('🏝 Đảo Yên của bạn · cập cầu tàu, nhìn về Hòn Gà Chọi',6500)}
   window.__goTuDao=goTuDao;
   // ---- Bước xuống Đảo Yên = sang một không gian 3D riêng: vùng đảo của vịnh ẩn đi, chỉ còn Đảo Yên, du thuyền đang neo ở cầu tàu,
   // thuyền gỗ, thuyền nan đậu rải quanh đảo, vòng núi đá xa làm phông và hai hòn gần nhất (Trống Mái, Đỉnh Hương). Chuyển cảnh bằng một lớp mờ.
