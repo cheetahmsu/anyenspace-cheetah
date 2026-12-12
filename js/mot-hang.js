@@ -5,7 +5,7 @@
    "…cộng thêm nút chọn vị trí camera … thêm nút chụp ảnh để biến mất tất cả và chỉ chỉnh camera được góc đẹp nhất để chụp hình",
    "nút chụp ảnh nằm bên trong nút chọn camera nhé, không làm nút riêng".
    Hàng trên cùng: [buổi · mưa · âm thanh của vùng] · 🗺 Bản đồ · 🧭 Hoạt động · 🪷 Nghi thức · 🎥 Camera · ☰ Khác · 🏠.
-   ✨ Đồ họa đẹp chuyển vào ☰ Khác để chín nút vừa một hàng trên điện thoại dọc.
+   ✨ Đồ họa đẹp ở lại hàng trên cùng; trên điện thoại dọc mười nút chia đều chiều ngang.
    Mỗi nút giữa mở một bảng chung (#mhPanel) có năm thẻ để chuyển qua lại. Cột nút bên phải, nút 📔 Nhật ký, ⓘ, nơi về (🏡/🏝)
    và hàng điều khiển du thuyền thứ hai được ẩn; các mục trong bảng bấm hộ nút gốc (vẫn còn trong trang) nên điều kiện và hành động cũ giữ nguyên.
    Chế độ chụp ảnh (trong 🎥 Camera): ẩn mọi nút và chữ, chỉ còn cảnh 3D để vuốt chỉnh góc; dưới cùng có nút 📷 Chụp và ✕ Thoát (hoặc phím Esc).
@@ -15,14 +15,16 @@
   const d=document,B=()=>d.body;
   const css=d.createElement('style');css.textContent=
     'html.mh-on body.immersive #zenToolbar#zenToolbar{display:none!important}'
-    +'html.mh-on #zenJournalOpen#zenJournalOpen,html.mh-on #anyenPhotoBtn#anyenPhotoBtn,html.mh-on #yenInfoBtn#yenInfoBtn,html.mh-on body.immersive #homeBtn#homeBtn,html.mh-on body.immersive #forestMapOpen#forestMapOpen,html.mh-on .yt-pills [data-sk="map"],html.mh-on .yt-pills [data-sk="hq"]{display:none!important}'
+    +'html.mh-on #zenJournalOpen#zenJournalOpen,html.mh-on #anyenPhotoBtn#anyenPhotoBtn,html.mh-on #yenInfoBtn#yenInfoBtn,html.mh-on body.immersive #homeBtn#homeBtn,html.mh-on body.immersive #forestMapOpen#forestMapOpen,html.mh-on .yt-pills [data-sk="map"]{display:none!important}'
     +'html.mh-on #bayHUD > .bay-row:first-child{display:none!important}'
     +'html.mh-on #snowBox .sn-rail{display:none!important}html.mh-on #snowBox .sn-sheet{right:calc(12px + env(safe-area-inset-right))}'
     +'html.mh-on #snowBox .sn-top button.mh-old{display:none!important}'
+    /* 12/12 (người dùng dặn): ✨ Đồ họa đẹp về lại hàng trên cùng, mọi nút trong hàng cách đều nhau */
+    +'html.mh-on body.immersive #immersiveHUD .yt-pills{display:contents!important}html.mh-on body.immersive #immersiveHUD .immersive-top{gap:8px!important;justify-content:flex-end!important}html.mh-on body.immersive #immersiveHUD .immersive-name{margin-right:auto}html.mh-on #snowBox .sn-top{gap:8px}html.mh-on #immersiveHUD .immersive-top .yt-lb,html.mh-on #snowBox .sn-top .sn-lb{display:none!important}'/* mười nút chỉ còn biểu tượng ở mọi cỡ màn, tên nút vẫn có khi giữ hoặc rê chuột (title) */
     /* màn hẹp: chín nút tròn vừa một hàng, tên vùng xuống dòng nhỏ dưới hàng */
     +'@media(max-width:560px){html.mh-on body.immersive #immersiveHUD .immersive-top .immersive-name,html.mh-on #snowBox .sn-top strong{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 54px);font-size:13px!important;opacity:.9;pointer-events:none}'
-    +'html.mh-on .yt-pills{gap:3px!important}html.mh-on #immersiveHUD .yt-pill,html.mh-on body.immersive #exit3D{padding:7px 4px!important;min-width:34px!important;min-height:34px!important;font-size:15px!important}'
-    +'html.mh-on #snowBox .sn-top{gap:3px!important;justify-content:flex-end}html.mh-on #snowBox .sn-top button{padding:7px 4px!important;min-width:34px!important;min-height:34px!important;font-size:15px!important}html.mh-on #snowBox .sn-top .sn-sp{display:none}'
+    +'html.mh-on body.immersive #immersiveHUD .immersive-top{gap:3px!important;justify-content:space-between!important}html.mh-on #immersiveHUD .yt-pill,html.mh-on body.immersive #exit3D{flex:1 1 0!important;max-width:40px!important;padding:7px 0!important;min-width:0!important;min-height:34px!important;font-size:15px!important}'
+    +'html.mh-on #snowBox .sn-top{gap:3px!important;justify-content:space-between}html.mh-on #snowBox .sn-top button{flex:1 1 0!important;max-width:40px!important;padding:7px 0!important;min-width:0!important;min-height:34px!important;font-size:15px!important}html.mh-on #snowBox .sn-top .sn-sp{display:none}'
     +'html.mh-on #mhPlace{top:calc(env(safe-area-inset-top,0px) + 82px)!important;left:calc(24px + env(safe-area-inset-left,0px))!important}}'
     +'#mhPlace{position:fixed;z-index:60;left:calc(12px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 50px);font-size:12px;color:#f5e6c9;opacity:.85;text-shadow:0 1px 3px #0b2824;pointer-events:none;white-space:nowrap;display:none}'
     +'html.mh-on body.immersive.yen-bay:not(.bay-island):not(.bay-clean):not(.bay-photo-open):not(.bay-map-open):not(.bay-outfit-open) #mhPlace{display:block}'
@@ -137,10 +139,10 @@
       else if(w==='snow'&&window.__snowGoc){const G=window.__snowGoc;add(sec('Góc nhìn',[btn('🧍','Sau lưng, nhìn gần',()=>G.far(false)),btn('🔭','Nhìn xa, thấy cả khung cảnh',()=>G.far(true))],'Vuốt để xoay quanh, chụm hai ngón để lại gần hoặc ra xa.'))}
       else{const zb2=k=>d.querySelector('#camZoomBox [data-z="'+k+'"]');add(sec('Góc nhìn',[proxy(zb2('in'),'Lại gần','＋',true),proxy(zb2('out'),'Ra xa, nhìn toàn cảnh','－',true),w==='island'?null:null],'Vuốt để xoay quanh. Bấm nhiều lần để lại gần hoặc ra xa thêm.'))}}
     if(tab==='more'){
-      if(w==='snow'){add(sec('Của bạn',[proxy(rl('journal')),proxy(rl('outfit')),proxy(rl('bag'))]));add(sec('Cài đặt và khác',[proxy(snowTop('✨'),'Đồ họa đẹp (bật/tắt)','✨',true),proxy(d.getElementById('yenInfoBtn'),'Giới thiệu nơi này','ⓘ')]))}
-      else{const hq=d.querySelector('.yt-pills [data-sk="hq"]');
+      if(w==='snow'){add(sec('Của bạn',[proxy(rl('journal')),proxy(rl('outfit')),proxy(rl('bag'))]));add(sec('Cài đặt và khác',[proxy(d.getElementById('yenInfoBtn'),'Giới thiệu nơi này','ⓘ')]))}
+      else{
         add(sec('Của bạn',[proxy(um('journal')),proxy(um('profile')),proxy(um('bag')),proxy(um('items'))]));
-        add(sec('Cài đặt và khác',[hq?btn('✨','Đồ họa đẹp: '+(hq.getAttribute('aria-pressed')==='true'?'đang bật':'đang tắt'),()=>hq.click()):null,proxy(um('people')),proxy(d.getElementById('homeBtn')),w==='bay'?proxy(hud('clean')):null,proxy(d.getElementById('yenInfoBtn'),'Giới thiệu nơi này','ⓘ')]))}}
+        add(sec('Cài đặt và khác',[proxy(um('people')),proxy(d.getElementById('homeBtn')),w==='bay'?proxy(hud('clean')):null,proxy(d.getElementById('yenInfoBtn'),'Giới thiệu nơi này','ⓘ')]))}}
     if(!body.children.length)body.innerHTML='<p class="mh-note">Ở chỗ này chưa có mục nào.</p>'}
 
   let panel=null,cur=null,mapTimer=0,subMap='diem';
@@ -157,7 +159,7 @@
       p.addEventListener('pointerdown',e=>e.stopPropagation());p.addEventListener('click',e=>{e.stopPropagation();e.stopImmediatePropagation();openPanel(k)},true);before?before.before(p):parent.appendChild(p)}}
   function zenSetup(){const row=d.querySelector('.yt-pills');if(!row||d.querySelector('.yt-pill.mh-btn'))return;const ex=d.getElementById('exit3D');
     mkPills((k,i,l)=>{const p=d.createElement('button');p.type='button';p.className='yt-pill';p.dataset.sk='mh-'+k;p.innerHTML='<span class="yt-ic">'+i+'</span><span class="yt-lb"> '+l+'</span>';return p},ex&&ex.parentNode===row.parentNode?ex:null,row)}
-  function snowSetup(){const top=d.querySelector('#snowBox .sn-top');if(!top||top.querySelector('.mh-btn'))return;const btns=[...top.querySelectorAll('button')];const home=btns[btns.length-1],ref=btns[0];[snowTop('🗺'),snowTop('✨')].forEach(b=>b&&b.classList.add('mh-old'));{const a=top.querySelector('[data-sn="acts"]');if(a&&!a.querySelector('.sn-lb'))a.innerHTML='✦<span class="sn-lb"> Hoạt động</span>'}/* trong nhà: nút ✦ của nhà gọn thành biểu tượng trên điện thoại như các nút khác, không đè lên hàng nút */
+  function snowSetup(){const top=d.querySelector('#snowBox .sn-top');if(!top||top.querySelector('.mh-btn'))return;const btns=[...top.querySelectorAll('button')];const home=btns[btns.length-1],ref=btns[0];[snowTop('🗺')].forEach(b=>b&&b.classList.add('mh-old'));{const a=top.querySelector('[data-sn="acts"]');if(a&&!a.querySelector('.sn-lb'))a.innerHTML='✦<span class="sn-lb"> Hoạt động</span>'}/* trong nhà: nút ✦ của nhà gọn thành biểu tượng trên điện thoại như các nút khác, không đè lên hàng nút */
     mkPills((k,i,l)=>{const p=d.createElement('button');p.type='button';p.className=ref?ref.className.replace(/\bon\b/,''):'';p.innerHTML='<span class="sn-ic">'+i+'</span><span class="sn-lb"> '+l+'</span>';return p},home,top)}
   const place=d.createElement('div');place.id='mhPlace';place.setAttribute('aria-live','polite');
   function tick(){const w=where();d.documentElement.classList.toggle('mh-on',!!w);if(!w){if(panel&&!panel.hidden)closePanel();shotOff()}
