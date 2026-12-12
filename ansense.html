@@ -22,7 +22,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ivory2);margin:0}
 .btn.ghost{background:transparent;color:var(--ivory);border:1px solid rgba(216,181,117,.6);box-shadow:none;font-weight:500}
 .btn.sm{min-height:44px;padding:0 20px;font-size:14px}
 .card{border:1px solid var(--line);background:rgba(10,48,42,.75);border-radius:22px}
-header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:14px 0}
+/* 12/12/2026: trang bật viewport-fit=cover, nên trong app iOS cộng khoảng tai thỏ/Dynamic Island (trên) và thanh Home (dưới); web không có vùng này nên env() bằng 0. */header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:none;font-size:14px;background:none;border:0;padding:0}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:24px}
 nav.links{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;font-size:14px}
