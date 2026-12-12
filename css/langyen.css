@@ -859,3 +859,9 @@ html.mh-on #yenMadeCard button.ymc-k{padding:0!important}html.mh-on #yenMadeCard
 /* 12/12: nút âm thanh tròn ở hàng trên cùng trong nhà, cạnh ✦ Hoạt động */
 .rm-top button.rm-snd{background:rgba(9,43,38,.72);color:#f3e2b8;border:1.5px solid #e2c98fcc;border-radius:50%;padding:0;width:36px;height:36px;font-size:17px;line-height:1;flex:0 0 auto}.rm-top button.rm-snd.off{opacity:.8;border-style:dashed}
 @media(max-width:520px){.rm-top button.rm-snd{width:32px;height:32px;font-size:15px}.rm-tr{gap:6px!important}}
+
+/* 12/12: ngắm lại từng bó hoa đã dâng Phật (bảng Hoa đã dâng): khung 3D vừa màn Safari iPhone có thanh địa chỉ và thanh công cụ */
+.ar-view li{cursor:pointer}html.mh-on #archPanel.ar-viewing,#archPanel.ar-viewing{max-height:calc(100dvh - 150px)!important}
+.ar-pv{display:flex;justify-content:center;align-items:center;margin:4px auto 0;width:100%;height:max(180px,min(calc(100dvh - 330px),360px));font-size:40px}.ar-pv canvas{width:min(100%,max(180px,min(calc(100dvh - 330px),360px)));height:100%;display:block;border-radius:14px;background:radial-gradient(circle at 50% 55%,#1d4a3f,#0b2d28 70%)}
+.ar-pv-note{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;margin:8px 0 6px;font-size:13px;text-align:center}.ar-pv-note small{opacity:.65;font-size:11px}
+.ar-pv-nav{display:flex;gap:8px;justify-content:center}#archPanel .ar-pv-nav button{padding:9px 14px;font-size:14px}#archPanel .ar-pv-nav [data-vstep]{min-width:48px;font-size:18px;line-height:1}
