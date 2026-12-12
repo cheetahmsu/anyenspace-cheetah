@@ -515,9 +515,9 @@
   /* 05/12 (người dùng dặn): làm xong là hiện ngay thẻ xem trước chung của trang (index.html, window.yenMade) với đủ năm lựa chọn như bản thường:
      tặng kèm lời nhắn, trang trí tại chỗ, bỏ Túi An Yên, làm lại, buông bỏ. Món chỉ vào túi khi chọn Tặng hoặc Bỏ túi. Dòng #l2Mk trên thẻ 2D báo lựa chọn. */
   const MK='<p class="l2-s" id="l2Mk" aria-live="polite">Chọn ở thẻ bên dưới: tặng, trang trí tại chỗ, bỏ Túi An Yên, làm lại hoặc buông bỏ.</p>';
-  function made(bag,place,redo,after){const K=kind,T={gift:'🎁 Đang mở phần tặng quà trong Túi An Yên',place:place[1],bag:'🎒 Đã bỏ vào Túi An Yên, giữ cho mình hay tặng sau đều được',drop:'🍃 Đã buông bỏ. Nhẹ lòng nhé.'};
+  function made(bag,place,redo,after,play){const K=kind,T={gift:'🎁 Đang mở phần tặng quà trong Túi An Yên',place:place[1],bag:'🎒 Đã bỏ vào Túi An Yên, giữ cho mình hay tặng sau đều được',drop:'🍃 Đã buông bỏ. Nhẹ lòng nhé.'};
     const aft=k=>{if(after)after(k);if(k!=='redo'&&root)txt('#l2Mk',T[k]||'')};
-    const o={bag,place:{t:place[0],go:()=>place[1]},redo:()=>{if(!root)window.anyenLite2D(K);clear();redo()},after:aft};
+    const o={bag,play,place:{t:place[0],go:()=>place[1]},redo:()=>{if(!root)window.anyenLite2D(K);clear();redo()},after:aft};
     if(window.yenMade&&window.yenMade(o))return;bagAdd(bag.kind,bag.label,bag.data);aft('bag')}
   const today=()=>new Date().toLocaleDateString('sv');
 
@@ -645,7 +645,7 @@
   function wcKeep(){const W=S.wc,label='Chuông gió '+W.sel.length+' ống · dây '+CORD[W.col][0].toLowerCase()+' · chữ '+W.word;wcRing();
     jAdd('Thanh','🎐 Nhà Thanh','Làm chuông gió '+W.sel.length+' ống ('+W.sel.map(x=>WC_NN[x]).join(', ')+'), dây '+CORD[W.col][0].toLowerCase()+', khắc chữ "'+W.word+'".');
     show('<h3>🎐 Chuông gió "'+esc(W.word)+'"</h3>'+chimeSvg()+MK+home('mở cửa sổ, nghe gió một phút.')+row(btn('again','Ở lại Nhà Thanh'),btn('x','Xong','go')));
-    made({kind:'windchime',label,data:{notes:W.sel.slice(),cord:CORD[W.col][1],word:W.word,where:'Nhà Thanh'}},['🏡 Treo lại trên xà Nhà Thanh','🎐 Chuông gió ở lại trên xà Nhà Thanh, ngân cùng gió cho mọi người ghé qua'],wcOpen)}
+    made({kind:'windchime',label,data:{notes:W.sel.slice(),cord:CORD[W.col][1],word:W.word,where:'Nhà Thanh'}},['🏡 Treo lại trên xà Nhà Thanh','🎐 Chuông gió ở lại trên xà Nhà Thanh, ngân cùng gió cho mọi người ghé qua'],wcOpen,null,(()=>{const sel=W.sel.slice(),TC=['#c98f7a','#d4b46a','#9dbf9a','#86b3b0','#8ea4c4','#a99bc4','#d3a0ab'];return{kind:'tubes',cord:CORD[W.col][1],keys:sel.map(k=>({c:TC[k],h:1-k*.1,n:WC_NN[k]})),tap:j=>wcTone(sel[j])}})())}
 
   // ---------- chạm ----------
   const OPEN={wtree:()=>treeOpen(false),tree:()=>treeOpen(true),chuong_gio:thanhOpen,quan_tra:viOpen,dao_yen_thien:thienOpen,nha_hoa_lan:sacOpen,nha_niem:niemOpen,xong_huong:huongOpen,xep_da:xdOpen,xep_so:soOpen,le_phat:lpOpen};
