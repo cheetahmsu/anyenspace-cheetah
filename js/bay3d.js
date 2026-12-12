@@ -2425,6 +2425,7 @@
   function openTrip(tab){if(!bayBuilt){bayCaption('Đang tải bản đồ vịnh…');return}if(tab==='view'){openViews();return}tab=tab||lastTrip;lastTrip=tab;baySheet.classList.remove('bay-views-mode');
     if(tab==='dest'){closeSheet();openBayMap()}else{bayMapBox.classList.remove('open');({tour:renderTours,cruise:renderCruise})[tab]();baySheet.classList.add('open');document.body.classList.add('bay-map-open')}
     setTab(tab);refreshOpts()}
+  window.__bayTrip=t=>openTrip(t);window.__bayList=()=>({lm:(bayData?.props||[]).filter(q=>q.kind==='landmark').map(q=>[q.id,q.name]),tours:(bayData?.props||[]).filter(q=>q.kind==='tour').map(q=>[q.id,q.name])});/* 12/12: Menu một hàng (js/mot-hang.js) mở thẳng Tour, Dạo vịnh, Điểm đến */
   document.addEventListener('click',e=>{const b=e.target.closest('.bay-tabs [data-tab]');if(b)openTrip(b.dataset.tab);
     const o=e.target.closest('[data-opt]');if(!o)return;
     if(o.dataset.opt==='slow'||o.dataset.opt==='fast'||o.dataset.opt==='fast9'){setBayMult(o.dataset.opt==='slow'?1:5);bayStatusKey='';refreshBayHud();refreshOpts();if(baySheet.classList.contains('open')&&!baySheet.classList.contains('bay-views-mode'))openTrip(lastTrip)}
