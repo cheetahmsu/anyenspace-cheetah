@@ -53,7 +53,9 @@
 
     /* tên nơi đang đứng (Hồ Sen, Hồ Sắc…, điểm tàu đang ở, khu của Xứ Yên): một dòng chữ nhỏ dưới tên vùng, bỏ viên nút giữa màn hình */
     +'html.mh-on #anyenCurrentLake{display:none!important}'
-    +'html.mh-on #zenHint,html.mh-on .rm-hint,html.mh-on #snowBox .sn-cap,html.mh-on .bay-caption{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box}'
+    /* 12/12 (người dùng dặn lại): "Bảng hướng dẫn hiện đầy đủ tuy nhiên ngắn gọn không che nhân vật": dòng hướng dẫn giữ đủ chữ (xuống dòng khi cần, không cắt bằng dấu ba chấm), chữ nhỏ gọn, nền đậm dễ đọc, nằm trên cao */
+    +'html.mh-on #zenHint,html.mh-on .rm-hint,html.mh-on #snowBox .sn-cap,html.mh-on .bay-caption{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:min(560px,calc(100vw - 24px))!important;width:max-content;box-sizing:border-box;font-size:12.5px!important;line-height:1.35!important;padding:5px 11px!important;border-radius:12px!important;text-align:center;text-shadow:none!important}'
+    +'html.mh-on #zenHint,html.mh-on .rm-hint{background:#0b2d28f0!important;color:#f5e6c9!important;border:1px solid #c8a96a55}html.mh-on #snowBox .sn-cap{background:#0b1424f0!important}html.mh-on .bay-caption{background:#092b26f0!important}'
     +'@media(max-width:560px){html.mh-on #boatHud .bh-lb{display:none}}'
     +'#mhPlace{position:fixed;z-index:60;left:calc(12px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 50px);font-size:13px;font-family:Cambria,"Noto Serif",Georgia,serif;line-height:1.2;color:#f5e6c9;opacity:.85;text-shadow:0 1px 3px #0b2824;pointer-events:none;white-space:nowrap;display:none}'
     +'html.mh-on body.immersive.yen-bay:not(.bay-island):not(.bay-clean):not(.bay-photo-open):not(.bay-map-open):not(.bay-outfit-open) #mhPlace.has,html.mh-on body.immersive:not(.yen-bay):not(.room-open) #mhPlace.has,html.mh-on #snowBox:not(.sn-kota) #mhPlace.has{display:block}#snowBox #mhPlace{position:absolute}'
@@ -184,9 +186,6 @@
     panel.innerHTML='<div class="mh-tabs" role="tablist">'+TABS.map(([k,i,l])=>'<button type="button" role="tab" data-t="'+k+'" aria-selected="'+(k===tab)+'" aria-label="'+l+'" title="'+l+'"'+(k===tab?' class="on"':'')+'><i>'+i+'</i></button>').join('')+'<button type="button" class="mh-x" aria-label="Đóng">✕</button></div><div class="mh-body"></div>';
     panel.querySelector('.mh-x').onclick=()=>closePanel();panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{cur=null;openPanel(b.dataset.t)});
     fill(tab,panel.querySelector('.mh-body'));panel.hidden=false;cur=tab;d.querySelectorAll('.mh-btn').forEach(b=>b.classList.toggle('on',b.dataset.mh===tab))}
-  /* dòng nhắc trong hoạt động: chỉ giữ câu đầu cho ngắn gọn (câu đầy đủ vẫn còn khi giữ hoặc rê chuột, title) */
-  const shortTxt=t=>{const m=t.match(/^(.{6,}?[.!?…])\s+\S/);return m?m[1]:t};
-  setInterval(()=>{if(!d.documentElement.classList.contains('mh-on'))return;for(const e of d.querySelectorAll('#zenHint,.rm-hint,#snowBox .sn-cap,.bay-caption')){if(e.children.length)continue;const t=e.textContent;if(!t||t===e.dataset.mhs)continue;const st=shortTxt(t);e.title=t;e.dataset.mhs=st;if(st!==t)e.textContent=st}},300);
   window.__motHang={open:openPanel,close:closePanel,shot:shotOn};
 
   function mkPills(make,before,parent){for(const [k,i,l] of TABS){const p=make(k,i,l);p.dataset.mh=k;p.classList.add('mh-btn');p.title=l;p.setAttribute('aria-label',l);
@@ -197,7 +196,7 @@
     mkPills((k,i,l)=>{const p=d.createElement('button');p.type='button';p.className=ref?ref.className.replace(/\bon\b/,''):'';p.innerHTML='<span class="sn-ic">'+i+'</span><span class="sn-lb"> '+l+'</span>';return p},home,top)}
   const place=d.createElement('div');place.id='mhPlace';place.setAttribute('aria-live','polite');
   function tick(){const w=where();d.documentElement.classList.toggle('mh-on',!!w);if(!w){if(panel&&!panel.hidden)closePanel();shotOff()}
-    zenSetup();if(w==='snow')snowSetup();let s='';if(w==='bay'){const t=d.querySelector('#bayHUD .bay-st-text');s=t?t.textContent.trim():''}else if(w==='forest'){const l=d.getElementById('anyenCurrentLake');s=l?l.textContent.trim():''}else if(w==='snow'&&window.__snowWhere)s=window.__snowWhere()||'';
+    zenSetup();if(w==='snow')snowSetup();if(w==='snow'&&innerWidth<1000)for(const b of d.querySelectorAll('#snowBox .sn-top .sn-stop')){if(b.children.length)continue;const m=b.textContent.match(/^(\S+)\s+(.+)$/);if(m){b.title=m[2];b.setAttribute('aria-label',m[2]);b.innerHTML=m[1]+'<span class="sn-lb"> '+m[2]+'</span>'}}/* nút Ra cửa, Xuống xe… trên hàng trên cùng của Xứ Yên chỉ còn biểu tượng trên điện thoại, không bị cắt chữ */let s='';if(w==='bay'){const t=d.querySelector('#bayHUD .bay-st-text');s=t?t.textContent.trim():''}else if(w==='forest'){const l=d.getElementById('anyenCurrentLake');s=l?l.textContent.trim():''}else if(w==='snow'&&window.__snowWhere)s=window.__snowWhere()||'';
     if(place.textContent!==s)place.textContent=s;if(s){const nm=d.querySelector(w==='snow'?'#snowBox .sn-top strong':'#immersiveHUD .immersive-name');if(nm){const r=nm.getBoundingClientRect(),o=place.offsetParent?place.offsetParent.getBoundingClientRect():{top:0,left:0};if(r.height){place.style.setProperty('top',Math.round(r.bottom-o.top+1)+'px','important');place.style.setProperty('left',Math.round(r.left-o.left)+'px','important')}}}/* dòng vị trí nằm ngay dưới tên vùng, thẳng lề với tên */place.classList.toggle('has',!!s);const ph=w==='snow'?d.getElementById('snowBox'):B();if(place.parentNode!==ph)ph.appendChild(place);
     for(const el of [shot,shotTip])if(!el.isConnected)B().appendChild(el)}
   function start(){tick();setInterval(tick,700);d.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(d.documentElement.classList.contains('mh-shot'))shotOff();else if(panel&&!panel.hidden)closePanel()});
