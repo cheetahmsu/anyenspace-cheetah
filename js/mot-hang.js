@@ -72,7 +72,7 @@
 
   // Xứ Yên: danh sách hoạt động lấy từ bảng ✦ Hoạt động (mở ẩn rồi đóng), chạm một mục là bấm hộ đúng mục đó: tới nơi và làm
   function snowActs(){const box=d.getElementById('snowBox'),actB=box&&box.querySelector('.sn-rail button[data-rl="act"]'),sh=box&&box.querySelector('.sn-sheet');if(!actB||!sh)return [];
-    actB.click();const out=[...sh.querySelectorAll('.sn-gr')].map(g=>[g.textContent.trim(),[...(g.nextElementSibling?.querySelectorAll('button[data-ac]')||[])].map(b=>{const c=b.cloneNode(true),ic=c.querySelector('span')?.textContent||'';c.querySelector('span')?.remove();const em=c.querySelector('em');const lb=c.textContent.replace(em?em.textContent:'','').trim();return [b.dataset.ac,ic,lb+(em?' (sắp mở)':'')]})]);
+    actB.click();const out=[...sh.querySelectorAll('.sn-gr')].map(g=>[g.textContent.trim(),[...(g.nextElementSibling?.querySelectorAll('button[data-ac]')||[])].map(b=>{const c=b.cloneNode(true),ic=c.querySelector('span')?.textContent||'';c.querySelector('span')?.remove();const em=c.querySelector('em');const lb=c.textContent.replace(em?em.textContent:'','').trim();return em?null:[b.dataset.ac,ic,lb]}).filter(Boolean)]);
     sh.querySelector('[data-rl="x"]')?.click();sh.hidden=true;
     const run=ac=>()=>{actB.click();sh.querySelector('button[data-ac="'+ac+'"]')?.click();if(!sh.hidden){sh.querySelector('[data-rl="x"]')?.click();sh.hidden=true}};
     return out.map(([g,list])=>[g,list.map(([ac,ic,lb])=>[ac,ic,lb,run(ac)])])}
