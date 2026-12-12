@@ -39,7 +39,7 @@
     +'#mhPanel.snow .mh-grid button,#mhPanel.snow .mh-row button{background:#16233a;border-color:#d6b87866}#mhPanel .mh-grid button.big{grid-column:1/-1;justify-content:center;background:#6f6544;font-weight:600}'
     +'#mhPanel .mh-i{flex:0 0 auto;font-size:18px;line-height:1;display:inline-flex}#mhPanel .mh-i svg{width:20px;height:20px}'
     +'#mhPanel .mh-list{display:flex;flex-direction:column;gap:6px}#mhPanel .mh-row{display:flex;align-items:center;gap:6px}#mhPanel .mh-row>span{flex:1;min-width:0}#mhPanel .mh-row button{min-height:38px;padding:6px 10px;font-size:13px;white-space:nowrap}'
-    +'#mhPanel .mh-note{font-size:12.5px;opacity:.8;margin:0 2px 8px}'
+    +'#mhPanel .mh-sub{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}#mhPanel .mh-sub button{flex:1;background:transparent;color:#f3e7cc;border:1px solid #c8a96a77;border-radius:999px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}#mhPanel .mh-sub button.on{background:#6f6544;color:#fff3d6;border-color:#e0c48a;font-weight:600}#mhPanel .mh-pane[hidden]{display:none}#mhPanel canvas.mh-map{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #c8a96a55;cursor:pointer;background:#0b2824}#mhPanel .mh-note{font-size:12.5px;opacity:.8;margin:0 2px 8px}'
     /* chế độ chụp ảnh: chỉ còn cảnh 3D và hai nút nhỏ */
     +'html.mh-shot body *{visibility:hidden!important}html.mh-shot .mh-main,html.mh-shot #mhShot,html.mh-shot #mhShot *{visibility:visible!important}'
     +'#mhShot{position:fixed;z-index:400;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:none;gap:14px;align-items:center}html.mh-shot #mhShot{display:flex}'
@@ -87,17 +87,35 @@
 
   const TABS=[['map','🗺','Bản đồ'],['act','🧭','Hoạt động'],['rit','🪷','Nghi thức'],['cam','🎥','Camera'],['more','☰','Khác']];
   function fill(tab,body){const w=where();const add=x=>{if(x)body.appendChild(x)};
-    if(tab==='map'){
-      if(w==='forest'&&window.__forestMap){add(places('Chọn nơi muốn đến',window.__forestMap.places().map(([ic,n],i)=>[ic,n,[['🚶 Đi bộ',()=>window.__forestMap.go(i,false)],['✨ Đến ngay',()=>window.__forestMap.go(i,true)]]])));add(sec('',[btn('🗺','Xem bản đồ Rừng Yên',()=>window.__forestMap.open())]))}
+    let paneMap=null;
+    if(tab==='map'){/* người dùng chốt: nút Bản đồ mở các thẻ con: Bản đồ (chạm là đến ngay) · Điểm đến (danh sách, Đi tới hoặc Đến ngay) · Đi theo lịch trình (chỉ Vịnh Yên) */
+      const subs=[['ban','🗺 Bản đồ'],['diem','📍 Điểm đến']];if(w==='bay'||w==='island')subs.push(['lich','🧭 Đi theo lịch trình']);
+      const bar=d.createElement('div');bar.className='mh-sub';const panes={};
+      for(const [k,l] of subs){const b=d.createElement('button');b.type='button';b.textContent=l;b.dataset.sub=k;bar.appendChild(b);const pn=d.createElement('div');pn.className='mh-pane';pn.dataset.sub=k;panes[k]=pn}
+      const show=k=>{subMap=k;for(const b of bar.children)b.classList.toggle('on',b.dataset.sub===k);for(const x in panes)panes[x].hidden=x!==k};
+      bar.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b){e.stopPropagation();show(b.dataset.sub)}});
+      body.appendChild(bar);for(const k in panes)body.appendChild(panes[k]);paneMap=panes.ban;
+      const P=(k,x)=>{if(x)panes[k].appendChild(x)};
+      if(w==='forest'&&window.__forestMap){P('diem',places('Chọn nơi muốn đến',window.__forestMap.places().map(([ic,n],i)=>[ic,n,[['🚶 Đi tới',()=>window.__forestMap.go(i,false)],['✨ Đến ngay',()=>window.__forestMap.go(i,true)]]])))}
       else if(w==='bay'||w==='island'){const L=window.__bayList?window.__bayList():{lm:[],tours:[]},N=window.__bayNav||{};
-        add(sec('Du thuyền',[btn('🧭','Hành trình',()=>window.__bayTrip&&window.__bayTrip('tour')),btn('⛵','Dạo ngắm vịnh',()=>window.__bayTrip&&window.__bayTrip('cruise')),btn('🗺','Xem bản đồ Vịnh Yên',()=>window.__bayTrip&&window.__bayTrip('dest')),proxy(hud('pause')),proxy(hud('fast'))]));
-        add(places('Đi theo lịch trình',L.tours.map(([id,n])=>['🧭',n,[['▶ Bắt đầu',()=>N.tour&&N.tour(id)]]])));
+        P('lich',sec('Du thuyền',[btn('⛵','Dạo ngắm vịnh',()=>window.__bayTrip&&window.__bayTrip('cruise')),proxy(hud('pause')),proxy(hud('fast'))]));
+        P('lich',places('Chọn lịch trình',L.tours.map(([id,n])=>['🧭',n,[['▶ Bắt đầu',()=>N.tour&&N.tour(id)]]])));
         const td=d.getElementById('homeBtn');
-        add(places('Chọn nơi muốn đến',[...(td?[['🏝','Đảo Yên của bạn',[['⛵ Đi tới',()=>hud('tudao')?.click()],['✨ Đến ngay',()=>td.click()]]]]:[]),...L.lm.map(([id,n])=>['📍',n,[['⛵ Đi tới',()=>N.sail&&N.sail(id)],['✨ Đến ngay',()=>N.warp&&N.warp(id)]]])]))}
-      else if(w==='snow'&&window.__snowZones){add(places('Chọn nơi muốn đến',window.__snowZones.list().map(([ic,n],i)=>[ic,n,[['🚶 Đi tới',()=>window.__snowZones.go(i,false)],['✨ Đến ngay',()=>window.__snowZones.go(i,true)]]])));add(sec('',[proxy(snowTop('🗺'),'Xem bản đồ Xứ Yên','🗺'),proxy(rl('fair'),'Tới Hội chợ Giáng sinh')]))}}
+        P('diem',places('Chọn nơi muốn đến',[...(td?[['🏝','Đảo Yên của bạn',[['⛵ Đi tới',()=>hud('tudao')?.click()],['✨ Đến ngay',()=>td.click()]]]]:[]),...L.lm.map(([id,n])=>['📍',n,[['⛵ Đi tới',()=>N.sail&&N.sail(id)],['✨ Đến ngay',()=>N.warp&&N.warp(id)]]])]))}
+      else if(w==='snow'&&window.__snowZones){P('diem',places('Chọn nơi muốn đến',window.__snowZones.list().map(([ic,n],i)=>[ic,n,[['🚶 Đi tới',()=>window.__snowZones.go(i,false)],['✨ Đến ngay',()=>window.__snowZones.go(i,true)]]])));P('diem',sec('',[proxy(rl('fair'),'Tới Hội chợ Giáng sinh')]))}
+      show(panes[subMap]?subMap:'ban')}
+    if(tab==='map'){/* bản đồ thật vẽ ngay dưới danh sách điểm đến (người dùng góp ý trên ảnh), tự cập nhật vị trí của bạn; chạm vào để mở bản đồ lớn */
+      const src=w==='forest'?window.__forestMap&&window.__forestMap.cv:(w==='bay'||w==='island')?window.__bayMapCv:w==='snow'?window.__snowZones&&window.__snowZones.cv:null;
+      if(src){const s2=d.createElement('div');s2.className='mh-sec';s2.innerHTML='<b>Chạm vào bản đồ để đến ngay</b>';const c=d.createElement('canvas');c.className='mh-map';c.setAttribute('aria-label','Bản đồ, chạm vào một chỗ để đến ngay');s2.appendChild(c);(paneMap||body).appendChild(s2);
+        const draw=()=>{try{const o=src();if(!o||!o.width)return;if(c.width!==o.width){c.width=o.width;c.height=o.height}c.getContext('2d').drawImage(o,0,0)}catch(e){}};draw();
+        clearInterval(mapTimer);mapTimer=setInterval(()=>{if(!panel||panel.hidden||cur!=='map'||!c.isConnected){clearInterval(mapTimer);return}draw()},1000);
+        const tap=w==='forest'?window.__forestMap.tap:w==='snow'?window.__snowZones.tap:window.__bayMapTap;
+        c.addEventListener('click',e=>{e.stopPropagation();const r=c.getBoundingClientRect();const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;closePanel();if(tap)tap(u,v)});
+        }}
     if(tab==='act'){
       if(w==='snow'){for(const [g,list] of snowActs()){const items=list.filter(x=>x[0]!=='0,0').map(([,ic,lb,f])=>btn(esc(ic),lb,f));const s=sec(g,items);if(s)add(s)}add(sec('Cùng mọi người',[proxy(rl('gest'))]))}
       else{add(sec(w==='bay'?'Trên du thuyền':w==='island'?'Trên Đảo Yên':'Tại chỗ',['sit','medwalk','slide','kayak','shell','cairn','coin','gestures','boat'].map(k=>proxy(zb(k)))));
+        if(w==='forest'){const rp=k=>d.querySelector('#zenRitualPanel [data-ritual="'+k+'"]');add(sec('Dâng lên tượng Phật',[proxy(rp('offer-flowers'),'Dâng bó hoa tượng Phật'),proxy(rp('kathina'),'Dâng y Phật')],'Đi tới tượng Phật trên đồi và làm nghi thức cùng mọi người.'))}
         if(w==='forest'&&window.__forest&&window.__forest.houses)add(sec('Đến ngay và vào nhà',window.__forest.houses().map(([id,ic,n])=>btn(esc(ic),n,()=>{if(!window.__forest.house(id))window.__forest.goHouse(id)})),'Chạm là tới ngay cửa và vào trong để bắt đầu.'))}}
     if(tab==='rit'){
       if(w==='snow'){const all=snowActs().flatMap(x=>x[1]);const inc=all.find(x=>x[0]==='0,0');add(sec('Nghi thức',[inc?btn(esc(inc[1]),inc[2],inc[3]):null],'Chùa Tuyết Yên trên núi: lên núi, thắp hương và ngồi yên trước tượng Phật.'))}
@@ -115,7 +133,7 @@
         add(sec('Cài đặt và khác',[hq?btn('✨','Đồ họa đẹp: '+(hq.getAttribute('aria-pressed')==='true'?'đang bật':'đang tắt'),()=>hq.click()):null,proxy(um('people')),proxy(d.getElementById('homeBtn')),w==='bay'?proxy(hud('clean')):null,proxy(d.getElementById('yenInfoBtn'),'Giới thiệu nơi này','ⓘ')]))}}
     if(!body.children.length)body.innerHTML='<p class="mh-note">Ở chỗ này chưa có mục nào.</p>'}
 
-  let panel=null,cur=null;
+  let panel=null,cur=null,mapTimer=0,subMap='ban';
   function closePanel(){if(panel)panel.hidden=true;cur=null;d.querySelectorAll('.mh-btn').forEach(b=>b.classList.remove('on'))}
   function openPanel(tab){const w=where();if(!w)return;if(cur===tab&&panel&&!panel.hidden){closePanel();return}closeZen();
     if(!panel){panel=d.createElement('section');panel.id='mhPanel';panel.setAttribute('role','dialog');['pointerdown','pointerup','touchstart','wheel','keydown','click'].forEach(ev=>panel.addEventListener(ev,e=>e.stopPropagation(),{passive:ev!=='click'}))}
