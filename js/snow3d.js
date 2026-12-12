@@ -387,12 +387,12 @@ body.sn-in #yenInfoBtn{display:none!important}
   function cellStep(c,dl){/* dựng dần một ô; hết thời gian của khung hình thì dừng, khung sau làm tiếp */
     if(!c.out){c.pk=c.nv[9]?pineK():6;c.out=c.nv.map((n,k)=>n&&!(k===6&&c.pk===9)&&!(k===9&&c.pk===6)?{p:new Float32Array(n*3),n:new Float32Array(n*3),c:new Float32Array(n*3),o:0}:null)}/* chỉ dựng lớp thông đang dùng */
     for(;c.k<10;c.k++,c.p=0){const O=c.out[c.k];if(!O)continue;const p=fillLayer(c.q[c.k],c.k,O,c.p,dl);if(p>=0){c.p=p;return false}}
-    const mk=k=>layerMesh(c.out[k],k===2||k===5?GLOW:k===1?GRID.win:k===8?LAMI:LAM);
+    const mk=k=>layerMesh(c.out[k],k===2||k===5?GLOW:k===1?GRID.win:k===8?LAMI:k===9?PINEM:LAM);
     c.g=new THREE.Group();c.xg=new THREE.Group();const w=mk(1);if(w)GRID.winMs.push(w);for(const m of [mk(0),w,mk(2),mk(3)])if(m)c.g.add(m);c.hi=mk(c.pk);c.lo=mk(7);if(c.hi)c.g.add(c.hi);if(c.lo){c.lo.visible=false;c.g.add(c.lo)}{const m8=mk(8);if(m8)c.g.add(m8);const m4=mk(4);if(m4)c.g.add(m4);const m5=mk(5);if(m5)c.xg.add(m5)}
     c.g.userData.cell=1;sc.add(c.g);GRID.xg.add(c.xg);c.pq=c.nv[9]?{6:c.q[6],9:c.q[9]}:null;c.q=null;c.out=null;return true}
   /* 12/12: bấm ✨ thì các ô đã dựng đổi lớp thông (dựng lại lớp kia ngay, bỏ lớp cũ) */
   function pineSwap(){const want=pineK();for(const c of GRID.cells.values()){if(!c.g||!c.pq||c.pk===want)continue;const q=c.pq[want],n=c.nv[want];
-      const O={p:new Float32Array(n*3),n:new Float32Array(n*3),c:new Float32Array(n*3),o:0};fillLayer(q,want,O,0,Infinity);const m=layerMesh(O,LAM);
+      const O={p:new Float32Array(n*3),n:new Float32Array(n*3),c:new Float32Array(n*3),o:0};fillLayer(q,want,O,0,Infinity);const m=layerMesh(O,want===9?PINEM:LAM);
       if(c.hi){m.visible=c.hi.visible;c.g.remove(c.hi);c.hi.geometry.dispose()}c.hi=m;c.g.add(m);c.pk=want}}
   const cellD=(c,x,z)=>{const C=GRID.C,x0=c.i*C,z0=c.j*C;return Math.hypot(Math.max(x0-x,0,x-x0-C),Math.max(z0-z,0,z-z0-C))};
   function gridUpdate(dt,px,pz){if(!GRID.on)return;const cx=cam.position.x,cz=cam.position.z;
@@ -454,7 +454,7 @@ body.sn-in #yenInfoBtn{display:none!important}
 
   // ---------- bầu trời đêm xanh thẫm và cực quang (theo ảnh chụp cực quang thật: dải lục toả tia, viền tím hồng) ----------
   // Cực quang: dải sáng uốn lượn ở "độ cao" cố định, dò dọc tia nhìn qua nhiều lớp nên có tia dọc và màu đổi theo chiều cao.
-  const U={time:{value:0},boost:{value:1},camP:{value:new THREE.Vector3()},meP:{value:new THREE.Vector3()},fadeR:{value:0},night:{value:0},inGlow:{value:0},hq:{value:HQ?1:0}};
+  const U={time:{value:0},boost:{value:1},camP:{value:new THREE.Vector3()},meP:{value:new THREE.Vector3()},fadeR:{value:0},night:{value:0},inGlow:{value:0},pineG:{value:.15},hq:{value:HQ?1:0}};
   // Làm mờ vật cản trước camera (như Rừng Yên, Vịnh Yên: vật cản giữa camera và nhân vật trong suốt bớt, không bị xoá).
   // Cảnh Xứ Yên gộp thành vài lưới lớn nên làm mờ theo điểm ảnh: phần vật thể nằm trong ống quanh đường nhìn camera → nhân vật
   // bị đục lỗ lưới mịn khoảng 75% (giống độ mờ .25 ở Rừng Yên), mép ống mờ dần; đoạn sát nhân vật giữ nguyên để không mờ chỗ đang đứng.
@@ -464,6 +464,8 @@ body.sn-in #yenInfoBtn{display:none!important}
   /* 05/12 (người dùng dặn): bên trong gian hàng hội chợ và sân khấu sáng ấm. Không thêm đèn động (nặng trên điện thoại): phần bên trong vẽ bằng vật liệu riêng (lớp 8 của lưới theo khu),
      tự toả ánh vàng ấm theo đúng màu của nó; đêm Giáng sinh sáng rõ như có đèn trong gian, ban ngày chỉ nhích nhẹ cho đỡ tối dưới mái */
   const LAMI=new THREE.MeshLambertMaterial({vertexColors:true});seeThrough(LAMI);{const f0=LAMI.onBeforeCompile;LAMI.onBeforeCompile=sh=>{f0(sh);sh.uniforms.inGlow=U.inGlow;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float inGlow;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*vec3(1.,.82,.6)*inGlow;')};LAMI.customProgramCacheKey=()=>'seeThroughIn'}
+  /* 12/12: vật liệu riêng cho thông đồ họa đẹp: tự sáng nhẹ theo đúng màu lá (không thêm đèn), đêm Giáng sinh sáng hơn để lá không chìm thành mảng đen */
+  const PINEM=new THREE.MeshLambertMaterial({vertexColors:true});seeThrough(PINEM);{const f0=PINEM.onBeforeCompile;PINEM.onBeforeCompile=sh=>{f0(sh);sh.uniforms.pineG=U.pineG;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float pineG;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*pineG;')};PINEM.customProgramCacheKey=()=>'seeThroughPine'}
   const inMats=[],_inW=new THREE.Color(1,.82,.6),inGlowSet=()=>{const g=U.inGlow.value;for(const m of inMats){m.emissive.copy(m.color).multiply(_inW).multiplyScalar(g);if(m.map&&m.emissiveMap!==m.map){m.emissiveMap=m.map;m.needsUpdate=true}}},inMat=m=>{if(m&&m.isMeshLambertMaterial&&!inMats.includes(m)){inMats.push(m);inGlowSet()}};/* vải, thẻ, bảng nhỏ bên trong gian: phát sáng theo chính hình của nó */
   const AUR_STEPS=LOW?12:22;
   const SKYFN=`uniform float time,boost,night;
@@ -557,9 +559,9 @@ body.sn-in #yenInfoBtn{display:none!important}
       const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(P,3));out.setAttribute('normal',new THREE.BufferAttribute(N,3));out.setAttribute('color',new THREE.BufferAttribute(K,3));out.computeBoundingSphere();return out}
     const colorize=(g,fn)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,nm=g.attributes.normal,k=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){fn(p.getX(i),p.getY(i),p.getZ(i),nm.getX(i),nm.getY(i),nm.getZ(i),tmp);k[i*3]=tmp.r;k[i*3+1]=tmp.g;k[i*3+2]=tmp.b}g.setAttribute('color',new THREE.BufferAttribute(k,3));return g};
     const softNormals=(g,cx,cy,cz,up=0)=>{const p=g.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){let x=p.getX(i)-cx,y=p.getY(i)-cy+up,z=p.getZ(i)-cz;const l=Math.hypot(x,y,z)||1;a[i*3]=x/l;a[i*3+1]=y/l;a[i*3+2]=z/l}g.setAttribute('normal',new THREE.BufferAttribute(a,3));return g};
-    const LEAF={deep:C('#15301f'),dark:C('#21462c'),mid:C('#2f5d3b'),lite:C('#41744a'),tip:C('#5c8a55'),warm:C('#6f8a52')},SN={w:C('#f2f5fa'),sh:C('#c3cfdf')};
+    const LEAF={deep:C('#1d3f2a'),dark:C('#2a5638'),mid:C('#3b6f47'),lite:C('#4f8a58'),tip:C('#6fa266'),warm:C('#7f9c5c')},SN={w:C('#f2f5fa'),sh:C('#c3cfdf')};
     const BARK={root:C('#3b3129'),low:C('#55463a'),up:C('#7a4a30'),red:C('#8a5536'),crack:C('#2f2620'),branch:C('#4e3527')};
-    const snowOn=(t,m,y)=>{if(m<=0)return;const e=CL(m*2.2);tmp.lerp(SN.sh,CL(e*2.5)*.3).lerp(SN.w,CL(e*1.5-.4)*.92*CL(.6+.5*y))};/* m: độ phủ tuyết; mép mảng tuyết hơi xám lam như bóng */
+    const snowOn=(t,m,y)=>{if(m<=0)return;const e=CL(m*2.2);tmp.lerp(SN.sh,CL(e*2.5)*.3).lerp(SN.w,CL(e*1.6-.3)*CL(.7+.5*y))};/* m: độ phủ tuyết; mép mảng tuyết hơi xám lam như bóng */
     function trunk(H,rt,rb,seed,crownY){const g=new THREE.CylinderGeometry(rt,rb,H,7,3,true);g.translate(0,H/2,0);const p=g.attributes.position;const bx=Math.cos(seed)*.18,bz=Math.sin(seed)*.18;
       for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),u=y/H,rid=1+.06*Math.sin(a*3+seed)+.04*Math.sin(a*5+y*2.1);p.setXYZ(i,x*rid+bx*Math.sin(u*Math.PI)*H*.06,y,z*rid+bz*Math.sin(u*Math.PI)*H*.06)}
       g.computeVertexNormals();return colorize(g,(x,y,z)=>{const u=y/H,a=Math.atan2(z,x);tmp.copy(BARK.root).lerp(BARK.low,CL(u*5)).lerp(BARK.up,CL((u-.3)*2.2)).lerp(BARK.red,CL((u-.55)*2.5)*.6);
@@ -573,21 +575,20 @@ body.sn-in #yenInfoBtn{display:none!important}
       softNormals(g,cx,cy-sy*.35,cz);return colorize(g,(x,y,z,nx,ny)=>{const up=CL(.5+.5*ny);
         tmp.copy(LEAF.deep).lerp(base,CL(up*1.3)).lerp(LEAF.tip,CL((up-.62)*1.8)*.55*sunK);tmp.multiplyScalar(.86+.18*n3(x*3.3+seed,y*3.1,z*3.7));
         snowOn(tmp,(ny-.6)*2.6+.45*n3(x*1.9+seed,y*.7,z*1.9),ny)})}
-    function tier(r,h,y0,seed,segs,base){const g=new THREE.ConeGeometry(r,h,segs*2,2,true);const p=g.attributes.position;
-      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=Math.hypot(x,z),u=(y+h/2)/h;if(d<1e-4)continue;const a=Math.atan2(z,x),k=Math.round((a+Math.PI)/(Math.PI*2)*segs*2),tip=k%2===0&&u<.05;
-        const lobe=1+.16*Math.sin(a*3+seed)+.08*Math.sin(a*5-seed*2),bump=1+.14*n3(x*1.6+seed,y*1.4,z*1.6)*(u>.05?1:.4),jag=(tip?1.12+.1*Math.sin(k*2.3+seed):k%2===0?1:.78)*lobe*bump,droop=(1-u)*(1-u)*(tip?.38:.14)*h;
-        p.setXYZ(i,x*jag,y-droop+(tip||u>.05?0:.08*h),z*jag)}
-      g.translate(0,y0,0);softNormals(g,0,y0-h*.25,0,h*.35);return colorize(g,(x,y,z,nx,ny)=>{const u=CL((y-y0+h/2)/h),d=Math.hypot(x,z)/r,pa=n3(x*.9+seed,y*.8,z*.9-seed),a=Math.atan2(z,x);
-        tmp.copy(LEAF.deep).lerp(base,CL(.3+u*.7+d*.25)).lerp(LEAF.lite,CL(pa-.1)*.55).lerp(LEAF.dark,CL(-pa-.2)*.6).lerp(LEAF.tip,CL((u-.6)*1.6+(d-.9)*1.4)*.45).lerp(LEAF.deep,CL(.45-d)*.6);tmp.multiplyScalar(.88+.16*n3(x*3.7+seed,y*3.2,z*3.9));
-        snowOn(tmp,(u-.52)*2.4+.3*Math.sin(a*2+seed*1.7)+.22*Math.sin(a*segs+seed)+.3*pa,ny)})}/* tuyết phủ mặt tầng, loang theo từng cành; mép dưới và đầu cành rủ còn xanh */
-    function tall(H,tiers,stubs,seed){const out=[trunk(H,.12,.4,seed,tiers[tiers.length-1][1]),flare(.4,seed)];const bases=[LEAF.mid,LEAF.lite,LEAF.dark,C('#325c40')];
-      for(const [y,a] of stubs){const L=1.1+.3*Math.sin(a*3);out.push(branch(0,y,0,Math.sin(a)*L,y+.45,Math.cos(a)*L,.06))}
-      tiers.forEach(([x,y,z,sx,sy,sz],i)=>{const n=i===0?2:3,base=bases[i%4],top=1-i/(tiers.length+1);out.push(branch(0,y-.35,0,x*.8,y-.1,z*.8,.07));
-        for(let k=0;k<n;k++){const a=i*1.7+k*Math.PI*2/n+seed,rr=n===2?.25:.42;out.push(clump(x+Math.cos(a)*sx*rr,y+(k%2?.12:-.08)*sy,z+Math.sin(a)*sz*rr,sx*.62,sy*1.1,sz*.62,seed+i*3+k,base,.65+.35*top,k===0&&i<2&&!LOW?1:0))}});return merge(out)}
-    function cone(H,rb,tiers,seed,segs){const out=[trunk(H,.06,rb,seed,H*.45),flare(rb,seed)];const bases=[LEAF.mid,C('#27503a'),LEAF.lite,LEAF.mid,C('#41704a')];
+    /* 12/12 lần 2 (người dùng: "vẽ cây thông theo kiểu tầng tầng, mảng màu sáng hơn"): mọi cây (cả thông cao) là các tầng nón xếp chồng rõ ràng.
+       Mỗi tầng: nửa trên tuyết trắng mềm, mép tuyết lượn sóng; nửa dưới lá xanh sáng, mép răng cưa rủ nhẹ; mặt đón sáng sáng hơn, lòng tầng hơi sẫm */
+    function tier(r,h,y0,seed,segs,base){const g=new THREE.ConeGeometry(r,h,segs*2,3,true);const p=g.attributes.position;
+      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=Math.hypot(x,z),u=(y+h/2)/h;if(d<1e-4)continue;const a=Math.atan2(z,x),k=Math.round((a+Math.PI)/(Math.PI*2)*segs*2),rim=u<.05,tip=rim&&k%2===0;
+        const lobe=1+.08*Math.sin(a*3+seed),jag=(rim?(tip?1.1:.86):1+.05*n3(x*1.3+seed,y,z*1.3))*lobe,droop=tip?.16*h:rim?.06*h:0;p.setXYZ(i,x*jag,y-droop,z*jag)}
+      g.translate(0,y0,0);softNormals(g,0,y0-h*.3,0,h*.4);return colorize(g,(x,y,z,nx,ny,nz)=>{const u=CL((y-y0+h/2)/h),a=Math.atan2(z,x),pa=n3(x*.9+seed,y*.8,z*.9-seed),lit=CL(.5+.5*(nx*-.35+nz*.25+ny*.6));
+        tmp.copy(LEAF.dark).lerp(base,CL(.45+lit*.7)).lerp(LEAF.lite,CL(pa)*.35).lerp(LEAF.tip,CL((lit-.55)*2)*.5);tmp.multiplyScalar(.94+.12*n3(x*3.7+seed,y*3.2,z*3.9));
+        snowOn(tmp,(u-.3)*2.2+.16*Math.sin(a*3+seed*1.7)+.1*Math.sin(a*segs+seed),ny)})}
+    function tall(H,tiers,seed,segs){const out=[trunk(H,.08,.34,seed,tiers[0][2]),flare(.34,seed)];const bases=[LEAF.mid,C('#3f7a4c'),LEAF.lite,LEAF.mid,C('#468150'),LEAF.mid];
+      tiers.forEach(([r,h,y],i)=>out.push(tier(r,h,y,seed+i*1.3,segs,bases[i%6])));return merge(out)}
+    function cone(H,rb,tiers,seed,segs){const out=[trunk(H,.06,rb,seed,H*.45),flare(rb,seed)];const bases=[LEAF.mid,C('#3a7347'),LEAF.lite,LEAF.mid,C('#4b8552')];
       tiers.forEach(([r,h,y],i)=>out.push(tier(r,h,y,seed+i*1.3,segs,bases[i%5])));return merge(out)}
     return {get(kind){if(!T0){const sg=LOW?6:7;T0={
-      tall:tall(16,[[0,15.6,0,1.4,.8,1.4],[.9,14.6,.4,2.1,.7,1.8],[-1.1,13.7,-.3,2.2,.62,1.9],[.5,12.8,-1,1.9,.58,1.7],[-.5,11.9,1,1.8,.55,1.6],[1.3,11.2,.2,1.3,.5,1.2]],[[6,0],[7.5,2.2],[9.2,4.1]],.7),
+      tall:tall(16,[[2.1,2.6,8.6],[1.95,2.5,9.8],[1.75,2.4,11],[1.5,2.2,12.2],[1.2,2,13.3],[.85,1.7,14.4],[.45,1.3,15.4]],.7,sg),
       mid:cone(9.4,.26,[[2.6,2.8,4.5],[2.2,2.6,5.75],[1.75,2.3,6.9],[1.3,2.0,7.9],[.72,1.6,8.85]],1.3,sg),
       young:cone(4.5,.11,[[1.45,2.0,2.0],[1.12,1.8,2.85],[.8,1.5,3.6],[.45,1.1,4.2]],3.7,sg)};for(const k in T0)GSH.add(T0[k])}return T0[kind]}}})();
   function pine(B,x,z,h,y0){GRID.pine=true;try{pine0(B,x,z,h,y0)}finally{GRID.pine=false}}
@@ -2083,7 +2084,7 @@ body.sn-in #yenInfoBtn{display:none!important}
   const snow=new THREE.Points(snowG,new THREE.PointsMaterial({size:.16,map:flake,transparent:true,depthWrite:false,opacity:.85}));snow.frustumCulled=false;sc.add(snow);
   // hai nút bật tắt trong Xứ Yên: Giáng sinh (đèn và trang trí Noel ở làng, khu vui chơi) · Tuyết rơi. Cả hai tắt là cảnh bình thường
   const fog0=sc.fog.density,FX={xmas:false,snow:false};let fogK=fog0;
-  const applyFx=()=>{xmasG.visible=FX.xmas;POST.want=FX.xmas;GLOW.color.setScalar(FX.xmas&&POST.on&&HQ?1.45:1);for(const m of GOND.glass)m.material=FX.xmas?GLOW:WINOFF;winM.material=FX.xmas?GLOW:WINDAY;for(const l of houseWarm)l.intensity=FX.xmas?l.userData.i0:0;U.night.value=FX.xmas?1:0;U.inGlow.value=FX.xmas?.4:.18;inGlowSet();hemi.intensity=FX.xmas?.62:1.45;moon.intensity=FX.xmas?.38:1;sc.fog.color.set(FX.xmas?'#1a2640':'#3e5880');for(const m of xmasOnly)m.visible=FX.xmas;snow.visible=FX.snow;fogK=fog0*(FX.snow?1.35:1);sc.fog.density=fogK;
+  const applyFx=()=>{xmasG.visible=FX.xmas;POST.want=FX.xmas;GLOW.color.setScalar(FX.xmas&&POST.on&&HQ?1.45:1);for(const m of GOND.glass)m.material=FX.xmas?GLOW:WINOFF;winM.material=FX.xmas?GLOW:WINDAY;for(const l of houseWarm)l.intensity=FX.xmas?l.userData.i0:0;U.night.value=FX.xmas?1:0;U.pineG.value=FX.xmas?.42:.15;U.inGlow.value=FX.xmas?.4:.18;inGlowSet();hemi.intensity=FX.xmas?.62:1.45;moon.intensity=FX.xmas?.38:1;sc.fog.color.set(FX.xmas?'#1a2640':'#3e5880');for(const m of xmasOnly)m.visible=FX.xmas;snow.visible=FX.snow;fogK=fog0*(FX.snow?1.35:1);sc.fog.density=fogK;
     for(const k of ['xmas','snow']){const b=box.querySelector('[data-sn="'+k+'"]');if(b){b.setAttribute('aria-pressed',FX[k]?'true':'false');b.classList.toggle('on',FX[k])}}{const b=box.querySelector('[data-sn="hq"]');if(b){b.hidden=SAFE;b.setAttribute('aria-pressed',HQ?'true':'false');b.classList.toggle('on',HQ)}}
     try{localStorage.setItem('xuyen-fx',JSON.stringify(FX))}catch(e){}};
   {try{const q=new URLSearchParams(location.search).get('xuyen');const sv=JSON.parse(localStorage.getItem('xuyen-fx')||'{}');FX.xmas=!!sv.xmas;FX.snow=!!sv.snow;if(q){FX.xmas=/giangsinh/.test(q);FX.snow=/tuyetroi/.test(q)}}catch(e){}if(opts.fx)Object.assign(FX,opts.fx);applyFx()}
