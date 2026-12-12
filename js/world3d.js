@@ -1549,7 +1549,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.anyenCachedText=cachedText;
   /* Trang lite: tải trước song song phần cần cho nơi vừa chọn (xếp sò/đá: mã vịnh + dữ liệu; vào nhà: mã phòng) trong lúc dựng 3D */
   if(window.anyenLite){if(window.anyenPendingBay||window.__liteWant==='bay'){loadBayModule().catch(()=>{});cachedText('data/world-halong_bay.json?v=1f1c8525').catch(()=>{})}}
-  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=1cc7b3eb').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
+  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=445d186d').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
   window.anyenLoadBay=loadBayModule;
   {const pre=()=>{if(!bayModuleP&&!window.anyenLite)loadBayModule().catch(()=>{});/* lite: không tải sẵn Vịnh Yên */if(!roomsP)loadRoomsModule().catch(()=>{})};const idle=window.requestIdleCallback||(f=>setTimeout(f,1));
    const later=()=>setTimeout(()=>idle(pre,{timeout:8000}),6000);if(document.body.classList.contains('immersive'))later();else window.addEventListener('anyen-3d-enter',later,{once:true});
@@ -2069,7 +2069,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   // Các hàm dựng phòng nằm ở js/rooms3d.js, tải khi mở phòng đầu tiên (hoặc lúc rảnh).
   let roomNhaSac,roomChuongGio,roomXongHuong,roomQuanTra,roomTuGia,roomTinhThat,roomXuongGom,roomNhaNiem,roomNhaVanHoa,roomDaoYen,roomDaoThien,roomsReady=false,roomsP=null;
   function __roomsExport(o){roomNhaSac=o.roomNhaSac;roomChuongGio=o.roomChuongGio;roomXongHuong=o.roomXongHuong;roomQuanTra=o.roomQuanTra;roomTuGia=o.roomTuGia;roomTinhThat=o.roomTinhThat;roomXuongGom=o.roomXuongGom;roomNhaNiem=o.roomNhaNiem;roomNhaVanHoa=o.roomNhaVanHoa;roomDaoYen=o.roomDaoYen;roomDaoThien=o.roomDaoThien;roomsReady=true}
-  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=42bd94cb').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
+  function loadRoomsModule(){if(roomsP)return roomsP;roomsP=fetch('js/rooms3d.js?v=e27fd3dd').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(code=>{eval(code);if(!roomsReady)throw Error('rooms module')}).catch(e=>{roomsP=null;throw e});return roomsP}
   window.anyenLoadRooms=loadRoomsModule;
   /* Link thẳng từ AnSense (index.html?vao=nha-niem …): đặt người trước cửa nhà rồi mở không gian bên trong. */
   /* Trang lite: mở thẳng bên trong nhà (không đi qua cửa, không đổi vị trí ngoài rừng); toạ thiền: đặt ngay lên tọa cụ trước tượng Phật */
@@ -2143,6 +2143,17 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     for(const o of [...now]){const u=unit.get(o);if(u)for(const x of u)now.add(x)}const F=st._cgF||(st._cgF=new Map());for(const o of now)if(!F.has(o)){const m0=o.material;if(!m0||Array.isArray(m0))continue;const m=m0.clone();m.transparent=true;m.depthWrite=false;o.material=m;o.userData.cgFade=1;F.set(o,{m0,m,a:m0.opacity!=null?m0.opacity:1,k:1})}
     for(const [o,f] of F){const to=now.has(o)?.07:1;f.k+=(to-f.k)*(1-Math.exp(-dt*8));f.m.opacity=f.a*f.k;if(!now.has(o)&&f.k>.97){o.material=f.m0;f.m.dispose();delete o.userData.cgFade;F.delete(o)}}}
   window.__roomSt=()=>room;/* 02/12: chụp thử trong nhà: __roomSt().walk là vị trí nhân vật (x, z, a) */window.__roomSnap=()=>roomOpen&&room&&room.snap?room.snap():null;window.__roomCam=()=>{if(!room)return null;const c=room.cam.position;return {cam:[+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2)],arm:room._cg&&+room._cg.L.toFixed(2),solid:room._cgL&&room._cgL.solid.length,small:room._cgL&&room._cgL.small.length,faded:room._cgF?room._cgF.size:0}};
+  /* 12/12 (người dùng dặn): "Làm xong sản phẩm thì preview thật đẹp": thẻ xem trước chung (index.html) dựng chính món vừa làm trong khung riêng, ánh sáng ấm, xoay chậm, kéo ngang để xoay. o.obj là bản sao món; khung tự tắt khi thẻ đóng */
+  window.__studio=(cv,obj,o)=>{o=o||{};let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch(e){return false}
+    const W=cv.width||480,H=cv.height||480;r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W,H,false);r.outputColorSpace=THREE.SRGBColorSpace;
+    const s2=new THREE.Scene();s2.add(new THREE.HemisphereLight('#fff4dc','#3a3024',2.2));const dl=new THREE.DirectionalLight('#ffe6c0',1.8);dl.position.set(1.2,2.4,1.8);s2.add(dl);const rim=new THREE.DirectionalLight('#cfe8ff',.7);rim.position.set(-1.6,1.2,-1.4);s2.add(rim);
+    const hold=new THREE.Group();s2.add(hold);obj.position.set(0,0,0);obj.updateMatrixWorld(true);hold.add(obj);obj.traverse(m=>{if(m.isMesh)m.frustumCulled=false});
+    const bb=new THREE.Box3().setFromObject(obj),ct=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());if(!isFinite(sz.x)||sz.length()<1e-4){r.dispose();return false}obj.position.sub(ct);{/* bóng mềm dưới chân món cho có chỗ đứng */const sc2=document.createElement('canvas');sc2.width=sc2.height=64;const x=sc2.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(40,28,16,.42)');gr.addColorStop(1,'rgba(40,28,16,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tx=new THREE.CanvasTexture(sc2),sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-sz.y/2-.002;sh.scale.setScalar(Math.max(sz.x,sz.z)*1.5);hold.add(sh)}
+    const rad=Math.max(sz.length()*.42,Math.max(sz.x,sz.y,sz.z)*.55),c2=new THREE.PerspectiveCamera(28,1,.001,50),el=o.tilt!=null?o.tilt:.38;let cw=0,ch=0;const fit=()=>{const w=cv.clientWidth||W,h=cv.clientHeight||H;if(w===cw&&h===ch)return;cw=w;ch=h;r.setSize(w,h,false);const asp=w/h;c2.aspect=asp;c2.updateProjectionMatrix();const hf=Math.atan(Math.tan(14*Math.PI/180)*Math.min(1,asp)),dist=rad/Math.sin(hf)*1.16;c2.position.set(0,Math.sin(el)*dist,Math.cos(el)*dist);c2.lookAt(0,0,0)};fit();
+    const me={yaw:o.yaw0!=null?o.yaw0:-.5,spin:true};let d=null;cv.style.touchAction='none';cv.style.cursor='grab';
+    cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:me.yaw};me.spin=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+    cv.addEventListener('pointermove',e=>{if(d)me.yaw=d.y+(e.clientX-d.x)*.012});const up=()=>{if(d){d=null;setTimeout(()=>{if(!d)me.spin=true},2500)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    let last=performance.now(),n=0;const loop=()=>{if(!cv.isConnected&&n++>2){try{r.dispose();r.forceContextLoss()}catch(e){}return}const now=performance.now();if(me.spin)me.yaw+=(now-last)/1000*.5;last=now;hold.rotation.y=me.yaw;fit();r.render(s2,c2);requestAnimationFrame(loop)};loop();return true};
   // ---- Đi lại trong phòng: nhân vật của bạn bước đi, camera luôn ở sau lưng (trễ mượt như ngoài rừng) và tự lùi đủ xa để thấy cả phòng.
   /* 26/11: camera luôn ở trong bốn vách (chw, chd: nửa bề ngang, nửa bề sâu trong lòng nhà; cap: dưới trần), không lùi ra ngoài cửa */
   const ROOM_WALK={default:{hw:3.5,hd:3.1,cx:0,cz:0,start:[0,.8],cap:3.4,chw:3.7,chd:3.25,maxD:11,fov:66},
@@ -2736,7 +2747,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       const img=gomSnapshot(r);if(img)gomPanel.querySelector('.gom-preview').appendChild(img);drawRack();say('🏺 Gốm nung xong · chọn cách giữ ở thẻ bên dưới');
       /* 05/12 (người dùng dặn): nung xong hiện ngay thẻ xem trước chung với năm lựa chọn; không có thẻ thì cất túi như trước */
       const keepOld=()=>{gomSave(r);bagTake('pots',r,true)};
-      if(window.yenMade){gomPanel.hidden=true;if(!window.yenMade({bag:bagDetail('pots',r,true),img:img&&img.src,place:{t:'🏺 Đội gốm lên kệ cạnh bãi nung',go:()=>{gomPill.click()}},
+      if(window.yenMade){gomPanel.hidden=true;if(!window.yenMade({obj:(()=>{try{return gomMesh(r,1)}catch(e){return null}})(),view:{tilt:.3},bag:bagDetail('pots',r,true),img:img&&img.src,place:{t:'🏺 Đội gốm lên kệ cạnh bãi nung',go:()=>{gomPill.click()}},
         after:k=>{if(gom.row!==r)return;if(k==='drop'){if(gom.phase==='toRack'){setGomCarry(false);gom.hold=null;gom.phase='idle'}gomRows=gomRows.filter(x=>x!==r);drawRack();refreshGomPill()}else{gomSave(r);if(k!=='place')say('🏺 Gốm đã vào Túi An Yên · chiếc đang đội thì mang lên kệ cho mọi người cùng ngắm')}}}))keepOld()}else keepOld();return}
     if(a==='rack'){gomPanel.hidden=true;gomPill.click();return}
     if(a==='close')gomPanel.hidden=true});
