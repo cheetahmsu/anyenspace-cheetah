@@ -1549,7 +1549,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   window.anyenCachedText=cachedText;
   /* Trang lite: tải trước song song phần cần cho nơi vừa chọn (xếp sò/đá: mã vịnh + dữ liệu; vào nhà: mã phòng) trong lúc dựng 3D */
   if(window.anyenLite){if(window.anyenPendingBay||window.__liteWant==='bay'){loadBayModule().catch(()=>{});cachedText('data/world-halong_bay.json?v=1f1c8525').catch(()=>{})}}
-  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=1178881a').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
+  function loadBayModule(){if(bayModuleP)return bayModuleP;bayModuleP=cachedText('js/bay3d.js?v=70fe08e9').then(code=>{eval(code+'\n//# sourceURL=bay3d.js');if(!bayModuleReady)throw Error('bay module')}).catch(e=>{bayModuleP=null;throw e});return bayModuleP}
   window.anyenLoadBay=loadBayModule;
   {const pre=()=>{if(!bayModuleP&&!window.anyenLite)loadBayModule().catch(()=>{});/* lite: không tải sẵn Vịnh Yên */if(!roomsP)loadRoomsModule().catch(()=>{})};const idle=window.requestIdleCallback||(f=>setTimeout(f,1));
    const later=()=>setTimeout(()=>idle(pre,{timeout:8000}),6000);if(document.body.classList.contains('immersive'))later();else window.addEventListener('anyen-3d-enter',later,{once:true});
@@ -2497,6 +2497,9 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   ROOM_BUILDERS.tu_dao_me=['#d8cbb0','#8a6a48',st=>{roomTuGia(st,'tu_dao_me');rmHint('🏝 Đảo Yên · '+(window.__tuDaoSpot||'Bãi đảo')+' · tạm dùng không gian Tư Gia · Trở về để xuống tàu ở cầu tàu')},{bare:true}];
   const TU_DAO_HOUSE={id:'dao_yen_nha',name:'Đảo Yên · Nhà chính',icon:'🏡',note:''};ROOM_BUILDERS.dao_yen_nha=['#efe6d6','#a8754a',st=>roomDaoYen(st),{bare:true,venue:'tu_dao_me'}];/* 27/11: nhà chính là nơi gặp nhau của buổi hẹn Đảo Yên (kênh tu_dao_me__h<buổi>) */
   const TU_DAO_THIEN={id:'dao_yen_thien',name:'Đảo Yên · Nhà Thiền',icon:'🧘',note:''};ROOM_BUILDERS.dao_yen_thien=['#efe3c8','#9a6a42',st=>roomDaoThien(st),{bare:true}];
+  /* 12/12: hàng nút trên cùng (js/mot-hang.js), thẻ Nghi thức ở Đảo Yên: vào Nhà Thiền rồi làm đúng nghi thức trong bảng ✦ Hoạt động của phòng */
+  window.__thienRit=label=>{const run=()=>{const it=room&&room.acts&&room.acts.items.find(x=>x.t===label);if(it&&it.go){it.go();return true}return false};
+    if(roomOpen&&/Nhà Thiền/.test(roomBox.querySelector('#roomTitle')?.textContent||'')&&run())return;if(bayMode){if(!window.__enterThien||!window.__enterThien())return}else return;let n=0;const t=setInterval(()=>{if(++n>40||(roomOpen&&run()))clearInterval(t)},250)};
   function openTuDaoSpace(kind){TU_DAO_SPACE.name='Đảo Yên · '+(window.__tuDaoSpot||'Bãi đảo');roomFromIsland=true;window.__tdExitDoor=(kind==='house'||kind==='med')?kind:false;Promise.resolve(openRoom(kind==='house'?TU_DAO_HOUSE:kind==='med'?TU_DAO_THIEN:TU_DAO_SPACE)).then(()=>{const bk=roomBox.querySelector('[data-rm="back"]');if(bk&&roomOpen)bk.textContent=(kind==='house'||kind==='med')?'🚪 Ra cửa':'← Xuống tàu · Vịnh Yên'})}
   // A folded robe on a wooden tray (used on the head, on the dais and on the shelves).
   const katHex=i=>(KAT_COLORS[+i]||KAT_COLORS[0])[1];

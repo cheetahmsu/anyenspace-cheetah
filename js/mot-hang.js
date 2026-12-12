@@ -118,7 +118,7 @@
         c.addEventListener('click',e=>{e.stopPropagation();const r=c.getBoundingClientRect();const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;closePanel();if(tap)tap(u,v)});
         }}
     if(tab==='act'){
-      if(w==='snow'){for(const [g,list] of snowActs()){const items=list.filter(x=>x[0]!=='0,0').map(([,ic,lb,f])=>btn(esc(ic),lb,f));const s=sec(g,items);if(s)add(s)}add(sec('Cùng mọi người',[proxy(rl('gest'))]))}
+      if(w==='snow'){const rk=g=>/Kết nối/i.test(g)?0:/Dạo chơi/i.test(g)?1:/bình an/i.test(g)?2:3;/* người dùng dặn: Kết nối lên trước, rồi Dạo chơi, rồi Tìm bình an */for(const [g,list] of snowActs().sort((a,b)=>rk(a[0])-rk(b[0]))){const items=list.filter(x=>x[0]!=='0,0').map(([,ic,lb,f])=>btn(esc(ic),lb,f));const s=sec(g,items);if(s)add(s)}add(sec('Cùng mọi người',[proxy(rl('gest'))]))}
       else{const order=w==='bay'?['slide','kayak','sit','bell','gestures','boat']:['sit','medwalk','shell','cairn','coin','gestures','boat'];
         const lab={slide:['Neo tàu rồi bơi','🏊'],kayak:['Neo tàu rồi chèo kayak','🛶']};
         add(sec(w==='bay'?'Trên du thuyền':w==='island'?'Trên Đảo Yên':'Tại chỗ',order.map(k=>{const b=zb(k)||(w==='bay'&&k==='bell'?d.querySelector('#zenToolbar [data-zen="bell"]'):null);return lab[k]&&b?proxy(b,lab[k][0],lab[k][1]):proxy(b)})));
@@ -129,7 +129,7 @@
       else{const rp=k=>d.querySelector('#zenRitualPanel [data-ritual="'+k+'"]'),forest=w==='forest';
         if(forest)add(sec('Nghi thức',[proxy(zb('bell')),...['offer-flowers','kathina','incense','flower','candle'].map(k=>proxy(rp(k)))]));
         else if(w==='bay')add(sec('Nghi thức',[proxy(d.getElementById('homeBtn'),'Lên Đảo Yên','🏝')],'Các nghi thức có khi bạn lên Đảo Yên. Trên du thuyền, Thỉnh chuông nằm ở thẻ Hoạt động.'));
-        else{const rb=d.getElementById('realtimeBell');add(sec('Nghi thức ở Đảo Yên',[proxy(zb('sit'),'Toạ thiền ở Nhà Thiền','🧘'),rb?btn('🥣','Thỉnh chuông',()=>rb.click()):null]))}}}
+        else{const T=l=>()=>window.__thienRit&&window.__thienRit(l);add(sec('Nghi thức ở Nhà Thiền',[btn('🥣','Thỉnh chuông',T('Thỉnh chuông')),btn('🪔','Dâng hương',T('Dâng hương')),btn('🪷','Dâng hoa sen',T('Dâng hoa sen')),btn('🕯','Dâng đèn',T('Dâng đèn')),btn('🧘','Ngồi thiền trước bàn thờ',T('Ngồi thiền'))],'Chạm là vào Nhà Thiền và làm nghi thức trước bàn thờ Phật.'))}}}
     if(tab==='cam'){
       add(sec('',[btn('📷','Chế độ chụp ảnh: ẩn hết nút, chỉnh góc rồi chụp',shotOn)].map(b=>(b.classList.add('big'),b))));
       if(w==='bay'){const N=window.__bayNav||{};add(sec('Góc nhìn trên du thuyền',[btn('🧍','Từ mũi tàu',()=>N.view&&N.view('bow')),btn('☀️','Từ boong tàu',()=>N.view&&N.view('sundeck')),btn('🛳','Ngắm tàu từ xa',()=>N.view&&N.view('far')),btn('⛰','Ngắm vịnh từ trên cao',()=>N.view&&N.view('sky'))],'Ở mọi góc bạn vẫn vuốt trái, phải để nhìn quanh.'))}
