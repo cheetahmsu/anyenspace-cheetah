@@ -543,10 +543,10 @@ body.sn-in #yenInfoBtn{display:none!important}
   // cây thông theo dáng Rừng Yên (thông cao thân trần tán bẹt, thông vừa tầng nón, thông non), phủ tuyết, cao thấp tự nhiên
   const NEEDLE=['#2b4c3f','#335a48','#264438','#3d6450'],BARK='#6e4632',hsh=(x,z,k)=>{const v=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};
   /* 12/12 (người dùng gửi ảnh mẫu Hồ Băng Lớn): bụi cây nhỏ phủ sương trắng, nhánh toả như san hô, đầu nhánh đọng tuyết; berry: thêm chùm quả đỏ. Thấp (chừng 1 m), không che trời */
-  function frostBush(x,z,s,berry,y0){const y=y0==null?H(x,z):y0,r0=hsh(x,z,4)*6.28,N=berry?6:7;S.add(G.sph,SNOW,MX(x,y,z,.42*s,.16*s,.42*s));
+  function frostBush(x,z,s,berry,y0,stem){const y=y0==null?H(x,z):y0,r0=hsh(x,z,4)*6.28,N=berry?6:7;S.add(G.sph,SNOW,MX(x,y,z,.42*s,.16*s,.42*s));
     for(let k=0;k<N;k++){const a=r0+k*2.4,t=.28+.32*hsh(x+k,z,5),l=(.62+.38*hsh(x,z+k,6))*s,sx=Math.sin(a)*Math.sin(t),sy=Math.cos(t),sz=Math.cos(a)*Math.sin(t);
-      S.b(berry?'#d8d2cc':'#e6edf3',x+sx*l/2,y+sy*l/2,z+sz*l/2,.05*s,l,.05*s,a,t);const tx=x+sx*l,ty=y+sy*l,tz=z+sz*l;
-      S.add(G.sphLo,'#f6f9fc',MX(tx,ty,tz,.11*s));for(const [u,v] of [[.55,.6],[.7,-.7]]){const ba=a+v,bl=l*.42,bx=x+sx*l*u,by=y+sy*l*u,bz=z+sz*l*u,ex=bx+Math.sin(ba)*Math.sin(t+.35)*bl,ey=by+Math.cos(t+.35)*bl,ez=bz+Math.cos(ba)*Math.sin(t+.35)*bl;S.b('#eef3f7',(bx+ex)/2,(by+ey)/2,(bz+ez)/2,.035*s,bl,.035*s,ba,t+.35);S.add(G.sphLo,'#f6f9fc',MX(ex,ey,ez,.07*s))}
+      S.b(stem||(berry?'#d8d2cc':'#e6edf3'),x+sx*l/2,y+sy*l/2,z+sz*l/2,.05*s,l,.05*s,a,t);const tx=x+sx*l,ty=y+sy*l,tz=z+sz*l;
+      S.add(G.sphLo,'#f6f9fc',MX(tx,ty,tz,.11*s));for(const [u,v] of [[.55,.6],[.7,-.7]]){const ba=a+v,bl=l*.42,bx=x+sx*l*u,by=y+sy*l*u,bz=z+sz*l*u,ex=bx+Math.sin(ba)*Math.sin(t+.35)*bl,ey=by+Math.cos(t+.35)*bl,ez=bz+Math.cos(ba)*Math.sin(t+.35)*bl;S.b(stem||'#eef3f7',(bx+ex)/2,(by+ey)/2,(bz+ez)/2,.035*s,bl,.035*s,ba,t+.35);S.add(G.sphLo,'#f6f9fc',MX(ex,ey,ez,.07*s))}
       if(berry)for(let j=0;j<3;j++)S.add(G.sphLo,j%2?'#c4262e':'#de3b3b',MX(tx+Math.sin(a+j*2.1)*.1*s,ty-.06*s-j*.03*s,tz+Math.cos(a+j*2.1)*.1*s,.06*s))}}
   function pine(B,x,z,h,y0){GRID.pine=true;try{pine0(B,x,z,h,y0)}finally{GRID.pine=false}}
   function pine0(B,x,z,h,y0){if(B===T){const k=((x/8)|0)+','+((z/8)|0);(TG[k]||(TG[k]=[])).push([x,z,.75])}/* thân cây là vật cản */const y=y0==null?H(x,z):y0,r=hsh(x,z,1),r2=hsh(x,z,2),r3=hsh(x,z,3),ry=r2*6.28;h*=.8+.45*r3;
@@ -2026,6 +2026,15 @@ body.sn-in #yenInfoBtn{display:none!important}
     const clump=(cx,cz,k)=>{let m=0;for(let j=0;j<4&&m<3;j++){const a=k*1.7+j*2.1,rr=j?1.7+.7*j:0,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;if(!okB(x,z))continue;frostBush(x,z,2.2+.5*hsh(x,z,7),(j+k)%3===0)/* 12/12 (người dùng dặn): bụi cao cỡ người */;m++}};
     for(let k=0;k<22;k++){for(const off of [3,5.5,8,10.5]){const [x,z]=lakeShore(k/22*Math.PI*2+.13,off+(k%2)*.8);if(okB(x,z)){clump(x,z,k);break}}}/* bám sát mép ngoài lối đá ven hồ */
     for(let k=0;k<7;k++){const a=k/7*Math.PI*2+.4,x=HOME.x+Math.cos(a)*7.2,z=HOME.z+Math.sin(a)*7.2;clump(x,z,k+3)}}
+  /* 12/12 (người dùng dặn, chỉ Đồ họa đẹp): rải thưa bụi phủ sương, bụi quả đỏ trên các khoảng tuyết trống cho đỡ trống; chừa Làng Lapland, khu vui chơi, hội chợ, sân băng, lối đi (keep) */
+  const okS=(x,z)=>{if(lakeE(x,z)<1.15||Math.hypot(x-FARM.x,z-FARM.z)<FARM.r+4||Math.hypot(x-KOTA.x,z-KOTA.z)<8||Math.hypot(x-TP.x,z-TP.z)<10||homeClear(x,z)||segD(x,z,STAIR.x,STAIR.z,stTop[0],stTop[1])<4||Math.abs(x)<9&&z>80&&z<124)return false;
+    if(nearPath(x,z)||nearTrail(x,z)||nearColl&&nearColl(x,z))return false;for(const q of PEAKS)if(Math.hypot(x-q.x,z-q.z)<q.R*1.25)return false;for(let i=0;i+1<SKIP.length;i+=2)if(segD(x,z,...SKIP[i],...SKIP[Math.min(i+2,SKIP.length-1)])<SKIW+3)return false;
+    if(segD(x,z,...LIFT[0],...LIFT[1])<4||Math.hypot(x-SKI.x,z-SKI.z+2)<14)return false;for(let i=0;i+1<HUSKY_TRAIL.length;i++)if(segD(x,z,...HUSKY_TRAIL[i],...HUSKY_TRAIL[i+1])<3.5)return false;for(const [ix,iz] of IGLOOS)if(Math.hypot(x-ix,z-iz)<8.5)return false;
+    for(const zn of ZONES){const l=Math.hypot(zn.cam[0],zn.cam[1]);if(Math.hypot(x-zn.x,z-zn.z)<5||segD(x,z,zn.x,zn.z,zn.x-zn.cam[0]/l*18,zn.z-zn.cam[1]/l*18)<3)return false}return true};/* như keep (chừa lối đi, đường husky, dốc trượt, vật cản, vách đá) nhưng cho mọc ở các khoảng trống rừng chừa ra; không gọi rnd() để rừng y như cũ */
+  if(HQ){let sd=4242;const rb=()=>(sd=(sd*16807)%2147483647)/2147483647;let n=0;
+    for(let t=0;t<3200&&n<300;t++){const x=(rb()-.5)*520,z=(rb()-.5)*520;if(Math.hypot(x,z)>250||!okS(x,z))continue;
+      if(Math.hypot(x-TREE.x,z-TREE.z)<48||Math.hypot(x-22,z-76)<30||Math.hypot(x-FUN.x,z-FUN.z)<42||Math.hypot(x-RH.x,z-RH.z)<30||Math.hypot(x-SNOWMAN.x,z-SNOWMAN.z)<30||Math.hypot(x-RINK.x,z-RINK.z)<22)continue;
+      const BS='#9a8f86';/* nhánh nâu xám, đầu nhánh đọng tuyết: nổi trên nền tuyết */frostBush(x,z,1.3+.7*rb(),rb()<.5,null,BS);n++;if(rb()<.5){const a=rb()*6.28,x2=x+Math.cos(a)*2.2,z2=z+Math.sin(a)*2.2;if(okS(x2,z2)){frostBush(x2,z2,1+.5*rb(),rb()<.5,null,BS);n++}}}}
   nearColl=null;
 
   roofLine(MX(HOME.x,H(HOME.x,HOME.z)-.1,HOME.z,1,1,1,0,HOME.ry,0),3.98,3.12,7.12,-3.08,3.08);wallLine(MX(HOME.x,H(HOME.x,HOME.z)-.1,HOME.z,1,1,1,0,HOME.ry,0),0,0,3.6,2.6,.52,3.05);/* viền đèn mái cỏ Nhà Mái Cỏ Riêng (W 7.2, D 5.2 như TGH) */

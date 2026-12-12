@@ -14,6 +14,7 @@
 4. Commit và đợi Netlify triển khai, sau đó thử trên iPhone (Safari) và laptop.
 
 ## Tải nhanh trang chính (29/11)
+- 12/12: chỉ ở Đồ họa đẹp, rải thưa khoảng 300 bụi phủ sương và bụi quả đỏ (nhánh nâu xám) khắp Xứ Yên cho đỡ trống; chừa Làng Lapland, khu vui chơi, hội chợ, sân băng, lối đi, đường husky, dốc trượt (`okS`, PRNG riêng nên rừng không đổi).
 - 12/12: bụi phủ sương ở Hồ Băng Lớn (đảo, bờ hồ, quanh Tư Gia) cao cỡ người (người dùng dặn); trên đảo vẫn thấp hơn tầm mắt khi ngồi nên không che trời.
 - 12/12 (ảnh mẫu Hồ Băng Lớn): mặt băng xanh sáng có vân nứt trắng và bông tuyết lớn khắc trên băng (canvas `ICEK` phủ theo toạ độ hồ); bụi nhỏ phủ sương và bụi quả đỏ (`frostBush`) thay 4 cây thông non trên đảo, thêm các cụm bụi ven bờ hồ (chừa lối đi, lều kính, góc camera khi vừa đến khu) và quanh nhà gỗ đỏ mái cỏ (Tư Gia).
 - 12/12: Xứ Yên, thẻ ✨ Ngắm cực quang dẫn thẳng tới chỗ ngồi giữa Hồ Băng Lớn (trước dẫn vào lều kính, trùng thẻ Nghỉ trong lều kính); cực quang sáng 4 giây, dịu 6 giây theo nhịp thở. Đảo giữa hồ không còn cây thông to (rừng không mọc lên đảo). Ngắm cực quang có thêm góc 🔭 Ngắm từ xa (lều kính hoặc người ngồi giữa hồ ở giữa, một phần ba dưới khung, xoay quanh được), dùng chung nút góc nhìn ở hàng thứ hai.
