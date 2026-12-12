@@ -2530,24 +2530,25 @@
     bayTour.dwellUntil=performance.now()+(s.dwell||0)*1000/bayMult();}
   /* 11/12: tới điểm dừng của tour thì tự đặt khung check-in đẹp để chụp ảnh, khách không phải chỉnh gì:
      mũi tàu / boong thượng: camera sau lưng người, nhìn thẳng về danh thắng (cam0), tầm nhìn ngang như mặc định;
-     ngắm tàu từ xa: camera đứng sau tàu, chếch 3/4, nhìn vào điểm giữa tàu và danh thắng (bayFarAim) để tàu ở dưới, danh thắng ở trên giữa khung; chọn góc vừa trọn cả hai trong bề ngang màn hình (điện thoại dọc lệch ít) và không bị vách đá chắn trước ống kính */
-  var bayFarAim=null,bayFarAimL=null,bayFarAimK=0;
+     ngắm tàu từ xa: ống kính riêng (bayFarAim) đứng sau tàu, nhìn qua tàu về danh thắng; tàu ở giữa, 1/3 dưới, danh thắng phía trên; lệch ít nhất có thể khi vách đá chắn */
+  var bayFarAim=null,bayFarAimL=null,bayFarAimK=0,bayTmpV=new THREE.Vector3();
   /* đường nhìn từ ống kính tới một điểm có bị đảo đá chắn không (bỏ qua khoảng skip mét cuối, tức chính danh thắng) */
   const losRay=new THREE.Raycaster(),losA=new THREE.Vector3(),losD=new THREE.Vector3();
   function losFree(ax,ay,az,bx,by,bz,skip){try{losA.set(ax+BAY.x,ay,az+BAY.z);losD.set(bx-ax,by-ay,bz-az);const L=losD.length();if(L<1)return true;losD.multiplyScalar(1/L);losRay.set(losA,losD);losRay.far=Math.max(1,L-skip);
-    const objs=bayKarstMeshes.concat(STREAM.lms.filter(l=>l.g).map(l=>l.g));return !losRay.intersectObjects(objs,true).some(h=>h.object.visible!==false&&h.point.y>.6)}catch(e){return true}}
+    const skip0=[bayShip&&bayShip.group,baySky,bayBackdrop];return !losRay.intersectObjects(bayRoot.children,true).some(h=>{if(!h.object.isMesh||h.point.y<=.6)return false;for(let o=h.object;o;o=o.parent){if(o.visible===false&&!o.userData?.gopAn)return false;if(skip0.includes(o))return false}return true})}catch(e){return true}}/* mọi vật trong vịnh trừ chính con tàu, trời, phông núi xa */
   function checkinFrame(p){if(!p||bayIsland||bayPlay)return;const S=bayShip,ps=lmPose(p),f=ps?{x:ps.x,z:ps.z,heading:ps.h}:{x:S.x,z:S.z,heading:S.heading};
     S.cam0=lmCamYaw(p,f);viewYaw=0;bayFarAim=null;if(bayView==='bow'||bayView==='sundeck')walkPitch=.05;if(bayView!=='far')return;walkPitch=.12;
-    const tx=ps&&ps.T?ps.T.b[0]:p.x,tz=ps&&ps.T?ps.T.b[1]:p.z,A=Math.atan2(tx-f.x,tz-f.z),d0=82*(camera.aspect<1?1.25:1),
-      hh=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),r=Math.max(12,p.params?.radius||20),lx=f.x+(tx-f.x)*.35,lz=f.z+(tz-f.z)*.35,
-      wrap=v=>Math.abs(Math.atan2(Math.sin(v),Math.cos(v)));
-    let best=null;/* chật giữa vách đá (cửa hang): không góc nào thoáng thì lại gần tàu hơn */for(const zm of [bayFarZoom,.8,.65,BF_MIN].filter((v,i,a)=>v<=bayFarZoom&&a.indexOf(v)===i)){const d=d0*zm;for(const o of [.55,.45,.35,.25,.15,.08])for(const sd of [1,-1]){const y=A+sd*o,cx=f.x-Math.sin(y)*d,cz=f.z-Math.cos(y)*d,la=Math.atan2(lx-cx,lz-cz),
-      dl=Math.hypot(tx-cx,tz-cz),aL=wrap(Math.atan2(tx-cx,tz-cz)-la)+Math.atan2(r*.7,dl),aS=wrap(Math.atan2(f.x-cx,f.z-cz)-la)+Math.atan2((S.len||46)*(.2+.32*Math.abs(Math.sin(y-f.heading))),d);
-      const cy=24*Math.pow(zm,.7)-3.6,clear=losFree(cx,cy,cz,f.x,6,f.z,0)&&losFree(cx,cy,cz,tx,Math.min(30,(p.params?.height||20)*.4),tz,r);
-      let tube=0;{/* far: đá trong ống bán kính 16 m giữa ống kính và tàu sẽ tự mờ (nhìn xuyên) nên cũng phải thoáng */const w=Math.hypot(f.x-cx,f.z-cz)||1,ux=(f.z-cz)/w*12,uz=-(f.x-cx)/w*12;for(const [a,b,h1,h2] of [[1,0,cy,6],[-1,0,cy,6],[0,0,Math.max(2,cy-12),2]])if(!losFree(cx+ux*a,h1,cz+uz*a,f.x+ux*a,h2,f.z+uz*a,0))tube+=30}
-      let edge=0;{const w=Math.hypot(lx-cx,lz-cz),ux=(lz-cz)/w,uz=-(lx-cx)/w,e=Math.min(d,w)*Math.tan(hh*.8);for(const k of [1,-1])if(!losFree(cx,cy,cz,cx+(lx-cx)*Math.min(1,d/w)+ux*e*k,8,cz+(lz-cz)*Math.min(1,d/w)+uz*e*k,0))edge+=4}/* mép khung có vách đá sát ống kính không */
-      const sc=(clear?0:100)+tube+edge+(Math.max(aL,aS)<hh*.85?0:10)-o*2-Math.abs(Math.sin(y-f.heading));if(!best||sc<best.sc)best={sc,y,zm}}if(best.sc<3)break}
-    if(best.zm<bayFarZoom){bayFarZoom=best.zm}viewYaw=best.y-f.heading-Math.PI*.78;bayFarAim={dx:lx-f.x,dz:lz-f.z,dy:Math.min(10,(p.params?.height||20)*.25),vy:viewYaw}}
+    const tx=ps&&ps.T?ps.T.b[0]:p.x,tz=ps&&ps.T?ps.T.b[1]:p.z,A=Math.atan2(tx-f.x,tz-f.z),D=Math.max(30,Math.hypot(tx-f.x,tz-f.z)),d0=82*(camera.aspect<1?1.25:1),
+      hh=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),r=Math.max(12,p.params?.radius||20),H=p.params?.height||20,wrap=v=>Math.abs(Math.atan2(Math.sin(v),Math.cos(v)));
+    /* ống kính đứng sau tàu trên đường thẳng danh thắng → tàu (lệch ít nhất có thể), đủ cao để nóc tàu nằm dưới chân danh thắng; Trống Mái nhờ vậy nhìn ngang trục hai hòn */
+    let best=null;/* chật giữa vách đá (cửa hang): không góc nào thoáng thì lại gần tàu hơn */for(const zm of [bayFarZoom,.8,.65,BF_MIN].filter((v,i,a)=>v<=bayFarZoom&&a.indexOf(v)===i)){const d=d0*zm,cy=Math.min(45,Math.max(24*Math.pow(zm,.7)-3.6,12*(d+D)/D+4));
+      for(const o of [0,.08,-.08,.16,-.16,.25,-.25,.35,-.35,.5,-.5]){const y=A+o,cx=f.x-Math.sin(y)*d,cz=f.z-Math.cos(y)*d,aL=wrap(Math.atan2(tx-cx,tz-cz)-y)+Math.atan2(r*.7,Math.hypot(tx-cx,tz-cz));
+        const clear=losFree(cx,cy,cz,f.x,6,f.z,0)&&losFree(cx,cy,cz,tx,Math.min(30,H*.4),tz,r);
+        let tube=0;{/* đá trong ống bán kính 16 m giữa ống kính và tàu sẽ tự mờ (nhìn xuyên) nên cũng phải thoáng */const ux=(f.z-cz)/d*12,uz=-(f.x-cx)/d*12;for(const [k,h1,h2] of [[1,cy,6],[-1,cy,6],[0,Math.max(2,cy-12),2]])if(!losFree(cx+ux*k,h1,cz+uz*k,f.x+ux*k,h2,f.z+uz*k,0))tube+=30}
+        let edge=0;for(const k of [1,-1])for(const L of [35,70]){const ea=y+k*hh*.9;if(!losFree(cx,cy,cz,cx+Math.sin(ea)*L,Math.max(1,cy-L*.25),cz+Math.cos(ea)*L,0)){edge+=6;break}}/* hai mép khung không có vách đá sát ống kính */
+        for(const [ox,oz] of [[0,0],[8,0],[-8,0],[0,8],[0,-8]])if(!losFree(cx+ox,300,cz+oz,cx+ox,cy-3,cz+oz,0)){edge+=100;break}/* ống kính lọt trong lòng khối đá (tia từ trong ra không chạm mặt đá) */for(let j=0;j<8;j++){const a=j*Math.PI/4;if(!losFree(cx,cy,cz,cx+Math.sin(a)*28,cy+(j%2?8:-6),cz+Math.cos(a)*28,0)){edge+=50;break}}/* vách đá sát ống kính (trong vòng 28 m) */
+        const sc=(clear?0:100)+tube+edge+(aL<hh*.85?0:10)+Math.abs(o)*4;if(!best||sc<best.sc)best={sc,y,d,cy};if(sc<.5)break}if(best.sc<5)break}/* thẳng phía sau đã đẹp thì thôi, khỏi thử thêm */
+    const {y,d,cy}=best,cx=f.x-Math.sin(y)*d,cz=f.z-Math.cos(y)*d;bayFarAim={cam:[cx,cy,cz],ship:[f.x,f.z],vy:0}}
   function nextStop(){if(!bayTour)return;if(bayView==='far')viewYaw=0;bayFarAim=null;bayTour.idx++;bayTour.dwellUntil=0;if(bayTour.idx>=bayTour.stops.length){bayTour=null;refreshBayHud();return}sailToStop();refreshBayHud()}
   function endTour(say){if(!bayTour)return;bayTour=null;if(say)bayCaption('Đã kết thúc lịch trình dạo vịnh');refreshBayHud()}
   refreshBayHud();
@@ -2631,7 +2632,7 @@
     const pose=lmPose(p),[ax,az]=pose?[pose.x,pose.z]:photo&&camera.aspect<1?viewPoint(p,.8):viewPoint(p);
     bayShip.x=ax;bayShip.z=az;bayShip.speed=0;bayShip.trail.length=0;bayShip.glide=null;
     if(pose)bayShip.heading=pose.h;else if(Math.hypot(p.x-ax,p.z-az)>1)bayShip.heading=Math.atan2(p.x-ax,p.z-az);viewYaw=0;bayShip.cam0=lmCamYaw(p,bayShip);bayCamYaw=null;/* 05/12: camera quay thẳng về góc check-in của thắng cảnh */
-    bayAt={p,x:ax,z:az};updateBay(0);camera.position.copy(bayCam);bayLastNear=p;refreshBayHud();drawBayMap();
+    bayAt={p,x:ax,z:az};checkinFrame(p);bayFarAimK=bayFarAim?1:0;bayFarAimL=bayFarAim;/* vừa nhảy tới: đảo quanh đó còn đang dựng nên chưa biết vách nào chắn; dựng xong thì chọn lại góc */setTimeout(()=>{if(bayAt?.p===p&&!bayShip.path.length&&!bayIsland&&!bayPlay&&bayFarAim){const o=bayFarAim.cam.join();checkinFrame(p);if(bayFarAim&&bayFarAim.cam.join()!==o){bayFarAimK=1;bayFarAimL=bayFarAim}}},1200);updateBay(0);camera.position.copy(bayCam);bayLastNear=p;refreshBayHud();drawBayMap();
     document.body.classList.add('bay-warp');setTimeout(()=>document.body.classList.remove('bay-warp'),60);
     bayCaption('✨ Đã đến '+p.name+(p.params?.description?' · '+p.params.description:''),5200);
   }
@@ -3080,7 +3081,7 @@
     bx+=Math.sin(S.bh)*S.speed*dt;bz+=Math.cos(S.bh)*S.speed*dt;
     const dx=bx-S.x,dz=bz-S.z,L=Math.hypot(dx,dz);if(L>1e-4){S.x=bx-dx/L*LB;S.z=bz-dz/L*LB;S.heading=Math.atan2(dx,dz)}
   }
-  function shipArrived(S){const D=S.dest,label=D?.label;S.path=[];S.dest=null;S.yawRate=0;S.speed=0;if(D&&bayAt&&bayAt.p&&Math.hypot(D.x-bayAt.x,D.z-bayAt.z)<6){const ps=lmPose(bayAt.p);if(ps&&Math.hypot(S.x-ps.x,S.z-ps.z)<400){const d=Math.hypot(S.x-ps.x,S.z-ps.z);S.glide={f:[S.x,S.z,S.heading],to:[ps.x,ps.z,ps.h],t:0,dur:Math.max(2.5,d/3)}}if(!bayIsland){const p=bayAt.p,f=ps?{x:ps.x,z:ps.z,heading:ps.h}:S;S.cam0=lmCamYaw(p,f);viewYaw=0}}/* 05/12: tới nơi thì camera từ từ quay về thắng cảnh *//* 05/12: tới gần thì trườn chậm vào chỗ neo sát cửa hang */bayMarker.visible=false;refreshBayHud();drawBayMap();
+  function shipArrived(S){const D=S.dest,label=D?.label;S.path=[];S.dest=null;S.yawRate=0;S.speed=0;if(D&&bayAt&&bayAt.p&&Math.hypot(D.x-bayAt.x,D.z-bayAt.z)<6){const ps=lmPose(bayAt.p);if(ps&&Math.hypot(S.x-ps.x,S.z-ps.z)<400){const d=Math.hypot(S.x-ps.x,S.z-ps.z);S.glide={f:[S.x,S.z,S.heading],to:[ps.x,ps.z,ps.h],t:0,dur:Math.max(2.5,d/3)}}if(!bayIsland)checkinFrame(bayAt.p)}/* 12/12: tới danh thắng bằng cách nào (tour, bản đồ, Điểm đến) cũng tự đặt khung check-in *//* 05/12: tới nơi thì camera từ từ quay về thắng cảnh *//* 05/12: tới gần thì trườn chậm vào chỗ neo sát cửa hang */bayMarker.visible=false;refreshBayHud();drawBayMap();
     if(bayTour)arriveStop();else bayCaption(D?.bow?'⚓ Mũi tàu đã cập đầu cầu tàu'+(label?' · '+label:''):label?'Đã đến '+label:'⚓ Tàu đã tới nơi',5000);
     /* 3.42: tới Đảo Yên: tàu trườn nốt cho mũi chạm đúng đầu cầu tàu rồi neo lại; khách bấm vào đảo để lên đảo (có chuyển cảnh) */
     if(label==='Đảo Yên của bạn'){tuDaoPending=null;if(bayTour)tdDockGlide(S);else{dockAtTuDao();bayCaption('⚓ Mũi tàu đã chạm đầu cầu tàu · bấm vào đảo để lên Đảo Yên',7000)}}}
@@ -3130,7 +3131,7 @@
       bayLook.set(camera.position.x+Math.sin(yaw)*Math.cos(pitch)*50,camera.position.y-Math.sin(pitch)*50,camera.position.z+Math.cos(yaw)*Math.cos(pitch)*50);camera.lookAt(bayLook)}
     else if(cv==='far'){const c=bayShip.group.position,cx=c.x+BAY.x,cz=c.z+BAY.z,yaw=S.heading+viewYaw+Math.PI*.78,d=82*wide*bayFarZoomS,h0=24*Math.pow(bayFarZoomS,.7)+Math.sin(walkPitch)*-30;
       // không tự nâng / kéo camera khi đá che: đá giữa camera và tàu tự mờ đi (nhìn xuyên), nên khung hình giữ nguyên
-      bayCam.set(cx-Math.sin(yaw)*d,h0,cz-Math.cos(yaw)*d);camera.position.lerp(bayCam,Math.min(1,dt*2.5));/* 11/12: điểm check-in của tour: nhìn vào điểm giữa tàu và danh thắng; tàu đi tiếp hoặc khách tự xoay nhiều thì về nhìn tàu như cũ */if(bayFarAim&&(S.path.length||bayIsland||bayPlay||Math.abs(viewYaw-bayFarAim.vy)>.5))bayFarAim=null;if(bayFarAim)bayFarAimL=bayFarAim;bayFarAimK+=((bayFarAim?1:0)-bayFarAimK)*Math.min(1,(dt||0)*1.5);const FA=bayFarAimL,fk=FA?bayFarAimK:0;bayLook.set(cx+(FA?FA.dx*fk:0),4+(FA?FA.dy*fk:0),cz+(FA?FA.dz*fk:0));camera.lookAt(bayLook)}
+      bayCam.set(cx-Math.sin(yaw)*d,h0,cz-Math.cos(yaw)*d);camera.position.lerp(bayCam,Math.min(1,dt*2.5));/* 11/12: điểm check-in của tour: nhìn vào điểm giữa tàu và danh thắng; tàu đi tiếp hoặc khách tự xoay nhiều thì về nhìn tàu như cũ */if(bayFarAim&&(S.path.length||bayIsland||bayPlay||Math.abs(viewYaw-bayFarAim.vy)>.08))bayFarAim=null;if(bayFarAim)bayFarAimL=bayFarAim;bayFarAimK+=((bayFarAim?1:0)-bayFarAimK)*Math.min(1,(dt||0)*1.5);const FA=bayFarAimL,fk=FA?bayFarAimK:0;if(FA&&FA.cam)camera.position.lerp(bayTmpV.set(FA.cam[0]+BAY.x,FA.cam[1],FA.cam[2]+BAY.z),fk);/* 12/12 (người dùng dặn): tàu ở giữa khung theo chiều ngang, nằm trên đường 1/3 dưới; phần trên khung dành cho đảo, danh thắng */{const P=camera.position,hx=cx-P.x,hz=cz-P.z,hd=Math.max(1,Math.hypot(hx,hz)),pl=Math.atan2(P.y-5,hd)-Math.atan(Math.tan(camera.fov*Math.PI/360)/3);bayLook.set(P.x+hx/hd*Math.cos(pl)*50,P.y-Math.sin(pl)*50,P.z+hz/hd*Math.cos(pl)*50)}camera.lookAt(bayLook)}
     else if(cv==='outfit'){const narrow=camera.aspect<1,yaw=S.heading+Math.PI+.35+viewYaw*.5,d=narrow?6.4:6;bayCam.set(bayTmp.x-Math.sin(yaw)*d,bayTmp.y+1.5,bayTmp.z-Math.cos(yaw)*d);camera.position.lerp(bayCam,Math.min(1,dt*4));
       // điện thoại: nhân vật ở nửa trên (bảng chọn ở dưới); màn rộng: nhân vật lệch trái (bảng chọn ở bên phải)
       const side=narrow?0:-2.1,rx=Math.cos(yaw),rz=-Math.sin(yaw);bayLook.set(bayTmp.x+rx*side,bayTmp.y+(narrow?-.72:.95),bayTmp.z+rz*side);camera.lookAt(bayLook)}
