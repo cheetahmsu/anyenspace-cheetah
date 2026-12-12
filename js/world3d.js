@@ -914,6 +914,16 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
       young:{h:4.6,geo:mergeColored([[part(cyl(.05,.11,2),0,1,0),bark],[part(cone(1.25,2.1),0,2,0),needle[3]],[part(cone(.9,1.8),0,3.1,0,1,1,1,.5),needle[1]],[part(cone(.5,1.2),0,4.05,0),needle[0]]])}
     };}
   const forestMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true});
+  /* 12/12 (người dùng dặn "Rừng Yên cũng vẽ cây thông lại như bản web, tạo mảng màu để nhìn tự nhiên hơn"): ✨ Đồ họa đẹp dùng lại đúng dáng cây của bản web
+     (pineTemplates), chỉ pha sẵn mảng màu trên lá: mảng sáng tối loang theo vị trí, gốc tán sẫm hơn ngọn, mảng ngả xanh ô liu ấm hoặc xanh lam lạnh; thân sẫm dần về gốc.
+     Mỗi cây thêm một sắc riêng (xem buildForest). Không thêm mặt, nhẹ như bản web. */
+  function pineTemplatesVar(){const T=pineTemplates(),nz=(x,y,z)=>Math.sin(x*1.7+y*2.9+z*.7)*.5+Math.sin(x*3.1-z*2.3+y*1.3)*.3+Math.sin(z*5.7+x*4.1-y*3.7)*.2;
+    for(const k in T){const g=T[k].geo,P=g.attributes.position,C=g.attributes.color,H=T[k].h;
+      for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let r=C.getX(i),gg=C.getY(i),b=C.getZ(i);const u=Math.min(1,Math.max(0,y/H));
+        if(gg>r*1.15){const pa=nz(x*.8,y*.6,z*.8),pb=nz(x*2.1+5,y*1.7,z*2.1-3),w=nz(x*.45+11,y*.35,z*.45-7);let f=(1+.24*pa+.12*pb)*(.8+.32*u);
+          r*=f*(1+.38*w);gg*=f*(1+.06*w);b*=f*(1-.28*w)}/* lá: mảng sáng tối, gốc tán sẫm, ngả ô liu hoặc lam */
+        else{const f=.72+.38*u;r*=f;gg*=f;b*=f}/* thân: sẫm dần về gốc */
+        C.setXYZ(i,r,gg,b)}C.needsUpdate=true}return T}
   // Pines that block the view are moved into a small see-through "ghost" copy of their kind and fade there,
   // with a per-instance alpha (gAlpha); they move back when the view is clear. Nothing is removed.
   const GHOST_CAP=72,ghostMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,transparent:true,depthWrite:false});
@@ -1027,7 +1037,7 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
   let hqTrees=null,hqRock=null,lqTrees=null;
   function buildForest(p){
     for(const m of forestMeshes){scene.remove(m);m.geometry.dispose()}forestMeshes.length=0;forestTrees.length=0;treeSpots.length=0;treeGrid.clear();
-    const rnd=seededRandom(p.seed||1),T=forestHQ?(hqTrees||(hqTrees=HQ.templates())):pineTemplates(),fMat=forestHQ?forestMatHQ:forestMat,kinds=Object.keys(T),list={tallA:[],tallB:[],mid:[],young:[]};
+    const rnd=seededRandom(p.seed||1),T=forestHQ?(hqTrees||(hqTrees=pineTemplatesVar())):pineTemplates(),fMat=forestMat,/* 12/12: đồ họa đẹp cùng dáng bản web, có mảng màu */kinds=Object.keys(T),list={tallA:[],tallB:[],mid:[],young:[]};
     const placedTrees=[],near=new Map(),nearKey=(x,z)=>treeCellKey(Math.floor(x/TREE_CELL),Math.floor(z/TREE_CELL));
     const tooClose=(x,z,gap)=>{const cx=Math.floor(x/TREE_CELL),cz=Math.floor(z/TREE_CELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=near.get(treeCellKey(cx+i,cz+j));if(a)for(const t of a)if(Math.hypot(x-t[0],z-t[1])<gap)return true}return false};
     const addTree=(x,z,kind,h)=>{const t=[x,z,kind,h];placedTrees.push(t);const k=nearKey(x,z);if(!near.has(k))near.set(k,[]);near.get(k).push(t);list[kind].push(t)};
@@ -1041,9 +1051,9 @@ window.addEventListener('anyen-coin',e=>{if(!e.detail?.remote&&!isNearWishLake()
     const hqIn=(x,z)=>forestHQ&&Math.abs(x)<84&&z<48&&z>-136,TL=forestHQ?(lqTrees||(lqTrees=pineTemplates())):T;
     for(const kind of kinds){const arr=list[kind];if(!arr.length)continue;const nIn=arr.filter(t=>hqIn(t[0],t[1])).length,meshes=[];
       const mk=(geo,mt,gm,n)=>{if(!n)return null;const m=new THREE.InstancedMesh(geo,mt,n);m.userData.ghostMat=gm;m.userData.n=0;meshes.push([m,geo]);return m};
-      const mHi=mk(T[kind].geo,fMat,forestHQ?ghostMatHQ:ghostMat,forestHQ?nIn:arr.length),mLo=forestHQ?mk(TL[kind].geo,forestMat,ghostMat,arr.length-nIn):null;
+      const mHi=mk(T[kind].geo,fMat,ghostMat,forestHQ?nIn:arr.length),mLo=forestHQ?mk(TL[kind].geo,forestMat,ghostMat,arr.length-nIn):null;
       arr.forEach(t=>{const [x,z,,h]=t,mesh=hqIn(x,z)||!forestHQ?mHi:mLo,i=mesh.userData.n++,s=h/T[kind].h,w=s*(.85+rnd()*.3);e.set((rnd()-.5)*.05,rnd()*Math.PI*2,(rnd()-.5)*.05);q.setFromEuler(e);v.set(x,terrainHeight(x,z)-.08,z);sc.set(w,s,w);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4);
-        c.setHSL(.0,0,.86+rnd()*.24);c.offsetHSL((rnd()-.5)*.025,0,0);mesh.setColorAt(i,c);
+        c.setHSL(.0,0,.86+rnd()*.24);c.offsetHSL((rnd()-.5)*.025,0,0);if(forestHQ){const hv=Math.sin(x*12.9898+z*78.233)*43758.5453,hw=hv-Math.floor(hv)-.5;c.r*=1+.3*hw;c.b*=1-.22*hw}/* 12/12: mỗi cây một sắc ô liu hoặc lam */mesh.setColorAt(i,c);
         if(Math.abs(x)<76&&z<40&&z>-128){/* cả cây sát mép khu đi dạo cũng chặn */if(inWalkArea(x,z))treeSpots.push([x,z]);const k=nearKey(x,z);if(!treeGrid.has(k))treeGrid.set(k,[]);/* thân gốc .42·w (cây cao), .26·w (vừa); thông non có tán thấp 1.25·w ngang đầu; cộng .45 thân người */treeGrid.get(k).push([x,z,kind==='young'?1.25*w+.45:kind==='mid'?Math.max(.26*w+.55,.95):.42*w+.55])}
         forestTrees.push({x,z,mesh,index:i,matrix:m4.clone(),alpha:1,slot:-1})});
       for(const [mesh,geo] of meshes){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.frustumCulled=false;scene.add(mesh);forestMeshes.push(mesh);
