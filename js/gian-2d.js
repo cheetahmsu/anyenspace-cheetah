@@ -137,6 +137,7 @@
       else if(st==='no_stock')put('<span style="opacity:.85">Quà của gian đang tạm hết. Cảm ơn bạn đã dành một chút thời gian ở đây.</span>');
       else if(st==='closed')put('<span style="opacity:.85">Cảm ơn bạn đã dành một chút thời gian ở gian.</span>');
       else if(st==='need_more')put('Viết thêm '+Math.max(1,PINESN-(+r.count||0))+' chiếc lá nữa để nhận quà của PINES.');
+      else if(st!=='visited'){console.warn('LÀNG YÊN: quà gian',r);put('<span style="opacity:.85">Chưa ghi nhận được quà của gian lúc này. Bạn thử lại sau ít phút nhé.</span>')}/* 12/12: lỗi máy chủ hoặc gian chưa sẵn sàng thì báo nhẹ, không im lặng */
     },()=>{})}
   const done=(title,line,quote,booth,lake)=>{journal(quote,title,lake);show('<h3>'+title+'</h3><p>'+line+'</p><p class="g2-gift"></p><div class="g2-rw"><button type="button" class="go" data-x>Xong</button></div>');if(booth)gift(booth)};
 
