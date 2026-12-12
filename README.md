@@ -14,6 +14,7 @@
 4. Commit và đợi Netlify triển khai, sau đó thử trên iPhone (Safari) và laptop.
 
 ## Tải nhanh trang chính (29/11)
+- 12/12 (ảnh mẫu Hồ Băng Lớn): mặt băng xanh sáng có vân nứt trắng và bông tuyết lớn khắc trên băng (canvas `ICEK` phủ theo toạ độ hồ); bụi nhỏ phủ sương và bụi quả đỏ (`frostBush`) thay 4 cây thông non trên đảo, thêm các cụm bụi ven bờ hồ (chừa lối đi, lều kính, góc camera khi vừa đến khu) và quanh nhà gỗ đỏ mái cỏ (Tư Gia).
 - 12/12: Xứ Yên, thẻ ✨ Ngắm cực quang dẫn thẳng tới chỗ ngồi giữa Hồ Băng Lớn (trước dẫn vào lều kính, trùng thẻ Nghỉ trong lều kính); cực quang sáng 4 giây, dịu 6 giây theo nhịp thở. Đảo giữa hồ không còn cây thông to (rừng không mọc lên đảo). Ngắm cực quang có thêm góc 🔭 Ngắm từ xa (lều kính hoặc người ngồi giữa hồ ở giữa, một phần ba dưới khung, xoay quanh được), dùng chung nút góc nhìn ở hàng thứ hai.
 - Trang chính không tải 3D: three.js, `world3d.js`, `snow3d.js`, `bay3d.js`, `rooms3d.js` chỉ tải khi bấm vào Rừng Yên, Vịnh Yên hoặc Xứ Yên (rê chuột hoặc chạm vào ô thì tải trước thư viện 3D, chưa dựng cảnh).
 - Dùng `vendor/three.module.min.js` (bản nén r170, nhẹ gần một nửa). `vendor/three.module.js` giữ lại chỉ để tham khảo, không trang nào tải.

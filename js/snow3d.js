@@ -510,15 +510,22 @@ body.sn-in #yenInfoBtn{display:none!important}
   for(let i=0;i<46;i++){const a=i/46*Math.PI*2+rnd()*.1,r=380+rnd()*120,h=90+rnd()*120,w=34+rnd()*36,x=Math.cos(a)*r,z=Math.sin(a)*r,ro=rnd()*3;S.add(G.cone,'#7d8896',MX(x,h/2-6,z,w,h,w*(.7+rnd()*.4),0,ro,0));S.add(G.cone,'#e8edf4',MX(x,h-6-h*.16,z,w*.33,h*.32,w*.3,0,ro+.3,0));/* răng cưa đá xa */
     for(let k=0;k<2;k++){const b=a+(k?.05:-.05),hh=h*(.45+rnd()*.3),ww=w*.6;S.add(G.cone,'#8a95a3',MX(Math.cos(b)*(r+10),hh/2-6,Math.sin(b)*(r+10),ww,hh,ww,0,rnd()*3,0))}}
   // hồ băng phẳng lặng như gương: phản chiếu bầu trời và cực quang, vân nứt băng mờ
+  /* 12/12 (người dùng gửi ảnh mẫu): mặt Hồ Băng Lớn xanh sáng, vân nứt trắng phân nhánh, vài bông tuyết lớn khắc trên băng (vẽ một lần lên canvas, phủ theo toạ độ hồ) */
+  const ICEK=(()=>{const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;g.lineCap='round';g.lineJoin='round';
+    const crack=(x,y,a,len,w,d)=>{g.lineWidth=w;g.beginPath();g.moveTo(x,y);for(let k=0;k<len;k++){a+=(rn()-.5)*.7;x+=Math.cos(a)*9;y+=Math.sin(a)*9;g.lineTo(x,y);if(d<2&&rn()<.07)crack(x,y,a+(rn()<.5?1:-1)*(.6+rn()*.6),len*.45|0,w*.7,d+1)}g.stroke();g.beginPath()};
+    g.strokeStyle='rgba(255,255,255,.55)';for(let i=0;i<34;i++)crack(rn()*N,rn()*N,rn()*6.28,20+rn()*45|0,2.2,0);
+    const flake=(cx,cy,R0)=>{g.save();g.translate(cx,cy);g.rotate(rn());for(const [col,wk] of [['rgba(255,255,255,.35)',2.4],['rgba(255,255,255,.9)',1]]){g.strokeStyle=col;for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.lineWidth=R0*.05*wk;g.beginPath();g.moveTo(0,0);g.lineTo(0,-R0);g.stroke();g.lineWidth=R0*.035*wk;for(const [d,l] of [[.32,.26],[.58,.22],[.8,.15]]){g.beginPath();g.moveTo(0,-R0*d);g.lineTo(-R0*l*.8,-R0*(d+l));g.moveTo(0,-R0*d);g.lineTo(R0*l*.8,-R0*(d+l));g.stroke()}}}g.restore()};
+    for(const [u,v,r] of [[.3,.62,70],[.7,.36,60],[.55,.75,46],[.22,.36,40]])flake(u*N,v*N,r);
+    const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
   const ice=new THREE.Mesh((()=>{const sh=new THREE.Shape();for(let i=0;i<=160;i++){const [bx,bz]=lakeShore(-i/160*Math.PI*2,0);i?sh.lineTo(bx-LAKE.x,-(bz-LAKE.z)):sh.moveTo(bx-LAKE.x,-(bz-LAKE.z))}
       const ho=new THREE.Path();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,r=ISLE.r*1.3;const hx=ISLE.x+Math.cos(a)*r,hz=ISLE.z+Math.sin(a)*r;i?ho.lineTo(hx-LAKE.x,-(hz-LAKE.z)):ho.moveTo(hx-LAKE.x,-(hz-LAKE.z))}sh.holes.push(ho);
-      return new THREE.ShapeGeometry(sh,4).rotateX(-Math.PI/2)})(),new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,fog:false,toneMapped:false,
+      return new THREE.ShapeGeometry(sh,4).rotateX(-Math.PI/2)})(),new THREE.ShaderMaterial({uniforms:Object.assign({crk:{value:ICEK},lk:{value:new THREE.Vector3(LAKE.x,LAKE.z,1/(LAKE.rx*2.2))}},U),side:THREE.DoubleSide,fog:false,toneMapped:false,
     vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:SKYFN+`uniform vec3 camP;varying vec3 vW;void main(){vec3 v=normalize(vW-camP);vec2 q=vW.xz*.35;
+    fragmentShader:SKYFN+`uniform vec3 camP,lk;uniform sampler2D crk;varying vec3 vW;void main(){vec3 v=normalize(vW-camP);vec2 q=vW.xz*.35;
         vec3 n=normalize(vec3((n2(q*3.)-.5)*.05,1.,(n2(q*3.+7.)-.5)*.05));vec3 r=reflect(v,n);r.y=abs(r.y);
-        float fr=.3+.7*pow(1.-max(-v.y,0.),3.);vec3 base=vec3(.2,.44,.58);
+        float fr=.3+.7*pow(1.-max(-v.y,0.),3.);vec3 base=vec3(.14,.5,.76);
         float cr=smoothstep(.48,.5,n2(q*1.3))*smoothstep(.52,.5,n2(q*1.3))*.07;
-        vec3 c=mix(base,skyCol(r)*.85,clamp(fr,0.,.62))+cr*vec3(.6,.8,.85)+vec3(.0,.03,.04);
+        vec3 c=mix(base,skyCol(r)*.85,clamp(fr,0.,.36))+cr*vec3(.6,.8,.85)+vec3(.0,.05,.07);float ck=texture2D(crk,(vW.xz-lk.xy)*lk.z+.5).a;c=mix(c,vec3(.84,.95,1.),ck*.62);
         float dist=length(vW-camP);c=mix(c,vec3(.13,.2,.34),1.-exp(-dist*dist*.0000035));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -535,6 +542,12 @@ body.sn-in #yenInfoBtn{display:none!important}
   const SNOW='#f4f7fc',IVORY='#f1eee5',WREATH=new THREE.TorusGeometry(.42,.13,5,14).toNonIndexed();
   // cây thông theo dáng Rừng Yên (thông cao thân trần tán bẹt, thông vừa tầng nón, thông non), phủ tuyết, cao thấp tự nhiên
   const NEEDLE=['#2b4c3f','#335a48','#264438','#3d6450'],BARK='#6e4632',hsh=(x,z,k)=>{const v=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};
+  /* 12/12 (người dùng gửi ảnh mẫu Hồ Băng Lớn): bụi cây nhỏ phủ sương trắng, nhánh toả như san hô, đầu nhánh đọng tuyết; berry: thêm chùm quả đỏ. Thấp (chừng 1 m), không che trời */
+  function frostBush(x,z,s,berry,y0){const y=y0==null?H(x,z):y0,r0=hsh(x,z,4)*6.28,N=berry?6:7;S.add(G.sph,SNOW,MX(x,y,z,.42*s,.16*s,.42*s));
+    for(let k=0;k<N;k++){const a=r0+k*2.4,t=.28+.32*hsh(x+k,z,5),l=(.62+.38*hsh(x,z+k,6))*s,sx=Math.sin(a)*Math.sin(t),sy=Math.cos(t),sz=Math.cos(a)*Math.sin(t);
+      S.b(berry?'#d8d2cc':'#e6edf3',x+sx*l/2,y+sy*l/2,z+sz*l/2,.05*s,l,.05*s,a,t);const tx=x+sx*l,ty=y+sy*l,tz=z+sz*l;
+      S.add(G.sphLo,'#f6f9fc',MX(tx,ty,tz,.11*s));for(const [u,v] of [[.55,.6],[.7,-.7]]){const ba=a+v,bl=l*.42,bx=x+sx*l*u,by=y+sy*l*u,bz=z+sz*l*u,ex=bx+Math.sin(ba)*Math.sin(t+.35)*bl,ey=by+Math.cos(t+.35)*bl,ez=bz+Math.cos(ba)*Math.sin(t+.35)*bl;S.b('#eef3f7',(bx+ex)/2,(by+ey)/2,(bz+ez)/2,.035*s,bl,.035*s,ba,t+.35);S.add(G.sphLo,'#f6f9fc',MX(ex,ey,ez,.07*s))}
+      if(berry)for(let j=0;j<3;j++)S.add(G.sphLo,j%2?'#c4262e':'#de3b3b',MX(tx+Math.sin(a+j*2.1)*.1*s,ty-.06*s-j*.03*s,tz+Math.cos(a+j*2.1)*.1*s,.06*s))}}
   function pine(B,x,z,h,y0){GRID.pine=true;try{pine0(B,x,z,h,y0)}finally{GRID.pine=false}}
   function pine0(B,x,z,h,y0){if(B===T){const k=((x/8)|0)+','+((z/8)|0);(TG[k]||(TG[k]=[])).push([x,z,.75])}/* thân cây là vật cản */const y=y0==null?H(x,z):y0,r=hsh(x,z,1),r2=hsh(x,z,2),r3=hsh(x,z,3),ry=r2*6.28;h*=.8+.45*r3;
     const kind=h<4.6?'young':r<.3?'tall':r<.8?'mid':'young';
@@ -1429,7 +1442,7 @@ body.sn-in #yenInfoBtn{display:none!important}
   const ISEATS=[],BRG={},DEERS=[];let isleSel=0;
   {const X=ISLE.x,Z=ISLE.z,y=H(X,Z),fa=Math.atan2(-.3,-.95);/* hướng ra cầu */
     for(let k=0;k<30;k++){const a=k/30*6.283,r=ISLE.r*(1.02+.12*Math.sin(k*2.7)),sz=.45+.25*((k*7)%5)/5;S.add(G.sphLo,k%3?'#b6b2ab':'#c4c0b9',MX(X+Math.cos(a)*r,ICE_Y+.15,Z+Math.sin(a)*r,sz*1.3,sz*.7,sz));S.add(G.sphLo,SNOW,MX(X+Math.cos(a)*r,ICE_Y+.15+sz*.45,Z+Math.sin(a)*r,sz*1.05,sz*.3,sz*.8))}
-    for(const [a,r,h] of [[fa+Math.PI-.55,ISLE.r*.74,3],[fa+Math.PI-.05,ISLE.r*.8,2.4],[fa+Math.PI+.4,ISLE.r*.76,3.2],[fa+Math.PI+.85,ISLE.r*.72,2.6]])pine(T,X+Math.cos(a)*r,Z+Math.sin(a)*r,h);/* 12/12 (người dùng dặn): đảo ngắm cực quang chỉ vài cây thông non thấp (dưới 4,6 m nên luôn là dáng thông non), không che trời khi ngồi ngắm */
+    for(const [a,r,sz,b] of [[fa+Math.PI-.6,ISLE.r*.8,1.6,1],[fa+Math.PI-.15,ISLE.r*.84,1.25,0],[fa+Math.PI+.3,ISLE.r*.8,1.5,0],[fa+Math.PI+.75,ISLE.r*.78,1.35,1],[fa+Math.PI+1.2,ISLE.r*.84,1.15,0],[fa+Math.PI-1.05,ISLE.r*.84,1.15,1]])frostBush(X+Math.cos(a)*r,Z+Math.sin(a)*r,sz,b);/* 12/12 (người dùng gửi ảnh mẫu): đảo ngắm cực quang chỉ có vài bụi nhỏ phủ sương và bụi quả đỏ, không cây cao che trời */
     const cx=IPL.x,cz=IPL.z,[R0,R1,R2]=IPL.R,[T0,T1,T2]=IPL.T,ST='#cfc5b3',ST2='#dcd3c3';S.add(G.cyl12,'#c9c5be',MX(cx,y+(T0-.06-.3)/2,cz,R0,T0-.06+.3,R0));S.add(G.cyl12,SNOW,MX(cx,y+T0-.03,cz,R0-.15,.06,R0-.15));
     // 29/11 (người dùng dặn): hai vòng bậc đá xám bao quanh bệ (cùng màu đá lối đi ven hồ), lên bệ từ mọi phía; mỗi bậc ghép từ 24 phiến đá low-poly, mép phủ tuyết mỏng
     for(const [ri,ro,top,c] of [[R0,R1,T1,ST2],[R1,R2,T2,ST]]){const n=24,rm=(ri-.15+ro)/2,w=ro-ri+.17,h=top+.3,ln=2*Math.PI*ro/n+.04;for(let k=0;k<n;k++){const a=(k+.5)/n*Math.PI*2,x=cx+Math.cos(a)*rm,z=cz+Math.sin(a)*rm;S.b(k%3?c:'#939ba5',x,y+top-h/2,z,w,h,ln,-a);S.b(SNOW,x+Math.cos(a)*.08,y+top+.015,z+Math.sin(a)*.08,w*.62,.03,ln*.9,-a)}}
@@ -2007,7 +2020,13 @@ body.sn-in #yenInfoBtn{display:none!important}
     if(nearColl?nearColl(x,z):colliders.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+1.5))return false;/* lưới tra nhanh chỉ dùng lúc trồng thông; sau đó (bản đồ) đo theo vật cản hiện có */for(const q of PEAKS)if(Math.hypot(x-q.x,z-q.z)<q.R*1.25)return false;/* không trồng cây trên vách đá */if(nearTrail(x,z))return false;for(let i=0;i+1<SKIP.length;i+=2)if(segD(x,z,...SKIP[i],...SKIP[Math.min(i+2,SKIP.length-1)])<SKIW+3)return false;/* 29/11: đo theo đường cong thật của đường trượt (dốc dài hơn) */if(segD(x,z,...LIFT[0],...LIFT[1])<4||Math.hypot(x-SKI.x,z-SKI.z+2)<12)return false;if(Math.abs(x-SKI.x)<30&&z>SKI.z-4&&z<SKI.z+SKI.r-4&&rnd()<.85)return false;if(segD(x,z,PIER[0][0],PIER[0][1],PIER[0][0]-8,PIER[0][1])<4)return false;if(Math.hypot((x-RINK.x)/(RINK.rx+6),(z-RINK.z)/(RINK.rz+6))<1)return false;for(let i=0;i+1<HUSKY_TRAIL.length;i++)if(segD(x,z,...HUSKY_TRAIL[i],...HUSKY_TRAIL[i+1])<4)return false;
     for(const zn of ZONES){const l=Math.hypot(zn.cam[0],zn.cam[1]);if(Math.hypot(x-zn.x,z-zn.z)<8||segD(x,z,zn.x,zn.z,zn.x-zn.cam[0]/l*18,zn.z-zn.cam[1]/l*18)<8)return false}return true};
   {const N=LOW?1500:4800;let n=0,tries=0;while(n<N&&tries<N*12){tries++;const x=(rnd()-.5)*560,z=(rnd()-.5)*560,r=Math.hypot(x,z);if(r>300)continue;
-    let p=.12;if(x<-40&&z<20&&z>-150)p=.92;else if(z<-20)p=.93;else if(x>30)p=.9;else if(z<20)p=.6;else if(z<-60)p=.5;else if(r>130)p=.55;if(rnd()>p||!keep(x,z))continue;pine(T,x,z,5+rnd()*7*(r>160?1.4:1));n++}}nearColl=null;
+    let p=.12;if(x<-40&&z<20&&z>-150)p=.92;else if(z<-20)p=.93;else if(x>30)p=.9;else if(z<20)p=.6;else if(z<-60)p=.5;else if(r>130)p=.55;if(rnd()>p||!keep(x,z))continue;pine(T,x,z,5+rnd()*7*(r>160?1.4:1));n++}}
+  /* 12/12 (người dùng gửi ảnh mẫu): cụm bụi nhỏ phủ sương, bụi quả đỏ ven bờ Hồ Băng Lớn và quanh nhà gỗ đỏ mái cỏ (Tư Gia), chừa lối đi, vật cản, lều kính */
+  {const okB=(x,z)=>lakeE(x,z)>1.08&&!nearPath(x,z)&&!(nearColl&&nearColl(x,z))&&IGLOOS.every(([ix,iz])=>Math.hypot(x-ix,z-iz)>8)&&Math.hypot(x-HOME.x,z-HOME.z)>5.2&&ZONES.every(zn=>{const l=Math.hypot(zn.cam[0],zn.cam[1]);return Math.hypot(x-zn.x,z-zn.z)>=8&&segD(x,z,zn.x,zn.z,zn.x-zn.cam[0]/l*18,zn.z-zn.cam[1]/l*18)>=8})/* không đặt bụi ngay trước camera khi vừa đến một khu */;
+    const clump=(cx,cz,k)=>{let m=0;for(let j=0;j<4&&m<3;j++){const a=k*1.7+j*2.1,rr=j?1+.5*j:0,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;if(!okB(x,z))continue;frostBush(x,z,1+.5*hsh(x,z,7),(j+k)%3===0);m++}};
+    for(let k=0;k<22;k++){for(const off of [3,5.5,8,10.5]){const [x,z]=lakeShore(k/22*Math.PI*2+.13,off+(k%2)*.8);if(okB(x,z)){clump(x,z,k);break}}}/* bám sát mép ngoài lối đá ven hồ */
+    for(let k=0;k<7;k++){const a=k/7*Math.PI*2+.4,x=HOME.x+Math.cos(a)*7.2,z=HOME.z+Math.sin(a)*7.2;clump(x,z,k+3)}}
+  nearColl=null;
 
   roofLine(MX(HOME.x,H(HOME.x,HOME.z)-.1,HOME.z,1,1,1,0,HOME.ry,0),3.98,3.12,7.12,-3.08,3.08);wallLine(MX(HOME.x,H(HOME.x,HOME.z)-.1,HOME.z,1,1,1,0,HOME.ry,0),0,0,3.6,2.6,.52,3.05);/* viền đèn mái cỏ Nhà Mái Cỏ Riêng (W 7.2, D 5.2 như TGH) */
   const WINOFF=new THREE.MeshLambertMaterial({vertexColors:true,color:'#4f5c6c'}),WINDAY=new THREE.MeshBasicMaterial({vertexColors:true,color:'#e8b46a',toneMapped:false}),winM={set material(m){GRID.win=m;for(const w of GRID.winMs)w.material=m}};/* bình thường: cửa kính tối màu lam xám, không phát sáng; áp cho cả các khu tải sau */GRID.win=WINDAY;const xmasG=new THREE.Group();sc.add(xmasG);GRID.xg=xmasG;GRID.rec=false;GRID.on=true;/* từ đây mới dựng theo khu, trong vòng lặp */
