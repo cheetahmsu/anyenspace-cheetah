@@ -3547,15 +3547,38 @@ body.sn-in #yenInfoBtn{display:none!important}
   // trần gỗ toả tia có hoa sen sáng ở giữa, vách sau có vầng hào quang tròn, bệ ba bậc tròn, tượng Phật ngồi vàng trên đài sen, 6 bồ đoàn đỏ nâu xếp vòng cung,
   // cờ trắng hoa sen, bình hoa trắng, lư hương nhỏ. Không đèn lồng (người dùng dặn). Ngồi lên bồ đoàn: nhịp thở hiện ra, một tiếng chuông, hương thắp lên. ----------
   const TI={x:620,y:-80,z:420,g:null,floor:null,seats:[],fl:null,light:null,kettle:null,sit:-1,seatTo:-1,camY:2.6,li:0,kp:[0,0,0],RW:7,DZ:-3.4,yaw:0,
-    msg:'🪷 Chánh điện Chùa Tuyết Yên · chạm sàn để đi, chạm bồ đoàn để ngồi thiền · 🚪 Ra cửa để ra ngoài',sitMsg:'🪷 Ngồi xuống bồ đoàn trước Phật. Lưng thẳng, vai thả lỏng. Hít vào, biết mình đang hít vào. Thở ra, mỉm cười nhẹ.'};
+    msg:'🪷 Chánh điện Chùa Tuyết Yên · chạm sàn để đi, chạm bồ đoàn để ngồi thiền, mở 🪷 Nghi thức để thỉnh chuông, dâng hương, dâng hoa sen, dâng đèn · 🚪 Ra cửa để ra ngoài',sitMsg:'🪷 Ngồi xuống bồ đoàn trước Phật. Lưng thẳng, vai thả lỏng. Hít vào, biết mình đang hít vào. Thở ra, mỉm cười nhẹ.'};
   TI.ent=[0,TI.RW-1.2,Math.PI];TI.build=()=>templeBuild();
   TI.clamp=(lx,lz)=>{let r=Math.hypot(lx,lz);const mx=TI.RW-.7;if(r>mx){lx*=mx/r;lz*=mx/r}{const ax=lx,az=lz-TI.DZ,d=Math.hypot(ax,az),rr=3.3;if(d<rr){lx=ax/(d||1)*rr;lz=TI.DZ+az/(d||1)*rr}}
     for(const [cx,cz,rr] of TI.obs||[]){const ax=lx-cx,az=lz-cz,d=Math.hypot(ax,az);if(d<rr){lx=cx+ax/(d||1)*rr;lz=cz+az/(d||1)*rr}}return [lx,lz]};
   TI.camClamp=(cx,cz)=>{const rr=Math.hypot(cx,cz),mx=TI.RW-.5;return rr>mx?[cx/rr*mx,cz/rr*mx]:[cx,cz]};
   TI.inc=on=>{TI.medit=on;breathEl.hidden=!on;if(TI.tips)TI.tips.forEach(t=>t.visible=on)};
   TI.exit=()=>{TI.inc(false);const c=tw(0,8.2);P.x=c[0];P.z=c[1];P.a=TRY;P.yaw=TRY};
-  TI.onSeat=i=>{const s=TI.seats[i];P.yaw=s.a+Math.PI;TI.inc(true);bell();return false};
-  TI.tick=()=>{if(TI.sit<0&&TI.medit)TI.inc(false)};
+  TI.onSeat=i=>{const s=TI.seats[i];P.yaw=s.a+Math.PI;if(TI.quiet){TI.quiet=0;return false}TI.inc(true);bell();return false};
+  TI.tick=()=>{if(TI.sit<0&&TI.medit)TI.inc(false);if(TI.lamp&&TI.lamp.visible){const f=.85+Math.sin(performance.now()*.011)*.08+Math.sin(performance.now()*.027)*.05;TI.lampL.intensity=2.4*f;TI.flame.scale.set(.035,.07*f,.035)}};
+  // 12/12 (người dùng dặn): Chùa Tuyết Yên có đủ 4 nghi thức như Nhà Thiền ở Đảo Yên: Thỉnh chuông, Dâng hương, Dâng hoa sen, Dâng đèn.
+  // Gọi từ bảng 🪷 Nghi thức ở hàng nút trên cùng (window.__snowRit). Hoa sen và đèn đã dâng thì ở lại trên bệ Phật suốt lượt chơi.
+  TI.ritBuild=()=>{if(TI.lotus||!TI.g)return;const g=TI.g,DZ=TI.DZ,M=(geo,c,x,y,z,sx,sy,sz,basic)=>{const m=new THREE.Mesh(geo,basic?new THREE.MeshBasicMaterial({color:c,fog:false}):lam(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);g.add(m);return m};
+    // chuông gia trì bằng đồng trên gối đỏ, bên trái án hương
+    {const b=new THREE.Group();b.position.set(-.85,0,-.05);g.add(b);const c=new THREE.Mesh(gCyl,lam('#8a3e36'));c.scale.set(.2,.08,.2);c.position.y=.04;b.add(c);
+      const bw=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,Math.PI/2,Math.PI/2),new THREE.MeshLambertMaterial({color:'#c9963e',side:THREE.DoubleSide}));bw.scale.set(.17,.15,.17);bw.position.y=.23;bw.rotation.x=Math.PI;b.add(bw);TI.bowl=b;TI.obs.push([-.85,-.05,.35])}
+    // đoá sen hồng trên đĩa, đèn dầu đồng: đặt ở bậc trên của bệ, hai bên trước tượng
+    {const L=new THREE.Group();L.position.set(-.75,.76,DZ+1.55);g.add(L);const pm=lam('#f3b6c8'),pi=lam('#fbe3ea');
+      const dish=new THREE.Mesh(gCyl,lam('#e8d6b0'));dish.scale.set(.2,.02,.2);L.add(dish);
+      for(const [n,r,t,mat,h] of [[8,.12,1.05,pm,.05],[6,.07,.6,pi,.08]])for(let k=0;k<n;k++){const a=k/n*Math.PI*2+(n===6?.3:0),q=new THREE.Mesh(gSph,mat);q.scale.set(.04,.09,.025);q.position.set(Math.sin(a)*r,h,Math.cos(a)*r);q.rotation.set(t*Math.cos(a)*.6,0,-t*Math.sin(a)*.6);q.lookAt(0,h+.4,0);q.rotateX(Math.PI/2-t*.7);L.add(q)}
+      const ctr=new THREE.Mesh(gSph,new THREE.MeshBasicMaterial({color:'#f2c94c'}));ctr.scale.set(.035,.02,.035);ctr.position.y=.08;L.add(ctr);L.visible=false;TI.lotus=L}
+    {const D=new THREE.Group();D.position.set(.75,.76,DZ+1.55);g.add(D);const br=lam('#c9963e');
+      for(const [r,h,y] of [[.09,.03,.015],[.03,.12,.09],[.11,.04,.17]]){const m=new THREE.Mesh(gCyl,br);m.scale.set(r,h,r);m.position.y=y;D.add(m)}
+      const f=new THREE.Mesh(gSph,new THREE.MeshBasicMaterial({color:'#ffb347',fog:false}));f.position.y=.26;f.scale.set(.035,.07,.035);D.add(f);TI.flame=f;
+      const l=new THREE.PointLight('#ffb35a',2.4,4,1.6);l.position.y=.35;D.add(l);TI.lampL=l;D.visible=false;TI.lamp=D}};
+  TI.rit=k=>{TI.ritBuild();const tx={
+      chuong:'🥣 Thỉnh ba tiếng chuông. Mỗi tiếng chuông, dừng lại một hơi thở, lắng nghe tiếng ngân tan dần vào im lặng.',
+      huong:'🪔 Thắp ba nén hương dâng Phật. Khói hương bay lên chậm, hơi thở cũng chậm lại theo. Nguyện cho mình và mọi người được bình an.',
+      sen:'🪷 Dâng một đoá sen lên bệ Phật. Sen mọc lên từ bùn mà vẫn thơm: điều khó khăn hôm nay cũng có thể nở thành điều đẹp.',
+      den:'🕯 Thắp một ngọn đèn dâng Phật. Ánh đèn nhỏ mà ấm, như chút sáng trong lòng mình. Mang ánh sáng ấy theo khi ra về nhé.'}[k];if(!tx)return false;
+    if(k==='chuong'){const sw=()=>{bell();if(TI.bowl){const b=TI.bowl;let n=0;const t=setInterval(()=>{b.rotation.z=Math.sin(n*.9)*.08*(1-n/20);if(++n>20){clearInterval(t);b.rotation.z=0}},40)}};sw();clearTimeout(TI.bT1);clearTimeout(TI.bT2);TI.bT1=setTimeout(()=>{if(P.mode==='kota'&&RM===TI)sw()},4000);TI.bT2=setTimeout(()=>{if(P.mode==='kota'&&RM===TI)sw()},8000)}
+    else if(k==='huong')TI.inc(true);else if(k==='sen'){if(TI.lotus)TI.lotus.visible=true}else if(k==='den'){if(TI.lamp)TI.lamp.visible=true}
+    caption(tx,10000);return true};
   // 06/12 (người dùng dặn): ngồi bồ đoàn trước Phật thì camera lùi về phía cửa, trên đường thẳng từ tượng qua chỗ ngồi, để thấy trọn tượng Phật, hào quang và mình đang ngồi phía trước.
   // Tự chọn độ cao và góc cúi sao cho hào quang nằm dưới hàng nút và dòng nhắc trên cùng, người ngồi nằm trên vòng thở ở dưới; dùng cho mọi tỉ lệ màn hình (điện thoại, máy tính bảng dọc, laptop ngang).
   // Camera luôn trong vách tròn (cách vách 0,7 m) và tránh 4 cột; kết quả nhớ theo chỗ ngồi, hướng xoay và kích thước màn hình.
@@ -3925,6 +3948,8 @@ body.sn-in #yenInfoBtn{display:none!important}
       if(st==='home'){P.a=Math.atan2(HOME.x-x,HOME.z-z);P.yaw=P.a+Math.PI;P.camAim=null;near=null;if(camZoom<1.3)setZoom(1.3);caption('👆 Đã tới trước cửa Nhà Mái Cỏ. Chạm vào nhà lần nữa để vào',5000)}/* 29/11 (người dùng dặn): về nhà thì dừng trước cửa, quay mặt về nhà, chạm nhà lần nữa mới vào */else if(st){near=STATIONS.find(o=>o.id===st);setTimeout(()=>{near=STATIONS.find(o=>o.id===st);act()},350)}else caption(label+' · hoạt động này đang được dựng, sắp mở. Bạn cứ dạo quanh đây nhé.',6000)};
     // 09/12 (người dùng dặn): Tương tác như ở Rừng Yên. Chào, bắt tay, chắp tay thì quay về người gần nhất (trong 6 m), không có ai thì quay về phía mình đang nhìn
     const GEST_NAMES={hello:['👋','Xin chào'],handshake:['🤝','Bắt tay'],namaste:['🙏','Chắp tay chào'],jump:['✨','Nhảy lên'],spin:['🌀','Xoay một vòng']};
+    /* 12/12: nghi thức ở Chùa Tuyết Yên từ hàng nút trên cùng: đang ở Chánh điện thì ngồi xuống bồ đoàn và làm luôn, ở ngoài thì vào chùa trước */
+    window.__snowRit=k=>{const inT=()=>P.mode==='kota'&&RM===TI;if(inT()){if(TI.sit<0){P.dest=null;TI.sit=0;setSit(true);P.yaw=TI.seats[0].a+Math.PI}TI.rit(k);return true}TI.quiet=1;goAct('sit');let n=0;const t=setInterval(()=>{if(++n>20){clearInterval(t);TI.quiet=0}else if(inT()&&TI.sit>=0){clearInterval(t);TI.quiet=0;TI.rit(k)}},150);return true};
     const renderGest=()=>head('🙏 Tương tác')+'<div class="sn-grid">'+Object.entries(GEST_NAMES).map(([k,[i,n]])=>'<button type="button" data-gs="'+k+'"><span>'+i+'</span>'+n+'</button>').join('')+'</div><p class="sn-note">Đứng gần một người rồi chào hay bắt tay, nhân vật sẽ quay về phía họ. Mọi người đang dạo quanh đều thấy.</p>';
     doGesture=kind=>{if(!GEST_NAMES[kind])return;if(P.mode!=='walk'&&P.mode!=='bridge'){caption('🙏 Mình đứng dậy, dạo bước rồi chào nhau nhé',3500);return}P.dest=null;
       if(kind!=='spin'&&kind!=='jump'){const q=XUYEN.nearest(P.x,P.z,6);P.a=q?Math.atan2(q[0]-P.x,q[1]-P.z):Math.atan2(cam.position.x-P.x,cam.position.z-P.z)}

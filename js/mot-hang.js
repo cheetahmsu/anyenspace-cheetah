@@ -125,7 +125,8 @@
         if(w==='forest'){const rp=k=>d.querySelector('#zenRitualPanel [data-ritual="'+k+'"]');add(sec('Dâng lên tượng Phật',[proxy(rp('offer-flowers'),'Dâng bó hoa tượng Phật'),proxy(rp('kathina'),'Dâng y Phật')],'Đi tới tượng Phật trên đồi và làm nghi thức cùng mọi người.'))}
         if(w==='forest'&&window.__forest&&window.__forest.houses)add(sec('Đến ngay và vào nhà',window.__forest.houses().map(([id,ic,n])=>btn(esc(ic),n,()=>{if(!window.__forest.house(id))window.__forest.goHouse(id)})),'Chạm là tới ngay cửa và vào trong để bắt đầu.'))}}
     if(tab==='rit'){
-      if(w==='snow'){const all=snowActs().flatMap(x=>x[1]);const inc=all.find(x=>x[0]==='0,0');add(sec('Nghi thức',[inc?btn(esc(inc[1]),inc[2],inc[3]):null],'Chùa Tuyết Yên trên núi: lên núi, thắp hương và ngồi yên trước tượng Phật.'))}
+      if(w==='snow'){const all=snowActs().flatMap(x=>x[1]);const inc=all.find(x=>x[0]==='0,0'),R=k=>()=>window.__snowRit&&window.__snowRit(k);/* 12/12 (người dùng dặn): Chùa Tuyết Yên có đủ 4 nghi thức như Nhà Thiền ở Đảo Yên */
+        add(sec('Nghi thức ở Chùa Tuyết Yên',[btn('🥣','Thỉnh chuông',R('chuong')),btn('🪔','Dâng hương',R('huong')),btn('🪷','Dâng hoa sen',R('sen')),btn('🕯','Dâng đèn',R('den')),inc?btn('🧘','Ngồi thiền trước tượng Phật',inc[3]):null],'Chạm là lên chùa trên núi, ngồi xuống bồ đoàn và làm nghi thức trước tượng Phật.'))}
       else{const rp=k=>d.querySelector('#zenRitualPanel [data-ritual="'+k+'"]'),forest=w==='forest';
         if(forest)add(sec('Nghi thức',[proxy(zb('bell')),...['offer-flowers','kathina','incense','flower','candle'].map(k=>proxy(rp(k)))]));
         else if(w==='bay')add(sec('Nghi thức',[proxy(d.getElementById('homeBtn'),'Lên Đảo Yên','🏝')],'Các nghi thức có khi bạn lên Đảo Yên. Trên du thuyền, Thỉnh chuông nằm ở thẻ Hoạt động.'));
@@ -156,7 +157,7 @@
       p.addEventListener('pointerdown',e=>e.stopPropagation());p.addEventListener('click',e=>{e.stopPropagation();e.stopImmediatePropagation();openPanel(k)},true);before?before.before(p):parent.appendChild(p)}}
   function zenSetup(){const row=d.querySelector('.yt-pills');if(!row||d.querySelector('.yt-pill.mh-btn'))return;const ex=d.getElementById('exit3D');
     mkPills((k,i,l)=>{const p=d.createElement('button');p.type='button';p.className='yt-pill';p.dataset.sk='mh-'+k;p.innerHTML='<span class="yt-ic">'+i+'</span><span class="yt-lb"> '+l+'</span>';return p},ex&&ex.parentNode===row.parentNode?ex:null,row)}
-  function snowSetup(){const top=d.querySelector('#snowBox .sn-top');if(!top||top.querySelector('.mh-btn'))return;const btns=[...top.querySelectorAll('button')];const home=btns[btns.length-1],ref=btns[0];[snowTop('🗺'),snowTop('✨')].forEach(b=>b&&b.classList.add('mh-old'));
+  function snowSetup(){const top=d.querySelector('#snowBox .sn-top');if(!top||top.querySelector('.mh-btn'))return;const btns=[...top.querySelectorAll('button')];const home=btns[btns.length-1],ref=btns[0];[snowTop('🗺'),snowTop('✨')].forEach(b=>b&&b.classList.add('mh-old'));{const a=top.querySelector('[data-sn="acts"]');if(a&&!a.querySelector('.sn-lb'))a.innerHTML='✦<span class="sn-lb"> Hoạt động</span>'}/* trong nhà: nút ✦ của nhà gọn thành biểu tượng trên điện thoại như các nút khác, không đè lên hàng nút */
     mkPills((k,i,l)=>{const p=d.createElement('button');p.type='button';p.className=ref?ref.className.replace(/\bon\b/,''):'';p.innerHTML='<span class="sn-ic">'+i+'</span><span class="sn-lb"> '+l+'</span>';return p},home,top)}
   const place=d.createElement('div');place.id='mhPlace';place.setAttribute('aria-live','polite');
   function tick(){const w=where();d.documentElement.classList.toggle('mh-on',!!w);if(!w){if(panel&&!panel.hidden)closePanel();shotOff()}
