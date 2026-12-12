@@ -4285,6 +4285,7 @@ body.sn-in #yenInfoBtn{display:none!important}
     // tuyết bay quanh camera
     const A=snowG.attributes.position.array;for(let i=0;i<SNN;i++){let y=A[i*3+1]-dt*(.8+(i%7)*.12);A[i*3]+=Math.sin(t*.6+i)*dt*.25;if(y<0)y+=30;A[i*3+1]=y}snowG.attributes.position.needsUpdate=true;snow.position.set(cam.position.x,cam.position.y-12,cam.position.z);
     gridUpdate(dt,P.x,P.z);if(PV.dirty)pvRender();snUiFrame(dt);shadowFollow();if(HQ)POST.guard(dt,()=>shadowOff(false));POST.render(sc,cam)};
+  /* 12/12: chế độ chụp ảnh của hàng nút trên cùng (js/mot-hang.js): vẽ lại một khung rồi lấy ảnh ngay, không cần giữ bộ đệm */window.__snowShot=()=>{try{POST.render(sc,cam);return cv.toDataURL('image/jpeg',.92)}catch(e){return null}};
   const _v2=new THREE.Vector3();let lastDrag=0;cv.addEventListener('pointermove',()=>{if(pts.size)lastDrag=performance.now()});
   /* 28/11 (2): mọi hoạt động di chuyển (đi bộ, trượt băng, xe husky, xe trượt, xe ông già Noel, đu quay): camera không tự xoay, chỉ đi theo giữ người ở giữa một phần ba dưới; muốn xoay thì kéo màn hình. Có nút ngắm xe từ xa */
   function follow(h,dt,k=3){if(pts.size||performance.now()-lastDrag<1200)return;let d=h+Math.PI-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*k)}/* camera về sau lưng, bám theo cả khi xe đổi hướng; vuốt xoay thì tạm dừng 1,2 giây */

@@ -44,7 +44,7 @@
     +'html.mh-shot body *{visibility:hidden!important}html.mh-shot .mh-main,html.mh-shot #mhShot,html.mh-shot #mhShot *{visibility:visible!important}'
     +'#mhShot{position:fixed;z-index:400;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:none;gap:14px;align-items:center}html.mh-shot #mhShot{display:flex}'
     +'#mhShot button{border:1px solid #f3e7cc99;background:#0b2d2899;color:#f5e6c9;border-radius:999px;font:600 14px system-ui,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer;backdrop-filter:blur(4px)}#mhShot .shoot{width:64px;height:64px;padding:0;font-size:26px;background:#f3e7cccc;color:#0b2824}'
-    +'#mhShotTip{position:fixed;z-index:400;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);background:#0b2d28aa;color:#f5e6c9;border-radius:999px;padding:6px 12px;font:13px system-ui,sans-serif;display:none;transition:opacity 1s}html.mh-shot #mhShotTip{display:block;visibility:visible!important}';
+    +'#mhPhoto{position:absolute;inset:0;z-index:420;background:#0b1424e6;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#mhPhoto>div{max-width:min(720px,100%);display:flex;flex-direction:column;gap:12px;align-items:center}#mhPhoto img{max-width:100%;max-height:70dvh;border-radius:14px;box-shadow:0 10px 40px #000a}#mhPhoto .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#mhPhoto .row a,#mhPhoto .row button{border:1px solid #d6b87899;background:#16233a;color:#f5e6c9;border-radius:999px;padding:10px 14px;font:600 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}#mhPhoto .row [hidden]{display:none}'+'#mhShotTip{position:fixed;z-index:400;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);background:#0b2d28aa;color:#f5e6c9;border-radius:999px;padding:6px 12px;font:13px system-ui,sans-serif;display:none;transition:opacity 1s}html.mh-shot #mhShotTip{display:block;visibility:visible!important}';
   d.head.appendChild(css);
 
   const shown=b=>b&&!b.hidden&&getComputedStyle(b).display!=='none';
@@ -82,7 +82,12 @@
   function tagMain(){let best=null,a=0;for(const c of d.querySelectorAll('canvas[data-engine],#snowCanvas')){const r=c.getBoundingClientRect();if(r.width*r.height>a&&shown(c)){a=r.width*r.height;best=c}}d.querySelectorAll('.mh-main').forEach(c=>c.classList.remove('mh-main'));if(best)best.classList.add('mh-main')}
   function shotOn(){closePanel();closeZen();tagMain();d.documentElement.classList.add('mh-shot');shotTip.style.opacity=1;setTimeout(()=>shotTip.style.opacity=0,3500)}
   function shotOff(){d.documentElement.classList.remove('mh-shot')}
-  function shoot(){const w=where();if(w==='snow'){/* Xứ Yên chưa có máy ảnh trong cảnh: ẩn luôn hai nút 4 giây để bạn chụp màn hình bằng máy */shot.style.opacity=0;shotTip.textContent='Chụp màn hình bằng nút của máy, hai nút sẽ hiện lại sau 4 giây';shotTip.style.opacity=1;setTimeout(()=>{shotTip.style.opacity=0},1500);setTimeout(()=>{shot.style.opacity=1;shotTip.textContent='Vuốt để chỉnh góc, chụm hai ngón để lại gần hoặc ra xa'},4000);return}shotOff();setTimeout(()=>{if(w==='bay'){hud('photo')?.click();return}const z=d.querySelector('#zenToolbar [data-zen="photo"]');if(z)z.click();else window.dispatchEvent(new Event('anyen-photo'))},60)}
+  function shoot(){const w=where();if(w==='snow'){const url=window.__snowShot&&window.__snowShot();shotOff();if(url)preview(url);return}shotOff();setTimeout(()=>{if(w==='bay'){hud('photo')?.click();return}const z=d.querySelector('#zenToolbar [data-zen="photo"]');if(z)z.click();else window.dispatchEvent(new Event('anyen-photo'))},60)}
+  /* Xứ Yên: xem ảnh vừa chụp, tải về hoặc chia sẻ */
+  function preview(url){const v=d.createElement('div');v.id='mhPhoto';v.innerHTML='<div><img alt="Ảnh vừa chụp ở Xứ Yên"><div class="row"><a class="dl" download="xu-yen.jpg">⬇ Tải ảnh</a><button type="button" class="sh">↗ Chia sẻ</button><button type="button" class="again">📷 Chụp lại</button><button type="button" class="x">✕ Đóng</button></div></div>';
+    v.querySelector('img').src=url;v.querySelector('.dl').href=url;['pointerdown','pointerup','touchstart','click'].forEach(ev=>v.addEventListener(ev,e=>e.stopPropagation()));
+    const sh=v.querySelector('.sh');if(!navigator.share)sh.hidden=true;sh.onclick=async()=>{try{const b=await (await fetch(url)).blob();const f=new File([b],'xu-yen.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Xứ Yên · Làng Yên'});else await navigator.share({title:'Xứ Yên · Làng Yên',url:location.href})}catch(e){}};
+    v.querySelector('.x').onclick=()=>v.remove();v.querySelector('.again').onclick=()=>{v.remove();shotOn()};(d.getElementById('snowBox')||B()).appendChild(v)}
   shot.querySelector('.out').onclick=e=>{e.stopPropagation();shotOff()};shot.querySelector('.shoot').onclick=e=>{e.stopPropagation();shoot()};
 
   const TABS=[['map','🗺','Bản đồ'],['act','🧭','Hoạt động'],['rit','🪷','Nghi thức'],['cam','🎥','Camera'],['more','☰','Khác']];
@@ -114,16 +119,20 @@
         }}
     if(tab==='act'){
       if(w==='snow'){for(const [g,list] of snowActs()){const items=list.filter(x=>x[0]!=='0,0').map(([,ic,lb,f])=>btn(esc(ic),lb,f));const s=sec(g,items);if(s)add(s)}add(sec('Cùng mọi người',[proxy(rl('gest'))]))}
-      else{add(sec(w==='bay'?'Trên du thuyền':w==='island'?'Trên Đảo Yên':'Tại chỗ',['sit','medwalk','slide','kayak','shell','cairn','coin','gestures','boat'].map(k=>proxy(zb(k)))));
+      else{const order=w==='bay'?['slide','kayak','sit','bell','gestures','boat']:['sit','medwalk','shell','cairn','coin','gestures','boat'];
+        const lab={slide:['Neo tàu rồi bơi','🏊'],kayak:['Neo tàu rồi chèo kayak','🛶']};
+        add(sec(w==='bay'?'Trên du thuyền':w==='island'?'Trên Đảo Yên':'Tại chỗ',order.map(k=>{const b=zb(k)||(w==='bay'&&k==='bell'?d.querySelector('#zenToolbar [data-zen="bell"]'):null);return lab[k]&&b?proxy(b,lab[k][0],lab[k][1]):proxy(b)})));
         if(w==='forest'){const rp=k=>d.querySelector('#zenRitualPanel [data-ritual="'+k+'"]');add(sec('Dâng lên tượng Phật',[proxy(rp('offer-flowers'),'Dâng bó hoa tượng Phật'),proxy(rp('kathina'),'Dâng y Phật')],'Đi tới tượng Phật trên đồi và làm nghi thức cùng mọi người.'))}
         if(w==='forest'&&window.__forest&&window.__forest.houses)add(sec('Đến ngay và vào nhà',window.__forest.houses().map(([id,ic,n])=>btn(esc(ic),n,()=>{if(!window.__forest.house(id))window.__forest.goHouse(id)})),'Chạm là tới ngay cửa và vào trong để bắt đầu.'))}}
     if(tab==='rit'){
       if(w==='snow'){const all=snowActs().flatMap(x=>x[1]);const inc=all.find(x=>x[0]==='0,0');add(sec('Nghi thức',[inc?btn(esc(inc[1]),inc[2],inc[3]):null],'Chùa Tuyết Yên trên núi: lên núi, thắp hương và ngồi yên trước tượng Phật.'))}
       else{const rp=k=>d.querySelector('#zenRitualPanel [data-ritual="'+k+'"]'),forest=w==='forest';
-        add(sec('Nghi thức',[proxy(zb('bell')),...(forest?['offer-flowers','kathina','incense','flower','candle'].map(k=>proxy(rp(k))):[])],forest?'':'Ở đây có Thỉnh chuông. Dâng hoa, dâng y, dâng hương làm ở tượng Phật Rừng Yên.'))}}
+        if(forest)add(sec('Nghi thức',[proxy(zb('bell')),...['offer-flowers','kathina','incense','flower','candle'].map(k=>proxy(rp(k)))]));
+        else if(w==='bay')add(sec('Nghi thức',[proxy(d.getElementById('homeBtn'),'Lên Đảo Yên','🏝')],'Các nghi thức có khi bạn lên Đảo Yên. Trên du thuyền, Thỉnh chuông nằm ở thẻ Hoạt động.'));
+        else{const rb=d.getElementById('realtimeBell');add(sec('Nghi thức ở Đảo Yên',[proxy(zb('sit'),'Toạ thiền ở Nhà Thiền','🧘'),rb?btn('🥣','Thỉnh chuông',()=>rb.click()):null]))}}}
     if(tab==='cam'){
       add(sec('',[btn('📷','Chế độ chụp ảnh: ẩn hết nút, chỉnh góc rồi chụp',shotOn)].map(b=>(b.classList.add('big'),b))));
-      if(w==='bay'){const N=window.__bayNav||{};add(sec('Góc nhìn trên du thuyền',[btn('🧍','Mũi tàu',()=>N.view&&N.view('bow')),btn('☀️','Boong thượng',()=>N.view&&N.view('sundeck')),btn('🛳','Ngắm tàu từ xa',()=>N.view&&N.view('far')),btn('🔭','Thêm góc nhìn…',()=>hud('views')?.click())],'Ở mọi góc bạn vẫn vuốt trái, phải để nhìn quanh.'))}
+      if(w==='bay'){const N=window.__bayNav||{};add(sec('Góc nhìn trên du thuyền',[btn('🧍','Từ mũi tàu',()=>N.view&&N.view('bow')),btn('☀️','Từ boong tàu',()=>N.view&&N.view('sundeck')),btn('🛳','Ngắm tàu từ xa',()=>N.view&&N.view('far')),btn('⛰','Ngắm vịnh từ trên cao',()=>N.view&&N.view('sky'))],'Ở mọi góc bạn vẫn vuốt trái, phải để nhìn quanh.'))}
       else if(w==='snow'&&window.__snowGoc){const G=window.__snowGoc;add(sec('Góc nhìn',[btn('🧍','Sau lưng, nhìn gần',()=>G.far(false)),btn('🔭','Nhìn xa, thấy cả khung cảnh',()=>G.far(true))],'Vuốt để xoay quanh, chụm hai ngón để lại gần hoặc ra xa.'))}
       else{const zb2=k=>d.querySelector('#camZoomBox [data-z="'+k+'"]');add(sec('Góc nhìn',[proxy(zb2('in'),'Lại gần','＋',true),proxy(zb2('out'),'Ra xa, nhìn toàn cảnh','－',true),w==='island'?null:null],'Vuốt để xoay quanh. Bấm nhiều lần để lại gần hoặc ra xa thêm.'))}}
     if(tab==='more'){
