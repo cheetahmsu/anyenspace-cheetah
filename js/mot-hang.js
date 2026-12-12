@@ -94,7 +94,7 @@
   function fill(tab,body){const w=where();const add=x=>{if(x)body.appendChild(x)};
     let paneMap=null;
     if(tab==='map'){/* người dùng chốt: nút Bản đồ mở các thẻ con: Bản đồ (chạm là đến ngay) · Điểm đến (danh sách, Đi tới hoặc Đến ngay) · Đi theo lịch trình (chỉ Vịnh Yên) */
-      const subs=[['ban','🗺 Bản đồ'],['diem','📍 Điểm đến']];if(w==='bay'||w==='island')subs.push(['lich','🧭 Đi theo lịch trình']);
+      const subs=[['diem','📍 Điểm đến']];if(w==='bay'||w==='island')subs.push(['lich','🧭 Lịch trình']);subs.push(['ban','🗺 Bản đồ']);/* 12/12 (người dùng dặn): Điểm đến đứng đầu và mở sẵn; Vịnh Yên: Điểm đến, Lịch trình, rồi Bản đồ */
       const bar=d.createElement('div');bar.className='mh-sub';const panes={};
       for(const [k,l] of subs){const b=d.createElement('button');b.type='button';b.textContent=l;b.dataset.sub=k;bar.appendChild(b);const pn=d.createElement('div');pn.className='mh-pane';pn.dataset.sub=k;panes[k]=pn}
       const show=k=>{subMap=k;for(const b of bar.children)b.classList.toggle('on',b.dataset.sub===k);for(const x in panes)panes[x].hidden=x!==k};
@@ -108,7 +108,7 @@
         const td=d.getElementById('homeBtn');
         P('diem',places('Chọn nơi muốn đến',[...(td?[['🏝','Đảo Yên của bạn',[['⛵ Đi tới',()=>hud('tudao')?.click()],['✨ Đến ngay',()=>td.click()]]]]:[]),...L.lm.map(([id,n])=>['📍',n,[['⛵ Đi tới',()=>N.sail&&N.sail(id)],['✨ Đến ngay',()=>N.warp&&N.warp(id)]]])]))}
       else if(w==='snow'&&window.__snowZones){P('diem',places('Chọn nơi muốn đến',window.__snowZones.list().map(([ic,n],i)=>[ic,n,[['🚶 Đi tới',()=>window.__snowZones.go(i,false)],['✨ Đến ngay',()=>window.__snowZones.go(i,true)]]])));P('diem',sec('',[proxy(rl('fair'),'Tới Hội chợ Giáng sinh')]))}
-      show(panes[subMap]?subMap:'ban')}
+      show(panes[subMap]?subMap:'diem')}
     if(tab==='map'){/* bản đồ thật vẽ ngay dưới danh sách điểm đến (người dùng góp ý trên ảnh), tự cập nhật vị trí của bạn; chạm vào để mở bản đồ lớn */
       const src=w==='forest'?window.__forestMap&&window.__forestMap.cv:(w==='bay'||w==='island')?window.__bayMapCv:w==='snow'?window.__snowZones&&window.__snowZones.cv:null;
       if(src){const s2=d.createElement('div');s2.className='mh-sec';s2.innerHTML='<b>Chạm vào bản đồ để đến ngay</b>';const c=d.createElement('canvas');c.className='mh-map';c.setAttribute('aria-label','Bản đồ, chạm vào một chỗ để đến ngay');s2.appendChild(c);(paneMap||body).appendChild(s2);
@@ -143,9 +143,9 @@
         add(sec('Cài đặt và khác',[hq?btn('✨','Đồ họa đẹp: '+(hq.getAttribute('aria-pressed')==='true'?'đang bật':'đang tắt'),()=>hq.click()):null,proxy(um('people')),proxy(d.getElementById('homeBtn')),w==='bay'?proxy(hud('clean')):null,proxy(d.getElementById('yenInfoBtn'),'Giới thiệu nơi này','ⓘ')]))}}
     if(!body.children.length)body.innerHTML='<p class="mh-note">Ở chỗ này chưa có mục nào.</p>'}
 
-  let panel=null,cur=null,mapTimer=0,subMap='ban';
+  let panel=null,cur=null,mapTimer=0,subMap='diem';
   function closePanel(){if(panel)panel.hidden=true;cur=null;d.querySelectorAll('.mh-btn').forEach(b=>b.classList.remove('on'))}
-  function openPanel(tab){const w=where();if(!w)return;if(cur===tab&&panel&&!panel.hidden){closePanel();return}closeZen();
+  function openPanel(tab){const w=where();if(!w)return;if(cur===tab&&panel&&!panel.hidden){closePanel();return}if(!panel||panel.hidden)subMap='diem';closeZen();
     if(!panel){panel=d.createElement('section');panel.id='mhPanel';panel.setAttribute('role','dialog');['pointerdown','pointerup','touchstart','wheel','keydown','click'].forEach(ev=>panel.addEventListener(ev,e=>e.stopPropagation(),{passive:ev!=='click'}))}
     const host=w==='snow'?d.getElementById('snowBox'):B();if(panel.parentNode!==host)host.appendChild(panel);panel.classList.toggle('snow',w==='snow');
     panel.innerHTML='<div class="mh-tabs" role="tablist">'+TABS.map(([k,i,l])=>'<button type="button" role="tab" data-t="'+k+'" aria-selected="'+(k===tab)+'" aria-label="'+l+'" title="'+l+'"'+(k===tab?' class="on"':'')+'><i>'+i+'</i></button>').join('')+'<button type="button" class="mh-x" aria-label="Đóng">✕</button></div><div class="mh-body"></div>';
