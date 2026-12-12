@@ -1054,6 +1054,20 @@
     st.acts={items:[{icon:'🍵',t:'Ngồi bên bàn trà',s:'Một bồ đoàn quanh bàn trà tròn',go:()=>{const k=seatsH.free();if(k!=null&&seatsH.tap(k))rmHint('🫖 Ngồi bên bàn trà · chạm ấm trà để pha từng bước · bấm Đứng lên để rời chỗ');else if(k==null)rmHint('Bàn trà đã kín chỗ')}},{icon:'🫖',t:'Pha trà, mời trà',s:'Trong buổi hẹn, Chủ nhà chạm ấm để pha, khách chạm chén để nâng chén',go:()=>tea.tap('pot')}]};
     st.cleanup=()=>{for(const t of texs)t.dispose();sh.off();seatsH.dispose()}}
   function roomTinhThat(st){rmHint('🪡 Chạm một chậu thuốc nhuộm ngay dưới tấm vải để chọn màu, rồi chạm khung may để khâu từng mảnh · đổi chậu giữa chừng để mỗi ô một màu');st.target.set(0,1.2,0);st.dist=3.6;st.pitch=.08;
+    /* 12/12 (người dùng dặn): khâu đủ mảnh thì hiện nút "✓ May xong" phía dưới; bấm thì hiện các bước tiếp theo của nghi thức dâng y (gấp y, nhiễu Phật ba vòng, đặt y dưới chân tượng và lạy ba lạy, ngồi niệm, đội y về kho) cùng nút Gấp y, đội lên đầu.
+       Tấm y là để dâng Phật: không vào Túi An Yên, không có bảng Tặng / Bỏ túi / Buông bỏ. */
+    const ktDone=document.createElement('button');ktDone.type='button';ktDone.className='kt-done';ktDone.textContent='✓ May xong';ktDone.hidden=true;
+    const ktNext=document.createElement('div');ktNext.className='kt-next';ktNext.hidden=true;ktNext.setAttribute('role','dialog');ktNext.setAttribute('aria-label','Các bước tiếp theo của nghi thức dâng y');
+    {const stg=roomBox.querySelector('.rm-stage');stg.append(ktDone,ktNext);for(const el of [ktDone,ktNext])el.addEventListener('pointerdown',e=>e.stopPropagation())}
+    const ktEsc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function ktNextFill(){ktNext.innerHTML='<b class="kn-t">🙏 Tấm y đã may xong</b><p class="kn-note">Các bước tiếp theo của nghi thức dâng y:</p>'
+      +'<ol class="og-steps"><li class="on"><b>1</b> Gấp y, đặt lên khay và đội lên đầu</li><li><b>2</b> Đội y lên đồi, nhiễu Phật ba vòng</li><li><b>3</b> Đặt y dưới chân tượng, lạy ba lạy</li><li><b>4</b> Ngồi niệm năm phút, hồi hướng</li><li><b>5</b> Đội y về kho trong Nhà May Y</li></ol>'
+      +'<p class="kn-note">Lời hồi hướng (không bắt buộc):</p><div class="kn-wish">'+KAT_WISHES.map(w=>'<button type="button" data-knw="'+ktEsc(w)+'"'+(kat.wish===w?' class="sel"':'')+'>'+ktEsc(w)+'</button>').join('')+'</div>'
+      +'<div class="kn-row"><button type="button" data-kn="back">🪡 Xem lại tấm y</button><button type="button" class="kn-gold" data-kn="fold">🙏 Gấp y, đội lên đầu</button></div>'}
+    ktDone.onclick=()=>{ktNextFill();ktNext.hidden=false;ktDone.hidden=true;if(typeof setRoomUi==='function')setRoomUi(false)};
+    ktNext.onclick=e=>{const w=e.target.closest('[data-knw]'),k=e.target.closest('[data-kn]')?.dataset.kn;if(w){kat.wish=kat.wish===w.dataset.knw?'':w.dataset.knw;ktNextFill();render();return}
+      if(k==='back'){ktNext.hidden=true;render();rmHint('🪡 Chạm mảnh đã khâu để đổi màu · xong thì bấm ✓ May xong');return}if(k==='fold')foldY()};
+    {const oc=st.cleanup;st.cleanup=()=>{ktDone.remove();ktNext.remove();if(oc)oc()}}
     const fr=new THREE.Group();fr.position.set(0,0,-.6);st.sc.add(fr);const wood=mat('#5b3d2a');for(const x of [-1.5,1.5]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,2.3,.1),wood);l.position.set(x,1.15,0);fr.add(l)}for(const y of [.45,2.05]){const b=new THREE.Mesh(new THREE.BoxGeometry(3.1,.09,.09),wood);b.position.set(0,y,0);fr.add(b)}
     // Kho y: the robes hang open on the back wall above the sewing frame (five over four), each showing its patchwork as it was sewn
     const shelf=new THREE.Group();shelf.position.set(0,0,-3.38);st.sc.add(shelf);for(const y of [3.05,2.25]){const rod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,7.4,8),mat('#4e3a2a'));rod.rotation.z=Math.PI/2;rod.position.set(0,y,.06);shelf.add(rod)}
@@ -1067,7 +1081,7 @@
         const r=new THREE.Mesh(new THREE.TorusGeometry(.235,.02,8,26),new THREE.MeshBasicMaterial({color:'#ffd27a'}));r.rotation.x=Math.PI/2;r.position.set(x,.375,BZ);st.sc.add(r);basinRing.push(r);
         rHit(st,x,.3,BZ,.42,.4,.56,()=>pickDye(i))})}
     const basinSync=()=>{const k=curIdx();basinRing.forEach((r,i)=>r.visible=i===k);tub.position.x=bX(k)};
-    function pickDye(i){if(kv.on){kvSet(false);return}const [n,c]=KAT_COLORS[i];kat.color=c;tintUnsewn();dipTo(c);basinSync();render();rmHint('🟧 Màu '+n.toLowerCase()+' từ '+KAT_DYES[i]+' · '+(sewn>=pieces.length?'chạm một mảnh đã khâu để đổi sang màu này':'chạm khung may, mảnh khâu tiếp theo mang màu này · đổi chậu giữa chừng để mỗi ô một màu'))}
+    function pickDye(i){if(kv.on){kvSet(false);return}const [n,c]=KAT_COLORS[i];kat.color=c;tintUnsewn();dipTo(c);basinSync();render();rmHint('🟧 Màu '+n.toLowerCase()+' từ '+KAT_DYES[i]+' · '+(sewn>=pieces.length?'chạm mảnh đã khâu để đổi màu':'chạm khung may, mảnh khâu tiếp theo mang màu này · đổi chậu giữa chừng để mỗi ô một màu'))}
     const strip=new THREE.Mesh(new THREE.PlaneGeometry(.22,.55),new THREE.MeshStandardMaterial({color:'#efe4cf',roughness:.95,side:THREE.DoubleSide}));strip.position.set(0,1.05,0);strip.visible=false;tub.add(strip);
     const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.5,6),wood);bar.rotation.z=Math.PI/2;bar.position.y=1.34;bar.visible=false;tub.add(bar);
     /* 3.41: bày biện Nhà May Y theo ảnh: kệ gỗ xếp vải vàng, kem, nâu và giỏ mây, ma-nơ-canh mặc y, tranh hoa sen, cây chậu, thảm cói, đèn lồng giấy treo,
@@ -1104,14 +1118,14 @@
     st.tick.push(()=>{const now=performance.now();for(const s of stitches){const u=Math.min(1,(now-s.t0)/700);s.g.setDrawRange(0,Math.floor(u*s.n/2)*2)}
       if(dip){const u=Math.min(1,(now-dip.t0)/1400);strip.visible=u<1;strip.position.y=.95-Math.sin(u*Math.PI)*.42;if(u>.5)strip.material.color.copy(dip.from).lerp(dip.to,Math.min(1,(u-.5)*2.5));if(u>=1)dip=null}});
     function sewNext(){if(kv.on){kv.on=false;kv.t0=performance.now();kv.from=[st.target.y,st.target.z,st.dist,st.pitch]}if(sewn>=pieces.length)return;const m=pieces[sewn++];m.userData.ci=curIdx();m.material.color.set(kat.color);m.material.opacity=1;m.material.transparent=false;stitch(m);katSwish();
-      if(sewn%3===0){strike(1320,2.5,.025,[[1,1],[2.4,.3]]);rmHint('🪡 '+KAT_SEW_WORDS[(sewn/3-1)%KAT_SEW_WORDS.length]+' · '+sewn+'/'+pieces.length)}else rmHint('🪡 Đã khâu '+sewn+'/'+pieces.length+' mảnh · chạm khung may để khâu tiếp, chạm chậu khác để đổi màu');render();if(sewn>=pieces.length){rmHint('🙏 Tấm y đã may xong · chạm khay trên bàn nhỏ bên phải để gấp y và đội lên đầu');strike(196,4,.08)}}
+      if(sewn%3===0){strike(1320,2.5,.025,[[1,1],[2.4,.3]]);rmHint('🪡 '+KAT_SEW_WORDS[(sewn/3-1)%KAT_SEW_WORDS.length]+' · '+sewn+'/'+pieces.length)}else rmHint('🪡 Đã khâu '+sewn+'/'+pieces.length+' mảnh · chạm khung may để khâu tiếp, chạm chậu khác để đổi màu');render();if(sewn>=pieces.length){rmHint('🙏 Tấm y đã may xong · bấm ✓ May xong');strike(196,4,.08)}}
     const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    function render(){const done=sewn>=pieces.length;rmPanel.innerHTML='<p>Y được may từ nhiều mảnh ghép như ruộng lúa xứ Magadha, mỗi đường viền là một bờ ruộng. Mỗi mũi khâu là một hơi thở có mặt.</p>'
+    function render(){const done=sewn>=pieces.length;if(!done)ktNext.hidden=true;ktDone.hidden=!done||!ktNext.hidden;rmPanel.innerHTML='<p>Y được may từ nhiều mảnh ghép như ruộng lúa xứ Magadha, mỗi đường viền là một bờ ruộng. Mỗi mũi khâu là một hơi thở có mặt.</p>'
       +'<p class="rm-note">Nhuộm vải: chạm một chậu thuốc nhuộm trên kệ thấp trước khung may, bên trái (đang chọn <b>'+KAT_COLORS[curIdx()][0]+' · '+KAT_DYES[curIdx()]+'</b>). Mỗi mảnh khâu nhận màu đang chọn: đổi chậu giữa chừng để mỗi ô một màu; chạm mảnh đã khâu để đổi màu.</p>'
       +'<div class="rm-row"'+(sewn?'':' data-pick="🪡 Chọn số điều của tấm y"')+'>'+KAT_DIEU.map(d=>'<button data-kd="'+d+'"'+(kat.dieu===d?' class="sel"':'')+'>'+d+' điều</button>').join('')+'<span class="rm-note">Đã khâu '+sewn+'/'+pieces.length+' mảnh</span></div>'
       +'<p class="rm-note">'+KAT_DIEU_INFO[kat.dieu]+'</p>'
       +(done?'<label class="kt-wish">Lời hồi hướng (không bắt buộc, sẽ hiện trong sổ kho y)<input data-kw maxlength="80" value="'+esc(kat.wish)+'" placeholder="Ví dụ: Hồi hướng bình an cho mẹ"></label><div class="rm-row">'+KAT_WISHES.map(w=>'<button data-kwt="'+esc(w)+'">'+w+'</button>').join('')+'</div>':'')
-      +'<ul class="rm-guide">'+(done?'<li>🙏 Chạm khay trên bàn nhỏ để gấp y, đặt lên khay và đội lên đầu</li>':'<li>🪡 Chạm khung may để khâu mảnh tiếp</li>')
+      +'<ul class="rm-guide">'+(done?'<li>🙏 Bấm ✓ May xong (hoặc chạm khay trên bàn nhỏ) để gấp y, đặt lên khay và đội lên đầu</li>':'<li>🪡 Chạm khung may để khâu mảnh tiếp</li>')
       +(kv.on?'<li>🪡 Chạm khung may để quay về · chạm kho y lần nữa để mở sổ kho y</li>':'<li>🧺 Chạm kho y trên tường sau để ngắm 9 tấm y gần nhất</li>')+'</ul>'}
     rmPanel.oninput=e=>{if(e.target.matches('[data-kw]'))kat.wish=e.target.value.slice(0,80)};
     rmPanel.onclick=e=>{const c=e.target.closest('[data-kc]'),d=e.target.closest('[data-kd]'),s2=e.target.closest('[data-ks]'),wt=e.target.closest('[data-kwt]');if(c){kat.color=c.dataset.kc;tintUnsewn();dipTo(kat.color);render();return}if(d){kat.dieu=+d.dataset.kd;layout();return}
